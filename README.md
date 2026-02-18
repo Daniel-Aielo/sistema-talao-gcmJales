@@ -23,38 +23,6 @@ Sistema web para digitalizar a abertura de taloes da Guarda Civil Municipal de J
 - PostgreSQL 15+
 - Maven 3.9+
 
-## Configuracao
-
-1. Clone o repositorio:
-```bash
-git clone https://github.com/SEU_USUARIO/sistema-talao-gcm.git
-cd sistema-talao-gcm
-```
-
-2. Crie o banco de dados:
-```sql
-CREATE DATABASE gcm_jales;
-```
-
-3. Configure as credenciais:
-```bash
-cp src/main/resources/application.properties.example src/main/resources/application.properties
-```
-Edite o arquivo `application.properties` com suas credenciais do PostgreSQL.
-
-4. Execute a aplicacao:
-```bash
-./mvnw spring-boot:run
-```
-
-5. Acesse: http://localhost:8080
-
-## Credenciais Padrao
-
-| Usuario   | Senha        | Perfil   |
-|-----------|--------------|----------|
-| admin     | admin123     | ADMIN    |
-| operador  | operador123  | OPERADOR |
 
 ## Estrutura do Projeto
 
