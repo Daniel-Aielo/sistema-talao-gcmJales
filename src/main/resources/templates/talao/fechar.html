@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Fechar Talao - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2>Fechar Talao #<span th:text="${talao.numero}"></span></h2>
+            </div>
+
+            <div style="margin-bottom: 1.5rem; padding: 1rem; background: #f5f5f5; border-radius: 4px;">
+                <p><strong>Abertura:</strong> <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></span></p>
+                <p><strong>Natureza:</strong> <span th:text="${talao.natureza.descricao}"></span></p>
+                <p><strong>Local:</strong> <span th:text="${talao.local}"></span></p>
+                <p><strong>Viatura:</strong> <span th:text="${talao.viatura.prefixo}"></span></p>
+                <p><strong>GCM:</strong> <span th:text="${talao.gcmSolicitante.nome}"></span></p>
+                <p><strong>KM Inicial:</strong> <span th:text="${talao.kmInicial}"></span></p>
+            </div>
+
+            <form th:action="@{/talao/fechar/{id}(id=${talao.id})}" method="post">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kmFinal">KM Final</label>
+                        <input type="number" id="kmFinal" name="kmFinal" class="form-control"
+                               th:min="${talao.kmInicial}" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="observacoes">Observacoes</label>
+                    <textarea id="observacoes" name="observacoes" class="form-control"
+                              rows="4" placeholder="Informacoes adicionais sobre o atendimento..."></textarea>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-success">Confirmar Fechamento</button>
+                    <a th:href="@{/}" class="btn btn-danger">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

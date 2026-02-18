@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Mensagem de sucesso -->
+        <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+
+        <!-- Cards de Estatisticas Principais -->
+        <div class="stats">
+            <div class="stat-card" style="border-left: 4px solid #f57c00;">
+                <h3 th:text="${totalAbertos}">0</h3>
+                <p>Em Aberto</p>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #1a237e;">
+                <h3 th:text="${totalHoje}">0</h3>
+                <p>Hoje</p>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #2e7d32;">
+                <h3 th:text="${fechadosHoje}">0</h3>
+                <p>Fechados Hoje</p>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #7b1fa2;">
+                <h3 th:text="${totalGeral}">0</h3>
+                <p>Total Geral</p>
+            </div>
+        </div>
+
+        <!-- Estatisticas Semana e Mes -->
+        <div class="stats" style="margin-bottom: 2rem;">
+            <div class="stat-card">
+                <p style="color: #666; margin-bottom: 0.5rem;">Esta Semana</p>
+                <h3 th:text="${totalSemana}" style="font-size: 1.5rem;">0</h3>
+                <small th:text="'(' + ${fechadosSemana} + ' fechados)'" style="color: #2e7d32;"></small>
+            </div>
+            <div class="stat-card">
+                <p style="color: #666; margin-bottom: 0.5rem;">Este Mes</p>
+                <h3 th:text="${totalMes}" style="font-size: 1.5rem;">0</h3>
+                <small th:text="'(' + ${fechadosMes} + ' fechados)'" style="color: #2e7d32;"></small>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+            <!-- Coluna Principal -->
+            <div>
+                <!-- Taloes em Aberto -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Taloes em Aberto</h2>
+                        <a th:href="@{/talao/novo}" class="btn btn-primary">Novo Talao</a>
+                    </div>
+
+                    <table class="table" th:if="${!taloesAbertos.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th>Numero</th>
+                                <th>Abertura</th>
+                                <th>Natureza</th>
+                                <th>Local</th>
+                                <th>Viatura</th>
+                                <th>GCM</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="talao : ${taloesAbertos}">
+                                <td th:text="${talao.numero}"></td>
+                                <td th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
+                                <td th:text="${talao.natureza.descricao}"></td>
+                                <td th:text="${#strings.abbreviate(talao.local, 25)}"></td>
+                                <td th:text="${talao.viatura.prefixo}"></td>
+                                <td th:text="${talao.gcmSolicitante.nome}"></td>
+                                <td class="actions">
+                                    <a th:href="@{/talao/fechar/{id}(id=${talao.id})}" class="btn btn-success btn-sm">Fechar</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p th:if="${taloesAbertos.isEmpty()}" style="text-align: center; color: #666; padding: 2rem;">
+                        Nenhum talao em aberto no momento.
+                    </p>
+                </div>
+
+                <!-- Ultimos Fechados (apenas para ADMIN) -->
+                <div class="card" sec:authorize="hasRole('ADMIN')" th:if="${!ultimosFechados.isEmpty()}">
+                    <div class="card-header">
+                        <h2>Ultimos Taloes Fechados</h2>
+                        <a th:href="@{/talao}" class="btn btn-primary btn-sm">Ver Todos</a>
+                    </div>
+
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Numero</th>
+                                <th>Fechamento</th>
+                                <th>Natureza</th>
+                                <th>Local</th>
+                                <th>KM Rodados</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="talao : ${ultimosFechados}">
+                                <td>
+                                    <a th:href="@{/talao/{id}(id=${talao.id})}" th:text="${talao.numero}"></a>
+                                </td>
+                                <td th:text="${#temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm')}"></td>
+                                <td th:text="${talao.natureza.descricao}"></td>
+                                <td th:text="${#strings.abbreviate(talao.local, 20)}"></td>
+                                <td th:text="${talao.kmFinal - talao.kmInicial} + ' km'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Coluna Lateral - Rankings (apenas ADMIN) -->
+            <div sec:authorize="hasRole('ADMIN')">
+                <!-- Top Naturezas -->
+                <div class="card" th:if="${!topNaturezas.isEmpty()}">
+                    <div class="card-header">
+                        <h2 style="font-size: 1rem;">Top Naturezas (Mes)</h2>
+                    </div>
+                    <div style="padding: 0;">
+                        <div th:each="entry : ${topNaturezas}"
+                             style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+                            <span th:text="${entry.key}" style="font-size: 0.9rem;"></span>
+                            <span class="badge badge-fechado" th:text="${entry.value}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Viaturas -->
+                <div class="card" th:if="${!topViaturas.isEmpty()}">
+                    <div class="card-header">
+                        <h2 style="font-size: 1rem;">Viaturas Mais Ativas (Mes)</h2>
+                    </div>
+                    <div style="padding: 0;">
+                        <div th:each="entry : ${topViaturas}"
+                             style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+                            <span th:text="${entry.key}" style="font-size: 0.9rem;"></span>
+                            <span class="badge badge-fechado" th:text="${entry.value}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top GCMs -->
+                <div class="card" th:if="${!topGcms.isEmpty()}">
+                    <div class="card-header">
+                        <h2 style="font-size: 1rem;">GCMs Mais Ativos (Mes)</h2>
+                    </div>
+                    <div style="padding: 0;">
+                        <div th:each="entry : ${topGcms}"
+                             style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+                            <span th:text="${entry.key}" style="font-size: 0.9rem;"></span>
+                            <span class="badge badge-fechado" th:text="${entry.value}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Taloes - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2>Todos os Taloes</h2>
+                <a th:href="@{/talao/novo}" class="btn btn-primary">Novo Talao</a>
+            </div>
+
+            <table class="table" th:if="${!taloes.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Numero</th>
+                        <th>Abertura</th>
+                        <th>Natureza</th>
+                        <th>Local</th>
+                        <th>Viatura</th>
+                        <th>GCM</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="talao : ${taloes}">
+                        <td th:text="${talao.numero}"></td>
+                        <td th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${talao.natureza.descricao}"></td>
+                        <td th:text="${talao.local}"></td>
+                        <td th:text="${talao.viatura.prefixo}"></td>
+                        <td th:text="${talao.gcmSolicitante.nome}"></td>
+                        <td>
+                            <span th:class="'badge badge-' + ${talao.status.name().toLowerCase()}"
+                                  th:text="${talao.status}"></span>
+                        </td>
+                        <td class="actions">
+                            <a th:if="${talao.status.name() == 'ABERTO'}"
+                               th:href="@{/talao/fechar/{id}(id=${talao.id})}"
+                               class="btn btn-success btn-sm">Fechar</a>
+                            <a th:href="@{/talao/{id}(id=${talao.id})}" class="btn btn-primary btn-sm">Ver</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p th:if="${taloes.isEmpty()}" style="text-align: center; color: #666; padding: 2rem;">
+                Nenhum talao cadastrado.
+            </p>
+        </div>
+    </main>
+</body>
+</html>

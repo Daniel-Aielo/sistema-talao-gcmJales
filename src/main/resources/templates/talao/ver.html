@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Talao - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2>Talao #<span th:text="${talao.numero}"></span></h2>
+                <span th:class="'badge badge-' + ${talao.status.name().toLowerCase()}"
+                      th:text="${talao.status}"></span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div>
+                    <h3 style="color: #1a237e; margin-bottom: 1rem;">Dados da Abertura</h3>
+                    <p><strong>Data/Hora:</strong> <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></span></p>
+                    <p><strong>Natureza:</strong> <span th:text="${talao.natureza.descricao}"></span></p>
+                    <p><strong>Local:</strong> <span th:text="${talao.local}"></span></p>
+                    <p><strong>Viatura:</strong> <span th:text="${talao.viatura.prefixo + ' - ' + talao.viatura.placa}"></span></p>
+                    <p><strong>GCM Solicitante:</strong> <span th:text="${talao.gcmSolicitante.matricula + ' - ' + talao.gcmSolicitante.nome}"></span></p>
+                    <p><strong>KM Inicial:</strong> <span th:text="${talao.kmInicial}"></span></p>
+                    <p><strong>Operador:</strong> <span th:text="${talao.operador.nome}"></span></p>
+                </div>
+
+                <div th:if="${talao.status.name() == 'FECHADO'}">
+                    <h3 style="color: #2e7d32; margin-bottom: 1rem;">Dados do Fechamento</h3>
+                    <p><strong>Data/Hora:</strong> <span th:text="${#temporals.format(talao.dataHoraFechamento, 'dd/MM/yyyy HH:mm')}"></span></p>
+                    <p><strong>KM Final:</strong> <span th:text="${talao.kmFinal}"></span></p>
+                    <p><strong>KM Rodados:</strong> <span th:text="${talao.kmFinal - talao.kmInicial}"></span></p>
+                    <p th:if="${talao.observacoes}"><strong>Observacoes:</strong> <span th:text="${talao.observacoes}"></span></p>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <a th:if="${talao.status.name() == 'ABERTO'}"
+                   th:href="@{/talao/fechar/{id}(id=${talao.id})}"
+                   class="btn btn-success">Fechar Talao</a>
+                <a th:href="@{/talao}" class="btn btn-primary">Voltar</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

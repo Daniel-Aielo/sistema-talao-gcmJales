@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Naturezas - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Naturezas</h2>
+                <a th:href="@{/cadastros/naturezas/novo}" class="btn btn-primary">Nova Natureza</a>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Descricao</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="natureza : ${naturezas}">
+                        <td th:text="${natureza.id}"></td>
+                        <td th:text="${natureza.descricao}"></td>
+                        <td>
+                            <span th:if="${natureza.ativo}" class="badge badge-fechado">Ativo</span>
+                            <span th:unless="${natureza.ativo}" class="badge badge-aberto">Inativo</span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/cadastros/naturezas/editar/{id}(id=${natureza.id})}"
+                               class="btn btn-warning btn-sm">Editar</a>
+                            <a th:if="${natureza.ativo}"
+                               th:href="@{/cadastros/naturezas/desativar/{id}(id=${natureza.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Desativar esta natureza?')">Desativar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

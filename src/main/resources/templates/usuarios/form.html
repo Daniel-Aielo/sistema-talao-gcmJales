@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Usuario - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2 th:text="${usuario.id != null ? 'Editar Usuario' : 'Novo Usuario'}"></h2>
+            </div>
+
+            <form th:action="@{/usuarios/salvar}" method="post" th:object="${usuario}">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{ativo}">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nome">Nome</label>
+                        <input type="text" id="nome" th:field="*{nome}" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login">Login</label>
+                        <input type="text" id="login" th:field="*{login}" class="form-control" required
+                               th:readonly="${usuario.id != null}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" th:if="${usuario.id == null}">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" th:field="*{senha}" class="form-control" required>
+                    </div>
+
+                    <div class="form-group" th:if="${usuario.id != null}">
+                        <label for="novaSenha">Nova Senha (deixe em branco para manter)</label>
+                        <input type="password" id="novaSenha" name="novaSenha" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="perfil">Perfil</label>
+                        <select id="perfil" th:field="*{perfil}" class="form-control" required>
+                            <option value="">Selecione...</option>
+                            <option th:each="perfil : ${perfis}"
+                                    th:value="${perfil}"
+                                    th:text="${perfil}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                    <a th:href="@{/usuarios}" class="btn btn-danger">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

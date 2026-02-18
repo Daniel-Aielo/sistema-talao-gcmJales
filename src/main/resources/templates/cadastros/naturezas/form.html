@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Natureza - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2 th:text="${natureza.id != null ? 'Editar Natureza' : 'Nova Natureza'}"></h2>
+            </div>
+
+            <form th:action="@{/cadastros/naturezas/salvar}" method="post" th:object="${natureza}">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{ativo}">
+
+                <div class="form-group">
+                    <label for="descricao">Descricao</label>
+                    <input type="text" id="descricao" th:field="*{descricao}" class="form-control" required>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                    <a th:href="@{/cadastros/naturezas}" class="btn btn-danger">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

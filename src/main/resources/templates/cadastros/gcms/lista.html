@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('GCMs - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Guardas Civis Municipais</h2>
+                <a th:href="@{/cadastros/gcms/novo}" class="btn btn-primary">Novo GCM</a>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Matricula</th>
+                        <th>Nome</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="gcm : ${gcms}">
+                        <td th:text="${gcm.matricula}"></td>
+                        <td th:text="${gcm.nome}"></td>
+                        <td>
+                            <span th:if="${gcm.ativo}" class="badge badge-fechado">Ativo</span>
+                            <span th:unless="${gcm.ativo}" class="badge badge-aberto">Inativo</span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/cadastros/gcms/editar/{id}(id=${gcm.id})}"
+                               class="btn btn-warning btn-sm">Editar</a>
+                            <a th:if="${gcm.ativo}"
+                               th:href="@{/cadastros/gcms/desativar/{id}(id=${gcm.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Desativar este GCM?')">Desativar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

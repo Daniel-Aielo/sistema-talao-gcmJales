@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">GCM Jales</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+
+<header th:fragment="header">
+    <div class="header">
+        <h1>GCM Jales - Sistema de Talao</h1>
+        <div class="header-right">
+            <span sec:authentication="name">Usuario</span>
+            <span sec:authentication="principal.authorities">Perfil</span>
+            <a href="/logout" class="btn-logout">Sair</a>
+        </div>
+    </div>
+    <nav class="nav">
+        <ul>
+            <li><a th:href="@{/}" th:classappend="${currentPage == 'dashboard' ? 'active' : ''}">Dashboard</a></li>
+            <li><a th:href="@{/talao}" th:classappend="${currentPage == 'talao' ? 'active' : ''}">Taloes</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/cadastros/naturezas}" th:classappend="${currentPage == 'naturezas' ? 'active' : ''}">Naturezas</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/cadastros/viaturas}" th:classappend="${currentPage == 'viaturas' ? 'active' : ''}">Viaturas</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/cadastros/gcms}" th:classappend="${currentPage == 'gcms' ? 'active' : ''}">GCMs</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/usuarios}" th:classappend="${currentPage == 'usuarios' ? 'active' : ''}">Usuarios</a></li>
+        </ul>
+    </nav>
+</header>
+
+</html>

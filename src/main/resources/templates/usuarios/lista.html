@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Usuarios - GCM Jales')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Usuarios do Sistema</h2>
+                <a th:href="@{/usuarios/novo}" class="btn btn-primary">Novo Usuario</a>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Login</th>
+                        <th>Nome</th>
+                        <th>Perfil</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="usuario : ${usuarios}">
+                        <td th:text="${usuario.login}"></td>
+                        <td th:text="${usuario.nome}"></td>
+                        <td th:text="${usuario.perfil}"></td>
+                        <td>
+                            <span th:if="${usuario.ativo}" class="badge badge-fechado">Ativo</span>
+                            <span th:unless="${usuario.ativo}" class="badge badge-aberto">Inativo</span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/usuarios/editar/{id}(id=${usuario.id})}"
+                               class="btn btn-warning btn-sm">Editar</a>
+                            <a th:if="${usuario.ativo}"
+                               th:href="@{/usuarios/desativar/{id}(id=${usuario.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Desativar este usuario?')">Desativar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
