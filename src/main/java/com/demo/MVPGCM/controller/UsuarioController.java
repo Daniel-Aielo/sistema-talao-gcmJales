@@ -28,34 +28,80 @@ public class UsuarioController {
         model.addAttribute("currentPage", "usuarios");
         model.addAttribute("usuario", new Usuario());
         model.addAttribute("perfis", Perfil.values());
+        model.addAttribute("gcmsDisponiveis", usuarioService.listarGcmsDisponiveisParaVinculo());
         return "usuarios/form";
     }
 
     @GetMapping("/editar/{id}")
     public String editar(@PathVariable Long id, Model model) {
         model.addAttribute("currentPage", "usuarios");
-        model.addAttribute("usuario", usuarioService.buscarPorId(id).orElse(null));
+        Usuario usuario = usuarioService.buscarPorId(id).orElse(null);
+        model.addAttribute("usuario", usuario);
         model.addAttribute("perfis", Perfil.values());
+        model.addAttribute("gcmsDisponiveis", usuarioService.listarGcmsDisponiveisParaVinculo(id));
         return "usuarios/form";
     }
 
     @PostMapping("/salvar")
     public String salvar(@ModelAttribute Usuario usuario,
                          @RequestParam(required = false) String novaSenha,
+                         @RequestParam(required = false) Long gcmId,
                          RedirectAttributes redirectAttributes) {
+
+        // Validar se GCM ja esta vinculado a outro usuario
+        if (gcmId != null) {
+            if (usuario.getId() == null && usuarioService.gcmJaVinculado(gcmId)) {
+                redirectAttributes.addFlashAttribute("erro", "Este GCM ja esta vinculado a outro usuario");
+                return "redirect:/usuarios/novo";
+            }
+            if (usuario.getId() != null && usuarioService.gcmVinculadoOutroUsuario(gcmId, usuario.getId())) {
+                redirectAttributes.addFlashAttribute("erro", "Este GCM ja esta vinculado a outro usuario");
+                return "redirect:/usuarios/editar/" + usuario.getId();
+            }
+        }
+
         if (usuario.getId() == null) {
-            usuarioService.salvar(usuario);
+            Usuario salvo = usuarioService.salvar(usuario);
+            if (gcmId != null) {
+                usuarioService.vincularGcm(salvo.getId(), gcmId);
+            }
         } else {
             usuarioService.atualizar(usuario, novaSenha);
+            // Atualizar vinculo com GCM
+            if (gcmId != null) {
+                usuarioService.vincularGcm(usuario.getId(), gcmId);
+            } else {
+                usuarioService.desvincularGcm(usuario.getId());
+            }
         }
         redirectAttributes.addFlashAttribute("mensagem", "Usuario salvo com sucesso!");
         return "redirect:/usuarios";
     }
 
-    @GetMapping("/desativar/{id}")
+    @PostMapping("/desativar/{id}")
     public String desativar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         usuarioService.desativar(id);
         redirectAttributes.addFlashAttribute("mensagem", "Usuario desativado!");
         return "redirect:/usuarios";
+    }
+
+    @PostMapping("/vincular-gcm/{id}")
+    public String vincularGcm(@PathVariable Long id,
+                              @RequestParam Long gcmId,
+                              RedirectAttributes redirectAttributes) {
+        if (usuarioService.gcmJaVinculado(gcmId)) {
+            redirectAttributes.addFlashAttribute("erro", "Este GCM ja esta vinculado a outro usuario");
+        } else {
+            usuarioService.vincularGcm(id, gcmId);
+            redirectAttributes.addFlashAttribute("mensagem", "GCM vinculado com sucesso!");
+        }
+        return "redirect:/usuarios/editar/" + id;
+    }
+
+    @PostMapping("/desvincular-gcm/{id}")
+    public String desvincularGcm(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        usuarioService.desvincularGcm(id);
+        redirectAttributes.addFlashAttribute("mensagem", "GCM desvinculado com sucesso!");
+        return "redirect:/usuarios/editar/" + id;
     }
 }

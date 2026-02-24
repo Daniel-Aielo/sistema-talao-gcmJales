@@ -1,0 +1,221 @@
+package com.demo.MVPGCM.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "viatura_checklists")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ViaturaChecklist {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "viatura_id", nullable = false)
+    private Viatura viatura;
+
+    @ManyToOne
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario responsavel;
+
+    @Column(nullable = false)
+    private LocalDateTime dataHora;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipoChecklist tipo;
+
+    @Column(nullable = false)
+    private Integer kmRegistrado;
+
+    // === ITENS DO CHECKLIST ===
+
+    // Parte Externa
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem pneus = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem farois = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem lanternas = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem retrovisores = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem lataria = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem vidros = StatusItem.NAO_VERIFICADO;
+
+    // Equipamentos de Sinalizacao
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem giroflex = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem sirene = StatusItem.NAO_VERIFICADO;
+
+    // Itens Obrigatorios
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem estepe = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem macaco = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem triangulo = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem extintor = StatusItem.NAO_VERIFICADO;
+
+    // Documentacao
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem documentos = StatusItem.NAO_VERIFICADO;
+
+    // Interior
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem limpezaInterna = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem limpezaExterna = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem arCondicionado = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem radio = StatusItem.NAO_VERIFICADO;
+
+    // Niveis
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem nivelCombustivel = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem nivelOleo = StatusItem.NAO_VERIFICADO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusItem nivelAgua = StatusItem.NAO_VERIFICADO;
+
+    // === AVARIAS E OBSERVACOES ===
+
+    @Column(nullable = false)
+    private Boolean possuiAvaria = false;
+
+    @Column(length = 1000)
+    private String descricaoAvaria;
+
+    // Foto de avaria armazenada no banco
+    @Column(name = "foto_avaria", columnDefinition = "bytea")
+    private byte[] fotoAvaria;
+
+    @Column(length = 100)
+    private String fotoNome;
+
+    @Column(length = 50)
+    private String fotoTipo;
+
+    @Column(length = 500)
+    private String observacoes;
+
+    // === METODOS AUXILIARES ===
+
+    public boolean temFoto() {
+        return fotoAvaria != null && fotoAvaria.length > 0;
+    }
+
+    public int contarProblemas() {
+        int count = 0;
+        if (pneus == StatusItem.PROBLEMA) count++;
+        if (farois == StatusItem.PROBLEMA) count++;
+        if (lanternas == StatusItem.PROBLEMA) count++;
+        if (retrovisores == StatusItem.PROBLEMA) count++;
+        if (lataria == StatusItem.PROBLEMA) count++;
+        if (vidros == StatusItem.PROBLEMA) count++;
+        if (giroflex == StatusItem.PROBLEMA) count++;
+        if (sirene == StatusItem.PROBLEMA) count++;
+        if (estepe == StatusItem.PROBLEMA) count++;
+        if (macaco == StatusItem.PROBLEMA) count++;
+        if (triangulo == StatusItem.PROBLEMA) count++;
+        if (extintor == StatusItem.PROBLEMA) count++;
+        if (documentos == StatusItem.PROBLEMA) count++;
+        if (limpezaInterna == StatusItem.PROBLEMA) count++;
+        if (limpezaExterna == StatusItem.PROBLEMA) count++;
+        if (arCondicionado == StatusItem.PROBLEMA) count++;
+        if (radio == StatusItem.PROBLEMA) count++;
+        if (nivelCombustivel == StatusItem.PROBLEMA) count++;
+        if (nivelOleo == StatusItem.PROBLEMA) count++;
+        if (nivelAgua == StatusItem.PROBLEMA) count++;
+        return count;
+    }
+
+    public int contarAtencao() {
+        int count = 0;
+        if (pneus == StatusItem.ATENCAO) count++;
+        if (farois == StatusItem.ATENCAO) count++;
+        if (lanternas == StatusItem.ATENCAO) count++;
+        if (retrovisores == StatusItem.ATENCAO) count++;
+        if (lataria == StatusItem.ATENCAO) count++;
+        if (vidros == StatusItem.ATENCAO) count++;
+        if (giroflex == StatusItem.ATENCAO) count++;
+        if (sirene == StatusItem.ATENCAO) count++;
+        if (estepe == StatusItem.ATENCAO) count++;
+        if (macaco == StatusItem.ATENCAO) count++;
+        if (triangulo == StatusItem.ATENCAO) count++;
+        if (extintor == StatusItem.ATENCAO) count++;
+        if (documentos == StatusItem.ATENCAO) count++;
+        if (limpezaInterna == StatusItem.ATENCAO) count++;
+        if (limpezaExterna == StatusItem.ATENCAO) count++;
+        if (arCondicionado == StatusItem.ATENCAO) count++;
+        if (radio == StatusItem.ATENCAO) count++;
+        if (nivelCombustivel == StatusItem.ATENCAO) count++;
+        if (nivelOleo == StatusItem.ATENCAO) count++;
+        if (nivelAgua == StatusItem.ATENCAO) count++;
+        return count;
+    }
+
+    public boolean temProblemasCriticos() {
+        return contarProblemas() > 0 || possuiAvaria;
+    }
+
+    public String getStatusGeral() {
+        if (contarProblemas() > 0 || possuiAvaria) return "PROBLEMA";
+        if (contarAtencao() > 0) return "ATENCAO";
+        return "OK";
+    }
+
+    public String getStatusGeralBadge() {
+        String status = getStatusGeral();
+        switch (status) {
+            case "PROBLEMA": return "danger";
+            case "ATENCAO": return "warning";
+            default: return "success";
+        }
+    }
+}

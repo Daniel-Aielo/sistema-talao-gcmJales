@@ -1,68 +1,956 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Novo Talao - GCM Jales')}"></head>
+<head th:replace="~{fragments/layout :: head('Novo Talão - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main class="main">
-        <div class="card">
-            <div class="card-header">
-                <h2>Abrir Novo Talao</h2>
-            </div>
+        <div class="page-header">
+            <h1><i class="fas fa-plus-circle"></i> Novo Talão</h1>
+            <span th:if="${templateUsado != null}" class="badge-template">
+                <i class="fas fa-layer-group"></i> Template: <span th:text="${templateUsado}"></span>
+            </span>
+            <span th:if="${naturezaIdSelecionada != null && templateUsado == null}" class="badge-duplicado">
+                <i class="fas fa-copy"></i> Duplicado
+            </span>
+        </div>
 
-            <form th:action="@{/talao/salvar}" method="post">
+        <!-- Templates Rapidos -->
+        <div th:if="${templates != null && !templates.isEmpty()}" class="templates-rapidos">
+            <div class="templates-header">
+                <span><i class="fas fa-bolt"></i> Usar template:</span>
+            </div>
+            <div class="templates-chips">
+                <a th:each="t : ${templates}"
+                   th:href="@{/talao/novo(templateId=${t.id})}"
+                   class="template-chip">
+                    <i class="fas fa-file-alt"></i>
+                    <span th:text="${t.nome}"></span>
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <form th:action="@{/talao/salvar}" method="post" id="formTalao">
+                <!-- Seleção em cascata: Grupo → Natureza -->
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="naturezaId">Natureza</label>
-                        <select id="naturezaId" name="naturezaId" class="form-control" required>
-                            <option value="">Selecione...</option>
-                            <option th:each="natureza : ${naturezas}"
-                                    th:value="${natureza.id}"
-                                    th:text="${natureza.descricao}"></option>
+                        <label for="grupoSelect">Grupo</label>
+                        <select id="grupoSelect" class="form-control" required>
+                            <option value="">Selecione o grupo...</option>
+                            <option th:each="g : ${grupos}"
+                                    th:value="${g.id}"
+                                    th:text="${g.codigo + ' - ' + g.nome}"
+                                    th:data-cor-texto="${g.corTexto}"
+                                    th:data-cor-fundo="${g.corFundo}"
+                                    th:selected="${grupoIdSelecionado != null && grupoIdSelecionado == g.id}">
+                            </option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label for="viaturaId">Viatura</label>
-                        <select id="viaturaId" name="viaturaId" class="form-control" required>
-                            <option value="">Selecione...</option>
-                            <option th:each="viatura : ${viaturas}"
-                                    th:value="${viatura.id}"
-                                    th:text="${viatura.prefixo + ' - ' + viatura.placa}"></option>
+                        <label for="naturezaSelect">Natureza</label>
+                        <select id="naturezaSelect" class="form-control" name="naturezaId" required
+                                th:disabled="${grupoIdSelecionado == null}">
+                            <option value="">Selecione o grupo primeiro...</option>
+                            <option th:each="n : ${naturezas}"
+                                    th:value="${n.id}"
+                                    th:text="${n.codigo + ' - ' + n.nome}"
+                                    th:data-grupo="${n.grupo != null ? n.grupo.id : ''}"
+                                    th:selected="${naturezaIdSelecionada != null && naturezaIdSelecionada == n.id}"
+                                    style="display: none;">
+                            </option>
                         </select>
+                        <input type="hidden" id="naturezaIdHidden" th:value="${naturezaIdSelecionada}">
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="gcmId">GCM Solicitante</label>
-                        <select id="gcmId" name="gcmId" class="form-control" required>
-                            <option value="">Selecione...</option>
-                            <option th:each="gcm : ${gcms}"
-                                    th:value="${gcm.id}"
-                                    th:text="${gcm.matricula + ' - ' + gcm.nome}"></option>
-                        </select>
+                        <label for="viaturaInput">Viatura</label>
+                        <div class="combo-wrapper">
+                            <input type="text" id="viaturaInput" class="form-control"
+                                   th:value="${viaturaDescricao}"
+                                   placeholder="Digite ou clique para selecionar..." autocomplete="off" required>
+                            <button type="button" class="combo-toggle" onclick="toggleList('viaturaList', 'viaturaInput')">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <input type="hidden" id="viaturaId" name="viaturaId"
+                                   th:value="${viaturaIdSelecionada}" required>
+                            <div class="combo-list" id="viaturaList"></div>
+                        </div>
+                        <div id="viaturaKmInfo" class="km-info-box" style="display: none;">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>KM Atual: <strong id="viaturaKmValor">-</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gcmInput">GCM Solicitante</label>
+                        <div class="combo-wrapper">
+                            <input type="text" id="gcmInput" class="form-control"
+                                   th:value="${gcmDescricao}"
+                                   placeholder="Digite ou clique para selecionar..." autocomplete="off" required>
+                            <button type="button" class="combo-toggle" onclick="toggleList('gcmList', 'gcmInput')">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <input type="hidden" id="gcmId" name="gcmId"
+                                   th:value="${gcmIdSelecionada}" required>
+                            <div class="combo-list" id="gcmList"></div>
+                        </div>
                     </div>
 
                     <div class="form-group">
                         <label for="kmInicial">KM Inicial</label>
-                        <input type="number" id="kmInicial" name="kmInicial" class="form-control" required>
+                        <input type="number" id="kmInicial" name="kmInicial" class="form-control"
+                               th:value="${kmInicialPreenchido}" required>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="local">Local</label>
-                    <input type="text" id="local" name="local" class="form-control"
-                           placeholder="Ex: Rua 10, numero 100 - Centro" required>
+                    <label for="local">Local *</label>
+                    <div class="local-wrapper">
+                        <input type="text" id="local" name="local" class="form-control"
+                               th:value="${localPreenchido}"
+                               placeholder="Ex: Rua 10, numero 100 - Centro" required>
+                        <button type="button" id="btnGeo" class="btn-geo" onclick="capturarGeolocalizacao()" title="Usar minha localizacao">
+                            <i class="fas fa-crosshairs"></i>
+                        </button>
+                        <button type="button" id="btnMapa" class="btn-geo" onclick="toggleMapa()" title="Selecionar no mapa">
+                            <i class="fas fa-map"></i>
+                        </button>
+                    </div>
+                    <div id="geoStatus" class="geo-status"></div>
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+
+                    <!-- Mapa Leaflet -->
+                    <div id="mapaContainer" class="mapa-container" style="display: none;">
+                        <div id="mapa" class="mapa-leaflet"></div>
+                        <div class="mapa-hint">
+                            <i class="fas fa-hand-pointer"></i> Clique no mapa para marcar o local
+                        </div>
+                    </div>
                 </div>
 
-                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-                    <button type="submit" class="btn btn-success">Abrir Talao</button>
-                    <a th:href="@{/}" class="btn btn-danger">Cancelar</a>
+                <!-- Campos opcionais (colapsavel) -->
+                <div class="campos-opcionais">
+                    <button type="button" class="btn-toggle-opcionais" onclick="toggleOpcionais()">
+                        <i class="fas fa-chevron-down" id="iconOpcionais"></i>
+                        Campos opcionais (narrativa, encaminhamento)
+                    </button>
+                    <div id="camposOpcionais" class="opcionais-content" style="display: none;">
+                        <div class="form-group">
+                            <label for="narrativa">Narrativa/Relato</label>
+                            <textarea id="narrativa" name="narrativa" class="form-control" rows="4"
+                                      placeholder="Descricao detalhada dos fatos..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="encaminhamento">Encaminhamento</label>
+                            <input type="text" id="encaminhamento" name="encaminhamento" class="form-control"
+                                   placeholder="Ex: Delegacia, Hospital, Conselho Tutelar">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Abrir Talão
+                    </button>
+                    <a th:href="@{/talao}" class="btn">Cancelar</a>
                 </div>
             </form>
         </div>
     </main>
+
+    <style>
+        /* ========== PAGE HEADER ========== */
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin: 0;
+        }
+        .page-header h1 i {
+            margin-right: 0.5rem;
+            color: var(--primary-600);
+        }
+
+        /* ========== FORM ACTIONS ========== */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* ========== COMBOBOX ========== */
+        .combo-wrapper {
+            position: relative;
+            display: flex;
+        }
+        .combo-wrapper .form-control {
+            padding-right: 40px;
+            border-radius: var(--radius-md);
+        }
+        .combo-toggle {
+            position: absolute;
+            right: 1px;
+            top: 1px;
+            bottom: 1px;
+            width: 36px;
+            background: var(--gray-100);
+            border: none;
+            border-left: 1px solid var(--gray-300);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            cursor: pointer;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 150ms ease;
+        }
+        .combo-toggle:hover {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+        .combo-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-top: none;
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: var(--shadow-md);
+        }
+        .combo-list.show {
+            display: block;
+        }
+        .combo-item {
+            padding: 0.5rem 0.875rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 1.05rem;
+            transition: background 150ms ease;
+        }
+        .combo-item:last-child {
+            border-bottom: none;
+        }
+        .combo-item:hover,
+        .combo-item.active {
+            background: var(--gray-100);
+        }
+        .combo-item .primary {
+            color: var(--gray-900);
+            font-weight: 500;
+        }
+        .combo-item .secondary {
+            color: var(--gray-500);
+            margin-left: 0.5rem;
+            font-size: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .form-control.invalid {
+            border-color: var(--status-red);
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+        }
+
+        /* Select nativo estilizado */
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235C6678' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        select.form-control:disabled {
+            background-color: var(--gray-100);
+            color: var(--gray-400);
+            cursor: not-allowed;
+        }
+        select.form-control option {
+            padding: 8px;
+        }
+
+        /* Info box de KM da viatura */
+        .km-info-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: var(--status-blue-bg);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            color: var(--status-blue);
+        }
+        .km-info-box i {
+            font-size: 1rem;
+        }
+        .km-info-box strong {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .combo-empty {
+            padding: 1rem;
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 1.05rem;
+        }
+
+        /* Badge duplicado */
+        .badge-duplicado {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            background: var(--status-blue-bg);
+            color: var(--status-blue);
+            border-radius: 9999px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .badge-template {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            background: var(--status-green-bg);
+            color: var(--status-green);
+            border-radius: 9999px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Templates Rapidos */
+        .templates-rapidos {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .templates-header {
+            font-size: 1rem;
+            color: var(--gray-600);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .templates-header i {
+            color: var(--status-yellow);
+        }
+        .templates-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .template-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.5rem 0.875rem;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 9999px;
+            font-size: 1rem;
+            color: var(--gray-700);
+            text-decoration: none;
+            transition: all 150ms ease;
+        }
+        .template-chip:hover {
+            background: var(--primary-600);
+            border-color: var(--primary-600);
+            color: white;
+        }
+        .template-chip i {
+            font-size: 0.95rem;
+            opacity: 0.7;
+        }
+
+        /* Geolocalizacao */
+        .local-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .local-wrapper .form-control {
+            flex: 1;
+        }
+        .btn-geo {
+            padding: 0 1rem;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            color: var(--gray-500);
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-geo:hover {
+            background: var(--status-blue-bg);
+            border-color: var(--status-blue);
+            color: var(--status-blue);
+        }
+        .btn-geo.active {
+            background: var(--status-blue);
+            border-color: var(--status-blue);
+            color: white;
+        }
+        .btn-geo.loading {
+            background: var(--status-yellow-bg);
+            border-color: var(--status-yellow);
+            color: var(--status-yellow);
+        }
+        .btn-geo.success {
+            background: var(--status-green-bg);
+            border-color: var(--status-green);
+            color: var(--status-green);
+        }
+        .btn-geo.error {
+            background: var(--status-red-bg);
+            border-color: var(--status-red);
+            color: var(--status-red);
+        }
+        .geo-status {
+            margin-top: 0.375rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .geo-status.success {
+            color: var(--status-green);
+        }
+        .geo-status.error {
+            color: var(--status-red);
+        }
+        .geo-status a {
+            color: var(--status-blue);
+            text-decoration: none;
+        }
+        .geo-status a:hover {
+            text-decoration: underline;
+        }
+
+        /* Mapa Leaflet */
+        .mapa-container {
+            margin-top: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        .mapa-leaflet {
+            height: 300px;
+            width: 100%;
+        }
+        .mapa-hint {
+            background: var(--gray-50);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .mapa-hint i {
+            color: var(--status-blue);
+        }
+
+        /* Campos opcionais */
+        .campos-opcionais {
+            margin-top: 1rem;
+            border-top: 1px dashed var(--gray-300);
+            padding-top: 1rem;
+        }
+        .btn-toggle-opcionais {
+            background: transparent;
+            border: none;
+            color: var(--gray-500);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            transition: color 150ms ease;
+        }
+        .btn-toggle-opcionais:hover {
+            color: var(--primary-600);
+        }
+        .btn-toggle-opcionais i {
+            transition: transform 200ms ease;
+        }
+        .btn-toggle-opcionais.active i {
+            transform: rotate(180deg);
+        }
+        .opcionais-content {
+            margin-top: 1rem;
+            padding-top: 1rem;
+        }
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+    </style>
+
+    <script th:inline="javascript">
+        const viaturas = /*[[${viaturas}]]*/ [];
+        const gcms = /*[[${gcms}]]*/ [];
+
+        // ========== SELEÇÃO EM CASCATA: GRUPO → NATUREZA ==========
+        const grupoSelect = document.getElementById('grupoSelect');
+        const naturezaSelect = document.getElementById('naturezaSelect');
+
+        function filtrarNaturezasPorGrupo(grupoId) {
+            const options = naturezaSelect.querySelectorAll('option[data-grupo]');
+            let primeiraVisivel = null;
+
+            options.forEach(opt => {
+                if (opt.dataset.grupo === String(grupoId)) {
+                    opt.style.display = '';
+                    if (!primeiraVisivel) primeiraVisivel = opt;
+                } else {
+                    opt.style.display = 'none';
+                    opt.selected = false;
+                }
+            });
+
+            // Atualiza placeholder
+            const placeholder = naturezaSelect.querySelector('option[value=""]');
+            if (grupoId) {
+                placeholder.textContent = 'Selecione a natureza...';
+                naturezaSelect.disabled = false;
+            } else {
+                placeholder.textContent = 'Selecione o grupo primeiro...';
+                naturezaSelect.disabled = true;
+                naturezaSelect.value = '';
+            }
+        }
+
+        grupoSelect.addEventListener('change', function() {
+            const grupoId = this.value;
+            filtrarNaturezasPorGrupo(grupoId);
+            naturezaSelect.value = '';
+        });
+
+        // Inicializar se já houver grupo selecionado (template/duplicação)
+        if (grupoSelect.value) {
+            filtrarNaturezasPorGrupo(grupoSelect.value);
+            // Restaurar natureza selecionada
+            const naturezaIdHidden = document.getElementById('naturezaIdHidden');
+            if (naturezaIdHidden && naturezaIdHidden.value) {
+                naturezaSelect.value = naturezaIdHidden.value;
+            }
+        }
+
+        // ========== COMBOBOX PARA VIATURA E GCM ==========
+        function toggleList(listId, inputId) {
+            const list = document.getElementById(listId);
+            const input = document.getElementById(inputId);
+
+            document.querySelectorAll('.combo-list.show').forEach(l => {
+                if (l.id !== listId) l.classList.remove('show');
+            });
+
+            if (list.classList.contains('show')) {
+                list.classList.remove('show');
+            } else {
+                input.value = '';
+                input.dispatchEvent(new Event('input'));
+                input.focus();
+            }
+        }
+
+        function setupCombobox(inputId, listId, hiddenId, items, displayFn, searchFn, onSelectCallback) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+            const hidden = document.getElementById(hiddenId);
+            let currentFocus = -1;
+
+            function renderItems(filtered) {
+                list.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'combo-empty';
+                    empty.textContent = 'Nenhum resultado encontrado';
+                    list.appendChild(empty);
+                } else {
+                    filtered.forEach((item) => {
+                        const div = document.createElement('div');
+                        div.className = 'combo-item';
+                        div.innerHTML = displayFn(item);
+                        div.addEventListener('click', function() {
+                            selectItem(input, hidden, list, item, displayFn, onSelectCallback);
+                        });
+                        list.appendChild(div);
+                    });
+                }
+                list.classList.add('show');
+                currentFocus = -1;
+            }
+
+            input.addEventListener('input', function() {
+                const val = this.value.toLowerCase();
+                hidden.value = '';
+                const filtered = !val ? items : items.filter(item => searchFn(item, val));
+                renderItems(filtered);
+            });
+
+            input.addEventListener('focus', function() {
+                if (!list.classList.contains('show')) {
+                    renderItems(items);
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                const itemElements = list.querySelectorAll('.combo-item');
+                if (e.key === 'ArrowDown') {
+                    currentFocus++;
+                    setActive(itemElements, currentFocus);
+                    e.preventDefault();
+                } else if (e.key === 'ArrowUp') {
+                    currentFocus--;
+                    setActive(itemElements, currentFocus);
+                    e.preventDefault();
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (currentFocus > -1 && itemElements[currentFocus]) {
+                        itemElements[currentFocus].click();
+                    }
+                } else if (e.key === 'Escape') {
+                    list.classList.remove('show');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.combo-wrapper') ||
+                    (e.target.closest('.combo-wrapper') && !e.target.closest('.combo-wrapper').contains(input))) {
+                    list.classList.remove('show');
+                }
+            });
+
+            function setActive(itemElements, index) {
+                itemElements.forEach(item => item.classList.remove('active'));
+                if (index >= itemElements.length) currentFocus = 0;
+                if (index < 0) currentFocus = itemElements.length - 1;
+                if (itemElements[currentFocus]) {
+                    itemElements[currentFocus].classList.add('active');
+                    itemElements[currentFocus].scrollIntoView({ block: 'nearest' });
+                }
+            }
+        }
+
+        function selectItem(input, hidden, list, item, displayFn, onSelect) {
+            const text = displayFn(item).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            input.value = text;
+            hidden.value = item.id;
+            list.classList.remove('show');
+            if (onSelect) onSelect(item);
+        }
+
+        // Função para mostrar KM da viatura e pré-preencher KM inicial
+        function mostrarKmViatura(viatura) {
+            const infoBox = document.getElementById('viaturaKmInfo');
+            const valorSpan = document.getElementById('viaturaKmValor');
+            const kmInicialInput = document.getElementById('kmInicial');
+
+            if (viatura.kmAtual) {
+                valorSpan.textContent = viatura.kmAtual.toLocaleString('pt-BR') + ' km';
+                infoBox.style.display = 'flex';
+
+                // Pré-preencher KM inicial se estiver vazio ou for menor que o KM atual
+                if (!kmInicialInput.value || parseInt(kmInicialInput.value) < viatura.kmAtual) {
+                    kmInicialInput.value = viatura.kmAtual;
+                    kmInicialInput.min = viatura.kmAtual;
+                }
+            } else {
+                infoBox.style.display = 'none';
+            }
+        }
+
+        setupCombobox('viaturaInput', 'viaturaList', 'viaturaId', viaturas,
+            item => `<span class="primary">${item.prefixo}</span><span class="secondary">${item.placa}</span>`,
+            (item, val) => item.prefixo.toLowerCase().includes(val) || item.placa.toLowerCase().includes(val),
+            mostrarKmViatura
+        );
+
+        setupCombobox('gcmInput', 'gcmList', 'gcmId', gcms,
+            item => `<span class="primary">${item.nome}</span><span class="secondary">${item.matricula}</span>`,
+            (item, val) => item.nome.toLowerCase().includes(val) || item.matricula.toLowerCase().includes(val)
+        );
+
+        // ========== VALIDAÇÃO DO FORMULÁRIO ==========
+        document.getElementById('formTalao').addEventListener('submit', function(e) {
+            let valido = true;
+            let mensagens = [];
+
+            // Validar natureza (select nativo)
+            if (!naturezaSelect.value) {
+                naturezaSelect.classList.add('invalid');
+                valido = false;
+                mensagens.push('Selecione uma natureza');
+            } else {
+                naturezaSelect.classList.remove('invalid');
+            }
+
+            // Validar viatura e GCM (combobox)
+            ['viaturaId', 'gcmId'].forEach(campo => {
+                const hidden = document.getElementById(campo);
+                const input = document.getElementById(campo.replace('Id', 'Input'));
+                if (!hidden.value) {
+                    input.classList.add('invalid');
+                    valido = false;
+                    mensagens.push('Selecione ' + (campo === 'viaturaId' ? 'uma viatura' : 'um GCM'));
+                } else {
+                    input.classList.remove('invalid');
+                }
+            });
+
+            // Validar KM inicial vs KM atual da viatura
+            const kmInicialInput = document.getElementById('kmInicial');
+            const viaturaId = document.getElementById('viaturaId').value;
+            if (viaturaId && kmInicialInput.value) {
+                const viaturaSelecionada = viaturas.find(v => v.id == viaturaId);
+                if (viaturaSelecionada && viaturaSelecionada.kmAtual) {
+                    const kmInicial = parseInt(kmInicialInput.value);
+                    if (kmInicial < viaturaSelecionada.kmAtual) {
+                        kmInicialInput.classList.add('invalid');
+                        valido = false;
+                        mensagens.push('KM Inicial nao pode ser menor que o KM atual da viatura (' + viaturaSelecionada.kmAtual.toLocaleString('pt-BR') + ' km)');
+                    } else {
+                        kmInicialInput.classList.remove('invalid');
+                    }
+                }
+            }
+
+            if (!valido) {
+                e.preventDefault();
+                alert('Erros encontrados:\n- ' + mensagens.join('\n- '));
+            }
+        });
+
+        // ========== MAPA LEAFLET ==========
+        let mapa = null;
+        let marcador = null;
+        const JALES_LAT = -20.2686;
+        const JALES_LNG = -50.5461;
+
+        function toggleMapa() {
+            const container = document.getElementById('mapaContainer');
+            const btn = document.getElementById('btnMapa');
+
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                btn.classList.add('active');
+                inicializarMapa();
+            } else {
+                container.style.display = 'none';
+                btn.classList.remove('active');
+            }
+        }
+
+        function inicializarMapa() {
+            if (mapa) return; // Já inicializado
+
+            const latInput = document.getElementById('latitude');
+            const lngInput = document.getElementById('longitude');
+
+            // Usar coordenadas existentes ou centro de Jales
+            let lat = latInput.value ? parseFloat(latInput.value) : JALES_LAT;
+            let lng = lngInput.value ? parseFloat(lngInput.value) : JALES_LNG;
+
+            mapa = L.map('mapa').setView([lat, lng], 15);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(mapa);
+
+            // Se já tem coordenadas, colocar marcador
+            if (latInput.value && lngInput.value) {
+                colocarMarcador(lat, lng);
+            }
+
+            // Clique no mapa para marcar local
+            mapa.on('click', function(e) {
+                colocarMarcador(e.latlng.lat, e.latlng.lng);
+                atualizarCoordenadas(e.latlng.lat, e.latlng.lng);
+            });
+
+            // Corrige renderização do mapa (bug do Leaflet quando container estava hidden)
+            setTimeout(() => mapa.invalidateSize(), 100);
+        }
+
+        function colocarMarcador(lat, lng) {
+            if (marcador) {
+                marcador.setLatLng([lat, lng]);
+            } else {
+                marcador = L.marker([lat, lng], {
+                    draggable: true
+                }).addTo(mapa);
+
+                // Arrastar marcador atualiza coordenadas
+                marcador.on('dragend', function(e) {
+                    const pos = e.target.getLatLng();
+                    atualizarCoordenadas(pos.lat, pos.lng);
+                });
+            }
+            mapa.setView([lat, lng], 16);
+        }
+
+        function atualizarCoordenadas(lat, lng) {
+            const latInput = document.getElementById('latitude');
+            const lngInput = document.getElementById('longitude');
+            const localInput = document.getElementById('local');
+            const status = document.getElementById('geoStatus');
+
+            latInput.value = lat.toFixed(6);
+            lngInput.value = lng.toFixed(6);
+
+            status.className = 'geo-status';
+            status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando endereco...';
+
+            // Buscar endereço pelo Nominatim (OpenStreetMap)
+            const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lng;
+
+            fetch(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Accept-Language': 'pt-BR'
+                }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                console.log('Nominatim response:', data);
+                if (data && data.address) {
+                    const addr = data.address;
+                    let endereco = '';
+
+                    // Montar endereço
+                    if (addr.road) endereco += addr.road;
+                    if (addr.house_number) endereco += ', ' + addr.house_number;
+                    if (addr.suburb) endereco += ' - ' + addr.suburb;
+                    else if (addr.neighbourhood) endereco += ' - ' + addr.neighbourhood;
+                    else if (addr.city_district) endereco += ' - ' + addr.city_district;
+
+                    if (!endereco && data.display_name) {
+                        // Usar nome completo se não conseguiu montar
+                        endereco = data.display_name.split(',').slice(0, 3).join(',');
+                    }
+
+                    if (endereco) {
+                        localInput.value = endereco;
+                    }
+                }
+                status.className = 'geo-status success';
+                status.innerHTML = '<i class="fas fa-check-circle"></i> Local marcado - <a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank">Ver no Google Maps</a>';
+            })
+            .catch(function(err) {
+                console.log('Erro ao buscar endereco:', err);
+                status.className = 'geo-status success';
+                status.innerHTML = '<i class="fas fa-check-circle"></i> Local marcado - <a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank">Ver no Google Maps</a>';
+            });
+        }
+
+        function centralizarMapa(lat, lng) {
+            if (mapa) {
+                colocarMarcador(lat, lng);
+            }
+        }
+
+        // Geolocalizacao
+        function capturarGeolocalizacao() {
+            const btn = document.getElementById('btnGeo');
+            const status = document.getElementById('geoStatus');
+            const latInput = document.getElementById('latitude');
+            const lngInput = document.getElementById('longitude');
+
+            if (!navigator.geolocation) {
+                status.className = 'geo-status error';
+                status.innerHTML = '<i class="fas fa-times-circle"></i> Geolocalizacao nao suportada pelo navegador';
+                btn.className = 'btn-geo error';
+                return;
+            }
+
+            btn.className = 'btn-geo loading';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            status.className = 'geo-status';
+            status.innerHTML = 'Obtendo localizacao...';
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    btn.className = 'btn-geo success';
+                    btn.innerHTML = '<i class="fas fa-check"></i>';
+
+                    // Atualizar mapa se estiver aberto
+                    if (mapa) {
+                        colocarMarcador(lat, lng);
+                    }
+
+                    // Buscar endereço automaticamente
+                    atualizarCoordenadas(lat, lng);
+                },
+                function(error) {
+                    btn.className = 'btn-geo error';
+                    btn.innerHTML = '<i class="fas fa-map-marker-alt"></i>';
+                    status.className = 'geo-status error';
+
+                    let msg = 'Erro ao obter localizacao';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            msg = 'Permissao negada. Habilite a localizacao no navegador.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            msg = 'Localizacao indisponivel.';
+                            break;
+                        case error.TIMEOUT:
+                            msg = 'Tempo esgotado. Tente novamente.';
+                            break;
+                    }
+                    status.innerHTML = '<i class="fas fa-times-circle"></i> ' + msg;
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // Toggle campos opcionais
+        function toggleOpcionais() {
+            const content = document.getElementById('camposOpcionais');
+            const btn = document.querySelector('.btn-toggle-opcionais');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                btn.classList.add('active');
+            } else {
+                content.style.display = 'none';
+                btn.classList.remove('active');
+            }
+        }
+    </script>
 </body>
 </html>

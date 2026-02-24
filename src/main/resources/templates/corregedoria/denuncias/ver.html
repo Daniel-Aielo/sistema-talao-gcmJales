@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Denuncia - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-envelope-open-text"></i> Denuncia <span th:text="${denuncia.protocolo}">DEN-001</span></h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias}">Denuncias</a></li>
+                        <li class="breadcrumb-item active" th:text="${denuncia.protocolo}">DEN-001</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="btn-group">
+                <a th:if="${denuncia.permiteEdicao()}" th:href="@{/corregedoria/denuncias/{id}/editar(id=${denuncia.id})}" class="btn btn-secondary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a th:if="${denuncia.status.name() == 'RECEBIDA'}" th:href="@{/corregedoria/denuncias/{id}/iniciar-analise(id=${denuncia.id})}"
+                   class="btn btn-primary" onclick="return confirm('Iniciar analise desta denuncia?')">
+                    <i class="fas fa-search"></i> Iniciar Analise
+                </a>
+                <a th:if="${denuncia.status.name() == 'EM_ANALISE'}" th:href="@{/corregedoria/denuncias/{id}/parecer(id=${denuncia.id})}" class="btn btn-warning">
+                    <i class="fas fa-gavel"></i> Emitir Parecer
+                </a>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="grid-2">
+            <!-- Dados da Denuncia -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-alt"></i> Dados da Denuncia</h5>
+                    <span class="badge" th:classappend="'bg-' + ${denuncia.status.cor}" th:text="${denuncia.status.descricao}">Status</span>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Protocolo</dt>
+                        <dd class="col-sm-8" th:text="${denuncia.protocolo}">DEN-001</dd>
+
+                        <dt class="col-sm-4">Tipo</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge" th:classappend="${denuncia.tipo.name() == 'ANONIMA' ? 'bg-secondary' : 'bg-info'}"
+                                  th:text="${denuncia.tipo.descricao}">Tipo</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Data Recebimento</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(denuncia.dataRecebimento, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</dd>
+
+                        <dt class="col-sm-4">Data dos Fatos</dt>
+                        <dd class="col-sm-8" th:text="${denuncia.dataFatos != null ? #temporals.format(denuncia.dataFatos, 'dd/MM/yyyy') : '-'}">01/01/2024</dd>
+
+                        <dt class="col-sm-4">Local dos Fatos</dt>
+                        <dd class="col-sm-8" th:text="${denuncia.localFatos ?: '-'}">Local</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- GCM Denunciado -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-shield"></i> GCM Denunciado</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Matricula</dt>
+                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.matricula}">001</dd>
+
+                        <dt class="col-sm-4">Nome</dt>
+                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.nome}">Nome do GCM</dd>
+
+                        <dt class="col-sm-4">Posto</dt>
+                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.posto?.descricao ?: '-'}">GCM</dd>
+
+                        <dt class="col-sm-4">Situacao</dt>
+                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.situacao?.descricao ?: '-'}">Ativo</dd>
+                    </dl>
+                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${denuncia.gcmDenunciado.id})}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-history"></i> Ver Historico Disciplinar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Descricao dos Fatos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-align-left"></i> Descricao dos Fatos</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${denuncia.descricao}" style="white-space: pre-wrap;">Descricao...</p>
+            </div>
+        </div>
+
+        <!-- Denunciante (se nao anonima) -->
+        <div th:if="${!denuncia.isAnonima() and denuncia.denuncianteNome != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> Dados do Denunciante</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Nome</dt>
+                    <dd class="col-sm-9" th:text="${denuncia.denuncianteNome ?: '-'}">Nome</dd>
+
+                    <dt class="col-sm-3">CPF</dt>
+                    <dd class="col-sm-9" th:text="${denuncia.denuncianteCpf ?: '-'}">CPF</dd>
+
+                    <dt class="col-sm-3">Telefone</dt>
+                    <dd class="col-sm-9" th:text="${denuncia.denuncianteTelefone ?: '-'}">Telefone</dd>
+
+                    <dt class="col-sm-3">Email</dt>
+                    <dd class="col-sm-9" th:text="${denuncia.denuncianteEmail ?: '-'}">Email</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Parecer -->
+        <div th:if="${denuncia.parecerAdmissibilidade != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-gavel"></i> Parecer</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Data</dt>
+                    <dd class="col-sm-9" th:text="${denuncia.dataParecer != null ? #temporals.format(denuncia.dataParecer, 'dd/MM/yyyy HH:mm') : '-'}">Data</dd>
+
+                    <dt class="col-sm-3">Responsavel</dt>
+                    <dd class="col-sm-9" th:text="${denuncia.usuarioParecer?.nome ?: '-'}">Usuario</dd>
+                </dl>
+                <hr>
+                <p th:text="${denuncia.parecerAdmissibilidade}" style="white-space: pre-wrap;">Parecer...</p>
+            </div>
+        </div>
+
+        <!-- Processos Vinculados -->
+        <div th:if="${denuncia.temSindicancia() or denuncia.temPAD()}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-link"></i> Processos Vinculados</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${denuncia.temSindicancia()}" class="mb-2">
+                    <strong><i class="fas fa-search"></i> Sindicancia:</strong>
+                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${denuncia.sindicancia.id})}" th:text="${denuncia.sindicancia.numero}">SIN-001</a>
+                    <span class="badge" th:classappend="'bg-' + ${denuncia.sindicancia.status.cor}" th:text="${denuncia.sindicancia.status.descricao}">Status</span>
+                </div>
+                <div th:if="${denuncia.temPAD()}">
+                    <strong><i class="fas fa-gavel"></i> PAD:</strong>
+                    <a th:href="@{/corregedoria/pads/{id}(id=${denuncia.pad.id})}" th:text="${denuncia.pad.numero}">PAD-001</a>
+                    <span class="badge" th:classappend="'bg-' + ${denuncia.pad.status.cor}" th:text="${denuncia.pad.status.descricao}">Status</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Anexos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-paperclip"></i> Anexos</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(anexos)}" class="text-center text-muted py-3">
+                    <i class="fas fa-folder-open fa-2x mb-2"></i>
+                    <p>Nenhum anexo</p>
+                </div>
+                <ul th:if="${not #lists.isEmpty(anexos)}" class="list-group">
+                    <li th:each="anexo : ${anexos}" class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i th:classappend="${anexo.isImagem() ? 'fas fa-image' : (anexo.isPdf() ? 'fas fa-file-pdf' : 'fas fa-file')}"></i>
+                            <span th:text="${anexo.nomeArquivo}">arquivo.pdf</span>
+                            <small class="text-muted" th:text="${anexo.tamanhoFormatado}">(100 KB)</small>
+                        </div>
+                        <a th:href="@{/corregedoria/denuncias/anexo/{id}(id=${anexo.id})}" class="btn btn-sm btn-outline-primary" target="_blank">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Form para adicionar anexo -->
+                <form th:if="${denuncia.permiteEdicao()}" th:action="@{/corregedoria/denuncias/{id}/anexo(id=${denuncia.id})}" method="post" enctype="multipart/form-data" class="mt-3">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input type="file" name="arquivo" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="descricao" class="form-control" placeholder="Descricao (opcional)" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-upload"></i> Enviar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Acoes -->
+        <div class="form-actions mt-3">
+            <a th:href="@{/corregedoria/denuncias}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+            <div th:if="${denuncia.podeInstaurarSindicancia()}" class="btn-group">
+                <a th:href="@{/corregedoria/sindicancias/nova(denunciaId=${denuncia.id})}" class="btn btn-warning">
+                    <i class="fas fa-search"></i> Instaurar Sindicancia
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

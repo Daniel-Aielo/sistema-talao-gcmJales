@@ -1,0 +1,198 @@
+/* ==========================================================================
+   MVPGCM - Alerts
+   Mensagens de alerta e feedback
+   ========================================================================== */
+
+.alert {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-base);
+}
+
+.alert i {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.alert-danger,
+.alert-error {
+    background-color: var(--status-red-bg);
+    color: var(--status-red);
+    border: 1px solid #FECACA;
+}
+
+.alert-success {
+    background-color: var(--status-green-bg);
+    color: var(--status-green);
+    border: 1px solid #BBF7D0;
+}
+
+.alert-warning {
+    background-color: var(--status-yellow-bg);
+    color: var(--status-yellow);
+    border: 1px solid #FDE68A;
+}
+
+.alert-info {
+    background-color: var(--status-blue-bg);
+    color: var(--status-blue);
+    border: 1px solid #BFDBFE;
+}
+
+/* Dismissible alert */
+.alert-dismissible {
+    padding-right: 3rem;
+    position: relative;
+}
+
+.alert-dismissible .btn-close {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity var(--transition-fast);
+}
+
+.alert-dismissible .btn-close:hover {
+    opacity: 1;
+}
+
+/* Alert panel (warning box) */
+.alert-panel {
+    background: var(--status-yellow-bg);
+    border: 1px solid #FDE68A;
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.alert-panel.alert-panel-danger {
+    background: var(--status-red-bg);
+    border-color: #FECACA;
+}
+
+.alert-panel-title {
+    font-weight: 600;
+    color: var(--status-yellow);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.alert-panel-danger .alert-panel-title {
+    color: var(--status-red);
+}
+
+.alert-panel ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--gray-700);
+}
+
+.alert-panel li {
+    margin: 0.25rem 0;
+}
+
+/* Alert sections */
+.alert-section {
+    margin-bottom: 2rem;
+}
+
+.alert-section-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--status-red);
+    margin: 1.5rem 0 0.75rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--status-red-bg);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.alert-section-title.warning {
+    color: var(--status-orange);
+    border-bottom-color: var(--status-orange-bg);
+}
+
+.alert-section-title.info {
+    color: var(--status-blue);
+    border-bottom-color: var(--status-blue-bg);
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.empty-state-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    background: var(--gray-100);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--gray-400);
+}
+
+.empty-state-title {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state-text,
+.empty-state-description {
+    color: var(--gray-500);
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+/* Empty state variants */
+.empty-state.empty-search .empty-state-icon {
+    background: var(--status-blue-bg);
+    color: var(--status-blue);
+}
+
+.empty-state.empty-success .empty-state-icon {
+    background: var(--status-green-bg);
+    color: var(--status-green);
+}
+
+/* Success state */
+.success-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--status-green);
+}
+
+.success-state-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.success-state h3 {
+    font-size: var(--text-xl);
+    margin-bottom: 0.5rem;
+}
+
+.success-state p {
+    color: var(--gray-500);
+}

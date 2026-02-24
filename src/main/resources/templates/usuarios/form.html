@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Usuario - GCM Jales')}"></head>
+<head th:replace="~{fragments/layout :: head('Usuário - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main class="main">
         <div class="card">
             <div class="card-header">
-                <h2 th:text="${usuario.id != null ? 'Editar Usuario' : 'Novo Usuario'}"></h2>
+                <h2 th:text="${usuario.id != null ? 'Editar Usuário' : 'Novo Usuário'}"></h2>
             </div>
 
             <form th:action="@{/usuarios/salvar}" method="post" th:object="${usuario}">
@@ -50,12 +50,85 @@
                     </div>
                 </div>
 
-                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-                    <button type="submit" class="btn btn-success">Salvar</button>
-                    <a th:href="@{/usuarios}" class="btn btn-danger">Cancelar</a>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="gcmId">
+                            <i class="fas fa-user-shield"></i> Vincular a GCM (opcional)
+                        </label>
+                        <select id="gcmId" name="gcmId" class="form-control">
+                            <option value="">Nenhum - Usuario sem vinculo com GCM</option>
+                            <option th:each="gcm : ${gcmsDisponiveis}"
+                                    th:value="${gcm.id}"
+                                    th:text="${gcm.matricula + ' - ' + gcm.nome}"
+                                    th:selected="${usuario.gcm != null and usuario.gcm.id == gcm.id}"></option>
+                        </select>
+                        <small class="form-hint">
+                            Vincular a um GCM permite que o usuario seja identificado como agente nas operacoes do sistema.
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Info do GCM vinculado (se houver) -->
+                <div th:if="${usuario.gcm != null}" class="gcm-vinculo-info">
+                    <div class="info-header">
+                        <i class="fas fa-link"></i> GCM Vinculado
+                    </div>
+                    <div class="info-body">
+                        <span class="gcm-nome" th:text="${usuario.gcm.nomeCompleto}"></span>
+                        <span class="gcm-matricula" th:text="'Matricula: ' + ${usuario.gcm.matricula}"></span>
+                        <span class="badge"
+                              th:classappend="'badge-' + ${usuario.gcm.situacao?.badge ?: 'secondary'}"
+                              th:text="${usuario.gcm.situacao?.descricao ?: '-'}"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions quick-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                    <a th:href="@{/usuarios}" class="btn btn-outline">Cancelar</a>
                 </div>
             </form>
         </div>
     </main>
+
+    <style>
+        .form-hint {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .gcm-vinculo-info {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .gcm-vinculo-info .info-header {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .gcm-vinculo-info .info-body {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .gcm-vinculo-info .gcm-nome {
+            font-weight: 500;
+        }
+
+        .gcm-vinculo-info .gcm-matricula {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
 </body>
 </html>

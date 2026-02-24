@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Fragment para popup de alertas na sidebar -->
+<div th:fragment="alertasList">
+    <th:block th:if="${alertas != null and not #lists.isEmpty(alertas)}">
+        <div class="alert-popup-header">
+            <strong>Alertas Recentes</strong>
+            <span class="badge badge-danger" th:text="${totalAlertas}"></span>
+        </div>
+        <div class="alert-popup-list">
+            <div th:each="alerta : ${alertas}" class="alert-popup-item"
+                 th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'popup-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'popup-item-warning' : '')}">
+                <div class="popup-item-icon">
+                    <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                </div>
+                <div class="popup-item-content">
+                    <div class="popup-item-title" th:text="${alerta.titulo}"></div>
+                    <div class="popup-item-desc" th:text="${alerta.descricao}"></div>
+                </div>
+            </div>
+        </div>
+        <div class="alert-popup-footer">
+            <a th:href="@{/alertas}">Ver todos os alertas</a>
+        </div>
+    </th:block>
+    <th:block th:if="${alertas == null or #lists.isEmpty(alertas)}">
+        <div class="alert-popup-empty">
+            <i class="fas fa-check-circle"></i>
+            <span>Sem alertas</span>
+        </div>
+    </th:block>
+</div>
+
+</html>

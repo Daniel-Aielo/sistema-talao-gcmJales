@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Denuncias - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-envelope-open-text"></i> Denuncias</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item active">Denuncias</li>
+                    </ol>
+                </nav>
+            </div>
+            <a th:href="@{/corregedoria/denuncias/nova}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nova Denuncia
+            </a>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filtros Profissionais -->
+        <form th:action="@{/corregedoria/denuncias}" method="get" class="filter-bar-pro">
+            <div class="filter-group">
+                <label>Status</label>
+                <select name="status" class="form-select">
+                    <option value="">Todos os status</option>
+                    <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
+                            th:selected="${statusFiltro != null and statusFiltro == s}">Status</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Tipo</label>
+                <select name="tipo" class="form-select">
+                    <option value="">Todos os tipos</option>
+                    <option th:each="t : ${tiposList}" th:value="${t}" th:text="${t.descricao}"
+                            th:selected="${tipoFiltro != null and tipoFiltro == t}">Tipo</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>GCM Denunciado</label>
+                <select name="gcmId" class="form-select">
+                    <option value="">Todos os GCMs</option>
+                    <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                            th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <a th:href="@{/corregedoria/denuncias}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpar
+                </a>
+            </div>
+        </form>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar" th:if="${not #lists.isEmpty(denuncias)}">
+            <span class="summary-text">
+                Mostrando <strong th:text="${#lists.size(denuncias)}">0</strong> denuncias
+            </span>
+            <div class="summary-stats">
+                <div class="summary-item" th:if="${contRecebidas != null and contRecebidas > 0}">
+                    <span class="dot dot-warning"></span>
+                    <span th:text="${contRecebidas}">0</span> Recebidas
+                </div>
+                <div class="summary-item" th:if="${contEmAnalise != null and contEmAnalise > 0}">
+                    <span class="dot dot-info"></span>
+                    <span th:text="${contEmAnalise}">0</span> Em Analise
+                </div>
+                <div class="summary-item" th:if="${contProcedentes != null and contProcedentes > 0}">
+                    <span class="dot dot-success"></span>
+                    <span th:text="${contProcedentes}">0</span> Procedentes
+                </div>
+                <div class="summary-item" th:if="${contArquivadas != null and contArquivadas > 0}">
+                    <span class="dot dot-secondary"></span>
+                    <span th:text="${contArquivadas}">0</span> Arquivadas
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista -->
+        <div class="card">
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(denuncias)}" class="empty-state">
+                    <i class="fas fa-inbox fa-4x"></i>
+                    <p>Nenhuma denuncia encontrada</p>
+                    <a th:href="@{/corregedoria/denuncias/nova}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus"></i> Registrar Denuncia
+                    </a>
+                </div>
+
+                <div th:if="${not #lists.isEmpty(denuncias)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Protocolo</th>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                                <th>GCM Denunciado</th>
+                                <th>Denunciante</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="den : ${denuncias}"
+                                th:classappend="${den.status.name() == 'RECEBIDA' and den.diasDesdeRecebimento > 7 ? 'urgency-warning' : (den.status.name() == 'RECEBIDA' and den.diasDesdeRecebimento > 14 ? 'urgency-critical' : '')}">
+                                <td>
+                                    <a th:href="@{/corregedoria/denuncias/{id}(id=${den.id})}" th:text="${den.protocolo}" style="font-weight: 600;">DEN-20240101-001</a>
+                                </td>
+                                <td>
+                                    <span th:text="${#temporals.format(den.dataRecebimento, 'dd/MM/yyyy')}">01/01/2024</span>
+                                    <br>
+                                    <small class="text-muted" th:text="${#temporals.format(den.dataRecebimento, 'HH:mm')}">10:00</small>
+                                </td>
+                                <td>
+                                    <span class="badge badge-icon" th:classappend="${den.tipo.name() == 'ANONIMA' ? 'bg-secondary' : (den.tipo.name() == 'INTERNA' ? 'bg-primary' : 'bg-info')}">
+                                        <i th:classappend="${den.tipo.name() == 'ANONIMA' ? 'fas fa-user-secret' : (den.tipo.name() == 'INTERNA' ? 'fas fa-building' : 'fas fa-user')}"></i>
+                                        <span th:text="${den.tipo.descricao}">Tipo</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${den.status.cor}">
+                                        <i th:classappend="${den.status.name() == 'RECEBIDA' ? 'fas fa-inbox' : (den.status.name() == 'EM_ANALISE' ? 'fas fa-search' : (den.status.name() == 'PROCEDENTE' ? 'fas fa-check' : 'fas fa-archive'))}"></i>
+                                        <span th:text="${den.status.descricao}">Status</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span th:text="${den.gcmDenunciado.nome}">Nome do GCM</span>
+                                        <small class="text-muted" th:text="'Mat: ' + ${den.gcmDenunciado.matricula}">Mat: 001</small>
+                                    </div>
+                                </td>
+                                <td th:text="${den.denuncianteDisplay}">Denunciante</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/corregedoria/denuncias/{id}(id=${den.id})}" class="btn btn-outline-primary" title="Ver detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a th:if="${den.permiteEdicao()}" th:href="@{/corregedoria/denuncias/{id}/editar(id=${den.id})}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:if="${den.status.name() == 'EM_ANALISE'}" th:href="@{/corregedoria/denuncias/{id}/parecer(id=${den.id})}" class="btn btn-outline-warning" title="Emitir parecer">
+                                            <i class="fas fa-gavel"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginacao Visual -->
+                <div th:if="${not #lists.isEmpty(denuncias) and #lists.size(denuncias) > 10}" class="pagination-bar">
+                    <span class="pagination-info">
+                        Mostrando 1-<span th:text="${#lists.size(denuncias) > 20 ? 20 : #lists.size(denuncias)}">20</span> de <span th:text="${#lists.size(denuncias)}">100</span>
+                    </span>
+                    <div class="pagination-controls">
+                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

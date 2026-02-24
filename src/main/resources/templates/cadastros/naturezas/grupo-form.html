@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Grupo de Natureza - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2 th:text="${grupo.id != null ? 'Editar Grupo' : 'Novo Grupo'}"></h2>
+            </div>
+
+            <form th:action="@{/cadastros/naturezas/grupos/salvar}" method="post" th:object="${grupo}">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{ativo}">
+
+                <div class="form-row">
+                    <div class="form-group" style="width: 100px;">
+                        <label for="codigo">Código</label>
+                        <input type="text" id="codigo" th:field="*{codigo}" class="form-control"
+                               required maxlength="1" placeholder="A"
+                               style="text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; text-align: center; font-size: 1.5rem;">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="nome">Nome do Grupo</label>
+                        <input type="text" id="nome" th:field="*{nome}" class="form-control" required
+                               placeholder="Ex: Contra a Pessoa e a Vida">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" style="width: 200px;">
+                        <label for="corTexto">Cor do Texto</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="color" id="corTextoColor" th:value="${grupo.corTexto ?: '#1D4ED8'}"
+                                   style="width: 50px; height: 42px; padding: 0; border: none; cursor: pointer;"
+                                   onchange="document.getElementById('corTexto').value = this.value">
+                            <input type="text" id="corTexto" th:field="*{corTexto}" class="form-control"
+                                   required maxlength="7" placeholder="#1D4ED8"
+                                   style="font-family: 'IBM Plex Mono', monospace;"
+                                   onchange="document.getElementById('corTextoColor').value = this.value">
+                        </div>
+                    </div>
+                    <div class="form-group" style="width: 200px;">
+                        <label for="corFundo">Cor do Fundo</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="color" id="corFundoColor" th:value="${grupo.corFundo ?: '#EFF6FF'}"
+                                   style="width: 50px; height: 42px; padding: 0; border: none; cursor: pointer;"
+                                   onchange="document.getElementById('corFundo').value = this.value">
+                            <input type="text" id="corFundo" th:field="*{corFundo}" class="form-control"
+                                   required maxlength="7" placeholder="#EFF6FF"
+                                   style="font-family: 'IBM Plex Mono', monospace;"
+                                   onchange="document.getElementById('corFundoColor').value = this.value">
+                        </div>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Prévia</label>
+                        <div style="padding: 0.75rem 1rem; border: 1px solid var(--gray-200); border-radius: 6px; background: var(--gray-50);">
+                            <span id="previa" class="badge" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                <span id="previaTexto">A</span> - Nome do Grupo
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                    <a th:href="@{/cadastros/naturezas/grupos}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        function atualizarPrevia() {
+            const codigo = document.getElementById('codigo').value || 'A';
+            const corTexto = document.getElementById('corTexto').value || '#1D4ED8';
+            const corFundo = document.getElementById('corFundo').value || '#EFF6FF';
+            const previa = document.getElementById('previa');
+
+            previa.style.color = corTexto;
+            previa.style.background = corFundo;
+            document.getElementById('previaTexto').textContent = codigo.toUpperCase();
+        }
+
+        document.getElementById('codigo').addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+            atualizarPrevia();
+        });
+
+        document.getElementById('corTexto').addEventListener('input', atualizarPrevia);
+        document.getElementById('corFundo').addEventListener('input', atualizarPrevia);
+        document.getElementById('corTextoColor').addEventListener('input', atualizarPrevia);
+        document.getElementById('corFundoColor').addEventListener('input', atualizarPrevia);
+
+        // Atualizar prévia inicial
+        atualizarPrevia();
+    </script>
+</body>
+</html>

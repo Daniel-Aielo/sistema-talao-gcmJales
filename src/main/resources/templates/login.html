@@ -3,17 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - GCM Jales</title>
+    <title>Login - Control GCM</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
     <div class="login-container">
         <div class="login-box">
-            <h1>GCM Jales</h1>
-            <p class="subtitle">Sistema de Talao</p>
+            <!-- Logo/Emblema -->
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);">
+                    <span style="color: white; font-size: 2rem; font-weight: bold;">GCM</span>
+                </div>
+            </div>
+            <h1>Control GCM</h1>
+            <p class="subtitle">Guarda Civil Municipal de Jales - SP</p>
 
             <div th:if="${param.error}" class="alert alert-danger">
-                Usuario ou senha invalidos.
+                Usuário ou senha inválidos.
             </div>
 
             <div th:if="${param.logout}" class="alert alert-success">
@@ -22,7 +28,7 @@
 
             <form th:action="@{/login}" method="post">
                 <div class="form-group">
-                    <label for="username">Usuario</label>
+                    <label for="username">Usuário</label>
                     <input type="text" id="username" name="username" class="form-control" required autofocus>
                 </div>
 
@@ -33,6 +39,10 @@
 
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
             </form>
+
+            <div style="text-align: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                <small style="color: #999;">© 2026 Control GCM - Todos os direitos reservados</small>
+            </div>
         </div>
     </div>
 </body>

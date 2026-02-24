@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Em Breve - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="em-breve-container">
+            <div class="em-breve-card">
+                <div class="em-breve-icon">
+                    <i th:class="'fas ' + ${moduloIcone}"></i>
+                </div>
+                <h1 th:text="${moduloNome}">Modulo</h1>
+                <p class="em-breve-descricao" th:text="${moduloDescricao}">Descricao do modulo</p>
+                <div class="em-breve-badge">
+                    <i class="fas fa-tools"></i>
+                    Em Desenvolvimento
+                </div>
+                <p class="em-breve-info">
+                    Este modulo esta sendo desenvolvido e estara disponivel em breve.
+                </p>
+                <a th:href="@{/efetivo/agentes}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Voltar para Agentes
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .em-breve-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 200px);
+            padding: 2rem;
+        }
+
+        .em-breve-card {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .em-breve-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark, #1a3a5c));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        .em-breve-icon i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .em-breve-card h1 {
+            font-size: 1.75rem;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .em-breve-descricao {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .em-breve-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .em-breve-info {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .em-breve-card .btn {
+            padding: 0.75rem 1.5rem;
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('PADs - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-gavel"></i> Processos Administrativos Disciplinares</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item active">PADs</li>
+                    </ol>
+                </nav>
+            </div>
+            <a th:href="@{/corregedoria/pads/nova}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Novo PAD
+            </a>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filtros Profissionais -->
+        <form th:action="@{/corregedoria/pads}" method="get" class="filter-bar-pro">
+            <div class="filter-group">
+                <label>Status</label>
+                <select name="status" class="form-select">
+                    <option value="">Todos os status</option>
+                    <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
+                            th:selected="${statusFiltro != null and statusFiltro == s}">Status</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>GCM Acusado</label>
+                <select name="gcmId" class="form-select">
+                    <option value="">Todos os GCMs</option>
+                    <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                            th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Ano</label>
+                <select name="ano" class="form-select">
+                    <option value="">Todos os anos</option>
+                    <option th:each="a : ${anos}" th:value="${a}" th:text="${a}"
+                            th:selected="${anoFiltro != null and anoFiltro == a}">2024</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <a th:href="@{/corregedoria/pads}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpar
+                </a>
+            </div>
+        </form>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar" th:if="${not #lists.isEmpty(pads)}">
+            <span class="summary-text">
+                Mostrando <strong th:text="${#lists.size(pads)}">0</strong> PADs
+            </span>
+            <div class="summary-stats">
+                <div class="summary-item" th:if="${contEmAndamento != null and contEmAndamento > 0}">
+                    <span class="dot dot-warning"></span>
+                    <span th:text="${contEmAndamento}">0</span> Em Andamento
+                </div>
+                <div class="summary-item" th:if="${contVencidos != null and contVencidos > 0}">
+                    <span class="dot dot-danger"></span>
+                    <span th:text="${contVencidos}">0</span> Vencidos
+                </div>
+                <div class="summary-item" th:if="${contJulgados != null and contJulgados > 0}">
+                    <span class="dot dot-success"></span>
+                    <span th:text="${contJulgados}">0</span> Julgados
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista -->
+        <div class="card">
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(pads)}" class="empty-state">
+                    <i class="fas fa-gavel fa-4x"></i>
+                    <p>Nenhum PAD encontrado</p>
+                    <a th:href="@{/corregedoria/pads/nova}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus"></i> Instaurar PAD
+                    </a>
+                </div>
+
+                <div th:if="${not #lists.isEmpty(pads)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Numero</th>
+                                <th>Data Instauracao</th>
+                                <th>Status</th>
+                                <th>GCM Acusado</th>
+                                <th>Prazo</th>
+                                <th>Presidente</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="pad : ${pads}"
+                                th:classappend="${pad.isEmAndamento() and pad.diasRestantes < 0 ? 'urgency-critical' : (pad.isEmAndamento() and pad.diasRestantes <= 10 ? 'urgency-warning' : '')}">
+                                <td>
+                                    <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" th:text="${pad.numero}" style="font-weight: 600;">PAD-2024-001</a>
+                                </td>
+                                <td th:text="${#temporals.format(pad.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <td>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${pad.status.cor}">
+                                        <i th:classappend="${pad.status.name() == 'INSTAURADO' ? 'fas fa-folder-open' : (pad.status.name() == 'EM_INSTRUCAO' ? 'fas fa-search' : (pad.status.name() == 'EM_JULGAMENTO' ? 'fas fa-balance-scale' : 'fas fa-check'))}"></i>
+                                        <span th:text="${pad.status.descricao}">Status</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span th:text="${pad.gcmAcusado.nome}">Nome do GCM</span>
+                                        <small class="text-muted" th:text="'Mat: ' + ${pad.gcmAcusado.matricula}">Mat: 001</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${pad.isEmAndamento()}" class="badge badge-icon"
+                                          th:classappend="${pad.diasRestantes < 0 ? 'bg-danger' : (pad.diasRestantes <= 10 ? 'bg-warning text-dark' : 'bg-success')}">
+                                        <i class="fas fa-clock"></i>
+                                        <span th:text="${pad.diasRestantes < 0 ? (pad.diasRestantes * -1) + ' dias atrasado' : pad.diasRestantes + ' dias'}">30 dias</span>
+                                    </span>
+                                    <span th:if="${!pad.isEmAndamento()}" class="text-muted">-</span>
+                                </td>
+                                <td th:text="${pad.presidente?.nome ?: '-'}">Presidente</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" class="btn btn-outline-primary" title="Ver detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a th:if="${pad.isEmAndamento()}" th:href="@{/corregedoria/pads/{id}/editar(id=${pad.id})}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:if="${pad.podeJulgar()}" th:href="@{/corregedoria/pads/{id}/julgar(id=${pad.id})}" class="btn btn-outline-danger" title="Julgar">
+                                            <i class="fas fa-gavel"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginacao Visual -->
+                <div th:if="${not #lists.isEmpty(pads) and #lists.size(pads) > 10}" class="pagination-bar">
+                    <span class="pagination-info">
+                        Mostrando 1-<span th:text="${#lists.size(pads) > 20 ? 20 : #lists.size(pads)}">20</span> de <span th:text="${#lists.size(pads)}">100</span>
+                    </span>
+                    <div class="pagination-controls">
+                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

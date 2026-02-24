@@ -1,46 +1,1406 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Talao - GCM Jales')}"></head>
+<head th:replace="~{fragments/layout :: head('Talão - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main class="main">
-        <div class="card">
-            <div class="card-header">
-                <h2>Talao #<span th:text="${talao.numero}"></span></h2>
-                <span th:class="'badge badge-' + ${talao.status.name().toLowerCase()}"
-                      th:text="${talao.status}"></span>
-            </div>
+        <div class="page-header">
+            <h1><i class="fas fa-file-alt"></i> Talão #<span th:text="${talao.numero}"></span></h1>
+            <span th:class="'badge badge-' + ${talao.status.name().toLowerCase()}"
+                  th:text="${talao.status}"></span>
+        </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div>
-                    <h3 style="color: #1a237e; margin-bottom: 1rem;">Dados da Abertura</h3>
-                    <p><strong>Data/Hora:</strong> <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></span></p>
-                    <p><strong>Natureza:</strong> <span th:text="${talao.natureza.descricao}"></span></p>
-                    <p><strong>Local:</strong> <span th:text="${talao.local}"></span></p>
-                    <p><strong>Viatura:</strong> <span th:text="${talao.viatura.prefixo + ' - ' + talao.viatura.placa}"></span></p>
-                    <p><strong>GCM Solicitante:</strong> <span th:text="${talao.gcmSolicitante.matricula + ' - ' + talao.gcmSolicitante.nome}"></span></p>
-                    <p><strong>KM Inicial:</strong> <span th:text="${talao.kmInicial}"></span></p>
-                    <p><strong>Operador:</strong> <span th:text="${talao.operador.nome}"></span></p>
+        <div class="card talao-detalhes">
+            <div class="detalhes-grid">
+                <div class="detalhes-section">
+                    <h3 class="section-title section-abertura">
+                        <i class="fas fa-door-open"></i> Dados da Abertura
+                    </h3>
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">Data/Hora</span>
+                            <span class="info-value" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Natureza</span>
+                            <span class="info-value natureza-badge" th:data-natureza="${talao.natureza.descricao}" th:text="${talao.natureza.descricao}"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Local</span>
+                            <span class="info-value" th:text="${talao.local}"></span>
+                            <a th:if="${talao.latitude != null && talao.longitude != null}"
+                               th:href="'https://www.google.com/maps?q=' + ${talao.latitude} + ',' + ${talao.longitude}"
+                               target="_blank" class="link-mapa">
+                                <i class="fas fa-map-marker-alt"></i> Ver no mapa
+                            </a>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Viatura</span>
+                            <span class="info-value mono" th:text="${talao.viatura.prefixo + ' - ' + talao.viatura.placa}"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">GCM Solicitante</span>
+                            <span class="info-value" th:text="${talao.gcmSolicitante.matricula + ' - ' + talao.gcmSolicitante.nome}"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">KM Inicial</span>
+                            <span class="info-value mono" th:text="${talao.kmInicial + ' km'}"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Operador</span>
+                            <span class="info-value" th:text="${talao.operador.nome}"></span>
+                        </div>
+                        <div th:if="${talao.encaminhamento}" class="info-item">
+                            <span class="info-label">Encaminhamento</span>
+                            <span class="info-value" th:text="${talao.encaminhamento}"></span>
+                        </div>
+                    </div>
+                    <div th:if="${talao.narrativa}" class="narrativa-box">
+                        <span class="info-label">Narrativa/Relato</span>
+                        <p th:text="${talao.narrativa}"></p>
+                    </div>
                 </div>
 
-                <div th:if="${talao.status.name() == 'FECHADO'}">
-                    <h3 style="color: #2e7d32; margin-bottom: 1rem;">Dados do Fechamento</h3>
-                    <p><strong>Data/Hora:</strong> <span th:text="${#temporals.format(talao.dataHoraFechamento, 'dd/MM/yyyy HH:mm')}"></span></p>
-                    <p><strong>KM Final:</strong> <span th:text="${talao.kmFinal}"></span></p>
-                    <p><strong>KM Rodados:</strong> <span th:text="${talao.kmFinal - talao.kmInicial}"></span></p>
-                    <p th:if="${talao.observacoes}"><strong>Observacoes:</strong> <span th:text="${talao.observacoes}"></span></p>
+                <div th:if="${talao.status.name() == 'FECHADO'}" class="detalhes-section">
+                    <h3 class="section-title section-fechamento">
+                        <i class="fas fa-check-circle"></i> Dados do Fechamento
+                    </h3>
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">Data/Hora</span>
+                            <span class="info-value" th:text="${#temporals.format(talao.dataHoraFechamento, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <div th:if="${talao.classificacao}" class="info-item">
+                            <span class="info-label">Classificacao</span>
+                            <span class="info-value classificacao-badge" th:classappend="'classificacao-' + ${talao.classificacao.name().toLowerCase()}" th:text="${talao.classificacao.descricao}"></span>
+                        </div>
+                        <div th:if="${talao.tipoResultado}" class="info-item">
+                            <span class="info-label">Resultado</span>
+                            <span class="info-value resultado-badge" th:text="${talao.tipoResultado.descricao}"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">KM Final</span>
+                            <span class="info-value mono" th:text="${talao.kmFinal + ' km'}"></span>
+                        </div>
+                        <div class="info-item highlight">
+                            <span class="info-label">KM Rodados</span>
+                            <span class="info-value km-rodados" th:text="${(talao.kmFinal - talao.kmInicial) + ' km'}"></span>
+                        </div>
+                        <div th:if="${talao.observacoes}" class="info-item obs">
+                            <span class="info-label">Observações</span>
+                            <span class="info-value" th:text="${talao.observacoes}"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <div class="form-actions">
                 <a th:if="${talao.status.name() == 'ABERTO'}"
                    th:href="@{/talao/fechar/{id}(id=${talao.id})}"
-                   class="btn btn-success">Fechar Talao</a>
-                <a th:href="@{/talao}" class="btn btn-primary">Voltar</a>
+                   class="btn btn-success">
+                    <i class="fas fa-check"></i> Fechar Talao
+                </a>
+                <button th:if="${talao.status.name() == 'FECHADO'}"
+                        type="button" class="btn btn-warning" onclick="abrirModalReabrir()">
+                    <i class="fas fa-redo"></i> Reabrir
+                </button>
+                <a th:href="@{/talao/imprimir/{id}(id=${talao.id})}" class="btn btn-imprimir" target="_blank">
+                    <i class="fas fa-print"></i> Imprimir
+                </a>
+                <a th:href="@{/talao/duplicar/{id}(id=${talao.id})}" class="btn btn-duplicar">
+                    <i class="fas fa-copy"></i> Duplicar
+                </a>
+                <a th:href="@{/talao}" class="btn">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+
+            <!-- Modal Reabrir -->
+            <div id="modalReabrir" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3><i class="fas fa-redo"></i> Reabrir Talao</h3>
+                        <button type="button" class="modal-close" onclick="fecharModalReabrir()">&times;</button>
+                    </div>
+                    <form th:action="@{/talao/reabrir/{id}(id=${talao.id})}" method="post">
+                        <div class="modal-body">
+                            <p class="modal-aviso">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Ao reabrir, os dados de fechamento (KM Final, Data/Hora) serao apagados.
+                            </p>
+                            <div class="form-group">
+                                <label for="justificativa">Justificativa *</label>
+                                <textarea id="justificativa" name="justificativa" class="form-control" rows="3"
+                                          placeholder="Informe o motivo da reabertura..." required></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn" onclick="fecharModalReabrir()">Cancelar</button>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-redo"></i> Confirmar Reabertura
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guarnicao e Envolvidos - Grid lado a lado -->
+        <div class="cards-grid">
+            <!-- Guarnicao -->
+            <div class="card mini-card">
+                <div class="mini-card-header">
+                    <h3><i class="fas fa-users"></i> Guarnicao</h3>
+                    <span class="mini-count" th:text="${guarnicao != null ? guarnicao.size() : 0}"></span>
+                </div>
+
+                <!-- Form adicionar (talao aberto) -->
+                <div th:if="${talao.status.name() == 'ABERTO'}" class="mini-form">
+                    <form th:action="@{/talao/{id}/guarnicao(id=${talao.id})}" method="post" class="inline-form">
+                        <select name="gcmId" class="form-control form-control-sm" required>
+                            <option value="">Selecione GCM...</option>
+                            <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matricula + ' - ' + g.nome}"></option>
+                        </select>
+                        <input type="text" name="funcao" class="form-control form-control-sm" placeholder="Funcao (opcional)">
+                        <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i></button>
+                    </form>
+                </div>
+
+                <div class="mini-lista">
+                    <div th:if="${guarnicao == null || guarnicao.isEmpty()}" class="mini-vazio">
+                        Nenhum GCM adicionado
+                    </div>
+                    <div th:each="g : ${guarnicao}" class="mini-item">
+                        <div class="mini-item-info">
+                            <span class="mini-item-nome" th:text="${g.gcm.nome}"></span>
+                            <span class="mini-item-detalhe" th:text="${g.gcm.matricula}"></span>
+                            <span th:if="${g.funcao}" class="mini-item-funcao" th:text="${g.funcao}"></span>
+                        </div>
+                        <form th:if="${talao.status.name() == 'ABERTO'}" th:action="@{/talao/guarnicao/{id}/remover(id=${g.id})}" method="post" class="mini-item-action">
+                            <input type="hidden" name="talaoId" th:value="${talao.id}">
+                            <button type="submit" class="btn-mini-remove" title="Remover"><i class="fas fa-times"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Envolvidos -->
+            <div class="card mini-card">
+                <div class="mini-card-header">
+                    <h3><i class="fas fa-user-friends"></i> Envolvidos</h3>
+                    <span class="mini-count" th:text="${envolvidos != null ? envolvidos.size() : 0}"></span>
+                </div>
+
+                <!-- Form adicionar (talao aberto) -->
+                <div th:if="${talao.status.name() == 'ABERTO'}" class="mini-form">
+                    <form th:action="@{/talao/{id}/envolvido(id=${talao.id})}" method="post" class="envolvido-form">
+                        <div class="envolvido-form-row">
+                            <select name="tipo" class="form-control form-control-sm" required>
+                                <option th:each="t : ${tiposEnvolvido}" th:value="${t}" th:text="${t.descricao}"></option>
+                            </select>
+                            <input type="text" name="nome" class="form-control form-control-sm" placeholder="Nome *" required>
+                            <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i></button>
+                        </div>
+                        <div class="envolvido-form-row">
+                            <input type="text" name="rg" class="form-control form-control-sm" placeholder="RG">
+                            <input type="text" name="telefone" class="form-control form-control-sm" placeholder="Telefone">
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mini-lista">
+                    <div th:if="${envolvidos == null || envolvidos.isEmpty()}" class="mini-vazio">
+                        Nenhum envolvido adicionado
+                    </div>
+                    <div th:each="e : ${envolvidos}" class="mini-item envolvido-item">
+                        <div class="mini-item-info">
+                            <span class="envolvido-tipo" th:classappend="'tipo-' + ${e.tipo.name().toLowerCase()}" th:text="${e.tipo.descricao}"></span>
+                            <span class="mini-item-nome" th:text="${e.nome}"></span>
+                            <span th:if="${e.rg}" class="mini-item-detalhe">RG: <span th:text="${e.rg}"></span></span>
+                            <span th:if="${e.telefone}" class="mini-item-detalhe"><span th:text="${e.telefone}"></span></span>
+                        </div>
+                        <form th:if="${talao.status.name() == 'ABERTO'}" th:action="@{/talao/envolvido/{id}/excluir(id=${e.id})}" method="post" class="mini-item-action">
+                            <input type="hidden" name="talaoId" th:value="${talao.id}">
+                            <button type="submit" class="btn-mini-remove" title="Remover"><i class="fas fa-times"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historico de Alteracoes -->
+        <div th:if="${historico != null && !historico.isEmpty()}" class="card historico-card">
+            <div class="historico-header">
+                <h3><i class="fas fa-history"></i> Historico de Alteracoes</h3>
+            </div>
+            <div class="historico-timeline">
+                <div th:each="item : ${historico}" class="historico-item">
+                    <div class="historico-icon"
+                         th:classappend="${item.acao == 'CRIACAO'} ? 'icon-criacao' : (${item.acao == 'FECHAMENTO'} ? 'icon-fechamento' : 'icon-edicao')">
+                        <i th:class="${item.acao == 'CRIACAO'} ? 'fas fa-plus' : (${item.acao == 'FECHAMENTO'} ? 'fas fa-check' : 'fas fa-edit')"></i>
+                    </div>
+                    <div class="historico-content">
+                        <div class="historico-meta">
+                            <span class="historico-acao" th:text="${item.acao}"></span>
+                            <span class="historico-data" th:text="${#temporals.format(item.dataHora, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <div class="historico-usuario">
+                            <i class="fas fa-user"></i>
+                            <span th:text="${item.usuario.nome}"></span>
+                        </div>
+                        <div th:if="${item.alteracoes}" class="historico-alteracoes" th:text="${item.alteracoes}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Anexos -->
+        <div class="card anexos-card">
+            <div class="anexos-header">
+                <h3><i class="fas fa-paperclip"></i> Anexos</h3>
+                <span class="anexos-count" th:text="${anexos != null ? anexos.size() : 0}"></span>
+            </div>
+
+            <!-- Form de Upload (apenas para taloes abertos) -->
+            <div th:if="${talao.status.name() == 'ABERTO'}" class="anexos-upload">
+                <form th:action="@{/talao/{id}/anexo(id=${talao.id})}" method="post" enctype="multipart/form-data" class="upload-form">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Arraste arquivos aqui ou clique para selecionar</p>
+                        <small>Imagens (JPG, PNG, GIF) ou PDF - Max 10MB</small>
+                        <input type="file" name="arquivo" id="arquivo" accept="image/*,.pdf" required>
+                    </div>
+                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                        <img id="previewImg" src="" alt="Preview">
+                        <div id="previewInfo">
+                            <span id="previewName"></span>
+                            <span id="previewSize"></span>
+                        </div>
+                        <button type="button" class="btn-remove-preview" onclick="clearPreview()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="upload-actions">
+                        <input type="text" name="descricao" class="form-control" placeholder="Descricao do arquivo (opcional)">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Enviar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lista de Anexos -->
+            <div class="anexos-lista">
+                <div th:if="${anexos == null || anexos.isEmpty()}" class="anexos-vazio">
+                    <i class="fas fa-folder-open"></i>
+                    <p>Nenhum anexo adicionado</p>
+                </div>
+
+                <div th:if="${anexos != null && !anexos.isEmpty()}" class="anexos-grid">
+                    <div th:each="anexo : ${anexos}" class="anexo-item">
+                        <a th:href="@{/talao/anexo/{id}(id=${anexo.id})}" target="_blank" class="anexo-link">
+                            <!-- Preview para imagens -->
+                            <div th:if="${anexo.imagem}" class="anexo-thumb">
+                                <img th:src="@{/talao/anexo/{id}(id=${anexo.id})}" alt="Preview">
+                            </div>
+                            <!-- Icone para outros tipos -->
+                            <div th:unless="${anexo.imagem}" class="anexo-thumb anexo-thumb-file">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="anexo-info">
+                                <span class="anexo-nome" th:text="${anexo.nomeOriginal}"></span>
+                                <span class="anexo-meta">
+                                    <span th:text="${anexo.tamanhoFormatado}"></span>
+                                    <span th:text="${#temporals.format(anexo.dataUpload, 'dd/MM HH:mm')}"></span>
+                                </span>
+                                <span th:if="${anexo.descricao}" class="anexo-desc" th:text="${anexo.descricao}"></span>
+                            </div>
+                        </a>
+                        <form th:action="@{/talao/anexo/{id}/excluir(id=${anexo.id})}" method="post" class="anexo-excluir"
+                              onsubmit="return confirm('Excluir este anexo?');">
+                            <button type="submit" class="btn-excluir" title="Excluir anexo">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
+
+    <style>
+        /* ========== PAGE HEADER ========== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin: 0;
+        }
+        .page-header h1 i {
+            margin-right: 0.5rem;
+            color: var(--primary-600);
+        }
+
+        /* ========== DETALHES ========== */
+        .talao-detalhes {
+            padding: 1.5rem;
+        }
+        .detalhes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .detalhes-section {
+            min-width: 0;
+        }
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0 0 1rem 0;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-title i {
+            font-size: 1rem;
+        }
+        .section-abertura {
+            color: var(--primary-600);
+            border-color: var(--primary-600);
+        }
+        .section-abertura i {
+            color: var(--primary-600);
+        }
+        .section-fechamento {
+            color: var(--status-green);
+            border-color: var(--status-green);
+        }
+        .section-fechamento i {
+            color: var(--status-green);
+        }
+
+        /* ========== INFO LIST ========== */
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .info-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-value {
+            font-size: 0.9rem;
+            color: var(--gray-900);
+        }
+        .info-value.mono {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+        }
+        .info-item.highlight {
+            background: var(--status-green-bg);
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            margin-top: 0.5rem;
+        }
+        .km-rodados {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--status-green);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* ========== CLASSIFICACAO E RESULTADO BADGES ========== */
+        .classificacao-badge,
+        .resultado-badge {
+            display: inline-block;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .classificacao-badge {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+        .classificacao-resolvido {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+        }
+        .classificacao-pendente {
+            background: var(--status-yellow-bg);
+            color: var(--status-yellow);
+        }
+        .classificacao-encaminhado {
+            background: var(--status-blue-bg);
+            color: var(--status-blue);
+        }
+        .classificacao-arquivado {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+        .classificacao-transferido {
+            background: var(--status-orange-bg);
+            color: var(--status-orange);
+        }
+        .resultado-badge {
+            background: var(--primary-100, #e0e7ff);
+            color: var(--primary-700, #3730a3);
+        }
+        .info-item.obs .info-value {
+            background: var(--gray-100);
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        /* ========== NATUREZA BADGE ========== */
+        .natureza-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 1rem;
+            font-weight: 500;
+            background: var(--gray-200);
+            color: var(--gray-700);
+            width: fit-content;
+        }
+        .natureza-badge[data-natureza*="Patrulhamento"] {
+            background: var(--status-blue-bg);
+            color: var(--status-blue);
+        }
+        .natureza-badge[data-natureza*="Trânsito"],
+        .natureza-badge[data-natureza*="Transito"] {
+            background: var(--status-red-bg);
+            color: var(--status-red);
+        }
+        .natureza-badge[data-natureza*="Munícipe"],
+        .natureza-badge[data-natureza*="Municipe"],
+        .natureza-badge[data-natureza*="Auxílio"],
+        .natureza-badge[data-natureza*="Auxilio"] {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+        }
+        .natureza-badge[data-natureza*="Escolar"],
+        .natureza-badge[data-natureza*="Ronda"] {
+            background: var(--status-yellow-bg);
+            color: var(--status-yellow);
+        }
+        .natureza-badge[data-natureza*="Denúncia"],
+        .natureza-badge[data-natureza*="Denuncia"],
+        .natureza-badge[data-natureza*="Averiguação"],
+        .natureza-badge[data-natureza*="Averiguacao"] {
+            background: var(--status-orange-bg);
+            color: var(--status-orange);
+        }
+
+        /* ========== FORM ACTIONS ========== */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Botao Duplicar */
+        .btn-duplicar {
+            background: var(--status-blue-bg);
+            border-color: var(--status-blue-bg);
+            color: var(--status-blue);
+        }
+        .btn-duplicar:hover {
+            background: var(--status-blue);
+            border-color: var(--status-blue);
+            color: white;
+        }
+
+        /* Botao Imprimir */
+        .btn-imprimir {
+            background: var(--gray-100);
+            border-color: var(--gray-300);
+            color: var(--gray-700);
+        }
+        .btn-imprimir:hover {
+            background: var(--primary-900);
+            border-color: var(--primary-900);
+            color: white;
+        }
+
+        /* Link Mapa */
+        .link-mapa {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin-top: 0.375rem;
+            font-size: 1rem;
+            color: var(--status-blue);
+            text-decoration: none;
+            padding: 0.25rem 0.5rem;
+            background: var(--status-blue-bg);
+            border-radius: var(--radius-sm);
+            transition: all 150ms ease;
+        }
+        .link-mapa:hover {
+            background: var(--status-blue);
+            color: white;
+        }
+
+        /* ========== HISTORICO ========== */
+        .historico-card {
+            padding: 0;
+        }
+        .historico-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+        .historico-header h3 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .historico-header h3 i {
+            color: var(--gray-400);
+        }
+        .historico-timeline {
+            padding: 1rem 1.5rem;
+        }
+        .historico-item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .historico-item:last-child {
+            border-bottom: none;
+        }
+        .historico-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+        .historico-icon.icon-criacao {
+            background: var(--status-blue-bg);
+            color: var(--status-blue);
+        }
+        .historico-icon.icon-edicao {
+            background: var(--status-orange-bg);
+            color: var(--status-orange);
+        }
+        .historico-icon.icon-fechamento {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+        }
+        .historico-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .historico-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+        .historico-acao {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-500);
+        }
+        .historico-data {
+            font-size: 1rem;
+            color: var(--gray-400);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .historico-usuario {
+            font-size: 1.05rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .historico-usuario i {
+            color: var(--gray-400);
+            font-size: 1rem;
+        }
+        .historico-alteracoes {
+            margin-top: 0.375rem;
+            font-size: 1rem;
+            color: var(--gray-500);
+            background: var(--gray-50);
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+            line-height: 1.4;
+        }
+
+        /* ========== ANEXOS ========== */
+        .anexos-card {
+            padding: 0;
+        }
+        .anexos-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .anexos-header h3 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .anexos-header h3 i {
+            color: var(--gray-400);
+        }
+        .anexos-count {
+            background: var(--primary-600);
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Upload Area */
+        .anexos-upload {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .upload-area {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            position: relative;
+        }
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--primary-600);
+            background: var(--gray-50);
+        }
+        .upload-area i {
+            font-size: 2.5rem;
+            color: var(--gray-400);
+            margin-bottom: 0.75rem;
+        }
+        .upload-area p {
+            margin: 0;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+        .upload-area small {
+            display: block;
+            margin-top: 0.375rem;
+            color: var(--gray-400);
+            font-size: 1rem;
+        }
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .upload-preview {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+        }
+        .upload-preview img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+        }
+        #previewInfo {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        #previewName {
+            font-weight: 500;
+            color: var(--gray-900);
+            font-size: 1.05rem;
+        }
+        #previewSize {
+            color: var(--gray-500);
+            font-size: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .btn-remove-preview {
+            background: var(--status-red-bg);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: var(--status-red);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 150ms ease;
+        }
+        .btn-remove-preview:hover {
+            background: var(--status-red);
+            color: white;
+        }
+        .upload-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .upload-actions .form-control {
+            flex: 1;
+        }
+
+        /* Lista de Anexos */
+        .anexos-lista {
+            padding: 1.5rem;
+        }
+        .anexos-vazio {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-400);
+        }
+        .anexos-vazio i {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+        .anexos-vazio p {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+        .anexos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .anexo-item {
+            position: relative;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: all 150ms ease;
+        }
+        .anexo-item:hover {
+            border-color: var(--primary-600);
+            box-shadow: var(--shadow-sm);
+        }
+        .anexo-link {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            text-decoration: none;
+            color: inherit;
+        }
+        .anexo-thumb {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            flex-shrink: 0;
+            background: white;
+            border: 1px solid var(--gray-200);
+        }
+        .anexo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .anexo-thumb-file {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--status-red-bg);
+        }
+        .anexo-thumb-file i {
+            font-size: 1.5rem;
+            color: var(--status-red);
+        }
+        .anexo-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .anexo-nome {
+            font-weight: 500;
+            font-size: 1.05rem;
+            color: var(--gray-900);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .anexo-meta {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--gray-400);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .anexo-desc {
+            font-size: 1rem;
+            color: var(--gray-500);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .anexo-excluir {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+        }
+        .btn-excluir {
+            background: white;
+            border: 1px solid var(--gray-200);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: var(--gray-400);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 150ms ease;
+            opacity: 0;
+        }
+        .anexo-item:hover .btn-excluir {
+            opacity: 1;
+        }
+        .btn-excluir:hover {
+            background: var(--status-red);
+            border-color: var(--status-red);
+            color: white;
+        }
+
+        /* ========== NARRATIVA ========== */
+        .narrativa-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--primary-600);
+        }
+        .narrativa-box .info-label {
+            margin-bottom: 0.5rem;
+        }
+        .narrativa-box p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        /* ========== CARDS GRID (Guarnicao/Envolvidos) ========== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .mini-card {
+            padding: 0;
+        }
+        .mini-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.875rem 1.25rem;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+        .mini-card-header h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .mini-card-header h3 i {
+            color: var(--gray-400);
+        }
+        .mini-count {
+            background: var(--primary-600);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.125rem 0.4rem;
+            border-radius: 9999px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .mini-form {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-25);
+        }
+        .inline-form {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .inline-form select,
+        .inline-form input {
+            flex: 1;
+        }
+        .form-control-sm {
+            padding: 0.375rem 0.625rem;
+            font-size: 1rem;
+        }
+        .btn-sm {
+            padding: 0.375rem 0.625rem;
+            font-size: 1rem;
+        }
+        .envolvido-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .envolvido-form-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .mini-lista {
+            padding: 0.75rem 1.25rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .mini-vazio {
+            text-align: center;
+            color: var(--gray-400);
+            font-size: 1rem;
+            padding: 1rem;
+        }
+        .mini-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .mini-item:last-child {
+            border-bottom: none;
+        }
+        .mini-item-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 0.75rem;
+            align-items: center;
+        }
+        .mini-item-nome {
+            font-weight: 500;
+            font-size: 1.05rem;
+            color: var(--gray-900);
+        }
+        .mini-item-detalhe {
+            font-size: 1rem;
+            color: var(--gray-500);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .mini-item-funcao {
+            font-size: 0.95rem;
+            color: var(--gray-500);
+            background: var(--gray-100);
+            padding: 0.125rem 0.375rem;
+            border-radius: var(--radius-sm);
+        }
+        .btn-mini-remove {
+            background: transparent;
+            border: none;
+            color: var(--gray-400);
+            cursor: pointer;
+            padding: 0.25rem;
+            font-size: 1rem;
+            transition: all 150ms ease;
+        }
+        .btn-mini-remove:hover {
+            color: var(--status-red);
+        }
+
+        /* Tipos de envolvido */
+        .envolvido-tipo {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 0.125rem 0.375rem;
+            border-radius: var(--radius-sm);
+        }
+        .tipo-vitima {
+            background: var(--status-blue-bg);
+            color: var(--status-blue);
+        }
+        .tipo-autor {
+            background: var(--status-red-bg);
+            color: var(--status-red);
+        }
+        .tipo-testemunha {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+        }
+        .tipo-condutor {
+            background: var(--status-orange-bg);
+            color: var(--status-orange);
+        }
+        .tipo-outro {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+
+        /* ========== VINCULOS ========== */
+        .vinculos-card {
+            margin-top: 1rem;
+            padding: 0;
+        }
+        .vinculos-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.875rem 1.25rem;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+        .vinculos-header h3 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .vinculos-header h3 i {
+            color: var(--gray-400);
+        }
+        .vinculos-count {
+            background: var(--primary-600);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.125rem 0.4rem;
+            border-radius: 9999px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .vinculos-form {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-25);
+        }
+        .inline-form-vinculos {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .inline-form-vinculos input {
+            flex: 2;
+            min-width: 180px;
+        }
+        .inline-form-vinculos select {
+            flex: 1;
+            min-width: 120px;
+        }
+        .vinculos-lista {
+            padding: 1rem 1.25rem;
+        }
+        .vinculos-vazio {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--gray-400);
+        }
+        .vinculos-vazio i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .vinculos-vazio p {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+        .vinculo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--gray-200);
+        }
+        .vinculo-item:last-child {
+            margin-bottom: 0;
+        }
+        .vinculo-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .vinculo-tipo {
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 9999px;
+            text-transform: uppercase;
+        }
+        .vinculo-tipo.tipo-continuacao {
+            background: var(--status-blue-bg);
+            color: var(--status-blue);
+        }
+        .vinculo-tipo.tipo-desdobramento {
+            background: var(--status-orange-bg);
+            color: var(--status-orange);
+        }
+        .vinculo-tipo.tipo-relacionado {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+        }
+        .vinculo-numero {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            color: var(--primary-600);
+            text-decoration: none;
+        }
+        .vinculo-numero:hover {
+            text-decoration: underline;
+        }
+        .vinculo-natureza {
+            font-size: 1rem;
+            color: var(--gray-500);
+        }
+        .vinculo-action {
+            flex-shrink: 0;
+        }
+
+        /* ========== MODAL ========== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 480px;
+            margin: 1rem;
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .modal-header h3 i {
+            color: var(--status-orange);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-400);
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            color: var(--gray-700);
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        .modal-aviso {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.875rem;
+            background: var(--status-yellow-bg);
+            border-radius: var(--radius-md);
+            color: var(--status-yellow);
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+        }
+        .modal-aviso i {
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        /* Botao Warning */
+        .btn-warning {
+            background: var(--status-orange);
+            border-color: var(--status-orange);
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #c2410c;
+            border-color: #c2410c;
+        }
+    </style>
+
+    <script>
+        // Upload preview
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('arquivo');
+        const uploadPreview = document.getElementById('uploadPreview');
+        const previewImg = document.getElementById('previewImg');
+        const previewName = document.getElementById('previewName');
+        const previewSize = document.getElementById('previewSize');
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    previewName.textContent = file.name;
+                    previewSize.textContent = formatFileSize(file.size);
+
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewImg.src = e.target.result;
+                            previewImg.style.display = 'block';
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        previewImg.style.display = 'none';
+                    }
+
+                    uploadArea.style.display = 'none';
+                    uploadPreview.style.display = 'flex';
+                }
+            });
+        }
+
+        if (uploadArea) {
+            ['dragenter', 'dragover'].forEach(evt => {
+                uploadArea.addEventListener(evt, function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                uploadArea.addEventListener(evt, function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                });
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    fileInput.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+
+        function clearPreview() {
+            fileInput.value = '';
+            uploadArea.style.display = 'block';
+            uploadPreview.style.display = 'none';
+            previewImg.src = '';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // Modal Reabrir
+        function abrirModalReabrir() {
+            document.getElementById('modalReabrir').style.display = 'flex';
+        }
+
+        function fecharModalReabrir() {
+            document.getElementById('modalReabrir').style.display = 'none';
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('modalReabrir')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                fecharModalReabrir();
+            }
+        });
+    </script>
 </body>
 </html>

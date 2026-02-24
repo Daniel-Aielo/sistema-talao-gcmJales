@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Penalidade - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-exclamation-triangle"></i> Penalidade</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/penalidades}">Penalidades</a></li>
+                        <li class="breadcrumb-item active">Detalhes</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="btn-group" th:if="${penalidade.recursoData == null}">
+                <a th:href="@{/corregedoria/penalidades/{id}/recurso(id=${penalidade.id})}" class="btn btn-secondary">
+                    <i class="fas fa-gavel"></i> Registrar Recurso
+                </a>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="grid-2">
+            <!-- Dados da Penalidade -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-alt"></i> Dados da Penalidade</h5>
+                    <span class="badge" th:classappend="'bg-' + ${penalidade.tipo.cor}" th:text="${penalidade.tipo.descricao}">Tipo</span>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Data Aplicacao</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(penalidade.dataAplicacao, 'dd/MM/yyyy')}">01/01/2024</dd>
+
+                        <dt class="col-sm-4">Tipo</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge" th:classappend="'bg-' + ${penalidade.tipo.cor}" th:text="${penalidade.tipo.descricao}">Tipo</span>
+                        </dd>
+
+                        <dt th:if="${penalidade.diasSuspensao != null and penalidade.diasSuspensao > 0}" class="col-sm-4">Dias Suspensao</dt>
+                        <dd th:if="${penalidade.diasSuspensao != null and penalidade.diasSuspensao > 0}" class="col-sm-8">
+                            <span th:text="${penalidade.diasSuspensao}">5</span> dias
+                            <div th:if="${penalidade.dataInicioSuspensao != null}">
+                                <small class="text-muted">
+                                    De <span th:text="${#temporals.format(penalidade.dataInicioSuspensao, 'dd/MM/yyyy')}">01/01/2024</span>
+                                    a <span th:text="${#temporals.format(penalidade.dataFimSuspensao, 'dd/MM/yyyy')}">05/01/2024</span>
+                                </small>
+                            </div>
+                        </dd>
+
+                        <dt class="col-sm-4">Aplicado por</dt>
+                        <dd class="col-sm-8" th:text="${penalidade.aplicadoPor?.nome ?: '-'}">Usuario</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- GCM Penalizado -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-shield"></i> GCM Penalizado</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Matricula</dt>
+                        <dd class="col-sm-8" th:text="${penalidade.gcm.matricula}">001</dd>
+
+                        <dt class="col-sm-4">Nome</dt>
+                        <dd class="col-sm-8" th:text="${penalidade.gcm.nome}">Nome do GCM</dd>
+
+                        <dt class="col-sm-4">Posto</dt>
+                        <dd class="col-sm-8" th:text="${penalidade.gcm.posto?.descricao ?: '-'}">GCM</dd>
+
+                        <dt class="col-sm-4">Situacao</dt>
+                        <dd class="col-sm-8" th:text="${penalidade.gcm.situacao?.descricao ?: '-'}">Ativo</dd>
+                    </dl>
+                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${penalidade.gcm.id})}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-history"></i> Ver Historico Disciplinar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fundamentacao -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-align-left"></i> Fundamentacao</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${penalidade.fundamentacao}" style="white-space: pre-wrap;">Fundamentacao...</p>
+            </div>
+        </div>
+
+        <!-- PAD de Origem -->
+        <div th:if="${penalidade.pad != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-gavel"></i> PAD de Origem</h5>
+            </div>
+            <div class="card-body">
+                <a th:href="@{/corregedoria/pads/{id}(id=${penalidade.pad.id})}" class="btn btn-outline-danger">
+                    <i class="fas fa-external-link-alt"></i> <span th:text="${penalidade.pad.numero}">PAD-001</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recurso -->
+        <div th:if="${penalidade.recursoData != null}" class="card mt-3">
+            <div class="card-header" th:classappend="${penalidade.recursoDecisao == 'PROVIDO' ? 'bg-success text-white' : (penalidade.recursoDecisao == 'IMPROVIDO' ? 'bg-danger text-white' : 'bg-warning text-dark')}">
+                <h5><i class="fas fa-balance-scale-left"></i> Recurso</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Data do Recurso</dt>
+                    <dd class="col-sm-9" th:text="${#temporals.format(penalidade.recursoData, 'dd/MM/yyyy')}">10/01/2024</dd>
+
+                    <dt class="col-sm-3">Decisao</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge" th:classappend="${penalidade.recursoDecisao == 'PROVIDO' ? 'bg-success' : (penalidade.recursoDecisao == 'IMPROVIDO' ? 'bg-danger' : 'bg-warning text-dark')}"
+                              th:text="${penalidade.recursoDecisao}">Decisao</span>
+                    </dd>
+
+                    <dt class="col-sm-3">Responsavel</dt>
+                    <dd class="col-sm-9" th:text="${penalidade.recursoJulgadoPor?.nome ?: '-'}">Usuario</dd>
+                </dl>
+                <hr>
+                <strong>Fundamentacao do Recurso:</strong>
+                <p th:text="${penalidade.recursoFundamentacao}" style="white-space: pre-wrap;">Fundamentacao...</p>
+            </div>
+        </div>
+
+        <!-- Observacoes -->
+        <div th:if="${penalidade.observacoes != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-sticky-note"></i> Observacoes</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${penalidade.observacoes}" style="white-space: pre-wrap;">Observacoes...</p>
+            </div>
+        </div>
+
+        <!-- Acoes -->
+        <div class="form-actions mt-3">
+            <a th:href="@{/corregedoria/penalidades}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

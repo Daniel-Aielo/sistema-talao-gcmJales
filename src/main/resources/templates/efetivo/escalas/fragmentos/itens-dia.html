@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Fragment: Itens de um dia específico da escala (para HTMX) -->
+<div th:fragment="itensDia" class="dia-itens-container">
+    <div th:if="${itens != null && !itens.isEmpty()}" class="dia-itens">
+        <div th:each="item : ${itens}"
+             class="escala-item"
+             th:classappend="'tipo-' + ${item.tipo.name().toLowerCase()}"
+             th:title="${item.gcm.nome + ' - ' + item.tipo.descricao}">
+            <span class="item-nome" th:text="${item.gcm.nome}">GCM</span>
+            <form th:action="@{/efetivo/escalas/item/{id}/excluir(id=${item.id})}"
+                  method="post" class="item-delete">
+                <input type="hidden" name="escalaId" th:value="${escalaId}"/>
+                <button type="submit" class="btn-icon-delete" title="Remover">
+                    <i class="fas fa-times"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    <div th:if="${itens == null || itens.isEmpty()}" class="dia-vazio-msg">
+        <small>Sem escala</small>
+    </div>
+</div>
+
+</html>

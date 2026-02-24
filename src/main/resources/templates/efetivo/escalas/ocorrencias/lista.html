@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Ocorrencias - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- Cabecalho -->
+        <div class="page-header">
+            <div class="header-info">
+                <h1>
+                    <i class="fas fa-clipboard-list"></i>
+                    Ocorrencias
+                </h1>
+                <div class="header-badges">
+                    <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
+                    <span th:text="${escala.turno.nome}">Alfa</span>
+                    <span class="header-separator">-</span>
+                    <span th:text="${escala.mesAnoFormatado}">Fevereiro/2024</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a th:href="@{/efetivo/escalas/{id}(id=${escala.id})}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+                <a th:href="@{/efetivo/escalas/{id}/ocorrencias/nova(id=${escala.id})}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nova Ocorrencia
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-yellow);">
+                    <i class="fas fa-file-medical"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.atestados}">0</span>
+                    <span class="kpi-label">ATESTADOS</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-red);">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.faltas}">0</span>
+                    <span class="kpi-label">FALTAS</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-blue);">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.trocas}">0</span>
+                    <span class="kpi-label">TROCAS</span>
+                </div>
+            </div>
+            <div class="kpi-card" th:classappend="${estatisticas.ausenciasSemCobertura > 0 ? 'kpi-danger' : ''}">
+                <div class="kpi-icon" th:style="${estatisticas.ausenciasSemCobertura > 0 ? 'background: var(--status-red);' : 'background: var(--status-green);'}">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.ausenciasSemCobertura}">0</span>
+                    <span class="kpi-label">SEM COBERTURA</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ocorrencias-layout">
+            <!-- Lista de Ocorrencias -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list"></i> Ocorrencias Registradas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-container" th:if="${not #lists.isEmpty(ocorrencias)}">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>DATA</th>
+                                    <th>TIPO</th>
+                                    <th>GCM</th>
+                                    <th>SUBSTITUTO</th>
+                                    <th>MOTIVO</th>
+                                    <th>STATUS</th>
+                                    <th>ACOES</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="oc : ${ocorrencias}">
+                                    <td>
+                                        <strong th:text="${#temporals.format(oc.data, 'dd/MM')}">01/02</strong>
+                                        <small th:text="${#temporals.dayOfWeekNameShort(oc.data)}">Seg</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="'badge-' + ${oc.tipo.badge}">
+                                            <i th:class="'fas ' + ${oc.tipo.icone}"></i>
+                                            <span th:text="${oc.tipo.descricao}">Atestado</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${oc.gcmOriginal.nome}">GCM Nome</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${oc.gcmSubstituto != null}" th:text="${oc.gcmSubstituto.nome}">Substituto</span>
+                                        <span th:if="${oc.gcmSubstituto == null and oc.tipo.ausencia}" class="text-danger">
+                                            <i class="fas fa-exclamation-circle"></i> Sem cobertura
+                                        </span>
+                                        <span th:if="${oc.gcmSubstituto == null and !oc.tipo.ausencia}" class="text-muted">-</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${oc.motivo != null}" th:text="${#strings.abbreviate(oc.motivo, 30)}">Motivo</span>
+                                        <span th:if="${oc.motivo == null}" class="text-muted">-</span>
+                                        <i th:if="${oc.temAnexo()}" class="fas fa-paperclip" title="Anexo"></i>
+                                    </td>
+                                    <td>
+                                        <span th:if="${oc.resolvida}" class="badge badge-success">Resolvida</span>
+                                        <span th:unless="${oc.resolvida}" class="badge badge-warning">Pendente</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button th:if="${!oc.resolvida and oc.tipo.ausencia}"
+                                                    type="button" class="btn btn-sm btn-outline-success"
+                                                    onclick="abrirModalSubstituto(this)"
+                                                    th:data-id="${oc.id}"
+                                                    title="Atribuir Substituto">
+                                                <i class="fas fa-user-plus"></i>
+                                            </button>
+                                            <form th:action="@{/efetivo/escalas/{escalaId}/ocorrencias/{id}/excluir(escalaId=${escala.id}, id=${oc.id})}"
+                                                  method="post" style="display: inline;"
+                                                  onsubmit="return confirm('Excluir esta ocorrencia?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(ocorrencias)}" class="empty-state">
+                        <i class="fas fa-clipboard-check"></i>
+                        <h3>Nenhuma ocorrencia registrada</h3>
+                        <p>Registre atestados, trocas e outras ocorrencias da escala.</p>
+                        <a th:href="@{/efetivo/escalas/{id}/ocorrencias/nova(id=${escala.id})}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Registrar Ocorrencia
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar: Saldo de Coberturas -->
+            <div class="sidebar-ocorrencias">
+                <!-- Ausencias Pendentes -->
+                <div class="card" th:if="${not #lists.isEmpty(ausenciasSemCobertura)}">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Pendentes</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="pendente-lista">
+                            <div th:each="oc : ${ausenciasSemCobertura}" class="pendente-item">
+                                <div class="pendente-info">
+                                    <strong th:text="${#temporals.format(oc.data, 'dd/MM')}">01/02</strong>
+                                    <span th:text="${oc.gcmOriginal.nome}">GCM</span>
+                                    <small th:text="${oc.tipo.descricao}">Atestado</small>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-success"
+                                        onclick="abrirModalSubstituto(this)"
+                                        th:data-id="${oc.id}">
+                                    <i class="fas fa-user-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saldo por GCM -->
+                <div class="card" th:if="${not #maps.isEmpty(saldoPorGcm)}">
+                    <div class="card-header">
+                        <h3><i class="fas fa-balance-scale"></i> Saldo Coberturas</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="saldo-lista">
+                            <div th:each="entry : ${saldoPorGcm}" class="saldo-item">
+                                <span th:text="${entry.key.nome}">GCM Nome</span>
+                                <span class="saldo-valor"
+                                      th:classappend="${entry.value > 0 ? 'saldo-positivo' : (entry.value < 0 ? 'saldo-negativo' : '')}">
+                                    <span th:if="${entry.value > 0}">+</span>
+                                    <span th:text="${entry.value}">0</span>
+                                </span>
+                            </div>
+                        </div>
+                        <small class="saldo-legenda">
+                            <span class="saldo-positivo">+</span> Credor (cobriu mais)
+                            <span class="saldo-negativo">-</span> Devedor (faltou mais)
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Legenda -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-info-circle"></i> Tipos</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="legenda-grid">
+                            <div th:each="tipo : ${tipos}" class="legenda-item">
+                                <span class="badge" th:classappend="'badge-' + ${tipo.badge}">
+                                    <i th:class="'fas ' + ${tipo.icone}"></i>
+                                </span>
+                                <span th:text="${tipo.descricao}">Tipo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Atribuir Substituto -->
+        <div id="modalSubstituto" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-user-plus"></i> Atribuir Substituto</h3>
+                    <button type="button" class="modal-close" onclick="fecharModal()">&times;</button>
+                </div>
+                <form id="formSubstituto" method="post">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="gcmSubstitutoId">GCM Substituto *</label>
+                            <select id="gcmSubstitutoId" name="gcmSubstitutoId" class="form-control" required>
+                                <option value="">Selecione...</option>
+                                <option th:each="gcm : ${gcms}"
+                                        th:value="${gcm.id}"
+                                        th:text="${gcm.matricula + ' - ' + gcm.nome}">GCM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Atribuir
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .header-info h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .header-badges {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            color: var(--gray-600);
+        }
+        .turno-cor {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+        .header-separator {
+            color: var(--gray-400);
+        }
+
+        .kpi-danger {
+            background: var(--status-red-bg);
+            border-color: var(--status-red);
+        }
+
+        .ocorrencias-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 1.5rem;
+        }
+        @media (max-width: 1024px) {
+            .ocorrencias-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar-ocorrencias {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .pendente-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .pendente-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: var(--status-yellow-bg);
+            border-radius: 4px;
+        }
+        .pendente-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+        }
+        .pendente-info strong {
+            font-size: 0.85rem;
+        }
+        .pendente-info span {
+            font-size: 0.8rem;
+        }
+        .pendente-info small {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+        }
+
+        .saldo-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .saldo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.375rem 0;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 0.85rem;
+        }
+        .saldo-item:last-child {
+            border-bottom: none;
+        }
+        .saldo-valor {
+            font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .saldo-positivo {
+            color: var(--status-green);
+        }
+        .saldo-negativo {
+            color: var(--status-red);
+        }
+        .saldo-legenda {
+            display: block;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--gray-200);
+            font-size: 0.7rem;
+            color: var(--gray-500);
+        }
+
+        .legenda-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .legenda-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .text-danger {
+            color: var(--status-red);
+        }
+        .text-warning {
+            color: var(--status-yellow);
+        }
+        .text-muted {
+            color: var(--gray-400);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+    </style>
+
+    <script th:inline="javascript">
+        const escalaId = /*[[${escala.id}]]*/ 0;
+
+        function abrirModalSubstituto(btn) {
+            const ocorrenciaId = btn.getAttribute('data-id');
+            const form = document.getElementById('formSubstituto');
+            form.action = '/efetivo/escalas/' + escalaId + '/ocorrencias/' + ocorrenciaId + '/substituto';
+            document.getElementById('modalSubstituto').classList.add('active');
+        }
+
+        function fecharModal() {
+            document.getElementById('modalSubstituto').classList.remove('active');
+        }
+
+        document.getElementById('modalSubstituto').addEventListener('click', function(e) {
+            if (e.target === this) fecharModal();
+        });
+    </script>
+</body>
+</html>

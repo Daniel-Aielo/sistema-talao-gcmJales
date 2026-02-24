@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Equipes do Turno - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-equipe-a">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.equipeA}">0</span>
+                    <span class="kpi-label">Equipe A (impares)</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-equipe-b">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.equipeB}">0</span>
+                    <span class="kpi-label">Equipe B (pares)</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-green);">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.total}">0</span>
+                    <span class="kpi-label">Total Alocados</span>
+                </div>
+            </div>
+            <div class="kpi-card" th:classappend="${not estatisticas.equilibrado ? 'kpi-warning' : ''}">
+                <div class="kpi-icon" th:style="${estatisticas.equilibrado ? 'background: var(--status-green);' : 'background: var(--status-orange);'}">
+                    <i th:class="${estatisticas.equilibrado ? 'fas fa-balance-scale' : 'fas fa-exclamation-triangle'}"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:if="${estatisticas.equilibrado}">OK</span>
+                    <span class="kpi-value" th:unless="${estatisticas.equilibrado}"
+                          th:text="${estatisticas.equipeA > estatisticas.equipeB ? '+' + (estatisticas.equipeA - estatisticas.equipeB) + ' A' : '+' + (estatisticas.equipeB - estatisticas.equipeA) + ' B'}">!</span>
+                    <span class="kpi-label" th:text="${estatisticas.equilibrado ? 'Equilibrado' : 'Desbalanceado'}">Status</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Principal -->
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span class="turno-cor" th:style="'background:' + ${turno.cor}"></span>
+                    <span th:text="${turno.nome}">Alfa</span> - Equipes
+                    <span class="badge badge-info" th:text="${turno.regime.descricao}">12x36</span>
+                </h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a th:href="@{/efetivo/turnos}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                    <a th:href="@{/efetivo/escalas}" class="btn btn-primary">
+                        <i class="fas fa-calendar-alt"></i> Escalas
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Grid de Equipes -->
+                <div class="equipes-grid">
+                    <!-- Equipe A -->
+                    <div class="equipe-box">
+                        <div class="equipe-header equipe-a-header">
+                            <div>
+                                <h3>Equipe A</h3>
+                                <span>Dias impares (1, 3, 5...)</span>
+                            </div>
+                            <span class="equipe-badge" th:text="${#lists.size(equipeA)}">0</span>
+                        </div>
+                        <div class="equipe-lista">
+                            <div th:if="${#lists.isEmpty(equipeA)}" class="empty-state-mini">
+                                <i class="fas fa-user-plus"></i>
+                                <p>Nenhum GCM alocado</p>
+                            </div>
+                            <div th:each="gcm : ${equipeA}" class="gcm-row">
+                                <div class="gcm-info">
+                                    <strong th:text="${gcm.nome}">Nome</strong>
+                                    <div class="gcm-tags">
+                                        <span class="tag tag-matricula" th:text="${gcm.matricula}">12345</span>
+                                        <span th:if="${gcm.graduado}" class="tag tag-posto" th:text="${gcm.postoAbreviado}">Insp.</span>
+                                        <span th:if="${gcm.podeSerMotorista}" class="tag tag-cnh" title="Habilitado"><i class="fas fa-car"></i></span>
+                                    </div>
+                                </div>
+                                <div class="gcm-acoes">
+                                    <form th:action="@{/efetivo/turnos/{id}/equipes/{gcmId}/mover(id=${turno.id}, gcmId=${gcm.id})}" method="post" style="display: inline;">
+                                        <input type="hidden" name="novaEquipe" value="EQUIPE_B"/>
+                                        <button type="submit" class="btn btn-sm btn-equipe-b" title="Mover para Equipe B">
+                                            B <i class="fas fa-arrow-right"></i>
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/efetivo/turnos/{id}/equipes/{gcmId}/remover(id=${turno.id}, gcmId=${gcm.id})}" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover" onclick="return confirm('Remover este GCM da equipe?')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Equipe B -->
+                    <div class="equipe-box">
+                        <div class="equipe-header equipe-b-header">
+                            <div>
+                                <h3>Equipe B</h3>
+                                <span>Dias pares (2, 4, 6...)</span>
+                            </div>
+                            <span class="equipe-badge" th:text="${#lists.size(equipeB)}">0</span>
+                        </div>
+                        <div class="equipe-lista">
+                            <div th:if="${#lists.isEmpty(equipeB)}" class="empty-state-mini">
+                                <i class="fas fa-user-plus"></i>
+                                <p>Nenhum GCM alocado</p>
+                            </div>
+                            <div th:each="gcm : ${equipeB}" class="gcm-row">
+                                <div class="gcm-info">
+                                    <strong th:text="${gcm.nome}">Nome</strong>
+                                    <div class="gcm-tags">
+                                        <span class="tag tag-matricula" th:text="${gcm.matricula}">12345</span>
+                                        <span th:if="${gcm.graduado}" class="tag tag-posto" th:text="${gcm.postoAbreviado}">Insp.</span>
+                                        <span th:if="${gcm.podeSerMotorista}" class="tag tag-cnh" title="Habilitado"><i class="fas fa-car"></i></span>
+                                    </div>
+                                </div>
+                                <div class="gcm-acoes">
+                                    <form th:action="@{/efetivo/turnos/{id}/equipes/{gcmId}/mover(id=${turno.id}, gcmId=${gcm.id})}" method="post" style="display: inline;">
+                                        <input type="hidden" name="novaEquipe" value="EQUIPE_A"/>
+                                        <button type="submit" class="btn btn-sm btn-equipe-a" title="Mover para Equipe A">
+                                            <i class="fas fa-arrow-left"></i> A
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/efetivo/turnos/{id}/equipes/{gcmId}/remover(id=${turno.id}, gcmId=${gcm.id})}" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover" onclick="return confirm('Remover este GCM da equipe?')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GCMs Disponiveis -->
+        <div class="card" th:if="${not #lists.isEmpty(gcmsDisponiveis)}" style="margin-top: 1rem;">
+            <div class="card-header">
+                <h2><i class="fas fa-user-plus"></i> GCMs Disponiveis
+                    <span class="badge badge-secondary" th:text="${#lists.size(gcmsDisponiveis)}">0</span>
+                </h2>
+                <button type="button" class="btn btn-outline" onclick="selecionarTodos()">
+                    <i class="fas fa-check-square"></i> Selecionar Todos
+                </button>
+            </div>
+
+            <div class="card-body" style="padding-top: 0;">
+                <!-- Barra de Acoes Fixa -->
+                <div class="barra-selecao" id="barraSelecao">
+                    <div class="barra-info">
+                        <i class="fas fa-check-circle"></i>
+                        <strong id="contador">0</strong> selecionado(s)
+                    </div>
+                    <div class="barra-botoes">
+                        <form th:action="@{/efetivo/turnos/{id}/equipes/adicionar-lote(id=${turno.id})}" method="post" id="formLoteA">
+                            <input type="hidden" name="equipe" value="EQUIPE_A"/>
+                            <button type="submit" class="btn btn-equipe-a" disabled id="btnA">
+                                <i class="fas fa-arrow-left"></i> Equipe A
+                            </button>
+                        </form>
+                        <form th:action="@{/efetivo/turnos/{id}/equipes/adicionar-lote(id=${turno.id})}" method="post" id="formLoteB">
+                            <input type="hidden" name="equipe" value="EQUIPE_B"/>
+                            <button type="submit" class="btn btn-equipe-b" disabled id="btnB">
+                                Equipe B <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tabela -->
+                <div class="table-container">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">
+                                    <input type="checkbox" id="checkAll" onchange="toggleTodos()" title="Selecionar todos"/>
+                                </th>
+                                <th>Nome</th>
+                                <th>Matricula</th>
+                                <th>Posto</th>
+                                <th>CNH</th>
+                                <th>Situacao</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="gcm : ${gcmsDisponiveis}" th:classappend="${gcm.situacao.name() != 'ATIVO' ? 'row-inativo' : ''}">
+                                <td>
+                                    <input type="checkbox" class="gcm-check" th:value="${gcm.id}" onchange="atualizarSelecao()"/>
+                                </td>
+                                <td><strong th:text="${gcm.nome}">Nome</strong></td>
+                                <td><code th:text="${gcm.matricula}">12345</code></td>
+                                <td>
+                                    <span class="badge" th:classappend="'badge-' + ${gcm.posto.badge}" th:text="${gcm.posto.abreviacao}">GCM</span>
+                                </td>
+                                <td>
+                                    <span th:if="${gcm.podeSerMotorista}" class="badge badge-success">
+                                        <i class="fas fa-car"></i> Sim
+                                    </span>
+                                    <span th:unless="${gcm.podeSerMotorista}" class="badge badge-danger">
+                                        <i class="fas fa-times"></i> Nao
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge" th:classappend="'badge-' + ${gcm.situacao.badge}" th:text="${gcm.situacao.descricao}">Ativo</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Todos alocados -->
+        <div class="alert alert-success" th:if="${#lists.isEmpty(gcmsDisponiveis) and (estatisticas.total > 0)}" style="margin-top: 1rem;">
+            <i class="fas fa-check-circle"></i>
+            Todos os GCMs ativos estao alocados em uma equipe deste turno.
+        </div>
+    </main>
+
+    <style>
+        /* Cores das Equipes */
+        :root {
+            --equipe-a: #1e3a5f;  /* Azul escuro/navy */
+            --equipe-a-light: #2d4a6f;
+            --equipe-b: #2563eb;  /* Azul royal */
+            --equipe-b-light: #3b82f6;
+        }
+
+        .turno-cor {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            margin-right: 0.25rem;
+            vertical-align: middle;
+        }
+
+        /* KPIs */
+        .kpi-icon-equipe-a {
+            background: var(--equipe-a) !important;
+        }
+        .kpi-icon-equipe-b {
+            background: var(--equipe-b) !important;
+        }
+
+        /* Grid de Equipes */
+        .equipes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 900px) {
+            .equipes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .equipe-box {
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .equipe-header {
+            padding: 1rem 1.25rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .equipe-header h3 {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        .equipe-header span {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        .equipe-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+
+        .equipe-a-header {
+            background: var(--equipe-a);
+        }
+        .equipe-b-header {
+            background: var(--equipe-b);
+        }
+
+        .equipe-lista {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .gcm-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1.25rem;
+            border-bottom: 1px solid var(--gray-100);
+            transition: background 0.15s;
+        }
+        .gcm-row:last-child {
+            border-bottom: none;
+        }
+        .gcm-row:hover {
+            background: var(--gray-50);
+        }
+
+        .gcm-info strong {
+            display: block;
+            font-size: 0.9375rem;
+            color: var(--gray-900);
+        }
+        .gcm-tags {
+            display: flex;
+            gap: 0.375rem;
+            margin-top: 0.25rem;
+        }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.375rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .tag-matricula {
+            background: var(--gray-100);
+            color: var(--gray-600);
+            font-family: monospace;
+        }
+        .tag-posto {
+            background: var(--status-yellow-bg);
+            color: #92400e;
+        }
+        .tag-cnh {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+        }
+
+        .gcm-acoes {
+            display: flex;
+            gap: 0.375rem;
+        }
+
+        /* Botoes das Equipes */
+        .btn-equipe-a {
+            background: var(--equipe-a) !important;
+            border-color: var(--equipe-a) !important;
+            color: white !important;
+        }
+        .btn-equipe-a:hover {
+            background: var(--equipe-a-light) !important;
+        }
+        .btn-equipe-b {
+            background: var(--equipe-b) !important;
+            border-color: var(--equipe-b) !important;
+            color: white !important;
+        }
+        .btn-equipe-b:hover {
+            background: var(--equipe-b-light) !important;
+        }
+
+        /* Empty State */
+        .empty-state-mini {
+            padding: 2.5rem 1rem;
+            text-align: center;
+            color: var(--gray-400);
+        }
+        .empty-state-mini i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .empty-state-mini p {
+            margin: 0;
+            font-size: 0.9375rem;
+        }
+
+        /* Barra de Selecao */
+        .barra-selecao {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--gray-800);
+            color: white;
+            border-radius: 6px;
+            margin: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .barra-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .barra-info i {
+            color: var(--status-green);
+        }
+        .barra-botoes {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .barra-botoes form {
+            display: inline-flex;
+        }
+
+        /* Tabela */
+        .table-hover tbody tr:hover {
+            background: var(--gray-50);
+        }
+        .row-inativo {
+            opacity: 0.6;
+            background: var(--gray-50);
+        }
+        .table td code {
+            background: var(--gray-100);
+            padding: 0.125rem 0.375rem;
+            border-radius: 3px;
+            font-size: 0.8125rem;
+        }
+        .gcm-check, #checkAll {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        function toggleTodos() {
+            const checkAll = document.getElementById('checkAll');
+            const checks = document.querySelectorAll('.gcm-check');
+            checks.forEach(c => c.checked = checkAll.checked);
+            atualizarSelecao();
+        }
+
+        function selecionarTodos() {
+            const checks = document.querySelectorAll('.gcm-check');
+            const todosMarcados = Array.from(checks).every(c => c.checked);
+            checks.forEach(c => c.checked = !todosMarcados);
+            document.getElementById('checkAll').checked = !todosMarcados;
+            atualizarSelecao();
+        }
+
+        function atualizarSelecao() {
+            const checks = document.querySelectorAll('.gcm-check:checked');
+            const qtd = checks.length;
+            const total = document.querySelectorAll('.gcm-check').length;
+
+            document.getElementById('contador').textContent = qtd;
+            document.getElementById('btnA').disabled = qtd === 0;
+            document.getElementById('btnB').disabled = qtd === 0;
+            document.getElementById('checkAll').checked = qtd === total && total > 0;
+
+            // Atualizar forms
+            const formA = document.getElementById('formLoteA');
+            const formB = document.getElementById('formLoteB');
+
+            formA.querySelectorAll('input[name="gcmIds"]').forEach(el => el.remove());
+            formB.querySelectorAll('input[name="gcmIds"]').forEach(el => el.remove());
+
+            checks.forEach(c => {
+                const inA = document.createElement('input');
+                inA.type = 'hidden';
+                inA.name = 'gcmIds';
+                inA.value = c.value;
+                formA.appendChild(inA);
+
+                const inB = document.createElement('input');
+                inB.type = 'hidden';
+                inB.name = 'gcmIds';
+                inB.value = c.value;
+                formB.appendChild(inB);
+            });
+        }
+    </script>
+</body>
+</html>

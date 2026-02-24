@@ -1,0 +1,386 @@
+package com.demo.MVPGCM.service;
+
+import com.demo.MVPGCM.model.*;
+import com.demo.MVPGCM.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@Transactional(readOnly = true)
+public class PADService {
+
+    @Autowired
+    private PADRepository padRepository;
+
+    @Autowired
+    private PADAnexoRepository anexoRepository;
+
+    @Autowired
+    private DepoimentoRepository depoimentoRepository;
+
+    @Autowired
+    private SindicanciaRepository sindicanciaRepository;
+
+    @Autowired
+    private DenunciaRepository denunciaRepository;
+
+    @Autowired
+    private GcmRepository gcmRepository;
+
+    // === LISTAGENS ===
+
+    public List<PAD> listarTodos() {
+        return padRepository.findAllWithRelations();
+    }
+
+    public List<PAD> listarPorStatus(StatusPAD status) {
+        return padRepository.findByStatusWithRelations(status);
+    }
+
+    public List<PAD> listarEmAndamento() {
+        return padRepository.findByStatusWithRelations(StatusPAD.EM_INSTRUCAO);
+    }
+
+    public Page<PAD> listarPaginado(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return padRepository.findByStatusOrderByDataInstauracaoDesc(null, pageable);
+    }
+
+    public Page<PAD> listarComFiltros(StatusPAD status, Long gcmAcusadoId,
+                                       Long gcmRelatorId, LocalDate dataInicio,
+                                       LocalDate dataFim, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        LocalDate inicio = dataInicio != null ? dataInicio : LocalDate.of(2000, 1, 1);
+        LocalDate fim = dataFim != null ? dataFim : LocalDate.now();
+        return padRepository.findComFiltros(status, gcmAcusadoId, gcmRelatorId, inicio, fim, pageable);
+    }
+
+    // === BUSCAS ===
+
+    public Optional<PAD> buscarPorId(Long id) {
+        return padRepository.findByIdWithRelations(id);
+    }
+
+    public Optional<PAD> buscarPorNumero(String numero) {
+        return padRepository.findByNumero(numero);
+    }
+
+    public List<PAD> buscarPorGcmAcusado(Long gcmId) {
+        return padRepository.findByGcmAcusadoIdOrderByDataInstauracaoDesc(gcmId);
+    }
+
+    public List<PAD> buscarPorGcmRelator(Long gcmId) {
+        return padRepository.findByGcmRelatorIdOrderByDataInstauracaoDesc(gcmId);
+    }
+
+    public List<PAD> buscarGeral(String texto) {
+        return padRepository.buscarGeral(texto);
+    }
+
+    // === OPERACOES ===
+
+    @Transactional
+    public PAD instaurar(PAD pad) {
+        // Gerar numero
+        int ano = LocalDate.now().getYear();
+        long sequencial = padRepository.countByAno(ano) + 1;
+        pad.setNumero(PAD.gerarNumero(ano, (int) sequencial));
+
+        // Definir datas
+        pad.setDataInstauracao(LocalDate.now());
+        pad.setPrazo(PAD.calcularPrazoInicial(pad.getDataInstauracao()));
+        pad.setStatus(StatusPAD.INSTAURADO);
+        pad.setProrrogado(false);
+
+        PAD salvo = padRepository.save(pad);
+
+        // Atualizar sindicancia se houver
+        if (pad.getSindicancia() != null) {
+            Sindicancia sindicancia = pad.getSindicancia();
+            sindicancia.setStatus(StatusSindicancia.CONVERTIDA_PAD);
+            sindicancia.setDataConclusao(LocalDate.now());
+            sindicanciaRepository.save(sindicancia);
+        }
+
+        // Atualizar denuncia se houver
+        if (pad.getDenuncia() != null) {
+            Denuncia denuncia = pad.getDenuncia();
+            denuncia.setStatus(StatusDenuncia.PAD_INSTAURADO);
+            denunciaRepository.save(denuncia);
+        }
+
+        return salvo;
+    }
+
+    @Transactional
+    public PAD instaurarDeSindicancia(Long sindicanciaId, Long gcmRelatorId, String fatos) {
+        Sindicancia sindicancia = sindicanciaRepository.findById(sindicanciaId)
+                .orElseThrow(() -> new RuntimeException("Sindicancia nao encontrada"));
+
+        if (!sindicancia.podeConverterPAD()) {
+            throw new RuntimeException("Sindicancia nao pode ser convertida em PAD");
+        }
+
+        Gcm relator = gcmRepository.findById(gcmRelatorId)
+                .orElseThrow(() -> new RuntimeException("GCM relator nao encontrado"));
+
+        PAD pad = new PAD();
+        pad.setSindicancia(sindicancia);
+        pad.setDenuncia(sindicancia.getDenuncia());
+        pad.setGcmAcusado(sindicancia.getGcmSindicado());
+        pad.setGcmRelator(relator);
+        pad.setFatos(fatos != null ? fatos : sindicancia.getFatos());
+        pad.setEnquadramento(sindicancia.getEnquadramento());
+
+        return instaurar(pad);
+    }
+
+    @Transactional
+    public PAD atualizar(PAD pad) {
+        PAD existente = padRepository.findById(pad.getId())
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        if (!existente.permiteEdicao()) {
+            throw new RuntimeException("PAD nao pode ser editado neste status");
+        }
+
+        existente.setFatos(pad.getFatos());
+        existente.setTransgressao(pad.getTransgressao());
+        existente.setEnquadramento(pad.getEnquadramento());
+        existente.setMembrosComissao(pad.getMembrosComissao());
+        existente.setDefensor(pad.getDefensor());
+        existente.setDefensorOab(pad.getDefensorOab());
+        existente.setObservacoes(pad.getObservacoes());
+
+        return padRepository.save(existente);
+    }
+
+    @Transactional
+    public PAD iniciarInstrucao(Long id) {
+        PAD pad = padRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        if (pad.getStatus() != StatusPAD.INSTAURADO) {
+            throw new RuntimeException("PAD ja esta em instrucao ou finalizado");
+        }
+
+        pad.setStatus(StatusPAD.EM_INSTRUCAO);
+        return padRepository.save(pad);
+    }
+
+    @Transactional
+    public PAD indiciar(Long id, String transgressao) {
+        PAD pad = padRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        if (!pad.podeIndiciar()) {
+            throw new RuntimeException("PAD nao pode ser indiciado neste status");
+        }
+
+        pad.setTransgressao(transgressao);
+        pad.setDataIndiciamento(LocalDate.now());
+        pad.setPrazoDefesa(PAD.calcularPrazoDefesa(LocalDate.now()));
+        pad.setStatus(StatusPAD.INDICIADO);
+
+        return padRepository.save(pad);
+    }
+
+    @Transactional
+    public PAD registrarDefesa(Long id, String defesa) {
+        PAD pad = padRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        if (!pad.podeRecusarDefesa()) {
+            throw new RuntimeException("PAD nao esta em fase de defesa");
+        }
+
+        pad.setDefesaEscrita(defesa);
+        pad.setDataDefesa(LocalDate.now());
+        pad.setStatus(StatusPAD.EM_DEFESA);
+
+        return padRepository.save(pad);
+    }
+
+    @Transactional
+    public PAD enviarParaJulgamento(Long id, String relatorio) {
+        PAD pad = padRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        if (!pad.podeJulgar()) {
+            throw new RuntimeException("PAD nao pode ir para julgamento neste status");
+        }
+
+        pad.setRelatorioFinal(relatorio);
+        pad.setStatus(StatusPAD.EM_JULGAMENTO);
+
+        return padRepository.save(pad);
+    }
+
+    @Transactional
+    public PAD prorrogar(Long id, String motivo) {
+        PAD pad = padRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        if (!pad.podeProrrogar()) {
+            throw new RuntimeException("PAD nao pode ser prorrogado");
+        }
+
+        pad.setProrrogado(true);
+        pad.setDataProrrogacao(LocalDate.now());
+        pad.setMotivoProrrogacao(motivo);
+        pad.setPrazo(pad.getPrazo().plusDays(60));
+
+        return padRepository.save(pad);
+    }
+
+    @Transactional
+    public PAD julgar(Long id, String fundamentacao, String decisao, StatusPAD resultado) {
+        PAD pad = padRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        pad.setFundamentacao(fundamentacao);
+        pad.setDecisao(decisao);
+        pad.setDataJulgamento(LocalDate.now());
+        pad.setDataConclusao(LocalDate.now());
+        pad.setStatus(resultado);
+
+        return padRepository.save(pad);
+    }
+
+    @Transactional
+    public PAD absolver(Long id, String fundamentacao) {
+        return julgar(id, fundamentacao, "Absolvido", StatusPAD.ABSOLVIDO);
+    }
+
+    @Transactional
+    public PAD arquivar(Long id, String fundamentacao) {
+        return julgar(id, fundamentacao, "Arquivado", StatusPAD.ARQUIVADO);
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        PAD pad = padRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        if (!pad.permiteEdicao()) {
+            throw new RuntimeException("PAD nao pode ser excluido neste status");
+        }
+
+        if (pad.temPenalidade()) {
+            throw new RuntimeException("PAD possui penalidade vinculada");
+        }
+
+        depoimentoRepository.deleteByPadId(id);
+        anexoRepository.deleteByPadId(id);
+        padRepository.delete(pad);
+    }
+
+    // === DEPOIMENTOS ===
+
+    @Transactional
+    public Depoimento adicionarDepoimento(Long padId, Depoimento depoimento) {
+        PAD pad = padRepository.findById(padId)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        depoimento.setPad(pad);
+        return depoimentoRepository.save(depoimento);
+    }
+
+    public List<Depoimento> listarDepoimentos(Long padId) {
+        return depoimentoRepository.findByPadWithRelations(padId);
+    }
+
+    @Transactional
+    public void removerDepoimento(Long depoimentoId) {
+        depoimentoRepository.deleteById(depoimentoId);
+    }
+
+    // === ANEXOS ===
+
+    @Transactional
+    public PADAnexo adicionarAnexo(Long padId, MultipartFile arquivo,
+                                    String descricao, TipoAnexoProcesso tipo) throws IOException {
+        PAD pad = padRepository.findById(padId)
+                .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
+
+        PADAnexo anexo = new PADAnexo();
+        anexo.setPad(pad);
+        anexo.setNomeArquivo(arquivo.getOriginalFilename());
+        anexo.setTipoArquivo(arquivo.getContentType());
+        anexo.setTamanho(arquivo.getSize());
+        anexo.setDados(arquivo.getBytes());
+        anexo.setDescricao(descricao);
+        anexo.setTipoAnexo(tipo);
+
+        return anexoRepository.save(anexo);
+    }
+
+    public List<PADAnexo> listarAnexos(Long padId) {
+        return anexoRepository.findByPadIdOrderByCreatedAtDesc(padId);
+    }
+
+    public Optional<PADAnexo> buscarAnexo(Long anexoId) {
+        return anexoRepository.findById(anexoId);
+    }
+
+    @Transactional
+    public void removerAnexo(Long anexoId) {
+        anexoRepository.deleteById(anexoId);
+    }
+
+    // === ESTATISTICAS ===
+
+    public long contarPorStatus(StatusPAD status) {
+        return padRepository.countByStatus(status);
+    }
+
+    public long contarEmAndamento() {
+        return padRepository.countEmAndamento();
+    }
+
+    public long contarTotal() {
+        return padRepository.count();
+    }
+
+    public Double mediaTempoConclusa() {
+        return padRepository.calcularMediaDiasConclusao();
+    }
+
+    public double taxaCondenacao(LocalDate inicio) {
+        long condenados = padRepository.countCondenados(inicio);
+        long finalizados = padRepository.countFinalizados(inicio);
+        return finalizados > 0 ? (double) condenados / finalizados * 100 : 0;
+    }
+
+    // === ALERTAS ===
+
+    public List<PAD> listarComPrazoVencido() {
+        return padRepository.findComPrazoVencido(LocalDate.now());
+    }
+
+    public List<PAD> listarComPrazoProximoVencer() {
+        LocalDate hoje = LocalDate.now();
+        LocalDate limite = hoje.plusDays(10);
+        return padRepository.findComPrazoProximoVencer(hoje, limite);
+    }
+
+    public List<PAD> listarComPrazoDefesaVencido() {
+        return padRepository.findComPrazoDefesaVencido(LocalDate.now());
+    }
+
+    public long contarAlertas() {
+        return listarComPrazoVencido().size() +
+               listarComPrazoProximoVencer().size() +
+               listarComPrazoDefesaVencido().size();
+    }
+}

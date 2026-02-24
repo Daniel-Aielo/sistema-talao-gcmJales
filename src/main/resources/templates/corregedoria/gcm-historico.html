@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Historico Disciplinar - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-history"></i> Historico Disciplinar</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item active">Historico Disciplinar</li>
+                    </ol>
+                </nav>
+            </div>
+            <a th:href="@{/corregedoria}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+
+        <!-- Card do GCM - Design Profissional -->
+        <div class="gcm-profile-card">
+            <div class="profile-main">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="profile-info">
+                    <h2 th:text="${gcm.nome}">Nome do GCM</h2>
+                    <div class="profile-details">
+                        <span class="profile-detail">
+                            <i class="fas fa-id-badge"></i>
+                            Matricula: <strong th:text="${gcm.matricula}">001</strong>
+                        </span>
+                        <span class="profile-detail">
+                            <i class="fas fa-medal"></i>
+                            <span th:text="${gcm.posto?.descricao ?: 'GCM'}">GCM</span>
+                        </span>
+                        <span class="profile-detail">
+                            <i class="fas fa-circle" th:classappend="${gcm.situacao?.name() == 'ATIVO' ? ' text-success' : ' text-warning'}"></i>
+                            <span th:text="${gcm.situacao?.descricao ?: 'Ativo'}">Ativo</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-stats">
+                <div class="profile-stat" th:classappend="${totalDenuncias > 0 ? ' has-records' : ''}">
+                    <span class="stat-number" th:text="${totalDenuncias}">0</span>
+                    <span class="stat-label">Denuncias</span>
+                </div>
+                <div class="profile-stat" th:classappend="${totalSindicancias > 0 ? ' has-records' : ''}">
+                    <span class="stat-number" th:text="${totalSindicancias}">0</span>
+                    <span class="stat-label">Sindicancias</span>
+                </div>
+                <div class="profile-stat" th:classappend="${totalPads > 0 ? ' has-records' : ''}">
+                    <span class="stat-number" th:text="${totalPads}">0</span>
+                    <span class="stat-label">PADs</span>
+                </div>
+                <div class="profile-stat" th:classappend="${totalPenalidades > 0 ? ' has-records' : ''}">
+                    <span class="stat-number" th:text="${totalPenalidades}">0</span>
+                    <span class="stat-label">Penalidades</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Geral -->
+        <div th:if="${totalDenuncias == 0 and totalSindicancias == 0 and totalPads == 0 and totalPenalidades == 0}"
+             class="alert-panel alert-panel-success mb-4">
+            <i class="fas fa-check-circle"></i>
+            <div>
+                <strong>Ficha Limpa</strong>
+                <p style="margin: 0.25rem 0 0 0; opacity: 0.9;">Este GCM nao possui registros disciplinares.</p>
+            </div>
+        </div>
+
+        <div th:if="${totalPenalidades > 0}" class="alert-panel alert-panel-warning mb-4">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <strong th:text="${totalPenalidades + ' penalidade(s) aplicada(s)'}">Penalidades</strong>
+                <p style="margin: 0.25rem 0 0 0; opacity: 0.9;">Este GCM possui historico de punicoes disciplinares.</p>
+            </div>
+        </div>
+
+        <!-- Accordions com Historico Detalhado -->
+        <div class="accordion" id="historicoAccordion">
+
+            <!-- Denuncias -->
+            <div class="accordion-item">
+                <button class="accordion-header" type="button" onclick="toggleAccordion(this)" aria-expanded="true">
+                    <div class="accordion-title">
+                        <i class="fas fa-envelope-open-text text-warning"></i>
+                        <span>Denuncias</span>
+                        <span class="badge bg-warning text-dark ms-2" th:text="${totalDenuncias}">0</span>
+                    </div>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </button>
+                <div class="accordion-body" style="display: block;">
+                    <div th:if="${#lists.isEmpty(denuncias)}" class="empty-state-mini">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Nenhuma denuncia registrada</span>
+                    </div>
+
+                    <div th:if="${not #lists.isEmpty(denuncias)}" class="timeline">
+                        <div th:each="den : ${denuncias}" class="timeline-item"
+                             th:classappend="${den.status.name() == 'PROCEDENTE' ? 'danger' : (den.status.name() == 'EM_ANALISE' ? 'warning' : '')}">
+                            <span class="timeline-date" th:text="${#temporals.format(den.dataRecebimento, 'dd/MM/yyyy')}">01/01/2024</span>
+                            <span class="timeline-icon">
+                                <i th:classappend="${den.tipo.name() == 'ANONIMA' ? 'fas fa-user-secret' : 'fas fa-envelope'}"></i>
+                            </span>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <a th:href="@{/corregedoria/denuncias/{id}(id=${den.id})}" th:text="${den.protocolo}" class="timeline-title">DEN-001</a>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${den.status.cor}">
+                                        <span th:text="${den.status.descricao}">Status</span>
+                                    </span>
+                                </div>
+                                <p class="timeline-description" th:if="${den.descricao != null}"
+                                   th:text="${#strings.abbreviate(den.descricao, 150)}">Descricao da denuncia...</p>
+                                <div class="timeline-meta">
+                                    <span><i class="fas fa-tag"></i> <span th:text="${den.tipo.descricao}">Tipo</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sindicancias -->
+            <div class="accordion-item">
+                <button class="accordion-header" type="button" onclick="toggleAccordion(this)" aria-expanded="false">
+                    <div class="accordion-title">
+                        <i class="fas fa-search text-info"></i>
+                        <span>Sindicancias</span>
+                        <span class="badge bg-info ms-2" th:text="${totalSindicancias}">0</span>
+                    </div>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </button>
+                <div class="accordion-body" style="display: none;">
+                    <div th:if="${#lists.isEmpty(sindicancias)}" class="empty-state-mini">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Nenhuma sindicancia registrada</span>
+                    </div>
+
+                    <div th:if="${not #lists.isEmpty(sindicancias)}" class="timeline">
+                        <div th:each="sin : ${sindicancias}" class="timeline-item"
+                             th:classappend="${sin.pad != null ? 'danger' : (sin.isEmAndamento() ? 'warning' : '')}">
+                            <span class="timeline-date" th:text="${#temporals.format(sin.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</span>
+                            <span class="timeline-icon">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" th:text="${sin.numero}" class="timeline-title">SIN-001</a>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${sin.status.cor}">
+                                        <span th:text="${sin.status.descricao}">Status</span>
+                                    </span>
+                                </div>
+                                <p class="timeline-description" th:if="${sin.ementa != null}"
+                                   th:text="${#strings.abbreviate(sin.ementa, 150)}">Ementa da sindicancia...</p>
+                                <div class="timeline-meta">
+                                    <span th:if="${sin.pad != null}">
+                                        <i class="fas fa-exclamation-triangle text-danger"></i>
+                                        <strong>Gerou PAD:</strong>
+                                        <a th:href="@{/corregedoria/pads/{id}(id=${sin.pad.id})}" th:text="${sin.pad.numero}">PAD-001</a>
+                                    </span>
+                                    <span th:if="${sin.sindicante != null}">
+                                        <i class="fas fa-user-tie"></i> Sindicante: <span th:text="${sin.sindicante.nome}">Nome</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PADs -->
+            <div class="accordion-item">
+                <button class="accordion-header" type="button" onclick="toggleAccordion(this)" aria-expanded="false">
+                    <div class="accordion-title">
+                        <i class="fas fa-gavel text-danger"></i>
+                        <span>Processos Administrativos (PADs)</span>
+                        <span class="badge bg-danger ms-2" th:text="${totalPads}">0</span>
+                    </div>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </button>
+                <div class="accordion-body" style="display: none;">
+                    <div th:if="${#lists.isEmpty(pads)}" class="empty-state-mini">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Nenhum PAD registrado</span>
+                    </div>
+
+                    <div th:if="${not #lists.isEmpty(pads)}" class="timeline">
+                        <div th:each="pad : ${pads}" class="timeline-item"
+                             th:classappend="${pad.status.name() == 'CONDENADO' ? 'danger' : (pad.isEmAndamento() ? 'warning' : (pad.status.name() == 'ABSOLVIDO' ? 'success' : ''))}">
+                            <span class="timeline-date" th:text="${#temporals.format(pad.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</span>
+                            <span class="timeline-icon">
+                                <i class="fas fa-gavel"></i>
+                            </span>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" th:text="${pad.numero}" class="timeline-title">PAD-001</a>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${pad.status.cor}">
+                                        <span th:text="${pad.status.descricao}">Status</span>
+                                    </span>
+                                </div>
+                                <p class="timeline-description" th:if="${pad.ementa != null}"
+                                   th:text="${#strings.abbreviate(pad.ementa, 150)}">Ementa do PAD...</p>
+                                <div class="timeline-meta">
+                                    <span th:if="${pad.penalidade != null}">
+                                        <i class="fas fa-exclamation-triangle text-danger"></i>
+                                        <strong>Penalidade:</strong>
+                                        <span class="badge" th:classappend="'bg-' + ${pad.penalidade.tipo.cor}" th:text="${pad.penalidade.tipo.descricao}">Tipo</span>
+                                    </span>
+                                    <span th:if="${pad.status.name() == 'ABSOLVIDO'}">
+                                        <i class="fas fa-check-circle text-success"></i> Absolvido
+                                    </span>
+                                    <span th:if="${pad.presidente != null}">
+                                        <i class="fas fa-user-tie"></i> Presidente: <span th:text="${pad.presidente.nome}">Nome</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Penalidades -->
+            <div class="accordion-item">
+                <button class="accordion-header" type="button" onclick="toggleAccordion(this)" aria-expanded="false">
+                    <div class="accordion-title">
+                        <i class="fas fa-exclamation-triangle text-dark"></i>
+                        <span>Penalidades Aplicadas</span>
+                        <span class="badge bg-dark ms-2" th:text="${totalPenalidades}">0</span>
+                    </div>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </button>
+                <div class="accordion-body" style="display: none;">
+                    <div th:if="${#lists.isEmpty(penalidades)}" class="empty-state-mini">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Nenhuma penalidade registrada</span>
+                    </div>
+
+                    <div th:if="${not #lists.isEmpty(penalidades)}" class="timeline">
+                        <div th:each="pen : ${penalidades}" class="timeline-item danger">
+                            <span class="timeline-date" th:text="${#temporals.format(pen.dataAplicacao, 'dd/MM/yyyy')}">01/01/2024</span>
+                            <span class="timeline-icon">
+                                <i th:classappend="${pen.tipo.name() == 'ADVERTENCIA_VERBAL' ? 'fas fa-comment' : (pen.tipo.name() == 'ADVERTENCIA_ESCRITA' ? 'fas fa-file-alt' : (pen.tipo.name() == 'SUSPENSAO' ? 'fas fa-ban' : 'fas fa-user-times'))}"></i>
+                            </span>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-title">
+                                        <span class="badge badge-icon" th:classappend="'bg-' + ${pen.tipo.cor}">
+                                            <span th:text="${pen.tipo.descricao}">Tipo de Penalidade</span>
+                                        </span>
+                                    </span>
+                                    <span th:if="${pen.cumprida}" class="badge bg-success badge-icon">
+                                        <i class="fas fa-check"></i> Cumprida
+                                    </span>
+                                    <span th:if="${!pen.cumprida and pen.isSuspensao()}" class="badge bg-warning text-dark badge-icon">
+                                        <i class="fas fa-clock"></i> Pendente
+                                    </span>
+                                </div>
+                                <div class="timeline-meta">
+                                    <span th:if="${pen.diasSuspensao != null and pen.diasSuspensao > 0}">
+                                        <i class="fas fa-calendar-times"></i>
+                                        <strong th:text="${pen.diasSuspensao + ' dias de suspensao'}">5 dias</strong>
+                                    </span>
+                                    <span th:if="${pen.pad != null}">
+                                        <i class="fas fa-gavel"></i> Origem:
+                                        <a th:href="@{/corregedoria/pads/{id}(id=${pen.pad.id})}" th:text="${pen.pad.numero}">PAD-001</a>
+                                    </span>
+                                    <span th:if="${pen.sindicancia != null}">
+                                        <i class="fas fa-search"></i> Origem:
+                                        <a th:href="@{/corregedoria/sindicancias/{id}(id=${pen.sindicancia.id})}" th:text="${pen.sindicancia.numero}">SIN-001</a>
+                                    </span>
+                                    <span th:if="${pen.houveRecurso}">
+                                        <i class="fas fa-balance-scale"></i> Recurso:
+                                        <span class="badge" th:classappend="${pen.recursoDecisao == 'PROVIDO' ? 'bg-success' : 'bg-danger'}"
+                                              th:text="${pen.recursoDecisao}">Decisao</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botao Voltar -->
+        <div class="form-actions mt-4">
+            <a th:href="@{/corregedoria}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left"></i> Voltar para Corregedoria
+            </a>
+            <a th:href="@{/corregedoria/relatorios/gcm/{id}(id=${gcm.id})}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-file-pdf"></i> Gerar Relatorio
+            </a>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        function toggleAccordion(button) {
+            const body = button.nextElementSibling;
+            const icon = button.querySelector('.accordion-icon');
+            const isOpen = body.style.display !== 'none';
+
+            body.style.display = isOpen ? 'none' : 'block';
+            button.setAttribute('aria-expanded', !isOpen);
+            icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        // Open first accordion with content by default
+        document.addEventListener('DOMContentLoaded', function() {
+            const accordions = document.querySelectorAll('.accordion-item');
+            let foundFirst = false;
+
+            accordions.forEach(item => {
+                const body = item.querySelector('.accordion-body');
+                const hasContent = !body.querySelector('.empty-state-mini');
+                const button = item.querySelector('.accordion-header');
+                const icon = button.querySelector('.accordion-icon');
+
+                if (hasContent && !foundFirst) {
+                    body.style.display = 'block';
+                    button.setAttribute('aria-expanded', 'true');
+                    icon.style.transform = 'rotate(180deg)';
+                    foundFirst = true;
+                } else {
+                    body.style.display = 'none';
+                    button.setAttribute('aria-expanded', 'false');
+                    icon.style.transform = 'rotate(0deg)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

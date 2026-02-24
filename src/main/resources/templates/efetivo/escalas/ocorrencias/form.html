@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Nova Ocorrencia - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Alertas -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="header-title">
+                    <h2><i class="fas fa-plus-circle"></i> Registrar Ocorrencia</h2>
+                    <span class="subtitle">
+                        <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
+                        <span th:text="${escala.turno.nome}">Alfa</span> -
+                        <span th:text="${escala.mesAnoFormatado}">Fevereiro/2024</span>
+                    </span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/efetivo/escalas/{id}/ocorrencias(id=${escala.id})}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form th:action="@{/efetivo/escalas/{id}/ocorrencias/registrar(id=${escala.id})}"
+                      method="post" enctype="multipart/form-data">
+
+                    <!-- Secao: Data -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-calendar"></i> Data
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="data">Data da Ocorrencia *</label>
+                                <select id="data" name="data" class="form-control" required>
+                                    <option th:each="dia : ${diasMes}"
+                                            th:value="${dia}"
+                                            th:text="${#temporals.format(dia, 'dd/MM/yyyy')} + ' (' + ${#temporals.dayOfWeekNameShort(dia)} + ')'"
+                                            th:selected="${dia == dataSelecionada}">01/02/2024</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secao: Tipo -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-tag"></i> Tipo de Ocorrencia
+                        </h3>
+                        <div class="form-group">
+                            <div class="tipo-grid">
+                                <div th:each="tipo : ${tipos}" class="tipo-option">
+                                    <input type="radio" name="tipo" th:id="'tipo-' + ${tipo}"
+                                           th:value="${tipo}" required/>
+                                    <label th:for="'tipo-' + ${tipo}" class="tipo-card">
+                                        <span class="tipo-badge badge" th:classappend="'badge-' + ${tipo.badge}">
+                                            <i th:class="'fas ' + ${tipo.icone}"></i>
+                                        </span>
+                                        <span class="tipo-nome" th:text="${tipo.descricao}">Atestado</span>
+                                        <small th:if="${tipo.exigeSubstituto}" class="tipo-hint">Exige substituto</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secao: GCMs -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-users"></i> GCMs Envolvidos
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gcmOriginalId">GCM Original *</label>
+                                <select id="gcmOriginalId" name="gcmOriginalId" class="form-control" required>
+                                    <option value="">Selecione o GCM...</option>
+                                    <option th:each="gcm : ${gcms}"
+                                            th:value="${gcm.id}"
+                                            th:text="${gcm.matricula + ' - ' + gcm.nome}">GCM</option>
+                                </select>
+                                <small class="form-hint">GCM que estava escalado</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="gcmSubstitutoId">GCM Substituto</label>
+                                <select id="gcmSubstitutoId" name="gcmSubstitutoId" class="form-control">
+                                    <option value="">Nenhum / A definir</option>
+                                    <option th:each="gcm : ${gcms}"
+                                            th:value="${gcm.id}"
+                                            th:text="${gcm.matricula + ' - ' + gcm.nome}">GCM</option>
+                                </select>
+                                <small class="form-hint">GCM que cobrira o plantao</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secao: Detalhes -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-file-alt"></i> Detalhes
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 2;">
+                                <label for="motivo">Motivo / Observacao</label>
+                                <textarea id="motivo" name="motivo" class="form-control" rows="3"
+                                          placeholder="Descreva o motivo ou detalhes da ocorrencia..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="anexo">Anexo</label>
+                                <input type="file" id="anexo" name="anexo" class="form-control"
+                                       accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"/>
+                                <small class="form-hint">Atestado, declaracao, etc.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botoes -->
+                    <div class="form-actions">
+                        <a th:href="@{/efetivo/escalas/{id}/ocorrencias(id=${escala.id})}" class="btn btn-outline">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Registrar Ocorrencia
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .subtitle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        .turno-cor {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .tipo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+        .tipo-option input[type="radio"] {
+            display: none;
+        }
+        .tipo-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 150ms ease;
+            text-align: center;
+        }
+        .tipo-card:hover {
+            border-color: var(--primary-500);
+            background: var(--gray-50);
+        }
+        .tipo-option input[type="radio"]:checked + .tipo-card {
+            border-color: var(--primary-600);
+            background: rgba(36, 55, 95, 0.05);
+        }
+        .tipo-badge {
+            font-size: 1.25rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .tipo-nome {
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .tipo-hint {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+    </style>
+
+    <script>
+        // Auto-selecionar substituto baseado no tipo
+        document.querySelectorAll('input[name="tipo"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const tiposQueExigemSubstituto = ['TROCA', 'COBERTURA'];
+                const substitutoField = document.getElementById('gcmSubstitutoId');
+                if (tiposQueExigemSubstituto.includes(this.value)) {
+                    substitutoField.required = true;
+                    substitutoField.closest('.form-group').classList.add('required');
+                } else {
+                    substitutoField.required = false;
+                    substitutoField.closest('.form-group').classList.remove('required');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

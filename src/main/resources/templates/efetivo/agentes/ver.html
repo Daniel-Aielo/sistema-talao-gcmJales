@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Agente - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- MENSAGENS -->
+        <div th:if="${mensagem}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+
+        <!-- HEADER DO PERFIL -->
+        <div class="perfil-header">
+            <div class="perfil-foto">
+                <img th:if="${gcm.temFoto()}"
+                     th:src="@{/efetivo/agentes/foto/{id}(id=${gcm.id})}"
+                     alt="Foto do agente">
+                <div th:unless="${gcm.temFoto()}" class="foto-placeholder">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <div class="perfil-info">
+                <h1 th:text="${gcm.nomeCompleto}"></h1>
+                <div class="perfil-meta">
+                    <span class="matricula">
+                        <i class="fas fa-id-badge"></i>
+                        Matricula: <strong th:text="${gcm.matricula}"></strong>
+                    </span>
+                    <span class="badge"
+                          th:classappend="'badge-' + ${gcm.situacao?.badge ?: 'secondary'}"
+                          th:text="${gcm.situacao?.descricao ?: '-'}"></span>
+                    <span th:if="${gcm.possuiPorteArma}" class="badge badge-info">
+                        <i class="fas fa-shield-alt"></i> Porte de Arma
+                    </span>
+                    <span th:if="${!gcm.ativo}" class="badge badge-dark">INATIVO</span>
+                </div>
+                <div class="perfil-detalhes">
+                    <span th:if="${gcm.lotacao}">
+                        <i class="fas fa-building"></i> <span th:text="${gcm.lotacao}"></span>
+                    </span>
+                    <span th:if="${gcm.dataAdmissao}">
+                        <i class="fas fa-calendar"></i> <span th:text="${gcm.tempoServicoFormatado}"></span> de servico
+                    </span>
+                    <span th:if="${gcm.idade}">
+                        <i class="fas fa-user"></i> <span th:text="${gcm.idade}"></span> anos
+                    </span>
+                </div>
+            </div>
+            <div class="perfil-acoes">
+                <a th:href="@{/efetivo/agentes/editar/{id}(id=${gcm.id})}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a th:href="@{/efetivo/agentes}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- ALERTAS -->
+        <div th:if="${gcm.temAlerta()}" class="alertas-box">
+            <h3><i class="fas fa-exclamation-triangle"></i> Pendencias</h3>
+            <div class="alertas-grid">
+                <div th:if="${gcm.porteVencido}" class="alerta-item alerta-critico">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Porte de Arma <strong>VENCIDO</strong></span>
+                    <small th:text="${#temporals.format(gcm.validadePorte, 'dd/MM/yyyy')}"></small>
+                </div>
+                <div th:if="${gcm.porteProximoVencer}" class="alerta-item alerta-atencao">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Porte de Arma vencendo</span>
+                    <small th:text="${#temporals.format(gcm.validadePorte, 'dd/MM/yyyy')}"></small>
+                </div>
+                <div th:if="${gcm.cnhVencida}" class="alerta-item alerta-critico">
+                    <i class="fas fa-car"></i>
+                    <span>CNH <strong>VENCIDA</strong></span>
+                    <small th:text="${#temporals.format(gcm.cnhValidade, 'dd/MM/yyyy')}"></small>
+                </div>
+                <div th:if="${gcm.cnhProximaVencer}" class="alerta-item alerta-atencao">
+                    <i class="fas fa-car"></i>
+                    <span>CNH vencendo</span>
+                    <small th:text="${#temporals.format(gcm.cnhValidade, 'dd/MM/yyyy')}"></small>
+                </div>
+                <div th:if="${gcm.avaliacaoPsicologicaVencida}" class="alerta-item alerta-critico">
+                    <i class="fas fa-brain"></i>
+                    <span>Avaliacao Psicologica <strong>VENCIDA</strong></span>
+                    <small th:text="${#temporals.format(gcm.proximaAvaliacaoPsicologica, 'dd/MM/yyyy')}"></small>
+                </div>
+                <div th:if="${gcm.avaliacaoPsicologicaProximaVencer}" class="alerta-item alerta-atencao">
+                    <i class="fas fa-brain"></i>
+                    <span>Avaliacao Psicologica vencendo</span>
+                    <small th:text="${#temporals.format(gcm.proximaAvaliacaoPsicologica, 'dd/MM/yyyy')}"></small>
+                </div>
+                <div th:if="${gcm.treinamentoTiroVencido}" class="alerta-item alerta-critico">
+                    <i class="fas fa-crosshairs"></i>
+                    <span>Treinamento de Tiro <strong>VENCIDO</strong></span>
+                    <small th:text="${#temporals.format(gcm.proximoTreinamentoTiro, 'dd/MM/yyyy')}"></small>
+                </div>
+                <div th:if="${gcm.treinamentoTiroProximoVencer}" class="alerta-item alerta-atencao">
+                    <i class="fas fa-crosshairs"></i>
+                    <span>Treinamento de Tiro vencendo</span>
+                    <small th:text="${#temporals.format(gcm.proximoTreinamentoTiro, 'dd/MM/yyyy')}"></small>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFORMACOES EM GRID -->
+        <div class="info-grid">
+            <!-- DADOS FUNCIONAIS -->
+            <div class="info-card">
+                <h3><i class="fas fa-id-badge"></i> Dados Funcionais</h3>
+                <div class="info-content">
+                    <div class="info-row">
+                        <span class="info-label">Matricula</span>
+                        <span class="info-value" th:text="${gcm.matricula}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Nome</span>
+                        <span class="info-value" th:text="${gcm.nome}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Posto/Classe</span>
+                        <span class="info-value" th:text="${gcm.posto?.descricao ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Situacao</span>
+                        <span class="badge"
+                              th:classappend="'badge-' + ${gcm.situacao?.badge ?: 'secondary'}"
+                              th:text="${gcm.situacao?.descricao ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Lotacao</span>
+                        <span class="info-value" th:text="${gcm.lotacao ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Data Admissao</span>
+                        <span class="info-value" th:text="${gcm.dataAdmissao != null ? #temporals.format(gcm.dataAdmissao, 'dd/MM/yyyy') : '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Tempo de Servico</span>
+                        <span class="info-value" th:text="${gcm.tempoServicoFormatado}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DADOS PESSOAIS -->
+            <div class="info-card">
+                <h3><i class="fas fa-user"></i> Dados Pessoais</h3>
+                <div class="info-content">
+                    <div class="info-row">
+                        <span class="info-label">CPF</span>
+                        <span class="info-value" th:text="${gcm.cpf ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">RG</span>
+                        <span class="info-value" th:text="${(gcm.rg ?: '-') + (gcm.orgaoExpedidor != null ? ' / ' + gcm.orgaoExpedidor : '')}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Data Nascimento</span>
+                        <span class="info-value" th:text="${gcm.dataNascimento != null ? #temporals.format(gcm.dataNascimento, 'dd/MM/yyyy') : '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Idade</span>
+                        <span class="info-value" th:text="${gcm.idade != null ? gcm.idade + ' anos' : '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Telefone</span>
+                        <span class="info-value" th:text="${gcm.telefone ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">E-mail</span>
+                        <span class="info-value" th:text="${gcm.email ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Tipo Sanguineo</span>
+                        <span class="info-value" th:text="${gcm.tipoSanguineo ?: '-'}"></span>
+                    </div>
+                    <div class="info-row" th:if="${gcm.endereco}">
+                        <span class="info-label">Endereco</span>
+                        <span class="info-value" th:text="${gcm.endereco}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CNH -->
+            <div class="info-card">
+                <h3><i class="fas fa-car"></i> CNH</h3>
+                <div class="info-content">
+                    <div class="info-row">
+                        <span class="info-label">Categoria</span>
+                        <span class="info-value" th:text="${gcm.cnhCategoria ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Validade</span>
+                        <span class="info-value"
+                              th:classappend="${gcm.cnhVencida ? 'text-danger' : (gcm.cnhProximaVencer ? 'text-warning' : '')}"
+                              th:text="${gcm.cnhValidade != null ? #temporals.format(gcm.cnhValidade, 'dd/MM/yyyy') : '-'}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ARMAMENTO -->
+            <div class="info-card">
+                <h3><i class="fas fa-shield-alt"></i> Armamento</h3>
+                <div class="info-content">
+                    <div class="info-row">
+                        <span class="info-label">Possui Porte</span>
+                        <span class="info-value">
+                            <span th:if="${gcm.possuiPorteArma}" class="badge badge-info">Sim</span>
+                            <span th:unless="${gcm.possuiPorteArma}" class="badge badge-secondary">Nao</span>
+                        </span>
+                    </div>
+                    <div th:if="${gcm.possuiPorteArma}">
+                        <div class="info-row">
+                            <span class="info-label">Validade Porte</span>
+                            <span class="info-value"
+                                  th:classappend="${gcm.porteVencido ? 'text-danger' : (gcm.porteProximoVencer ? 'text-warning' : '')}"
+                                  th:text="${gcm.validadePorte != null ? #temporals.format(gcm.validadePorte, 'dd/MM/yyyy') : '-'}"></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Modelo</span>
+                            <span class="info-value" th:text="${gcm.armaModelo ?: '-'}"></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Calibre</span>
+                            <span class="info-value" th:text="${gcm.armaCalibre ?: '-'}"></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">N Serie</span>
+                            <span class="info-value" th:text="${gcm.armaNumeroSerie ?: '-'}"></span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Apto Servico Armado</span>
+                        <span class="info-value">
+                            <span th:if="${gcm.aptoServicoArmado}" class="badge badge-success">Sim</span>
+                            <span th:unless="${gcm.aptoServicoArmado}" class="badge badge-secondary">Nao</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AVALIACOES -->
+            <div class="info-card">
+                <h3><i class="fas fa-clipboard-check"></i> Avaliacoes e Treinamentos</h3>
+                <div class="info-content">
+                    <div class="info-row">
+                        <span class="info-label">Ult. Aval. Psicologica</span>
+                        <span class="info-value" th:text="${gcm.ultimaAvaliacaoPsicologica != null ? #temporals.format(gcm.ultimaAvaliacaoPsicologica, 'dd/MM/yyyy') : '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Prox. Aval. Psicologica</span>
+                        <span class="info-value"
+                              th:classappend="${gcm.avaliacaoPsicologicaVencida ? 'text-danger' : (gcm.avaliacaoPsicologicaProximaVencer ? 'text-warning' : '')}"
+                              th:text="${gcm.proximaAvaliacaoPsicologica != null ? #temporals.format(gcm.proximaAvaliacaoPsicologica, 'dd/MM/yyyy') : '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Ult. Treinamento Tiro</span>
+                        <span class="info-value" th:text="${gcm.ultimoTreinamentoTiro != null ? #temporals.format(gcm.ultimoTreinamentoTiro, 'dd/MM/yyyy') : '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Prox. Treinamento Tiro</span>
+                        <span class="info-value"
+                              th:classappend="${gcm.treinamentoTiroVencido ? 'text-danger' : (gcm.treinamentoTiroProximoVencer ? 'text-warning' : '')}"
+                              th:text="${gcm.proximoTreinamentoTiro != null ? #temporals.format(gcm.proximoTreinamentoTiro, 'dd/MM/yyyy') : '-'}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTATO EMERGENCIA -->
+            <div class="info-card">
+                <h3><i class="fas fa-phone-alt"></i> Contato de Emergencia</h3>
+                <div class="info-content">
+                    <div class="info-row">
+                        <span class="info-label">Nome</span>
+                        <span class="info-value" th:text="${gcm.contatoEmergenciaNome ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Telefone</span>
+                        <span class="info-value" th:text="${gcm.contatoEmergenciaTelefone ?: '-'}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Parentesco</span>
+                        <span class="info-value" th:text="${gcm.contatoEmergenciaParentesco ?: '-'}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACESSO AO SISTEMA -->
+        <div class="info-card">
+            <h3><i class="fas fa-key"></i> Acesso ao Sistema</h3>
+            <div class="info-content">
+                <div th:if="${gcm.temUsuarioVinculado()}" class="usuario-vinculado">
+                    <div class="info-row">
+                        <span class="info-label">Usuario vinculado</span>
+                        <span class="info-value">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span th:text="${gcm.loginUsuario}"></span>
+                        </span>
+                    </div>
+                    <p class="info-hint">Este GCM possui acesso ao sistema com o login acima.</p>
+                </div>
+                <div th:unless="${gcm.temUsuarioVinculado()}" class="usuario-nao-vinculado">
+                    <div class="info-row">
+                        <span class="info-label">Usuario vinculado</span>
+                        <span class="info-value text-muted">
+                            <i class="fas fa-times-circle"></i> Nenhum
+                        </span>
+                    </div>
+                    <p class="info-hint">Este GCM nao possui acesso ao sistema.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- OBSERVACOES -->
+        <div th:if="${gcm.observacoes}" class="info-card observacoes-card">
+            <h3><i class="fas fa-sticky-note"></i> Observacoes</h3>
+            <p th:text="${gcm.observacoes}"></p>
+        </div>
+
+        <!-- AUDITORIA -->
+        <div class="info-card" th:if="${gcm.createdAt != null}">
+            <h3><i class="fas fa-history"></i> Auditoria</h3>
+            <div class="info-content">
+                <div class="info-row">
+                    <span class="info-label">Criado em</span>
+                    <span class="info-value" th:text="${gcm.createdAt != null ? #temporals.format(gcm.createdAt, 'dd/MM/yyyy HH:mm') : '-'}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Criado por</span>
+                    <span class="info-value" th:text="${gcm.createdBy ?: '-'}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Ultima alteracao</span>
+                    <span class="info-value" th:text="${gcm.updatedAt != null ? #temporals.format(gcm.updatedAt, 'dd/MM/yyyy HH:mm') : '-'}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Alterado por</span>
+                    <span class="info-value" th:text="${gcm.updatedBy ?: '-'}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALTERAR SITUACAO -->
+        <div class="card" sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE')">
+            <div class="card-header">
+                <h3><i class="fas fa-exchange-alt"></i> Alterar Situacao</h3>
+            </div>
+            <form th:action="@{/efetivo/agentes/situacao/{id}(id=${gcm.id})}" method="post" class="form-situacao">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nova Situacao</label>
+                        <select name="situacao" class="form-control" required>
+                            <option th:each="s : ${situacoes}"
+                                    th:value="${s}"
+                                    th:text="${s.descricao}"
+                                    th:selected="${gcm.situacao == s}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                        <label>Motivo</label>
+                        <input type="text" name="motivo" class="form-control"
+                               placeholder="Informe o motivo da alteracao" maxlength="500">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Observacao (opcional)</label>
+                        <textarea name="observacao" class="form-control" rows="2"
+                                  placeholder="Observacoes adicionais" maxlength="500"></textarea>
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Alterar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- HISTORICO DE SITUACAO -->
+        <div class="info-card historico-card" th:if="${historicoSituacao != null and !historicoSituacao.isEmpty()}">
+            <h3><i class="fas fa-history"></i> Historico de Situacao</h3>
+            <div class="timeline">
+                <div class="timeline-item" th:each="h : ${historicoSituacao}">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <span class="timeline-mudanca" th:text="${h.descricaoMudanca}"></span>
+                            <span class="timeline-data" th:text="${h.dataAlteracao != null ? #temporals.format(h.dataAlteracao, 'dd/MM/yyyy HH:mm') : '-'}"></span>
+                        </div>
+                        <div class="timeline-body" th:if="${h.motivo}">
+                            <strong>Motivo:</strong> <span th:text="${h.motivo}"></span>
+                        </div>
+                        <div class="timeline-body" th:if="${h.observacao}">
+                            <strong>Obs:</strong> <span th:text="${h.observacao}"></span>
+                        </div>
+                        <div class="timeline-footer">
+                            <small th:text="'Por: ' + (${h.alteradoPor} ?: 'Sistema')"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .perfil-header {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .perfil-foto img,
+        .foto-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .foto-placeholder {
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--text-muted);
+        }
+
+        .perfil-info {
+            flex: 1;
+        }
+
+        .perfil-info h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .perfil-meta {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .perfil-meta .matricula {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .perfil-detalhes {
+            display: flex;
+            gap: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .perfil-detalhes i {
+            margin-right: 0.25rem;
+        }
+
+        .perfil-acoes {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .alertas-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alertas-box h3 {
+            color: #856404;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .alertas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .alerta-item {
+            background: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .alerta-critico {
+            border-left: 3px solid var(--status-red);
+        }
+
+        .alerta-atencao {
+            border-left: 3px solid var(--status-orange);
+        }
+
+        .alerta-item i {
+            font-size: 1.2rem;
+        }
+
+        .alerta-critico i { color: var(--status-red); }
+        .alerta-atencao i { color: var(--status-orange); }
+
+        .alerta-item small {
+            margin-left: auto;
+            color: var(--text-muted);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .info-card h3 {
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .text-danger { color: var(--status-red) !important; font-weight: 600; }
+        .text-warning { color: var(--status-orange) !important; }
+
+        .observacoes-card {
+            grid-column: 1 / -1;
+        }
+
+        .observacoes-card p {
+            white-space: pre-wrap;
+            color: var(--text-secondary);
+        }
+
+        .info-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .text-success {
+            color: var(--status-green);
+        }
+
+        .usuario-vinculado .info-value {
+            color: var(--status-green);
+        }
+
+        .usuario-vinculado .info-value i {
+            margin-right: 0.25rem;
+        }
+
+        .usuario-nao-vinculado .info-value i {
+            margin-right: 0.25rem;
+        }
+
+        .form-situacao {
+            padding: 1rem;
+        }
+
+        .form-situacao .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-situacao .form-group {
+            flex: 1;
+        }
+
+        /* Timeline Styles */
+        .historico-card {
+            margin-top: 1.5rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.25rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -26px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .timeline-item:first-child .timeline-marker {
+            background: var(--status-green);
+            box-shadow: 0 0 0 2px var(--status-green);
+        }
+
+        .timeline-content {
+            background: var(--bg-secondary);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .timeline-item:first-child .timeline-content {
+            border-left-color: var(--status-green);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-mudanca {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .timeline-data {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .timeline-body {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-footer {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .perfil-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .perfil-acoes {
+                flex-direction: row;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

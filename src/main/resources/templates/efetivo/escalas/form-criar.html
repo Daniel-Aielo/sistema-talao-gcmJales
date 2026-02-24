@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Nova Escala - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Alertas -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="header-title">
+                    <h2><i class="fas fa-calendar-plus"></i> Nova Escala</h2>
+                    <span class="subtitle">Selecione o periodo e turno para criar uma nova escala</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/efetivo/escalas}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form th:action="@{/efetivo/escalas/criar}" method="post">
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-calendar"></i> Periodo
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="mes">Mes *</label>
+                                <select id="mes" name="mes" class="form-control" required>
+                                    <option th:each="m : ${meses}"
+                                            th:value="${m.key}"
+                                            th:text="${m.value}"
+                                            th:selected="${m.key == mesAtual}">Janeiro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ano">Ano *</label>
+                                <select id="ano" name="ano" class="form-control" required>
+                                    <option th:each="a : ${anos}"
+                                            th:value="${a}"
+                                            th:text="${a}"
+                                            th:selected="${a == anoAtual}">2024</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-clock"></i> Turno
+                        </h3>
+                        <div class="form-group">
+                            <label for="turnoId">Selecione o Turno *</label>
+                            <div class="turno-grid" th:if="${not #lists.isEmpty(turnos)}">
+                                <div th:each="turno : ${turnos}" class="turno-option">
+                                    <input type="radio" name="turnoId" th:id="'turno-' + ${turno.id}"
+                                           th:value="${turno.id}" required/>
+                                    <label th:for="'turno-' + ${turno.id}" class="turno-card">
+                                        <span class="turno-cor" th:style="'background:' + ${turno.cor}"></span>
+                                        <div class="turno-info">
+                                            <strong th:text="${turno.nome}">Alfa</strong>
+                                            <span th:text="${turno.horarioFormatado}">06:00 - 18:00</span>
+                                        </div>
+                                        <span class="badge"
+                                              th:classappend="'badge-' + ${turno.regime.badge}"
+                                              th:text="${turno.regime.descricao}">12x36</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div th:if="${#lists.isEmpty(turnos)}" class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Nenhum turno cadastrado. <a th:href="@{/efetivo/turnos/novo}">Criar turno</a> primeiro.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a th:href="@{/efetivo/escalas}" class="btn btn-outline">Cancelar</a>
+                        <button type="submit" class="btn btn-primary" th:disabled="${#lists.isEmpty(turnos)}">
+                            <i class="fas fa-plus"></i> Criar Escala
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .turno-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .turno-option input[type="radio"] {
+            display: none;
+        }
+        .turno-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        .turno-card:hover {
+            border-color: var(--primary-500);
+            background: var(--gray-50);
+        }
+        .turno-option input[type="radio"]:checked + .turno-card {
+            border-color: var(--primary-600);
+            background: rgba(36, 55, 95, 0.05);
+        }
+        .turno-cor {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .turno-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .turno-info strong {
+            font-size: 1rem;
+            color: var(--gray-900);
+        }
+        .turno-info span {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+    </style>
+</body>
+</html>

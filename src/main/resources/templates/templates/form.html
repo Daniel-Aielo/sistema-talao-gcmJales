@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Template - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1>
+                    <i class="fas fa-layer-group"></i>
+                    <span th:if="${template.id == null}">Novo Template</span>
+                    <span th:unless="${template.id == null}">Editar Template</span>
+                </h1>
+                <p class="subtitle">Configure os campos pre-preenchidos</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <form th:action="${template.id != null} ? @{/templates/atualizar/{id}(id=${template.id})} : @{/templates/salvar}"
+                  method="post" id="formTemplate">
+
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-info-circle"></i> Identificacao</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nome">Nome do Template *</label>
+                            <input type="text" id="nome" name="nome" class="form-control"
+                                   th:value="${template.nome}"
+                                   placeholder="Ex: Patrulhamento Centro" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="descricao">Descricao</label>
+                            <input type="text" id="descricao" name="descricao" class="form-control"
+                                   th:value="${template.descricao}"
+                                   placeholder="Breve descricao do uso">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-clipboard-list"></i> Campos Pre-preenchidos</h3>
+                    <p class="section-hint">Deixe em branco os campos que devem ser preenchidos manualmente</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="naturezaInput">Natureza</label>
+                            <div class="combo-wrapper">
+                                <input type="text" id="naturezaInput" class="form-control"
+                                       th:value="${template.natureza != null ? template.natureza.descricao : ''}"
+                                       placeholder="Selecione ou deixe vazio..." autocomplete="off">
+                                <button type="button" class="combo-toggle" onclick="toggleList('naturezaList', 'naturezaInput')">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <input type="hidden" id="naturezaId" name="naturezaId"
+                                       th:value="${template.natureza != null ? template.natureza.id : ''}">
+                                <div class="combo-list" id="naturezaList"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="viaturaInput">Viatura</label>
+                            <div class="combo-wrapper">
+                                <input type="text" id="viaturaInput" class="form-control"
+                                       th:value="${template.viatura != null ? template.viatura.prefixo + ' ' + template.viatura.placa : ''}"
+                                       placeholder="Selecione ou deixe vazio..." autocomplete="off">
+                                <button type="button" class="combo-toggle" onclick="toggleList('viaturaList', 'viaturaInput')">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <input type="hidden" id="viaturaId" name="viaturaId"
+                                       th:value="${template.viatura != null ? template.viatura.id : ''}">
+                                <div class="combo-list" id="viaturaList"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gcmInput">GCM Solicitante</label>
+                            <div class="combo-wrapper">
+                                <input type="text" id="gcmInput" class="form-control"
+                                       th:value="${template.gcmSolicitante != null ? template.gcmSolicitante.nome + ' ' + template.gcmSolicitante.matricula : ''}"
+                                       placeholder="Selecione ou deixe vazio..." autocomplete="off">
+                                <button type="button" class="combo-toggle" onclick="toggleList('gcmList', 'gcmInput')">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <input type="hidden" id="gcmId" name="gcmId"
+                                       th:value="${template.gcmSolicitante != null ? template.gcmSolicitante.id : ''}">
+                                <div class="combo-list" id="gcmList"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="localPadrao">Local Padrao</label>
+                            <input type="text" id="localPadrao" name="localPadrao" class="form-control"
+                                   th:value="${template.localPadrao}"
+                                   placeholder="Ex: Praca Central">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar Template
+                    </button>
+                    <a th:href="@{/templates}" class="btn">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <style>
+        /* ========== PAGE HEADER ========== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin: 0;
+        }
+        .page-header h1 i {
+            margin-right: 0.5rem;
+            color: var(--primary-600);
+        }
+        .page-header .subtitle {
+            color: var(--gray-500);
+            font-size: 1.05rem;
+            margin: 0.25rem 0 0 0;
+        }
+
+        /* ========== FORM SECTIONS ========== */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-600);
+            margin: 0 0 0.75rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-600);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-hint {
+            font-size: 1rem;
+            color: var(--gray-500);
+            margin: -0.5rem 0 1rem 0;
+        }
+
+        /* ========== FORM ACTIONS ========== */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* ========== COMBOBOX ========== */
+        .combo-wrapper {
+            position: relative;
+            display: flex;
+        }
+        .combo-wrapper .form-control {
+            padding-right: 40px;
+            border-radius: var(--radius-md);
+        }
+        .combo-toggle {
+            position: absolute;
+            right: 1px;
+            top: 1px;
+            bottom: 1px;
+            width: 36px;
+            background: var(--gray-100);
+            border: none;
+            border-left: 1px solid var(--gray-300);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            cursor: pointer;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 150ms ease;
+        }
+        .combo-toggle:hover {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+        .combo-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-top: none;
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: var(--shadow-md);
+        }
+        .combo-list.show {
+            display: block;
+        }
+        .combo-item {
+            padding: 0.5rem 0.875rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 1.05rem;
+            transition: background 150ms ease;
+        }
+        .combo-item:last-child {
+            border-bottom: none;
+        }
+        .combo-item:hover,
+        .combo-item.active {
+            background: var(--gray-100);
+        }
+        .combo-item .primary {
+            color: var(--gray-900);
+            font-weight: 500;
+        }
+        .combo-item .secondary {
+            color: var(--gray-500);
+            margin-left: 0.5rem;
+            font-size: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .combo-item-clear {
+            color: var(--gray-500);
+            font-style: italic;
+        }
+    </style>
+
+    <script th:inline="javascript">
+        const naturezas = /*[[${naturezas}]]*/ [];
+        const viaturas = /*[[${viaturas}]]*/ [];
+        const gcms = /*[[${gcms}]]*/ [];
+
+        function toggleList(listId, inputId) {
+            const list = document.getElementById(listId);
+            const input = document.getElementById(inputId);
+
+            document.querySelectorAll('.combo-list.show').forEach(l => {
+                if (l.id !== listId) l.classList.remove('show');
+            });
+
+            if (list.classList.contains('show')) {
+                list.classList.remove('show');
+            } else {
+                input.value = '';
+                input.dispatchEvent(new Event('input'));
+                input.focus();
+            }
+        }
+
+        function setupCombobox(inputId, listId, hiddenId, items, displayFn, searchFn, allowClear = true) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+            const hidden = document.getElementById(hiddenId);
+            let currentFocus = -1;
+
+            function renderItems(filtered) {
+                list.innerHTML = '';
+
+                // Opcao de limpar
+                if (allowClear) {
+                    const clearDiv = document.createElement('div');
+                    clearDiv.className = 'combo-item combo-item-clear';
+                    clearDiv.innerHTML = '(Nenhum - deixar vazio)';
+                    clearDiv.addEventListener('click', function() {
+                        input.value = '';
+                        hidden.value = '';
+                        list.classList.remove('show');
+                    });
+                    list.appendChild(clearDiv);
+                }
+
+                if (filtered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'combo-item';
+                    empty.textContent = 'Nenhum resultado';
+                    empty.style.color = 'var(--gray-400)';
+                    list.appendChild(empty);
+                } else {
+                    filtered.forEach((item) => {
+                        const div = document.createElement('div');
+                        div.className = 'combo-item';
+                        div.innerHTML = displayFn(item);
+                        div.addEventListener('click', function() {
+                            selectItem(input, hidden, list, item, displayFn);
+                        });
+                        list.appendChild(div);
+                    });
+                }
+                list.classList.add('show');
+                currentFocus = -1;
+            }
+
+            input.addEventListener('input', function() {
+                const val = this.value.toLowerCase();
+
+                let filtered;
+                if (!val) {
+                    filtered = items;
+                } else {
+                    filtered = items.filter(item => searchFn(item, val));
+                }
+
+                renderItems(filtered);
+            });
+
+            input.addEventListener('focus', function() {
+                if (!list.classList.contains('show')) {
+                    renderItems(items);
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                const itemElements = list.querySelectorAll('.combo-item:not(.combo-item-clear)');
+                if (e.key === 'ArrowDown') {
+                    currentFocus++;
+                    setActive(itemElements, currentFocus);
+                    e.preventDefault();
+                } else if (e.key === 'ArrowUp') {
+                    currentFocus--;
+                    setActive(itemElements, currentFocus);
+                    e.preventDefault();
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (currentFocus > -1 && itemElements[currentFocus]) {
+                        itemElements[currentFocus].click();
+                    }
+                } else if (e.key === 'Escape') {
+                    list.classList.remove('show');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.combo-wrapper') ||
+                    (e.target.closest('.combo-wrapper') && !e.target.closest('.combo-wrapper').contains(input))) {
+                    list.classList.remove('show');
+                }
+            });
+
+            function setActive(itemElements, index) {
+                itemElements.forEach(item => item.classList.remove('active'));
+                if (index >= itemElements.length) currentFocus = 0;
+                if (index < 0) currentFocus = itemElements.length - 1;
+                if (itemElements[currentFocus]) {
+                    itemElements[currentFocus].classList.add('active');
+                    itemElements[currentFocus].scrollIntoView({ block: 'nearest' });
+                }
+            }
+        }
+
+        function selectItem(input, hidden, list, item, displayFn) {
+            const text = displayFn(item).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            input.value = text;
+            hidden.value = item.id;
+            list.classList.remove('show');
+        }
+
+        setupCombobox('naturezaInput', 'naturezaList', 'naturezaId', naturezas,
+            item => `<span class="primary">${item.descricao}</span>`,
+            (item, val) => item.descricao.toLowerCase().includes(val)
+        );
+
+        setupCombobox('viaturaInput', 'viaturaList', 'viaturaId', viaturas,
+            item => `<span class="primary">${item.prefixo}</span><span class="secondary">${item.placa}</span>`,
+            (item, val) => item.prefixo.toLowerCase().includes(val) || item.placa.toLowerCase().includes(val)
+        );
+
+        setupCombobox('gcmInput', 'gcmList', 'gcmId', gcms,
+            item => `<span class="primary">${item.nome}</span><span class="secondary">${item.matricula}</span>`,
+            (item, val) => item.nome.toLowerCase().includes(val) || item.matricula.toLowerCase().includes(val)
+        );
+    </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('PAD - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-gavel"></i> PAD <span th:text="${pad.numero}">PAD-001</span></h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/pads}">PADs</a></li>
+                        <li class="breadcrumb-item active" th:text="${pad.numero}">PAD-001</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="btn-group">
+                <a th:if="${pad.isEmAndamento()}" th:href="@{/corregedoria/pads/{id}/editar(id=${pad.id})}" class="btn btn-secondary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a th:if="${pad.podeProrrogar()}" th:href="@{/corregedoria/pads/{id}/prorrogar(id=${pad.id})}"
+                   class="btn btn-warning" onclick="return confirm('Prorrogar prazo por mais 60 dias?')">
+                    <i class="fas fa-clock"></i> Prorrogar Prazo
+                </a>
+                <a th:if="${pad.podeIndiciar()}" th:href="@{/corregedoria/pads/{id}/indiciar(id=${pad.id})}" class="btn btn-danger">
+                    <i class="fas fa-user-tag"></i> Indiciar
+                </a>
+                <a th:if="${pad.podeJulgar()}" th:href="@{/corregedoria/pads/{id}/julgar(id=${pad.id})}" class="btn btn-primary">
+                    <i class="fas fa-balance-scale"></i> Julgar
+                </a>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Alerta de Prazo -->
+        <div th:if="${pad.isEmAndamento() and pad.diasRestantes <= 10}" class="alert"
+             th:classappend="${pad.diasRestantes < 0 ? 'alert-danger' : 'alert-warning'}">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong th:if="${pad.diasRestantes < 0}">PRAZO VENCIDO!</strong>
+            <strong th:if="${pad.diasRestantes >= 0}">Atencao ao prazo!</strong>
+            <span th:text="${pad.diasRestantes < 0 ? 'Este PAD esta ' + (pad.diasRestantes * -1) + ' dias atrasado.' : 'Restam apenas ' + pad.diasRestantes + ' dias para conclusao.'}">Prazo</span>
+        </div>
+
+        <div class="grid-2">
+            <!-- Dados do PAD -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-alt"></i> Dados do PAD</h5>
+                    <span class="badge" th:classappend="'bg-' + ${pad.status.cor}" th:text="${pad.status.descricao}">Status</span>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Numero</dt>
+                        <dd class="col-sm-8" th:text="${pad.numero}">PAD-001</dd>
+
+                        <dt class="col-sm-4">Data Instauracao</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(pad.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</dd>
+
+                        <dt class="col-sm-4">Prazo Final</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${#temporals.format(pad.prazoFinal, 'dd/MM/yyyy')}">01/03/2024</span>
+                            <span th:if="${pad.prorrogado}" class="badge bg-info">Prorrogado</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Dias Restantes</dt>
+                        <dd class="col-sm-8">
+                            <span th:if="${pad.isEmAndamento()}" class="badge"
+                                  th:classappend="${pad.diasRestantes < 0 ? 'bg-danger' : (pad.diasRestantes <= 10 ? 'bg-warning text-dark' : 'bg-success')}"
+                                  th:text="${pad.diasRestantes} + ' dias'">30 dias</span>
+                            <span th:if="${!pad.isEmAndamento()}" class="text-muted">Concluido</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- GCM Acusado -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-shield"></i> GCM Acusado</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Matricula</dt>
+                        <dd class="col-sm-8" th:text="${pad.gcmAcusado.matricula}">001</dd>
+
+                        <dt class="col-sm-4">Nome</dt>
+                        <dd class="col-sm-8" th:text="${pad.gcmAcusado.nome}">Nome do GCM</dd>
+
+                        <dt class="col-sm-4">Posto</dt>
+                        <dd class="col-sm-8" th:text="${pad.gcmAcusado.posto?.descricao ?: '-'}">GCM</dd>
+
+                        <dt class="col-sm-4">Situacao</dt>
+                        <dd class="col-sm-8" th:text="${pad.gcmAcusado.situacao?.descricao ?: '-'}">Ativo</dd>
+                    </dl>
+                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${pad.gcmAcusado.id})}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-history"></i> Ver Historico Disciplinar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comissao -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-users"></i> Comissao Processante</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Presidente</dt>
+                    <dd class="col-sm-9" th:text="${pad.presidente?.matriculaNome ?: '-'}">001 - Nome</dd>
+
+                    <dt class="col-sm-3">Membro 1</dt>
+                    <dd class="col-sm-9" th:text="${pad.membro1?.matriculaNome ?: '-'}">002 - Nome</dd>
+
+                    <dt class="col-sm-3">Membro 2</dt>
+                    <dd class="col-sm-9" th:text="${pad.membro2?.matriculaNome ?: '-'}">003 - Nome</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Ementa e Fatos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-align-left"></i> Ementa / Acusacao</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${pad.ementa}" style="white-space: pre-wrap;">Ementa...</p>
+            </div>
+        </div>
+
+        <div th:if="${pad.fatos != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Fatos</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${pad.fatos}" style="white-space: pre-wrap;">Fatos...</p>
+            </div>
+        </div>
+
+        <div th:if="${pad.enquadramentoLegal != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-balance-scale-left"></i> Enquadramento Legal</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${pad.enquadramentoLegal}" style="white-space: pre-wrap;">Enquadramento...</p>
+            </div>
+        </div>
+
+        <!-- Sindicancia de Origem -->
+        <div th:if="${pad.sindicancia != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-search"></i> Sindicancia de Origem</h5>
+            </div>
+            <div class="card-body">
+                <a th:href="@{/corregedoria/sindicancias/{id}(id=${pad.sindicancia.id})}" class="btn btn-outline-info">
+                    <i class="fas fa-external-link-alt"></i> <span th:text="${pad.sindicancia.numero}">SIN-001</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Indiciamento -->
+        <div th:if="${pad.dataIndiciamento != null}" class="card mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5><i class="fas fa-user-tag"></i> Indiciamento</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Data Indiciamento</dt>
+                    <dd class="col-sm-9" th:text="${#temporals.format(pad.dataIndiciamento, 'dd/MM/yyyy')}">01/02/2024</dd>
+
+                    <dt class="col-sm-3">Prazo Defesa</dt>
+                    <dd class="col-sm-9" th:text="${#temporals.format(pad.prazoDefesa, 'dd/MM/yyyy')}">15/02/2024</dd>
+                </dl>
+                <hr>
+                <strong>Termo de Indiciamento:</strong>
+                <p th:text="${pad.termoIndiciamento}" style="white-space: pre-wrap;">Termo...</p>
+            </div>
+        </div>
+
+        <!-- Defesa -->
+        <div th:if="${pad.defesaEscrita != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-file-contract"></i> Defesa Escrita</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Data Apresentacao</dt>
+                    <dd class="col-sm-9" th:text="${pad.dataDefesa != null ? #temporals.format(pad.dataDefesa, 'dd/MM/yyyy') : '-'}">10/02/2024</dd>
+                </dl>
+                <hr>
+                <p th:text="${pad.defesaEscrita}" style="white-space: pre-wrap;">Defesa...</p>
+            </div>
+        </div>
+
+        <!-- Depoimentos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-comments"></i> Depoimentos</h5>
+                <a th:if="${pad.isEmAndamento()}" th:href="@{/corregedoria/pads/{id}/depoimento(id=${pad.id})}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Novo Depoimento
+                </a>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(depoimentos)}" class="text-center text-muted py-3">
+                    <i class="fas fa-comment-slash fa-2x mb-2"></i>
+                    <p>Nenhum depoimento registrado</p>
+                </div>
+                <div th:if="${not #lists.isEmpty(depoimentos)}" class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Nome</th>
+                                <th>Resumo</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="dep : ${depoimentos}">
+                                <td th:text="${#temporals.format(dep.dataDepoimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${dep.tipoDepoente.descricao}">Testemunha</span>
+                                </td>
+                                <td th:text="${dep.nomeDepoente}">Nome</td>
+                                <td th:text="${#strings.abbreviate(dep.conteudo, 50)}">Resumo...</td>
+                                <td>
+                                    <a th:href="@{/corregedoria/depoimentos/{id}(id=${dep.id})}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Julgamento -->
+        <div th:if="${pad.dataJulgamento != null}" class="card mt-3">
+            <div class="card-header" th:classappend="${pad.status.name() == 'ABSOLVIDO' ? 'bg-success text-white' : 'bg-danger text-white'}">
+                <h5><i class="fas fa-balance-scale"></i> Julgamento</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Data Julgamento</dt>
+                    <dd class="col-sm-9" th:text="${#temporals.format(pad.dataJulgamento, 'dd/MM/yyyy')}">01/03/2024</dd>
+
+                    <dt class="col-sm-3">Decisao</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge" th:classappend="'bg-' + ${pad.status.cor}" th:text="${pad.status.descricao}">Decisao</span>
+                    </dd>
+
+                    <dt class="col-sm-3">Responsavel</dt>
+                    <dd class="col-sm-9" th:text="${pad.usuarioJulgamento?.nome ?: '-'}">Usuario</dd>
+                </dl>
+                <hr>
+                <strong>Fundamentacao:</strong>
+                <p th:text="${pad.decisaoFinal}" style="white-space: pre-wrap;">Decisao...</p>
+            </div>
+        </div>
+
+        <!-- Penalidade Aplicada -->
+        <div th:if="${pad.penalidade != null}" class="card mt-3">
+            <div class="card-header bg-dark text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Penalidade Aplicada</h5>
+            </div>
+            <div class="card-body">
+                <a th:href="@{/corregedoria/penalidades/{id}(id=${pad.penalidade.id})}" class="btn btn-outline-dark">
+                    <i class="fas fa-external-link-alt"></i> Ver Penalidade
+                </a>
+                <span class="badge" th:classappend="'bg-' + ${pad.penalidade.tipo.cor}" th:text="${pad.penalidade.tipo.descricao}">Tipo</span>
+            </div>
+        </div>
+
+        <!-- Anexos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-paperclip"></i> Anexos</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(anexos)}" class="text-center text-muted py-3">
+                    <i class="fas fa-folder-open fa-2x mb-2"></i>
+                    <p>Nenhum anexo</p>
+                </div>
+                <ul th:if="${not #lists.isEmpty(anexos)}" class="list-group">
+                    <li th:each="anexo : ${anexos}" class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i th:classappend="${anexo.isImagem() ? 'fas fa-image' : (anexo.isPdf() ? 'fas fa-file-pdf' : 'fas fa-file')}"></i>
+                            <span th:text="${anexo.nomeArquivo}">arquivo.pdf</span>
+                            <small class="text-muted" th:text="${anexo.tamanhoFormatado}">(100 KB)</small>
+                        </div>
+                        <a th:href="@{/corregedoria/pads/anexo/{id}(id=${anexo.id})}" class="btn btn-sm btn-outline-primary" target="_blank">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Form para adicionar anexo -->
+                <form th:if="${pad.isEmAndamento()}" th:action="@{/corregedoria/pads/{id}/anexo(id=${pad.id})}" method="post" enctype="multipart/form-data" class="mt-3">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <input type="file" name="arquivo" class="form-control" required />
+                        </div>
+                        <div class="col-md-3">
+                            <select name="tipo" class="form-select" required>
+                                <option value="">Tipo...</option>
+                                <option th:each="t : ${tiposAnexo}" th:value="${t}" th:text="${t.descricao}">Tipo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="text" name="descricao" class="form-control" placeholder="Descricao" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-upload"></i> Enviar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Acoes -->
+        <div class="form-actions mt-3">
+            <a th:href="@{/corregedoria/pads}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

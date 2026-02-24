@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Abastecimentos - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+        <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon icon-blue">
+                    <i class="fas fa-gas-pump"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${totalLitrosMes != null ? #numbers.formatDecimal(totalLitrosMes, 1, 'COMMA', 1, 'POINT') : '0'}">0</span>
+                    <span class="kpi-label">Litros no Mes</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-green">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${totalGastoMes != null ? 'R$ ' + #numbers.formatDecimal(totalGastoMes, 1, 'COMMA', 0, 'POINT') : 'R$ 0'}">R$ 0</span>
+                    <span class="kpi-label">Gasto no Mes</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 th:if="${viatura != null}" th:text="'Abastecimentos - ' + ${viatura.prefixoPlaca}">Abastecimentos</h2>
+                <h2 th:unless="${viatura != null}">Abastecimentos</h2>
+                <div class="quick-actions">
+                    <a th:if="${viatura != null}" th:href="@{/abastecimentos}" class="btn btn-outline btn-sm">
+                        <i class="fas fa-list"></i> Ver Todos
+                    </a>
+                    <a th:href="@{/abastecimentos/novo(viaturaId=${viatura?.id})}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Novo Abastecimento
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${consumoMedio != null}" class="alert alert-info">
+                <i class="fas fa-chart-line"></i>
+                <strong>Consumo Medio:</strong> <span th:text="${#numbers.formatDecimal(consumoMedio, 1, 'COMMA', 2, 'POINT')} + ' km/L'">0 km/L</span>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Viatura</th>
+                        <th>Combustivel</th>
+                        <th>Litros</th>
+                        <th>Valor</th>
+                        <th>KM</th>
+                        <th>Posto</th>
+                        <th>Foto</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ab : ${abastecimentos}">
+                        <td th:text="${#temporals.format(ab.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td>
+                            <a th:href="@{/cadastros/viaturas/ver/{id}(id=${ab.viatura.id})}"
+                               th:text="${ab.viatura.prefixo}" class="text-bold"></a>
+                        </td>
+                        <td>
+                            <span class="badge badge-primary" th:text="${ab.tipoCombustivel.descricao}"></span>
+                        </td>
+                        <td class="data-mono text-bold" style="color: var(--status-blue);" th:text="${ab.litrosFormatado}"></td>
+                        <td class="data-mono text-bold" style="color: var(--status-green);" th:text="${ab.valorFormatado}"></td>
+                        <td class="data-mono" th:text="${#numbers.formatInteger(ab.kmAtual, 1, 'COMMA')} + ' km'"></td>
+                        <td th:text="${ab.posto ?: '-'}"></td>
+                        <td>
+                            <a th:if="${ab.temFoto()}"
+                               th:href="@{/api/imagens/abastecimento/{id}(id=${ab.id})}"
+                               target="_blank" class="btn btn-outline btn-sm" title="Ver comprovante">
+                                <i class="fas fa-image"></i>
+                            </a>
+                            <span th:unless="${ab.temFoto()}" class="text-muted">-</span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/abastecimentos/editar/{id}(id=${ab.id})}" class="btn btn-outline btn-sm" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form th:action="@{/abastecimentos/excluir/{id}(id=${ab.id})}" method="post" style="display:inline;" onsubmit="return confirm('Excluir este abastecimento?')">
+                                <button type="submit" class="btn btn-outline btn-sm" title="Excluir" style="color: var(--status-red);">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(abastecimentos)}">
+                        <td colspan="9" class="empty-state">
+                            <div class="empty-state-icon"><i class="fas fa-gas-pump"></i></div>
+                            <div class="empty-state-text">Nenhum abastecimento registrado</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Natureza - GCM Jales')}"></head>
+<head th:replace="~{fragments/layout :: head('Natureza - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
@@ -14,18 +14,50 @@
             <form th:action="@{/cadastros/naturezas/salvar}" method="post" th:object="${natureza}">
                 <input type="hidden" th:field="*{id}">
                 <input type="hidden" th:field="*{ativo}">
+                <input type="hidden" th:field="*{descricao}">
 
-                <div class="form-group">
-                    <label for="descricao">Descricao</label>
-                    <input type="text" id="descricao" th:field="*{descricao}" class="form-control" required>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="grupoId">Grupo</label>
+                        <select name="grupoId" id="grupoId" class="form-control" required>
+                            <option value="">Selecione o grupo...</option>
+                            <option th:each="g : ${grupos}"
+                                    th:value="${g.id}"
+                                    th:text="${g.codigoNome}"
+                                    th:selected="${natureza.grupo != null and natureza.grupo.id == g.id}">
+                            </option>
+                        </select>
+                    </div>
                 </div>
 
-                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-                    <button type="submit" class="btn btn-success">Salvar</button>
-                    <a th:href="@{/cadastros/naturezas}" class="btn btn-danger">Cancelar</a>
+                <div class="form-row">
+                    <div class="form-group" style="width: 150px;">
+                        <label for="codigo">Código</label>
+                        <input type="text" id="codigo" th:field="*{codigo}" class="form-control"
+                               required maxlength="4" placeholder="Ex: A05"
+                               style="text-transform: uppercase; font-family: 'IBM Plex Mono', monospace;">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="nome">Nome</label>
+                        <input type="text" id="nome" th:field="*{nome}" class="form-control" required
+                               placeholder="Nome da natureza">
+                    </div>
+                </div>
+
+                <div class="form-actions quick-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                    <a th:href="@{/cadastros/naturezas}" class="btn btn-outline">Cancelar</a>
                 </div>
             </form>
         </div>
     </main>
+
+    <script>
+        document.getElementById('codigo').addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+    </script>
 </body>
 </html>

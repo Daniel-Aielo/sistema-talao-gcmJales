@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Emitir Parecer - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-gavel"></i> Emitir Parecer</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias}">Denuncias</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" th:text="${denuncia.protocolo}">DEN-001</a></li>
+                        <li class="breadcrumb-item active">Parecer</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Resumo da Denuncia -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5><i class="fas fa-file-alt"></i> Resumo da Denuncia</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-2">Protocolo</dt>
+                    <dd class="col-sm-4" th:text="${denuncia.protocolo}">DEN-001</dd>
+
+                    <dt class="col-sm-2">Data Recebimento</dt>
+                    <dd class="col-sm-4" th:text="${#temporals.format(denuncia.dataRecebimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</dd>
+
+                    <dt class="col-sm-2">GCM Denunciado</dt>
+                    <dd class="col-sm-4" th:text="${denuncia.gcmDenunciado.matriculaNome}">001 - Nome</dd>
+
+                    <dt class="col-sm-2">Tipo</dt>
+                    <dd class="col-sm-4">
+                        <span class="badge" th:classappend="${denuncia.tipo.name() == 'ANONIMA' ? 'bg-secondary' : 'bg-info'}"
+                              th:text="${denuncia.tipo.descricao}">Tipo</span>
+                    </dd>
+                </dl>
+                <hr>
+                <p th:text="${denuncia.descricao}" style="white-space: pre-wrap;">Descricao...</p>
+            </div>
+        </div>
+
+        <!-- Formulario de Parecer -->
+        <form th:action="@{/corregedoria/denuncias/{id}/parecer(id=${denuncia.id})}" method="post">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-edit"></i> Parecer de Admissibilidade</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Decisao <span class="text-danger">*</span></label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="decisao" id="procedente" value="PROCEDENTE" required>
+                                <label class="btn btn-outline-success" for="procedente">
+                                    <i class="fas fa-check"></i> Procedente - Instaurar Sindicancia
+                                </label>
+
+                                <input type="radio" class="btn-check" name="decisao" id="improcedente" value="IMPROCEDENTE">
+                                <label class="btn btn-outline-danger" for="improcedente">
+                                    <i class="fas fa-times"></i> Improcedente - Arquivar
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Parecer <span class="text-danger">*</span></label>
+                            <textarea name="parecer" class="form-control" rows="8" required minlength="50" maxlength="5000"
+                                      placeholder="Fundamente sua decisao de forma clara e objetiva..."></textarea>
+                            <small class="text-muted">Minimo 50 caracteres. Descreva os fundamentos da sua decisao.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botoes -->
+            <div class="form-actions mt-3">
+                <a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary" onclick="return confirm('Confirma a emissao deste parecer? Esta acao nao podera ser desfeita.')">
+                    <i class="fas fa-gavel"></i> Emitir Parecer
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

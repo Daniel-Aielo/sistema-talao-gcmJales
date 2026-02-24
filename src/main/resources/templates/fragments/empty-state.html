@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!--
+    Componentes Empty State
+    Para quando não há dados para exibir
+-->
+
+<!-- Empty State padrão com ação -->
+<div th:fragment="default(icon, title, description, actionUrl, actionText, actionIcon)"
+     class="empty-state">
+    <div class="empty-state-icon">
+        <i th:class="'fas fa-' + (${icon} ?: 'inbox')"></i>
+    </div>
+    <h4 class="empty-state-title" th:text="${title} ?: 'Nenhum item encontrado'"></h4>
+    <p th:if="${description}" class="empty-state-description" th:text="${description}"></p>
+    <a th:if="${actionUrl}"
+       th:href="${actionUrl}"
+       class="btn btn-primary">
+        <i th:if="${actionIcon}" th:class="'fas fa-' + ${actionIcon} + ' me-1'"></i>
+        <span th:text="${actionText} ?: 'Criar novo'"></span>
+    </a>
+</div>
+
+<!-- Empty State para busca sem resultados -->
+<div th:fragment="search(query)" class="empty-state empty-search">
+    <div class="empty-state-icon">
+        <i class="fas fa-search"></i>
+    </div>
+    <h4 class="empty-state-title">Nenhum resultado encontrado</h4>
+    <p class="empty-state-description">
+        Não encontramos nada para "<strong th:text="${query}"></strong>".
+        <br>Tente outros termos de busca.
+    </p>
+</div>
+
+<!-- Empty State de sucesso (ex: todos os talões fechados) -->
+<div th:fragment="success(title, description)" class="empty-state empty-success">
+    <div class="empty-state-icon">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <h4 class="empty-state-title" th:text="${title} ?: 'Tudo em dia!'"></h4>
+    <p th:if="${description}" class="empty-state-description" th:text="${description}"></p>
+</div>
+
+<!-- Empty State de erro -->
+<div th:fragment="error(title, description, retryUrl)" class="empty-state empty-error">
+    <div class="empty-state-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <h4 class="empty-state-title" th:text="${title} ?: 'Algo deu errado'"></h4>
+    <p class="empty-state-description" th:text="${description} ?: 'Não foi possível carregar os dados.'"></p>
+    <a th:if="${retryUrl}"
+       th:href="${retryUrl}"
+       class="btn btn-primary">
+        <i class="fas fa-redo me-1"></i> Tentar novamente
+    </a>
+    <button th:unless="${retryUrl}"
+            type="button"
+            class="btn btn-primary"
+            onclick="location.reload()">
+        <i class="fas fa-redo me-1"></i> Tentar novamente
+    </button>
+</div>
+
+<!-- Empty State para lista de talões -->
+<div th:fragment="taloes" class="empty-state">
+    <div class="empty-state-icon">
+        <i class="fas fa-clipboard-list"></i>
+    </div>
+    <h4 class="empty-state-title">Nenhum talão encontrado</h4>
+    <p class="empty-state-description">
+        Não há talões no histórico para os filtros selecionados.
+    </p>
+    <a th:href="@{/talao/novo}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Criar Talão
+    </a>
+</div>
+
+<!-- Empty State para talões em aberto -->
+<div th:fragment="taloes-abertos" class="empty-state empty-success">
+    <div class="empty-state-icon">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <h4 class="empty-state-title">Nenhum talão em aberto</h4>
+    <p class="empty-state-description">
+        Todos os atendimentos foram finalizados.
+    </p>
+</div>
+
+<!-- Empty State para alertas -->
+<div th:fragment="alertas" class="empty-state empty-success">
+    <div class="empty-state-icon">
+        <i class="fas fa-bell-slash"></i>
+    </div>
+    <h4 class="empty-state-title">Nenhum alerta</h4>
+    <p class="empty-state-description">
+        Não há alertas pendentes no momento.
+    </p>
+</div>
+
+<!-- Empty State para guarnição -->
+<div th:fragment="guarnicao" class="empty-state-mini">
+    <i class="fas fa-users"></i>
+    <span>Nenhum GCM adicionado à guarnição</span>
+</div>
+
+<!-- Empty State para envolvidos -->
+<div th:fragment="envolvidos" class="empty-state-mini">
+    <i class="fas fa-user-friends"></i>
+    <span>Nenhum envolvido registrado</span>
+</div>
+
+<!-- Empty State para anexos -->
+<div th:fragment="anexos" class="empty-state-mini">
+    <i class="fas fa-paperclip"></i>
+    <span>Nenhum anexo adicionado</span>
+</div>
+
+<!-- Empty State para histórico -->
+<div th:fragment="historico" class="empty-state-mini">
+    <i class="fas fa-history"></i>
+    <span>Sem alterações registradas</span>
+</div>
+
+<!-- Empty State inline (para uso dentro de cards) -->
+<div th:fragment="inline(icon, message)" class="empty-state-inline">
+    <i th:class="'fas fa-' + (${icon} ?: 'info-circle')"></i>
+    <span th:text="${message} ?: 'Nenhum item'"></span>
+</div>
+
+<!-- Empty State para tabela (td colspan) -->
+<tr th:fragment="table-row(colspan, icon, message)">
+    <td th:colspan="${colspan} ?: 10" class="text-center py-5">
+        <div class="empty-state-mini">
+            <i th:class="'fas fa-' + (${icon} ?: 'search') + ' fa-2x text-muted mb-2'" style="display: block;"></i>
+            <span class="text-muted" th:text="${message} ?: 'Nenhum registro encontrado'"></span>
+        </div>
+    </td>
+</tr>
+
+</html>

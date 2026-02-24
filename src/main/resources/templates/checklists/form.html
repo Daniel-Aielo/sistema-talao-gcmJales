@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Checklist - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-clipboard-check"></i> Novo Checklist de Viatura</h2>
+                <a th:href="@{/checklists}" class="btn btn-secondary">Voltar</a>
+            </div>
+
+            <form th:action="@{/checklists/salvar}" method="post" enctype="multipart/form-data" class="form">
+                <input type="hidden" th:field="*{checklist.id}" />
+
+                <!-- Dados Basicos -->
+                <div class="section-title"><i class="fas fa-car"></i> Identificacao</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="viaturaId">Viatura *</label>
+                        <select name="viaturaId" id="viaturaId" required class="form-control" onchange="carregarKm(this)">
+                            <option value="">Selecione a viatura...</option>
+                            <option th:each="v : ${viaturas}" th:value="${v.id}"
+                                    th:text="${v.prefixo + ' - ' + v.placa}"
+                                    th:data-km="${v.kmAtual}"
+                                    th:selected="${checklist.viatura != null && checklist.viatura.id == v.id}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo">Tipo *</label>
+                        <select name="tipo" id="tipo" required class="form-control">
+                            <option th:each="t : ${tipos}" th:value="${t}"
+                                    th:text="${t.descricao}"
+                                    th:selected="${checklist.tipo == t}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="kmRegistrado">KM Atual *</label>
+                        <input type="number" id="kmRegistrado" name="kmRegistrado" min="0"
+                               th:value="${checklist.kmRegistrado}" required class="form-control"
+                               placeholder="Hodometro atual" />
+                    </div>
+                </div>
+
+                <!-- Parte Externa -->
+                <div class="section-title"><i class="fas fa-car-side"></i> Parte Externa</div>
+                <div class="checklist-grid">
+                    <div class="checklist-item">
+                        <label>Pneus</label>
+                        <div class="status-buttons" data-field="pneus">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')">
+                                <i class="fas fa-check"></i> OK
+                            </button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')">
+                                <i class="fas fa-exclamation"></i> Atencao
+                            </button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')">
+                                <i class="fas fa-times"></i> Problema
+                            </button>
+                        </div>
+                        <input type="hidden" name="pneus" id="pneus" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Farois</label>
+                        <div class="status-buttons" data-field="farois">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="farois" id="farois" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Lanternas</label>
+                        <div class="status-buttons" data-field="lanternas">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="lanternas" id="lanternas" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Retrovisores</label>
+                        <div class="status-buttons" data-field="retrovisores">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="retrovisores" id="retrovisores" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Lataria/Pintura</label>
+                        <div class="status-buttons" data-field="lataria">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="lataria" id="lataria" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Vidros/Parabrisas</label>
+                        <div class="status-buttons" data-field="vidros">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="vidros" id="vidros" value="NAO_VERIFICADO" />
+                    </div>
+                </div>
+
+                <!-- Sinalizacao -->
+                <div class="section-title"><i class="fas fa-bullhorn"></i> Equipamentos de Sinalizacao</div>
+                <div class="checklist-grid">
+                    <div class="checklist-item">
+                        <label>Giroflex</label>
+                        <div class="status-buttons" data-field="giroflex">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="giroflex" id="giroflex" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Sirene</label>
+                        <div class="status-buttons" data-field="sirene">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="sirene" id="sirene" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Radio Comunicador</label>
+                        <div class="status-buttons" data-field="radio">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="radio" id="radio" value="NAO_VERIFICADO" />
+                    </div>
+                </div>
+
+                <!-- Itens Obrigatorios -->
+                <div class="section-title"><i class="fas fa-first-aid"></i> Itens Obrigatorios</div>
+                <div class="checklist-grid">
+                    <div class="checklist-item">
+                        <label>Estepe</label>
+                        <div class="status-buttons" data-field="estepe">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="estepe" id="estepe" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Macaco/Chave Roda</label>
+                        <div class="status-buttons" data-field="macaco">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="macaco" id="macaco" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Triangulo</label>
+                        <div class="status-buttons" data-field="triangulo">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="triangulo" id="triangulo" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Extintor</label>
+                        <div class="status-buttons" data-field="extintor">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="extintor" id="extintor" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Documentos (CRLV)</label>
+                        <div class="status-buttons" data-field="documentos">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="documentos" id="documentos" value="NAO_VERIFICADO" />
+                    </div>
+                </div>
+
+                <!-- Interior e Limpeza -->
+                <div class="section-title"><i class="fas fa-broom"></i> Interior e Limpeza</div>
+                <div class="checklist-grid">
+                    <div class="checklist-item">
+                        <label>Limpeza Interna</label>
+                        <div class="status-buttons" data-field="limpezaInterna">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="limpezaInterna" id="limpezaInterna" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Limpeza Externa</label>
+                        <div class="status-buttons" data-field="limpezaExterna">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="limpezaExterna" id="limpezaExterna" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Ar Condicionado</label>
+                        <div class="status-buttons" data-field="arCondicionado">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="arCondicionado" id="arCondicionado" value="NAO_VERIFICADO" />
+                    </div>
+                </div>
+
+                <!-- Niveis -->
+                <div class="section-title"><i class="fas fa-tachometer-alt"></i> Niveis</div>
+                <div class="checklist-grid">
+                    <div class="checklist-item">
+                        <label>Combustivel</label>
+                        <div class="status-buttons" data-field="nivelCombustivel">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="nivelCombustivel" id="nivelCombustivel" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Oleo do Motor</label>
+                        <div class="status-buttons" data-field="nivelOleo">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="nivelOleo" id="nivelOleo" value="NAO_VERIFICADO" />
+                    </div>
+                    <div class="checklist-item">
+                        <label>Agua do Radiador</label>
+                        <div class="status-buttons" data-field="nivelAgua">
+                            <button type="button" class="status-btn ok" onclick="setStatus(this, 'OK')"><i class="fas fa-check"></i> OK</button>
+                            <button type="button" class="status-btn atencao" onclick="setStatus(this, 'ATENCAO')"><i class="fas fa-exclamation"></i> Atencao</button>
+                            <button type="button" class="status-btn problema" onclick="setStatus(this, 'PROBLEMA')"><i class="fas fa-times"></i> Problema</button>
+                        </div>
+                        <input type="hidden" name="nivelAgua" id="nivelAgua" value="NAO_VERIFICADO" />
+                    </div>
+                </div>
+
+                <!-- Avarias -->
+                <div class="section-title"><i class="fas fa-car-crash"></i> Avarias</div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 0 0 auto;">
+                        <label>Possui Avaria?</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="possuiAvaria" name="possuiAvaria" value="true" onchange="toggleAvaria()" />
+                            <label for="possuiAvaria">Sim, possui avaria</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="avariaSection" style="display: none;">
+                    <div class="form-group">
+                        <label for="descricaoAvaria">Descricao da Avaria *</label>
+                        <textarea id="descricaoAvaria" name="descricaoAvaria" rows="3" class="form-control"
+                                  placeholder="Descreva detalhadamente a avaria encontrada..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="fotoFile">Foto da Avaria</label>
+                        <input type="file" id="fotoFile" name="fotoFile" accept="image/*" class="form-control"
+                               onchange="previewImage(this)" />
+                        <small class="text-muted">Tire uma foto da avaria (max 5MB)</small>
+                        <div id="imagePreview" style="display: none; margin-top: 0.5rem;">
+                            <img id="previewImg" src="" alt="Preview" style="max-width: 300px; border-radius: 4px; border: 1px solid var(--gray-300);" />
+                            <button type="button" class="btn btn-outline btn-sm" onclick="removeImage()" style="margin-left: 0.5rem;">
+                                <i class="fas fa-times"></i> Remover
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observacoes -->
+                <div class="section-title"><i class="fas fa-comment"></i> Observacoes</div>
+                <div class="form-group">
+                    <textarea id="observacoes" name="observacoes" rows="2" class="form-control"
+                              placeholder="Observacoes adicionais..."></textarea>
+                </div>
+
+                <!-- Botao Marcar Todos OK -->
+                <div class="form-actions" style="justify-content: space-between;">
+                    <button type="button" class="btn btn-success" onclick="marcarTodosOk()">
+                        <i class="fas fa-check-double"></i> Marcar Todos OK
+                    </button>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Checklist
+                        </button>
+                        <a th:href="@{/checklists}" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <style>
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .checklist-item {
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            padding: 0.75rem;
+        }
+        .checklist-item label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+        .status-buttons {
+            display: flex;
+            gap: 0.25rem;
+        }
+        .status-btn {
+            flex: 1;
+            padding: 0.5rem 0.25rem;
+            border: 2px solid var(--gray-300);
+            background: white;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+        .status-btn:hover {
+            transform: translateY(-1px);
+        }
+        .status-btn.ok:hover, .status-btn.ok.active {
+            background: var(--status-green-bg);
+            border-color: var(--status-green);
+            color: var(--status-green);
+        }
+        .status-btn.atencao:hover, .status-btn.atencao.active {
+            background: var(--status-yellow-bg);
+            border-color: var(--status-yellow);
+            color: var(--status-yellow);
+        }
+        .status-btn.problema:hover, .status-btn.problema.active {
+            background: var(--status-red-bg);
+            border-color: var(--status-red);
+            color: var(--status-red);
+        }
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .toggle-switch input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+
+    <script>
+        function setStatus(btn, status) {
+            const container = btn.closest('.status-buttons');
+            const field = container.dataset.field;
+            const input = document.getElementById(field);
+
+            // Remove active de todos os botoes do grupo
+            container.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+
+            // Adiciona active no botao clicado
+            btn.classList.add('active');
+
+            // Seta o valor no input hidden
+            input.value = status;
+        }
+
+        function marcarTodosOk() {
+            document.querySelectorAll('.status-buttons').forEach(container => {
+                const okBtn = container.querySelector('.status-btn.ok');
+                if (okBtn) {
+                    setStatus(okBtn, 'OK');
+                }
+            });
+        }
+
+        function carregarKm(select) {
+            const option = select.options[select.selectedIndex];
+            const km = option.dataset.km;
+            if (km) {
+                document.getElementById('kmRegistrado').value = km;
+            }
+        }
+
+        function toggleAvaria() {
+            const checkbox = document.getElementById('possuiAvaria');
+            const section = document.getElementById('avariaSection');
+            section.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const img = document.getElementById('previewImg');
+            if (input.files && input.files[0]) {
+                if (input.files[0].size > 5 * 1024 * 1024) {
+                    alert('Arquivo muito grande! Maximo: 5MB');
+                    input.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    preview.style.display = 'flex';
+                    preview.style.alignItems = 'center';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('fotoFile').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

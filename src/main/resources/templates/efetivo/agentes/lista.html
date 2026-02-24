@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Agentes - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- MENSAGENS -->
+        <div th:if="${mensagem}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid" th:if="${estatisticas != null}">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--primary);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.totalAtivos}">0</span>
+                    <span class="kpi-label">Total Ativos</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-green);">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.disponiveis}">0</span>
+                    <span class="kpi-label">Disponiveis</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-blue);">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.armados}">0</span>
+                    <span class="kpi-label">Com Porte</span>
+                </div>
+            </div>
+
+            <div class="kpi-card" th:classappend="${estatisticas.comAlertas > 0 ? 'kpi-warning' : ''}">
+                <div class="kpi-icon" th:style="${estatisticas.comAlertas > 0 ? 'background: var(--status-orange);' : 'background: #ccc;'}">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.comAlertas}">0</span>
+                    <span class="kpi-label">Com Alertas</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-yellow);">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.afastados}">0</span>
+                    <span class="kpi-label">Afastados</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALERTAS RAPIDOS -->
+        <div th:if="${gcmsComAlertas != null && !gcmsComAlertas.isEmpty()}" class="alertas-rapidos">
+            <div class="alertas-header">
+                <i class="fas fa-bell"></i>
+                <span>Agentes com pendencias</span>
+                <a th:href="@{/efetivo/agentes/alertas}" class="btn btn-sm btn-outline">Ver todos</a>
+            </div>
+            <div class="alertas-lista">
+                <div th:each="gcm, iterStat : ${gcmsComAlertas}" th:if="${iterStat.index < 5}" class="alerta-item">
+                    <span class="alerta-nome" th:text="${gcm.matricula + ' - ' + gcm.nome}"></span>
+                    <div class="alerta-badges">
+                        <span th:if="${gcm.porteVencido}" class="badge badge-danger">Porte vencido</span>
+                        <span th:if="${gcm.porteProximoVencer}" class="badge badge-warning">Porte vencendo</span>
+                        <span th:if="${gcm.cnhVencida}" class="badge badge-danger">CNH vencida</span>
+                        <span th:if="${gcm.cnhProximaVencer}" class="badge badge-warning">CNH vencendo</span>
+                        <span th:if="${gcm.avaliacaoPsicologicaVencida}" class="badge badge-danger">Aval. Psic. vencida</span>
+                        <span th:if="${gcm.treinamentoTiroVencido}" class="badge badge-danger">Tiro vencido</span>
+                    </div>
+                    <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}" class="btn btn-sm btn-outline">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD PRINCIPAL -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-users"></i> Agentes</h2>
+                <a th:href="@{/efetivo/agentes/novo}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Novo Agente
+                </a>
+            </div>
+
+            <!-- FILTROS -->
+            <div class="filtros-section">
+                <form th:action="@{/efetivo/agentes}" method="get" class="filtros-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Busca</label>
+                            <input type="text" name="busca" class="form-control"
+                                   th:value="${buscaAtual}" placeholder="Nome ou matricula">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Situacao</label>
+                            <select name="situacao" class="form-control">
+                                <option value="">Todas</option>
+                                <option th:each="s : ${situacoes}"
+                                        th:value="${s}"
+                                        th:text="${s.descricao}"
+                                        th:selected="${situacaoSelecionada == s}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Posto</label>
+                            <select name="posto" class="form-control">
+                                <option value="">Todos</option>
+                                <option th:each="p : ${postos}"
+                                        th:value="${p}"
+                                        th:text="${p.descricao}"
+                                        th:selected="${postoSelecionado == p}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Lotacao</label>
+                            <select name="lotacao" class="form-control">
+                                <option value="">Todas</option>
+                                <option th:each="l : ${lotacoes}"
+                                        th:value="${l}"
+                                        th:text="${l}"
+                                        th:selected="${lotacaoSelecionada == l}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select name="ativo" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="true" th:selected="${ativoSelecionado == true}">Ativos</option>
+                                <option value="false" th:selected="${ativoSelecionado == false}">Inativos</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group form-group-btns">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                            <a th:href="@{/efetivo/agentes}" class="btn btn-outline">Limpar</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TABELA -->
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">Foto</th>
+                            <th>Matricula</th>
+                            <th>Nome</th>
+                            <th>Posto</th>
+                            <th>Lotacao</th>
+                            <th>Situacao</th>
+                            <th>Porte</th>
+                            <th>Alertas</th>
+                            <th style="width: 150px;">Acoes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gcm : ${gcms}" th:classappend="${!gcm.ativo ? 'row-inativo' : ''}">
+                            <td>
+                                <div class="avatar-cell">
+                                    <img th:if="${gcm.temFoto()}"
+                                         th:src="@{/efetivo/agentes/foto/{id}(id=${gcm.id})}"
+                                         alt="Foto" class="avatar-img">
+                                    <div th:unless="${gcm.temFoto()}" class="avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="matricula-badge" th:text="${gcm.matricula}"></span>
+                            </td>
+                            <td>
+                                <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}"
+                                   class="link-nome" th:text="${gcm.nome}"></a>
+                            </td>
+                            <td th:text="${gcm.posto?.descricao ?: '-'}"></td>
+                            <td th:text="${gcm.lotacao ?: '-'}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${gcm.situacao?.badge ?: 'secondary'}"
+                                      th:text="${gcm.situacao?.descricao ?: '-'}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${gcm.possuiPorteArma}" class="badge badge-info">
+                                    <i class="fas fa-shield-alt"></i> Sim
+                                </span>
+                                <span th:unless="${gcm.possuiPorteArma}" class="badge badge-secondary">Nao</span>
+                            </td>
+                            <td>
+                                <span th:if="${gcm.temAlerta()}"
+                                      class="badge badge-warning"
+                                      th:title="'Possui ' + ${gcm.contarAlertas()} + ' alerta(s)'">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span th:text="${gcm.contarAlertas()}"></span>
+                                </span>
+                                <span th:unless="${gcm.temAlerta()}" class="badge badge-success">
+                                    <i class="fas fa-check"></i>
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}"
+                                       class="btn btn-sm btn-outline" title="Ver detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a th:href="@{/efetivo/agentes/editar/{id}(id=${gcm.id})}"
+                                       class="btn btn-sm btn-outline" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:if="${gcm.ativo}" th:action="@{/efetivo/agentes/desativar/{id}(id=${gcm.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar este agente?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Desativar">
+                                            <i class="fas fa-user-slash"></i>
+                                        </button>
+                                    </form>
+                                    <form th:unless="${gcm.ativo}" th:action="@{/efetivo/agentes/ativar/{id}(id=${gcm.id})}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Ativar">
+                                            <i class="fas fa-user-check"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${gcms == null || gcms.isEmpty()}">
+                            <td colspan="9" class="text-center text-muted">
+                                Nenhum agente encontrado
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAGINACAO -->
+            <div class="paginacao-container" th:if="${totalPaginas > 1}">
+                <div class="paginacao-info">
+                    Mostrando pagina <strong th:text="${paginaAtual + 1}"></strong> de <strong th:text="${totalPaginas}"></strong>
+                    (<span th:text="${totalItens}"></span> registros)
+                </div>
+                <div class="paginacao-controles">
+                    <a th:if="${temAnterior}"
+                       th:href="@{/efetivo/agentes(page=${paginaAtual - 1}, situacao=${situacaoSelecionada}, posto=${postoSelecionado}, lotacao=${lotacaoSelecionada}, ativo=${ativoSelecionado}, busca=${buscaAtual})}"
+                       class="btn btn-outline btn-sm">
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </a>
+                    <span th:unless="${temAnterior}" class="btn btn-outline btn-sm disabled">
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </span>
+
+                    <!-- Numeros das paginas -->
+                    <th:block th:with="inicio=${paginaAtual > 2 ? paginaAtual - 2 : 0}, fim=${paginaAtual + 2 < totalPaginas ? paginaAtual + 2 : totalPaginas - 1}">
+                        <span th:if="${inicio > 0}" class="paginacao-ellipsis">...</span>
+                        <th:block th:each="i : ${#numbers.sequence(inicio, fim)}">
+                            <a th:if="${i != paginaAtual}"
+                               th:href="@{/efetivo/agentes(page=${i}, situacao=${situacaoSelecionada}, posto=${postoSelecionado}, lotacao=${lotacaoSelecionada}, ativo=${ativoSelecionado}, busca=${buscaAtual})}"
+                               th:text="${i + 1}"
+                               class="btn btn-outline btn-sm"></a>
+                            <span th:if="${i == paginaAtual}"
+                                  th:text="${i + 1}"
+                                  class="btn btn-primary btn-sm"></span>
+                        </th:block>
+                        <span th:if="${fim < totalPaginas - 1}" class="paginacao-ellipsis">...</span>
+                    </th:block>
+
+                    <a th:if="${temProxima}"
+                       th:href="@{/efetivo/agentes(page=${paginaAtual + 1}, situacao=${situacaoSelecionada}, posto=${postoSelecionado}, lotacao=${lotacaoSelecionada}, ativo=${ativoSelecionado}, busca=${buscaAtual})}"
+                       class="btn btn-outline btn-sm">
+                        Proxima <i class="fas fa-chevron-right"></i>
+                    </a>
+                    <span th:unless="${temProxima}" class="btn btn-outline btn-sm disabled">
+                        Proxima <i class="fas fa-chevron-right"></i>
+                    </span>
+                </div>
+            </div>
+
+            <!-- INFO SEM PAGINACAO -->
+            <div class="paginacao-container" th:if="${totalPaginas <= 1 && totalItens > 0}">
+                <div class="paginacao-info">
+                    <span th:text="${totalItens}"></span> registro(s) encontrado(s)
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .kpi-card.kpi-warning {
+            border-left: 4px solid var(--status-orange);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+        }
+
+        .kpi-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .alertas-rapidos {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alertas-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #856404;
+        }
+
+        .alertas-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .alerta-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .alerta-nome {
+            font-weight: 500;
+            min-width: 200px;
+        }
+
+        .alerta-badges {
+            flex: 1;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filtros-section {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .filtros-form .form-row {
+            flex-wrap: wrap;
+        }
+
+        .form-group-btns {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .avatar-cell {
+            width: 40px;
+            height: 40px;
+        }
+
+        .avatar-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .matricula-badge {
+            font-family: monospace;
+            font-weight: 600;
+            background: var(--bg-secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .link-nome {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link-nome:hover {
+            text-decoration: underline;
+        }
+
+        .row-inativo {
+            opacity: 0.6;
+            background: #f8f9fa;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .btn-outline-danger {
+            color: var(--status-red);
+            border-color: var(--status-red);
+        }
+
+        .btn-outline-danger:hover {
+            background: var(--status-red);
+            color: white;
+        }
+
+        .btn-outline-success {
+            color: var(--status-green);
+            border-color: var(--status-green);
+        }
+
+        .btn-outline-success:hover {
+            background: var(--status-green);
+            color: white;
+        }
+
+        /* Paginacao */
+        .paginacao-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .paginacao-info {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .paginacao-controles {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .paginacao-controles .btn-sm {
+            min-width: 36px;
+            padding: 0.35rem 0.6rem;
+        }
+
+        .paginacao-controles .disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .paginacao-ellipsis {
+            padding: 0 0.5rem;
+            color: var(--text-muted);
+        }
+    </style>
+</body>
+</html>

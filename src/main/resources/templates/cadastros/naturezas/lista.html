@@ -1,47 +1,182 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Naturezas - GCM Jales')}"></head>
+<head th:replace="~{fragments/layout :: head('Naturezas - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main class="main">
         <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
 
+        <!-- KPIs -->
+        <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #EFF6FF; color: #1D4ED8;">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${estatisticas.total}">0</span>
+                    <span class="kpi-label">TOTAL</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #F0FDF4; color: #15803D;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${estatisticas.ativas}">0</span>
+                    <span class="kpi-label">ATIVAS</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #F5F3FF; color: #7C3AED;">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${estatisticas.grupos}">0</span>
+                    <span class="kpi-label">GRUPOS</span>
+                </div>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header">
-                <h2>Naturezas</h2>
-                <a th:href="@{/cadastros/naturezas/novo}" class="btn btn-primary">Nova Natureza</a>
+                <h2>Naturezas de Ocorrência</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a th:href="@{/cadastros/naturezas/grupos}" class="btn btn-secondary" sec:authorize="hasRole('ADMIN')">
+                        <i class="fas fa-layer-group"></i> Grupos
+                    </a>
+                    <a th:href="@{/cadastros/naturezas/novo}" class="btn btn-primary" sec:authorize="hasRole('ADMIN')">
+                        <i class="fas fa-plus"></i> Nova Natureza
+                    </a>
+                </div>
             </div>
 
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Descricao</th>
-                        <th>Status</th>
-                        <th>Acoes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="natureza : ${naturezas}">
-                        <td th:text="${natureza.id}"></td>
-                        <td th:text="${natureza.descricao}"></td>
-                        <td>
-                            <span th:if="${natureza.ativo}" class="badge badge-fechado">Ativo</span>
-                            <span th:unless="${natureza.ativo}" class="badge badge-aberto">Inativo</span>
-                        </td>
-                        <td class="actions">
-                            <a th:href="@{/cadastros/naturezas/editar/{id}(id=${natureza.id})}"
-                               class="btn btn-warning btn-sm">Editar</a>
-                            <a th:if="${natureza.ativo}"
-                               th:href="@{/cadastros/naturezas/desativar/{id}(id=${natureza.id})}"
-                               class="btn btn-danger btn-sm"
-                               onclick="return confirm('Desativar esta natureza?')">Desativar</a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <!-- Filtro por Grupo -->
+            <div class="filter-section" style="padding: 1rem; background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                <form th:action="@{/cadastros/naturezas}" method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <div class="form-group" style="margin: 0; flex: 1; min-width: 200px;">
+                        <select name="grupoId" class="form-control" onchange="this.form.submit()">
+                            <option value="">Todos os grupos</option>
+                            <option th:each="g : ${grupos}"
+                                    th:value="${g.id}"
+                                    th:text="${g.codigoNome}"
+                                    th:selected="${grupoSelecionado == g.id}">
+                            </option>
+                        </select>
+                    </div>
+                    <a th:if="${grupoSelecionado != null}" th:href="@{/cadastros/naturezas}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-times"></i> Limpar
+                    </a>
+                </form>
+            </div>
+
+            <!-- Visualização Agrupada (quando não há filtro) -->
+            <th:block th:if="${naturezasAgrupadas != null}">
+                <div th:each="entry : ${naturezasAgrupadas}" class="grupo-section" style="margin-bottom: 1.5rem;">
+                    <div class="grupo-header" style="padding: 0.75rem 1rem; background: var(--gray-100); border-bottom: 2px solid; display: flex; align-items: center; gap: 0.75rem;"
+                         th:style="'border-color: ' + ${entry.key.corTexto}">
+                        <span class="badge" th:style="'color: ' + ${entry.key.corTexto} + '; background: ' + ${entry.key.corFundo} + '; font-size: 1rem; padding: 0.5rem 0.75rem;'"
+                              th:text="${entry.key.codigo}"></span>
+                        <span style="font-weight: 600; font-size: 1rem;" th:text="${entry.key.nome}"></span>
+                        <span style="color: var(--gray-500); font-size: 0.875rem;" th:text="'(' + ${#lists.size(entry.value)} + ' naturezas)'"></span>
+                    </div>
+                    <table class="table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Código</th>
+                                <th>Nome</th>
+                                <th style="width: 100px;">Status</th>
+                                <th style="width: 150px;" sec:authorize="hasRole('ADMIN')">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="natureza : ${entry.value}">
+                                <td>
+                                    <span class="badge" th:style="'color: ' + ${natureza.corTexto} + '; background: ' + ${natureza.corFundo}"
+                                          th:text="${natureza.codigo}"></span>
+                                </td>
+                                <td th:text="${natureza.nome}"></td>
+                                <td>
+                                    <span th:if="${natureza.ativo}" class="badge" style="color: #15803D; background: #F0FDF4;">Ativo</span>
+                                    <span th:unless="${natureza.ativo}" class="badge" style="color: #B91C1C; background: #FEF2F2;">Inativo</span>
+                                </td>
+                                <td class="actions" sec:authorize="hasRole('ADMIN')">
+                                    <a th:href="@{/cadastros/naturezas/editar/{id}(id=${natureza.id})}"
+                                       class="btn btn-secondary btn-sm" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:if="${natureza.ativo}" th:action="@{/cadastros/naturezas/desativar/{id}(id=${natureza.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar esta natureza?')">
+                                        <button type="submit" class="btn btn-danger btn-sm" title="Desativar">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </form>
+                                    <form th:unless="${natureza.ativo}" th:action="@{/cadastros/naturezas/ativar/{id}(id=${natureza.id})}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm" title="Reativar">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </th:block>
+
+            <!-- Visualização Filtrada (quando há filtro por grupo) -->
+            <th:block th:if="${naturezas != null}">
+                <div th:if="${grupoAtual != null}" class="grupo-header" style="padding: 0.75rem 1rem; background: var(--gray-100); border-bottom: 2px solid; display: flex; align-items: center; gap: 0.75rem;"
+                     th:style="'border-color: ' + ${grupoAtual.corTexto}">
+                    <span class="badge" th:style="'color: ' + ${grupoAtual.corTexto} + '; background: ' + ${grupoAtual.corFundo} + '; font-size: 1rem; padding: 0.5rem 0.75rem;'"
+                          th:text="${grupoAtual.codigo}"></span>
+                    <span style="font-weight: 600; font-size: 1rem;" th:text="${grupoAtual.nome}"></span>
+                    <span style="color: var(--gray-500); font-size: 0.875rem;" th:text="'(' + ${#lists.size(naturezas)} + ' naturezas)'"></span>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">Código</th>
+                            <th>Nome</th>
+                            <th style="width: 100px;">Status</th>
+                            <th style="width: 150px;" sec:authorize="hasRole('ADMIN')">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="natureza : ${naturezas}">
+                            <td>
+                                <span class="badge" th:style="'color: ' + ${natureza.corTexto} + '; background: ' + ${natureza.corFundo}"
+                                      th:text="${natureza.codigo}"></span>
+                            </td>
+                            <td th:text="${natureza.nome}"></td>
+                            <td>
+                                <span th:if="${natureza.ativo}" class="badge" style="color: #15803D; background: #F0FDF4;">Ativo</span>
+                                <span th:unless="${natureza.ativo}" class="badge" style="color: #B91C1C; background: #FEF2F2;">Inativo</span>
+                            </td>
+                            <td class="actions" sec:authorize="hasRole('ADMIN')">
+                                <a th:href="@{/cadastros/naturezas/editar/{id}(id=${natureza.id})}"
+                                   class="btn btn-secondary btn-sm" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form th:if="${natureza.ativo}" th:action="@{/cadastros/naturezas/desativar/{id}(id=${natureza.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar esta natureza?')">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Desativar">
+                                        <i class="fas fa-ban"></i>
+                                    </button>
+                                </form>
+                                <form th:unless="${natureza.ativo}" th:action="@{/cadastros/naturezas/ativar/{id}(id=${natureza.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-success btn-sm" title="Reativar">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(naturezas)}">
+                            <td colspan="4" style="text-align: center; padding: 2rem; color: var(--gray-500);">
+                                Nenhuma natureza encontrada neste grupo.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </th:block>
         </div>
     </main>
 </body>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Manutenção - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2 th:text="${modoAgendamento == true} ? 'Agendar Manutenção' :
+                             (${manutencao.id != null} ? 'Editar Manutenção' : 'Nova Manutenção')"></h2>
+                <a th:href="@{/manutencoes}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+
+            <form th:action="@{/manutencoes/salvar}" method="post" th:object="${manutencao}" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Seção: Dados Principais -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-info-circle"></i> Dados Principais
+                    </h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="viaturaId">Viatura <span class="required">*</span></label>
+                            <select id="viaturaId" name="viaturaId" class="form-control" required>
+                                <option value="">Selecione...</option>
+                                <option th:each="v : ${viaturas}"
+                                        th:value="${v.id}"
+                                        th:selected="${manutencao.viatura != null && manutencao.viatura.id == v.id}"
+                                        th:text="${v.prefixo + ' - ' + v.placa + ' (' + v.modelo + ')'}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="categoria">Categoria <span class="required">*</span></label>
+                            <select id="categoria" th:field="*{categoria}" class="form-control" required>
+                                <option th:each="c : ${categorias}"
+                                        th:value="${c}"
+                                        th:text="${c}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipo">Tipo de Manutenção <span class="required">*</span></label>
+                            <select id="tipo" th:field="*{tipo}" class="form-control" required>
+                                <option value="">Selecione...</option>
+                                <option th:each="t : ${tipos}"
+                                        th:value="${t}"
+                                        th:text="${t}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prioridade">Prioridade</label>
+                            <select id="prioridade" th:field="*{prioridade}" class="form-control">
+                                <option th:each="p : ${prioridades}"
+                                        th:value="${p}"
+                                        th:text="${p}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" th:unless="${modoAgendamento}">
+                            <label for="data">Data da Manutenção <span class="required">*</span></label>
+                            <input type="date" id="data" th:field="*{data}" class="form-control" required>
+                        </div>
+
+                        <div class="form-group" th:if="${modoAgendamento}">
+                            <label for="data">Data Prevista</label>
+                            <input type="date" id="data" th:field="*{data}" class="form-control">
+                            <small class="form-text">Data em que a manutenção foi/será realizada</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="kmAtual">KM Atual</label>
+                            <input type="number" id="kmAtual" th:field="*{kmAtual}" class="form-control"
+                                   min="0" placeholder="Quilometragem atual">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="concluida">Status</label>
+                            <select id="concluida" th:field="*{concluida}" class="form-control">
+                                <option value="false">Pendente</option>
+                                <option value="true">Concluída</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Agendamento -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-calendar-alt"></i> Agendamento / Próxima Manutenção
+                    </h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dataPrevisao">Data Prevista</label>
+                            <input type="date" id="dataPrevisao" th:field="*{dataPrevisao}" class="form-control">
+                            <small class="form-text">Para manutenções preventivas programadas</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="kmPrevisao">KM Previsto</label>
+                            <input type="number" id="kmPrevisao" th:field="*{kmPrevisao}" class="form-control"
+                                   min="0" placeholder="Ex: 50000">
+                            <small class="form-text">KM em que a manutenção deve ser feita</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Serviço e Custos -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-tools"></i> Serviço e Custos
+                    </h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="oficina">Oficina / Responsável</label>
+                            <input type="text" id="oficina" th:field="*{oficina}" class="form-control"
+                                   placeholder="Nome da oficina ou mecânico">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="custo">Custo Total (R$)</label>
+                            <input type="number" id="custo" th:field="*{custo}" class="form-control"
+                                   step="0.01" min="0" placeholder="0,00">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="garantiaMeses">Garantia (meses)</label>
+                            <input type="number" id="garantiaMeses" th:field="*{garantiaMeses}" class="form-control"
+                                   min="0" max="60" placeholder="Ex: 6">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descricao">Descrição do Serviço</label>
+                        <textarea id="descricao" th:field="*{descricao}" class="form-control"
+                                  rows="3" placeholder="Descreva os serviços realizados..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pecasTrocadas">Peças Trocadas</label>
+                        <textarea id="pecasTrocadas" th:field="*{pecasTrocadas}" class="form-control"
+                                  rows="3" placeholder="Liste as peças substituídas (uma por linha)..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Seção: Documentação -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-file-invoice"></i> Documentação
+                    </h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="numeroNF">Número da Nota Fiscal</label>
+                            <input type="text" id="numeroNF" th:field="*{numeroNF}" class="form-control"
+                                   placeholder="Ex: 12345">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="numeroOS">Número da Ordem de Serviço</label>
+                            <input type="text" id="numeroOS" th:field="*{numeroOS}" class="form-control"
+                                   placeholder="Ex: OS-2026-001">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="solicitante">Solicitante</label>
+                            <input type="text" id="solicitante" th:field="*{solicitante}" class="form-control"
+                                   placeholder="Quem solicitou a manutenção">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="aprovadoPor">Aprovado por</label>
+                            <input type="text" id="aprovadoPor" th:field="*{aprovadoPor}" class="form-control"
+                                   placeholder="Quem autorizou o serviço">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="foto">Foto/Comprovante</label>
+                        <input type="file" id="foto" name="foto" class="form-control"
+                               accept="image/*">
+                        <small class="form-text">Nota fiscal, ordem de serviço ou foto do serviço realizado</small>
+
+                        <!-- Preview da foto existente -->
+                        <div th:if="${manutencao.id != null and manutencao.fotoComprovante != null}"
+                             style="margin-top: 0.75rem;">
+                            <img th:src="@{/manutencoes/foto/{id}(id=${manutencao.id})}"
+                                 alt="Comprovante"
+                                 style="max-width: 200px; border-radius: 6px; border: 1px solid var(--gray-200);">
+                            <p style="font-size: 0.875rem; color: var(--gray-500); margin-top: 0.5rem;">
+                                Imagem atual. Envie nova imagem para substituir.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Observações -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-sticky-note"></i> Observações
+                    </h3>
+
+                    <div class="form-group">
+                        <label for="observacoes">Observações Adicionais</label>
+                        <textarea id="observacoes" th:field="*{observacoes}" class="form-control"
+                                  rows="3" placeholder="Informações complementares..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Botões -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i>
+                        <span th:text="${modoAgendamento == true} ? 'Agendar' : 'Salvar'">Salvar</span>
+                    </button>
+                    <a th:href="@{/manutencoes}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <style>
+        .form-section {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-700);
+            margin: 0 0 1rem 0;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-section-title i {
+            color: var(--primary-600);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-row:last-child {
+            margin-bottom: 0;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+        }
+        .form-group .required {
+            color: var(--status-red);
+        }
+        .form-control {
+            padding: 0.625rem 0.875rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+        .form-control:focus {
+            border-color: var(--primary-600);
+            box-shadow: 0 0 0 3px rgba(36, 55, 95, 0.15);
+            outline: none;
+        }
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-text {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+        .form-actions {
+            display: flex;
+            gap: 0.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--gray-200);
+            margin-top: 0.5rem;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        .btn-success {
+            background: var(--status-green);
+            color: white;
+            border: none;
+        }
+        .btn-success:hover {
+            background: #116b33;
+        }
+        .btn-secondary {
+            background: white;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+        .btn-secondary:hover {
+            background: var(--gray-100);
+        }
+        input[type="file"] {
+            padding: 0.5rem;
+        }
+    </style>
+</body>
+</html>

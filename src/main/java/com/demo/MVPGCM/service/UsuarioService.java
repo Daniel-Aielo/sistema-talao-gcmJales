@@ -1,18 +1,25 @@
 package com.demo.MVPGCM.service;
 
+import com.demo.MVPGCM.model.Gcm;
 import com.demo.MVPGCM.model.Usuario;
+import com.demo.MVPGCM.repository.GcmRepository;
 import com.demo.MVPGCM.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 public class UsuarioService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private GcmRepository gcmRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -56,5 +63,93 @@ public class UsuarioService {
 
     public boolean existeLogin(String login) {
         return usuarioRepository.existsByLogin(login);
+    }
+
+    // === VINCULO GCM-USUARIO ===
+
+    /**
+     * Vincula um GCM a um usuario
+     */
+    public void vincularGcm(Long usuarioId, Long gcmId) {
+        usuarioRepository.findById(usuarioId).ifPresent(usuario -> {
+            gcmRepository.findById(gcmId).ifPresent(gcm -> {
+                usuario.setGcm(gcm);
+                usuarioRepository.save(usuario);
+            });
+        });
+    }
+
+    /**
+     * Remove o vinculo entre um usuario e um GCM
+     */
+    public void desvincularGcm(Long usuarioId) {
+        usuarioRepository.findById(usuarioId).ifPresent(usuario -> {
+            usuario.setGcm(null);
+            usuarioRepository.save(usuario);
+        });
+    }
+
+    /**
+     * Busca o usuario vinculado a um GCM
+     */
+    @Transactional(readOnly = true)
+    public Optional<Usuario> buscarPorGcm(Long gcmId) {
+        return usuarioRepository.findByGcmId(gcmId);
+    }
+
+    /**
+     * Verifica se um GCM ja esta vinculado a algum usuario
+     */
+    @Transactional(readOnly = true)
+    public boolean gcmJaVinculado(Long gcmId) {
+        return usuarioRepository.existsByGcmId(gcmId);
+    }
+
+    /**
+     * Verifica se um GCM esta vinculado a outro usuario (que nao o informado)
+     */
+    @Transactional(readOnly = true)
+    public boolean gcmVinculadoOutroUsuario(Long gcmId, Long usuarioId) {
+        return usuarioRepository.existsByGcmIdAndIdNot(gcmId, usuarioId);
+    }
+
+    /**
+     * Lista usuarios com GCM vinculado
+     */
+    @Transactional(readOnly = true)
+    public List<Usuario> listarComGcmVinculado() {
+        return usuarioRepository.findAllWithGcm();
+    }
+
+    /**
+     * Lista usuarios sem GCM vinculado
+     */
+    @Transactional(readOnly = true)
+    public List<Usuario> listarSemGcmVinculado() {
+        return usuarioRepository.findAllWithoutGcm();
+    }
+
+    /**
+     * Lista GCMs disponiveis para vinculo (ativos e sem usuario vinculado)
+     */
+    @Transactional(readOnly = true)
+    public List<Gcm> listarGcmsDisponiveisParaVinculo() {
+        return gcmRepository.findByAtivoTrueOrderByNomeAsc().stream()
+                .filter(gcm -> !gcmJaVinculado(gcm.getId()))
+                .toList();
+    }
+
+    /**
+     * Lista GCMs disponiveis para vinculo a um usuario especifico
+     * (inclui o GCM atualmente vinculado ao usuario, se houver)
+     */
+    @Transactional(readOnly = true)
+    public List<Gcm> listarGcmsDisponiveisParaVinculo(Long usuarioId) {
+        Optional<Usuario> usuarioOpt = usuarioRepository.findById(usuarioId);
+        Long gcmAtualId = usuarioOpt.map(u -> u.getGcm() != null ? u.getGcm().getId() : null).orElse(null);
+
+        return gcmRepository.findByAtivoTrueOrderByNomeAsc().stream()
+                .filter(gcm -> !gcmJaVinculado(gcm.getId()) || gcm.getId().equals(gcmAtualId))
+                .toList();
     }
 }

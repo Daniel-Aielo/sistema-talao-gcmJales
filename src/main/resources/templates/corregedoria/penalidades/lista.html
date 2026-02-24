@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Penalidades - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-exclamation-triangle"></i> Penalidades</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item active">Penalidades</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filtros Profissionais -->
+        <form th:action="@{/corregedoria/penalidades}" method="get" class="filter-bar-pro">
+            <div class="filter-group">
+                <label>Tipo</label>
+                <select name="tipo" class="form-select">
+                    <option value="">Todos os tipos</option>
+                    <option th:each="t : ${tiposList}" th:value="${t}" th:text="${t.descricao}"
+                            th:selected="${tipoFiltro != null and tipoFiltro == t}">Tipo</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>GCM</label>
+                <select name="gcmId" class="form-select">
+                    <option value="">Todos os GCMs</option>
+                    <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                            th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Ano</label>
+                <select name="ano" class="form-select">
+                    <option value="">Todos os anos</option>
+                    <option th:each="a : ${anos}" th:value="${a}" th:text="${a}"
+                            th:selected="${anoFiltro != null and anoFiltro == a}">2024</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <a th:href="@{/corregedoria/penalidades}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpar
+                </a>
+            </div>
+        </form>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar" th:if="${not #lists.isEmpty(penalidades)}">
+            <span class="summary-text">
+                Mostrando <strong th:text="${#lists.size(penalidades)}">0</strong> penalidades
+            </span>
+            <div class="summary-stats">
+                <div class="summary-item" th:if="${contAdvertencias != null and contAdvertencias > 0}">
+                    <span class="dot dot-info"></span>
+                    <span th:text="${contAdvertencias}">0</span> Advertencias
+                </div>
+                <div class="summary-item" th:if="${contSuspensoes != null and contSuspensoes > 0}">
+                    <span class="dot dot-warning"></span>
+                    <span th:text="${contSuspensoes}">0</span> Suspensoes
+                </div>
+                <div class="summary-item" th:if="${contDemissoes != null and contDemissoes > 0}">
+                    <span class="dot dot-danger"></span>
+                    <span th:text="${contDemissoes}">0</span> Demissoes
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista -->
+        <div class="card">
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(penalidades)}" class="empty-state">
+                    <i class="fas fa-check-circle fa-4x text-success"></i>
+                    <p>Nenhuma penalidade encontrada</p>
+                </div>
+
+                <div th:if="${not #lists.isEmpty(penalidades)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data Aplicacao</th>
+                                <th>GCM</th>
+                                <th>Tipo</th>
+                                <th>Origem</th>
+                                <th>Suspensao</th>
+                                <th>Status</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="pen : ${penalidades}"
+                                th:classappend="${pen.tipo.gravidade >= 4 ? 'urgency-warning' : ''}">
+                                <td th:text="${#temporals.format(pen.dataAplicacao, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span th:text="${pen.gcm.nome}">Nome do GCM</span>
+                                        <small class="text-muted" th:text="'Mat: ' + ${pen.gcm.matricula}">Mat: 001</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${pen.tipo.cor}">
+                                        <i th:classappend="${pen.tipo.name() == 'ADVERTENCIA_VERBAL' ? 'fas fa-comment' : (pen.tipo.name() == 'ADVERTENCIA_ESCRITA' ? 'fas fa-file-alt' : (pen.tipo.name() == 'SUSPENSAO' ? 'fas fa-ban' : 'fas fa-user-times'))}"></i>
+                                        <span th:text="${pen.tipo.descricao}">Tipo</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a th:if="${pen.pad != null}" th:href="@{/corregedoria/pads/{id}(id=${pen.pad.id})}" th:text="${pen.pad.numero}" style="font-weight: 500;">PAD-001</a>
+                                    <a th:if="${pen.sindicancia != null}" th:href="@{/corregedoria/sindicancias/{id}(id=${pen.sindicancia.id})}" th:text="${pen.sindicancia.numero}" style="font-weight: 500;">SIN-001</a>
+                                    <span th:if="${pen.pad == null and pen.sindicancia == null}" class="text-muted">Avulsa</span>
+                                </td>
+                                <td>
+                                    <span th:if="${pen.diasSuspensao != null and pen.diasSuspensao > 0}" class="badge bg-dark">
+                                        <i class="fas fa-calendar-times"></i>
+                                        <span th:text="${pen.diasSuspensao + ' dias'}">5 dias</span>
+                                    </span>
+                                    <span th:if="${pen.diasSuspensao == null or pen.diasSuspensao == 0}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${pen.cumprida}" class="badge bg-success badge-icon">
+                                        <i class="fas fa-check"></i> Cumprida
+                                    </span>
+                                    <span th:if="${!pen.cumprida and pen.isSuspensao()}" class="badge bg-warning text-dark badge-icon">
+                                        <i class="fas fa-clock"></i> Pendente
+                                    </span>
+                                    <span th:if="${pen.houveRecurso}" class="badge bg-info badge-icon ms-1">
+                                        <i class="fas fa-gavel"></i>
+                                        <span th:text="${pen.recursoDecisao}">Recurso</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/corregedoria/penalidades/{id}(id=${pen.id})}" class="btn btn-sm btn-outline-primary" title="Ver detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginacao Visual -->
+                <div th:if="${not #lists.isEmpty(penalidades) and #lists.size(penalidades) > 10}" class="pagination-bar">
+                    <span class="pagination-info">
+                        Mostrando 1-<span th:text="${#lists.size(penalidades) > 20 ? 20 : #lists.size(penalidades)}">20</span> de <span th:text="${#lists.size(penalidades)}">100</span>
+                    </span>
+                    <div class="pagination-controls">
+                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

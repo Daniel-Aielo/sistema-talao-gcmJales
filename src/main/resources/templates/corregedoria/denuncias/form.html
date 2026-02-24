@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Nova Denuncia - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-envelope-open-text"></i> <span th:text="${denuncia.id != null ? 'Editar' : 'Nova'}">Nova</span> Denuncia</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias}">Denuncias</a></li>
+                        <li class="breadcrumb-item active" th:text="${denuncia.id != null ? 'Editar' : 'Nova'}">Nova</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="form-progress">
+            <div class="progress-step active" data-step="1">
+                <span class="step-number">1</span>
+                <span class="step-label">Dados da Denuncia</span>
+            </div>
+            <div class="progress-step" data-step="2">
+                <span class="step-number">2</span>
+                <span class="step-label">Denunciante</span>
+            </div>
+            <div class="progress-step" data-step="3">
+                <span class="step-number">3</span>
+                <span class="step-label">Observacoes</span>
+            </div>
+        </div>
+
+        <form th:action="@{/corregedoria/denuncias/salvar}" method="post" th:object="${denuncia}" id="form-denuncia">
+            <input type="hidden" th:field="*{id}" />
+
+            <!-- Secao 1: Dados da Denuncia -->
+            <div class="card form-section" data-section="1">
+                <div class="card-header">
+                    <div class="section-title">
+                        <span class="section-badge">1</span>
+                        <h5><i class="fas fa-info-circle"></i> Dados da Denuncia</h5>
+                    </div>
+                    <span class="required-hint"><span class="text-danger">*</span> Campos obrigatorios</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Tipo de Denuncia <span class="text-danger">*</span></label>
+                            <select th:field="*{tipo}" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                <option th:each="t : ${tiposList}" th:value="${t}" th:text="${t.descricao}">Tipo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">GCM Denunciado <span class="text-danger">*</span></label>
+                            <select name="gcmDenunciadoId" class="form-select" required>
+                                <option value="">Selecione o GCM...</option>
+                                <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                                        th:selected="${denuncia.gcmDenunciado != null and denuncia.gcmDenunciado.id == g.id}">GCM</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Data dos Fatos</label>
+                            <input type="date" th:field="*{dataFatos}" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Local dos Fatos</label>
+                            <input type="text" th:field="*{localFatos}" class="form-control" maxlength="300" placeholder="Ex: Praca da Se, Centro"/>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Descricao dos Fatos <span class="text-danger">*</span></label>
+                            <textarea th:field="*{descricao}" class="form-control" rows="6" required minlength="20" maxlength="5000"
+                                      placeholder="Descreva detalhadamente os fatos denunciados..."></textarea>
+                            <div class="field-hint">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Minimo 20 caracteres. Seja o mais detalhado possivel.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secao 2: Dados do Denunciante -->
+            <div class="card form-section mt-3" data-section="2" id="dados-denunciante">
+                <div class="card-header">
+                    <div class="section-title">
+                        <span class="section-badge">2</span>
+                        <h5><i class="fas fa-user"></i> Dados do Denunciante</h5>
+                    </div>
+                    <span class="badge bg-secondary">Opcional para anonimas</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nome</label>
+                            <input type="text" th:field="*{denuncianteNome}" class="form-control" maxlength="100" placeholder="Nome completo"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">CPF</label>
+                            <input type="text" th:field="*{denuncianteCpf}" class="form-control" maxlength="14" data-mask="cpf" placeholder="000.000.000-00"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Telefone</label>
+                            <input type="text" th:field="*{denuncianteTelefone}" class="form-control" maxlength="20" data-mask="telefone" placeholder="(00) 00000-0000"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" th:field="*{denuncianteEmail}" class="form-control" maxlength="100" placeholder="email@exemplo.com"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Endereco</label>
+                            <input type="text" th:field="*{denuncianteEndereco}" class="form-control" maxlength="300" placeholder="Rua, numero, bairro"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secao 3: Observacoes -->
+            <div class="card form-section mt-3" data-section="3">
+                <div class="card-header">
+                    <div class="section-title">
+                        <span class="section-badge">3</span>
+                        <h5><i class="fas fa-sticky-note"></i> Observacoes</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <textarea th:field="*{observacoes}" class="form-control" rows="3" maxlength="2000"
+                              placeholder="Observacoes adicionais, informacoes complementares..."></textarea>
+                </div>
+            </div>
+
+            <!-- Botoes -->
+            <div class="form-actions mt-4">
+                <a th:href="@{/corregedoria/denuncias}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Salvar Denuncia
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        // Update progress bar on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.form-section');
+            const progressSteps = document.querySelectorAll('.progress-step');
+
+            function updateProgress() {
+                let currentSection = 1;
+                sections.forEach((section, index) => {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top < window.innerHeight / 2) {
+                        currentSection = index + 1;
+                    }
+                });
+
+                progressSteps.forEach((step, index) => {
+                    step.classList.remove('active', 'completed');
+                    if (index + 1 < currentSection) {
+                        step.classList.add('completed');
+                    } else if (index + 1 === currentSection) {
+                        step.classList.add('active');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', updateProgress);
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

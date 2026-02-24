@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${'Escala ' + escala.turno.nome + ' - ' + escala.mesAnoFormatado}">Escala</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            color: #333;
+            padding: 15mm;
+        }
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none !important; }
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #2E4574;
+            padding-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 16pt;
+            color: #2E4574;
+            margin-bottom: 5px;
+        }
+        .header h2 {
+            font-size: 14pt;
+            font-weight: normal;
+            color: #555;
+        }
+        .header .info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+            font-size: 10pt;
+        }
+        .header .info span {
+            color: #666;
+        }
+
+        .tabela-escala {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 8pt;
+        }
+        .tabela-escala th,
+        .tabela-escala td {
+            border: 1px solid #ccc;
+            padding: 4px 2px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .tabela-escala th {
+            background: #2E4574;
+            color: white;
+            font-weight: bold;
+        }
+        .tabela-escala th.dia-header {
+            width: 28px;
+            min-width: 28px;
+        }
+        .tabela-escala th.gcm-header {
+            width: 150px;
+            text-align: left;
+            padding-left: 8px;
+        }
+        .tabela-escala th.total-header {
+            width: 40px;
+            background: #1a2f52;
+        }
+        .tabela-escala td.gcm-nome {
+            text-align: left;
+            padding-left: 8px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+        .tabela-escala td.dia-cell {
+            font-weight: bold;
+        }
+        .tabela-escala td.total-cell {
+            background: #f5f5f5;
+            font-weight: bold;
+        }
+
+        /* Tipos de escala */
+        .tipo-servico { background: #d4edda; color: #155724; }
+        .tipo-folga { background: #cce5ff; color: #004085; }
+        .tipo-ferias { background: #e0f2fe; color: #0369a1; }
+        .tipo-licenca_medica { background: #fff3cd; color: #856404; }
+        .tipo-licenca_premio { background: #ede9fe; color: #7c3aed; }
+        .tipo-falta { background: #f8d7da; color: #721c24; }
+        .tipo-dispensa { background: #e2e3e5; color: #383d41; }
+
+        /* Fim de semana */
+        .fds { background: #f0f0f0; }
+        .fds-header { background: #4a5568 !important; }
+
+        .footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 9pt;
+            color: #666;
+        }
+        .legenda {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            font-size: 9pt;
+        }
+        .legenda-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legenda-cor {
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            border: 1px solid #ccc;
+        }
+
+        .resumo {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 15px;
+            font-size: 10pt;
+        }
+        .resumo-item strong {
+            color: #2E4574;
+        }
+
+        .btn-imprimir {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: #2E4574;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .btn-imprimir:hover {
+            background: #1a2f52;
+        }
+    </style>
+</head>
+<body>
+    <button class="btn-imprimir no-print" onclick="window.print()">
+        Imprimir
+    </button>
+
+    <div class="header">
+        <h1>GUARDA CIVIL MUNICIPAL</h1>
+        <h2 th:text="${'Escala de Servico - Turno ' + escala.turno.nome}">Escala de Servico</h2>
+        <div class="info">
+            <span><strong>Periodo:</strong> <span th:text="${escala.mesAnoFormatado}">Fevereiro/2024</span></span>
+            <span><strong>Regime:</strong> <span th:text="${escala.turno.regime.descricao}">12x36</span></span>
+            <span><strong>Horario:</strong> <span th:text="${escala.turno.horarioFormatado}">06:00 - 18:00</span></span>
+        </div>
+    </div>
+
+    <div class="legenda">
+        <div class="legenda-item">
+            <span class="legenda-cor tipo-servico"></span>
+            <span>S = Servico</span>
+        </div>
+        <div class="legenda-item">
+            <span class="legenda-cor tipo-folga"></span>
+            <span>F = Folga</span>
+        </div>
+        <div class="legenda-item">
+            <span class="legenda-cor tipo-ferias"></span>
+            <span>FE = Ferias</span>
+        </div>
+        <div class="legenda-item">
+            <span class="legenda-cor tipo-licenca_medica"></span>
+            <span>LM = Lic. Medica</span>
+        </div>
+        <div class="legenda-item">
+            <span class="legenda-cor tipo-licenca_premio"></span>
+            <span>LP = Lic. Premio</span>
+        </div>
+        <div class="legenda-item">
+            <span class="legenda-cor tipo-falta"></span>
+            <span>FA = Falta</span>
+        </div>
+        <div class="legenda-item">
+            <span class="legenda-cor tipo-dispensa"></span>
+            <span>D = Dispensa</span>
+        </div>
+    </div>
+
+    <div class="resumo">
+        <div class="resumo-item">
+            <strong th:text="${estatisticas.gcmsEscalados}">0</strong> GCM(s) escalado(s)
+        </div>
+        <div class="resumo-item">
+            <strong th:text="${estatisticas.totalServicos}">0</strong> dia(s) de servico
+        </div>
+        <div class="resumo-item">
+            <strong th:text="${estatisticas.totalFolgas}">0</strong> dia(s) de folga
+        </div>
+        <div class="resumo-item">
+            Minimo: <strong th:text="${escala.turno.minimoAgentes}">2</strong> agente(s)/dia
+        </div>
+    </div>
+
+    <table class="tabela-escala">
+        <thead>
+            <tr>
+                <th class="gcm-header">GCM</th>
+                <th th:each="dia : ${diasMes}"
+                    th:text="${dia.dayOfMonth}"
+                    th:classappend="${dia.dayOfWeek.value == 6 or dia.dayOfWeek.value == 7 ? 'fds-header' : ''}"
+                    class="dia-header">1</th>
+                <th class="total-header">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="entry : ${matriz}">
+                <td class="gcm-nome" th:text="${entry.key.nome}">Nome GCM</td>
+                <td th:each="dia : ${diasMes}"
+                    th:with="item=${entry.value.get(dia)}"
+                    th:classappend="${(dia.dayOfWeek.value == 6 or dia.dayOfWeek.value == 7 ? 'fds ' : '') + (item != null ? 'tipo-' + item.tipo.name().toLowerCase() : '')}"
+                    class="dia-cell"
+                    th:text="${item != null ? item.tipo.sigla : '-'}">-</td>
+                <td class="total-cell"
+                    th:text="${servicosPorGcm.get(entry.key) != null ? servicosPorGcm.get(entry.key) : 0}">0</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <div>
+            <span th:if="${escala.publicadoPor != null}">
+                Publicada por <span th:text="${escala.publicadoPor.nome}">Usuario</span>
+                em <span th:text="${#temporals.format(escala.dataPublicacao, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+            </span>
+        </div>
+        <div>
+            Impresso em <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+        </div>
+    </div>
+
+    <div class="no-print" style="margin-top: 30px; text-align: center;">
+        <a th:href="@{/efetivo/escalas/{id}(id=${escala.id})}" style="color: #2E4574;">
+            Voltar para a escala
+        </a>
+    </div>
+</body>
+</html>

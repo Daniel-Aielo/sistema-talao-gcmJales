@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Sindicancia - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-search"></i> Sindicancia <span th:text="${sindicancia.numero}">SIN-001</span></h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/sindicancias}">Sindicancias</a></li>
+                        <li class="breadcrumb-item active" th:text="${sindicancia.numero}">SIN-001</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="btn-group">
+                <a th:if="${sindicancia.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/editar(id=${sindicancia.id})}" class="btn btn-secondary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a th:if="${sindicancia.podeProrrogar()}" th:href="@{/corregedoria/sindicancias/{id}/prorrogar(id=${sindicancia.id})}"
+                   class="btn btn-warning" onclick="return confirm('Prorrogar prazo por mais 30 dias?')">
+                    <i class="fas fa-clock"></i> Prorrogar Prazo
+                </a>
+                <a th:if="${sindicancia.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/concluir(id=${sindicancia.id})}" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Concluir
+                </a>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Alerta de Prazo -->
+        <div th:if="${sindicancia.isEmAndamento() and sindicancia.diasRestantes <= 5}" class="alert"
+             th:classappend="${sindicancia.diasRestantes < 0 ? 'alert-danger' : 'alert-warning'}">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong th:if="${sindicancia.diasRestantes < 0}">PRAZO VENCIDO!</strong>
+            <strong th:if="${sindicancia.diasRestantes >= 0}">Atencao ao prazo!</strong>
+            <span th:text="${sindicancia.diasRestantes < 0 ? 'Esta sindicancia esta ' + (sindicancia.diasRestantes * -1) + ' dias atrasada.' : 'Restam apenas ' + sindicancia.diasRestantes + ' dias para conclusao.'}">Prazo</span>
+        </div>
+
+        <div class="grid-2">
+            <!-- Dados da Sindicancia -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-alt"></i> Dados da Sindicancia</h5>
+                    <span class="badge" th:classappend="'bg-' + ${sindicancia.status.cor}" th:text="${sindicancia.status.descricao}">Status</span>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Numero</dt>
+                        <dd class="col-sm-8" th:text="${sindicancia.numero}">SIN-001</dd>
+
+                        <dt class="col-sm-4">Data Instauracao</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(sindicancia.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</dd>
+
+                        <dt class="col-sm-4">Prazo Final</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${#temporals.format(sindicancia.prazoFinal, 'dd/MM/yyyy')}">01/02/2024</span>
+                            <span th:if="${sindicancia.prorrogada}" class="badge bg-info">Prorrogada</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Dias Restantes</dt>
+                        <dd class="col-sm-8">
+                            <span th:if="${sindicancia.isEmAndamento()}" class="badge"
+                                  th:classappend="${sindicancia.diasRestantes < 0 ? 'bg-danger' : (sindicancia.diasRestantes <= 5 ? 'bg-warning text-dark' : 'bg-success')}"
+                                  th:text="${sindicancia.diasRestantes} + ' dias'">10 dias</span>
+                            <span th:if="${!sindicancia.isEmAndamento()}" class="text-muted">Concluida</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Sindicante</dt>
+                        <dd class="col-sm-8" th:text="${sindicancia.sindicante?.matriculaNome ?: '-'}">001 - Nome</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- GCM Sindicado -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-shield"></i> GCM Sindicado</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Matricula</dt>
+                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.matricula}">001</dd>
+
+                        <dt class="col-sm-4">Nome</dt>
+                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.nome}">Nome do GCM</dd>
+
+                        <dt class="col-sm-4">Posto</dt>
+                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.posto?.descricao ?: '-'}">GCM</dd>
+
+                        <dt class="col-sm-4">Situacao</dt>
+                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.situacao?.descricao ?: '-'}">Ativo</dd>
+                    </dl>
+                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${sindicancia.gcmSindicado.id})}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-history"></i> Ver Historico Disciplinar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ementa e Fatos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-align-left"></i> Ementa / Objeto</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${sindicancia.ementa}" style="white-space: pre-wrap;">Ementa...</p>
+            </div>
+        </div>
+
+        <div th:if="${sindicancia.fatosApurados != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Fatos Apurados</h5>
+            </div>
+            <div class="card-body">
+                <p th:text="${sindicancia.fatosApurados}" style="white-space: pre-wrap;">Fatos...</p>
+            </div>
+        </div>
+
+        <!-- Denuncia de Origem -->
+        <div th:if="${sindicancia.denuncia != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-envelope-open-text"></i> Denuncia de Origem</h5>
+            </div>
+            <div class="card-body">
+                <a th:href="@{/corregedoria/denuncias/{id}(id=${sindicancia.denuncia.id})}" class="btn btn-outline-primary">
+                    <i class="fas fa-external-link-alt"></i> <span th:text="${sindicancia.denuncia.protocolo}">DEN-001</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Depoimentos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-comments"></i> Depoimentos</h5>
+                <a th:if="${sindicancia.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/depoimento(id=${sindicancia.id})}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Novo Depoimento
+                </a>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(depoimentos)}" class="text-center text-muted py-3">
+                    <i class="fas fa-comment-slash fa-2x mb-2"></i>
+                    <p>Nenhum depoimento registrado</p>
+                </div>
+                <div th:if="${not #lists.isEmpty(depoimentos)}" class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Nome</th>
+                                <th>Resumo</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="dep : ${depoimentos}">
+                                <td th:text="${#temporals.format(dep.dataDepoimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${dep.tipoDepoente.descricao}">Testemunha</span>
+                                </td>
+                                <td th:text="${dep.nomeDepoente}">Nome</td>
+                                <td th:text="${#strings.abbreviate(dep.conteudo, 50)}">Resumo...</td>
+                                <td>
+                                    <a th:href="@{/corregedoria/depoimentos/{id}(id=${dep.id})}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conclusao -->
+        <div th:if="${sindicancia.conclusao != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-check-circle"></i> Conclusao</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Data Conclusao</dt>
+                    <dd class="col-sm-9" th:text="${sindicancia.dataConclusao != null ? #temporals.format(sindicancia.dataConclusao, 'dd/MM/yyyy HH:mm') : '-'}">01/02/2024</dd>
+
+                    <dt class="col-sm-3">Responsavel</dt>
+                    <dd class="col-sm-9" th:text="${sindicancia.usuarioConclusao?.nome ?: '-'}">Usuario</dd>
+                </dl>
+                <hr>
+                <p th:text="${sindicancia.conclusao}" style="white-space: pre-wrap;">Conclusao...</p>
+            </div>
+        </div>
+
+        <!-- PAD Vinculado -->
+        <div th:if="${sindicancia.pad != null}" class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-gavel"></i> PAD Vinculado</h5>
+            </div>
+            <div class="card-body">
+                <a th:href="@{/corregedoria/pads/{id}(id=${sindicancia.pad.id})}" class="btn btn-outline-danger">
+                    <i class="fas fa-external-link-alt"></i> <span th:text="${sindicancia.pad.numero}">PAD-001</span>
+                </a>
+                <span class="badge" th:classappend="'bg-' + ${sindicancia.pad.status.cor}" th:text="${sindicancia.pad.status.descricao}">Status</span>
+            </div>
+        </div>
+
+        <!-- Anexos -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-paperclip"></i> Anexos</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(anexos)}" class="text-center text-muted py-3">
+                    <i class="fas fa-folder-open fa-2x mb-2"></i>
+                    <p>Nenhum anexo</p>
+                </div>
+                <ul th:if="${not #lists.isEmpty(anexos)}" class="list-group">
+                    <li th:each="anexo : ${anexos}" class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i th:classappend="${anexo.isImagem() ? 'fas fa-image' : (anexo.isPdf() ? 'fas fa-file-pdf' : 'fas fa-file')}"></i>
+                            <span th:text="${anexo.nomeArquivo}">arquivo.pdf</span>
+                            <small class="text-muted" th:text="${anexo.tamanhoFormatado}">(100 KB)</small>
+                        </div>
+                        <a th:href="@{/corregedoria/sindicancias/anexo/{id}(id=${anexo.id})}" class="btn btn-sm btn-outline-primary" target="_blank">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Form para adicionar anexo -->
+                <form th:if="${sindicancia.isEmAndamento()}" th:action="@{/corregedoria/sindicancias/{id}/anexo(id=${sindicancia.id})}" method="post" enctype="multipart/form-data" class="mt-3">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <input type="file" name="arquivo" class="form-control" required />
+                        </div>
+                        <div class="col-md-3">
+                            <select name="tipo" class="form-select" required>
+                                <option value="">Tipo...</option>
+                                <option th:each="t : ${tiposAnexo}" th:value="${t}" th:text="${t.descricao}">Tipo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="text" name="descricao" class="form-control" placeholder="Descricao" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-upload"></i> Enviar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Acoes -->
+        <div class="form-actions mt-3">
+            <a th:href="@{/corregedoria/sindicancias}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+            <div th:if="${sindicancia.podePropor()}" class="btn-group">
+                <a th:href="@{/corregedoria/sindicancias/{id}/arquivar(id=${sindicancia.id})}" class="btn btn-outline-secondary"
+                   onclick="return confirm('Arquivar esta sindicancia?')">
+                    <i class="fas fa-archive"></i> Arquivar
+                </a>
+                <a th:href="@{/corregedoria/pads/nova(sindicanciaId=${sindicancia.id})}" class="btn btn-danger">
+                    <i class="fas fa-gavel"></i> Instaurar PAD
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

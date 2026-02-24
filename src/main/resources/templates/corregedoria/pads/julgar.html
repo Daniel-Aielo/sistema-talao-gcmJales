@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Julgar PAD - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-balance-scale"></i> Julgar PAD</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/pads}">PADs</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" th:text="${pad.numero}">PAD-001</a></li>
+                        <li class="breadcrumb-item active">Julgar</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Resumo do PAD -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5><i class="fas fa-file-alt"></i> Resumo do PAD</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-2">Numero</dt>
+                    <dd class="col-sm-4" th:text="${pad.numero}">PAD-001</dd>
+
+                    <dt class="col-sm-2">GCM Acusado</dt>
+                    <dd class="col-sm-4" th:text="${pad.gcmAcusado.matriculaNome}">001 - Nome</dd>
+
+                    <dt class="col-sm-2">Data Instauracao</dt>
+                    <dd class="col-sm-4" th:text="${#temporals.format(pad.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</dd>
+
+                    <dt class="col-sm-2">Data Indiciamento</dt>
+                    <dd class="col-sm-4" th:text="${pad.dataIndiciamento != null ? #temporals.format(pad.dataIndiciamento, 'dd/MM/yyyy') : '-'}">15/01/2024</dd>
+                </dl>
+                <hr>
+                <strong>Acusacao:</strong>
+                <p th:text="${pad.ementa}" style="white-space: pre-wrap;">Ementa...</p>
+
+                <div th:if="${pad.defesaEscrita != null}">
+                    <hr>
+                    <strong>Defesa Apresentada:</strong>
+                    <p th:text="${pad.defesaEscrita}" style="white-space: pre-wrap;">Defesa...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario de Julgamento -->
+        <form th:action="@{/corregedoria/pads/{id}/julgar(id=${pad.id})}" method="post">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-gavel"></i> Decisao Final</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Decisao <span class="text-danger">*</span></label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="decisao" id="absolver" value="ABSOLVIDO" required>
+                                <label class="btn btn-outline-success" for="absolver">
+                                    <i class="fas fa-check-circle"></i> Absolver
+                                </label>
+
+                                <input type="radio" class="btn-check" name="decisao" id="condenar" value="CONDENADO">
+                                <label class="btn btn-outline-danger" for="condenar">
+                                    <i class="fas fa-times-circle"></i> Condenar
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Penalidade (apenas se condenado) -->
+                        <div class="col-md-12" id="penalidade-section" style="display: none;">
+                            <label class="form-label">Penalidade a Aplicar <span class="text-danger">*</span></label>
+                            <select name="tipoPenalidade" class="form-select">
+                                <option value="">Selecione a penalidade...</option>
+                                <option th:each="t : ${tiposPenalidade}" th:value="${t}" th:text="${t.descricao}">Penalidade</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6" id="dias-suspensao-section" style="display: none;">
+                            <label class="form-label">Dias de Suspensao</label>
+                            <input type="number" name="diasSuspensao" class="form-control" min="1" max="90" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Fundamentacao da Decisao <span class="text-danger">*</span></label>
+                            <textarea name="fundamentacao" class="form-control" rows="10" required minlength="100" maxlength="10000"
+                                      placeholder="Fundamente a decisao de forma clara e objetiva, analisando as provas, a defesa e os dispositivos legais aplicaveis..."></textarea>
+                            <small class="text-muted">Minimo 100 caracteres. Apresente a analise completa das provas e fundamentos juridicos.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botoes -->
+            <div class="form-actions mt-3">
+                <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary" onclick="return confirm('Confirma o julgamento deste PAD? Esta acao nao podera ser desfeita.')">
+                    <i class="fas fa-gavel"></i> Confirmar Julgamento
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        document.querySelectorAll('input[name="decisao"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                var penalidadeSection = document.getElementById('penalidade-section');
+                var diasSection = document.getElementById('dias-suspensao-section');
+
+                if (this.value === 'CONDENADO') {
+                    penalidadeSection.style.display = 'block';
+                    penalidadeSection.querySelector('select').required = true;
+                } else {
+                    penalidadeSection.style.display = 'none';
+                    diasSection.style.display = 'none';
+                    penalidadeSection.querySelector('select').required = false;
+                }
+            });
+        });
+
+        document.querySelector('select[name="tipoPenalidade"]').addEventListener('change', function() {
+            var diasSection = document.getElementById('dias-suspensao-section');
+            if (this.value === 'SUSPENSAO') {
+                diasSection.style.display = 'block';
+            } else {
+                diasSection.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

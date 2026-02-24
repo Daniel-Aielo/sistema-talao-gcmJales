@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Usuarios - GCM Jales')}"></head>
+<head th:replace="~{fragments/layout :: head('Usuários - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main class="main">
         <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+        <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
 
         <div class="card">
             <div class="card-header">
-                <h2>Usuarios do Sistema</h2>
-                <a th:href="@{/usuarios/novo}" class="btn btn-primary">Novo Usuario</a>
+                <h2>Usuários do Sistema</h2>
+                <a th:href="@{/usuarios/novo}" class="btn btn-primary">Novo Usuário</a>
             </div>
 
             <table class="table">
@@ -20,6 +21,7 @@
                         <th>Login</th>
                         <th>Nome</th>
                         <th>Perfil</th>
+                        <th>GCM Vinculado</th>
                         <th>Status</th>
                         <th>Acoes</th>
                     </tr>
@@ -30,21 +32,55 @@
                         <td th:text="${usuario.nome}"></td>
                         <td th:text="${usuario.perfil}"></td>
                         <td>
-                            <span th:if="${usuario.ativo}" class="badge badge-fechado">Ativo</span>
-                            <span th:unless="${usuario.ativo}" class="badge badge-aberto">Inativo</span>
+                            <span th:if="${usuario.vinculadoGcm}" class="gcm-vinculo">
+                                <i class="fas fa-user-shield"></i>
+                                <span th:text="${usuario.gcm.matricula}"></span>
+                                <small th:text="' - ' + ${usuario.gcm.nome}"></small>
+                            </span>
+                            <span th:unless="${usuario.vinculadoGcm}" class="text-muted">
+                                -
+                            </span>
+                        </td>
+                        <td>
+                            <span th:if="${usuario.ativo}" class="badge badge-ativo">Ativo</span>
+                            <span th:unless="${usuario.ativo}" class="badge badge-inativo">Inativo</span>
                         </td>
                         <td class="actions">
                             <a th:href="@{/usuarios/editar/{id}(id=${usuario.id})}"
-                               class="btn btn-warning btn-sm">Editar</a>
-                            <a th:if="${usuario.ativo}"
-                               th:href="@{/usuarios/desativar/{id}(id=${usuario.id})}"
-                               class="btn btn-danger btn-sm"
-                               onclick="return confirm('Desativar este usuario?')">Desativar</a>
+                               class="btn btn-outline btn-sm">
+                               <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <form th:if="${usuario.ativo}" th:action="@{/usuarios/desativar/{id}(id=${usuario.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar este usuario?')">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-ban"></i> Desativar
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
     </main>
+
+    <style>
+        .gcm-vinculo {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--primary);
+        }
+
+        .gcm-vinculo i {
+            font-size: 0.9rem;
+        }
+
+        .gcm-vinculo small {
+            color: var(--text-muted);
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+        }
+    </style>
 </body>
 </html>

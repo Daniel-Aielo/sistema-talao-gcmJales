@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Fragment: Seção completa de gráficos -->
+<div th:fragment="charts-section" id="charts-section">
+    <div class="charts-grid">
+        <!-- Evolução Diária -->
+        <div class="chart-panel chart-wide">
+            <div class="chart-header">
+                <h3>Evolução Diária</h3>
+                <span class="chart-badge">Últimos <span th:text="${periodoSelecionado}">30</span> dias</span>
+            </div>
+            <div class="chart-body chart-lg">
+                <canvas id="chartEvolucao"></canvas>
+            </div>
+        </div>
+
+        <!-- Por Turno -->
+        <div class="chart-panel">
+            <div class="chart-header">
+                <h3>Por Turno</h3>
+            </div>
+            <div class="chart-body chart-md">
+                <canvas id="chartTurno"></canvas>
+            </div>
+        </div>
+
+        <!-- Por Hora -->
+        <div class="chart-panel">
+            <div class="chart-header">
+                <h3>Distribuição por Hora</h3>
+            </div>
+            <div class="chart-body chart-md">
+                <canvas id="chartHora"></canvas>
+            </div>
+        </div>
+
+        <!-- Por Dia da Semana -->
+        <div class="chart-panel">
+            <div class="chart-header">
+                <h3>Por Dia da Semana</h3>
+            </div>
+            <div class="chart-body chart-md">
+                <canvas id="chartDiaSemana"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script para renderizar os gráficos -->
+    <script th:inline="javascript">
+        (function() {
+            const evolucaoData = /*[[${stats['evolucaoDiaria']}]]*/ [];
+            const porTurnoMap = /*[[${stats['porTurno']}]]*/ {};
+            const porHoraMap = /*[[${stats['porHora']}]]*/ {};
+            const porDiaSemanaMap = /*[[${stats['porDiaSemana']}]]*/ {};
+
+            // Destruir charts existentes antes de recriar
+            ['chartEvolucao', 'chartTurno', 'chartHora', 'chartDiaSemana'].forEach(id => {
+                const existing = Chart.getChart(id);
+                if (existing) existing.destroy();
+            });
+
+            const colors = {
+                primary: '#1B2A4A',
+                secondary: '#3B82F6',
+                gray: '#CBD5E1',
+                green: '#16A34A',
+                orange: '#EA580C',
+                purple: '#9333EA',
+                cyan: '#0891B2',
+                grid: '#f0f2f5',
+                turno: ['#3B82F6', '#8B5CF6', '#1B2A4A'],
+                diasSemana: ['#E0E7FF', '#C7D2FE', '#A5B4FC', '#818CF8', '#6366F1', '#4F46E5', '#4338CA']
+            };
+
+            // Evolução Diária
+            if (evolucaoData.length > 0) {
+                new Chart(document.getElementById('chartEvolucao'), {
+                    type: 'line',
+                    data: {
+                        labels: evolucaoData.map(d => d.data),
+                        datasets: [{
+                            label: 'Total',
+                            data: evolucaoData.map(d => d.total),
+                            borderColor: colors.primary,
+                            backgroundColor: 'rgba(27, 42, 74, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }, {
+                            label: 'Fechados',
+                            data: evolucaoData.map(d => d.fechados),
+                            borderColor: colors.green,
+                            borderWidth: 2,
+                            tension: 0.3,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: {
+                        animation: { duration: 300 },
+                        plugins: {
+                            legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 12, padding: 15 } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: colors.grid } },
+                            x: { grid: { display: false }, ticks: { maxRotation: 0, callback: (v, i) => i % 5 === 0 ? evolucaoData[i]?.data : '' } }
+                        }
+                    }
+                });
+            }
+
+            // Por Turno
+            if (Object.keys(porTurnoMap).length > 0) {
+                new Chart(document.getElementById('chartTurno'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(porTurnoMap),
+                        datasets: [{
+                            data: Object.values(porTurnoMap),
+                            backgroundColor: colors.turno,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        animation: { duration: 300 },
+                        cutout: '60%',
+                        plugins: {
+                            legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            // Por Hora
+            if (Object.keys(porHoraMap).length > 0) {
+                const horaValues = Object.values(porHoraMap);
+                const maxHora = Math.max(...horaValues);
+                new Chart(document.getElementById('chartHora'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(porHoraMap),
+                        datasets: [{
+                            data: horaValues,
+                            backgroundColor: horaValues.map(v => v === maxHora ? colors.orange : colors.secondary),
+                            borderRadius: 2,
+                            maxBarThickness: 12
+                        }]
+                    },
+                    options: {
+                        animation: { duration: 300 },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: colors.grid } },
+                            x: { grid: { display: false }, ticks: { maxRotation: 0, callback: (v, i) => i % 4 === 0 ? Object.keys(porHoraMap)[i] : '' } }
+                        }
+                    }
+                });
+            }
+
+            // Por Dia da Semana
+            if (Object.keys(porDiaSemanaMap).length > 0) {
+                new Chart(document.getElementById('chartDiaSemana'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(porDiaSemanaMap),
+                        datasets: [{
+                            data: Object.values(porDiaSemanaMap),
+                            backgroundColor: colors.diasSemana,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        animation: { duration: 300 },
+                        indexAxis: 'y',
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: colors.grid } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+</div>
+
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Relatórios Diários - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2>Relatórios Diários</h2>
+                <span style="color: #666;">Últimos 30 dias com registros</span>
+            </div>
+
+            <table class="table" th:if="${!diasComTaloes.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Dia</th>
+                        <th>Total</th>
+                        <th>Abertos</th>
+                        <th>Fechados</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="dia : ${diasComTaloes}">
+                        <td>
+                            <strong th:text="${dia.dataFormatada}"></strong>
+                        </td>
+                        <td th:text="${dia.diaSemana}"></td>
+                        <td>
+                            <span class="badge badge-primary" th:text="${dia.total}"></span>
+                        </td>
+                        <td>
+                            <span class="badge badge-aberto" th:text="${dia.abertos}"></span>
+                        </td>
+                        <td>
+                            <span class="badge badge-fechado" th:text="${dia.fechados}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/relatorios/diarios/{data}(data=${dia.data})}"
+                               class="btn btn-primary btn-sm">Ver Dashboard</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p th:if="${diasComTaloes.isEmpty()}" style="text-align: center; color: #666; padding: 2rem;">
+                Nenhum registro encontrado nos últimos 30 dias.
+            </p>
+        </div>
+    </main>
+</body>
+</html>

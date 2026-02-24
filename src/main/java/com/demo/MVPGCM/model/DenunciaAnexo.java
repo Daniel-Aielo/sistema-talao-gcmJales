@@ -1,0 +1,72 @@
+package com.demo.MVPGCM.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "denuncia_anexos")
+@EntityListeners(AuditingEntityListener.class)
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class DenunciaAnexo {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "denuncia_id", nullable = false)
+    private Denuncia denuncia;
+
+    @NotBlank(message = "Nome do arquivo e obrigatorio")
+    @Size(max = 255)
+    @Column(nullable = false)
+    private String nomeArquivo;
+
+    @NotBlank(message = "Tipo do arquivo e obrigatorio")
+    @Size(max = 100)
+    @Column(nullable = false, length = 100)
+    private String tipoArquivo;
+
+    @Column(nullable = false)
+    private Long tamanho;
+
+    @Lob
+    @Column(nullable = false, columnDefinition = "bytea")
+    private byte[] dados;
+
+    @Size(max = 500)
+    @Column(length = 500)
+    private String descricao;
+
+    @CreatedDate
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "created_by", length = 100)
+    private String createdBy;
+
+    // Metodos utilitarios
+    public boolean isImagem() {
+        return tipoArquivo != null && tipoArquivo.startsWith("image/");
+    }
+
+    public boolean isPdf() {
+        return tipoArquivo != null && tipoArquivo.equals("application/pdf");
+    }
+
+    public String getTamanhoFormatado() {
+        if (tamanho == null) return "0 B";
+        if (tamanho < 1024) return tamanho + " B";
+        if (tamanho < 1024 * 1024) return String.format("%.1f KB", tamanho / 1024.0);
+        return String.format("%.1f MB", tamanho / (1024.0 * 1024.0));
+    }
+}

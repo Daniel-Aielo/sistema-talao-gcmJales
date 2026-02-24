@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Sindicancias - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-search"></i> Sindicancias</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item active">Sindicancias</li>
+                    </ol>
+                </nav>
+            </div>
+            <a th:href="@{/corregedoria/sindicancias/nova}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nova Sindicancia
+            </a>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filtros Profissionais -->
+        <form th:action="@{/corregedoria/sindicancias}" method="get" class="filter-bar-pro">
+            <div class="filter-group">
+                <label>Status</label>
+                <select name="status" class="form-select">
+                    <option value="">Todos os status</option>
+                    <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
+                            th:selected="${statusFiltro != null and statusFiltro == s}">Status</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>GCM Sindicado</label>
+                <select name="gcmId" class="form-select">
+                    <option value="">Todos os GCMs</option>
+                    <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                            th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Ano</label>
+                <select name="ano" class="form-select">
+                    <option value="">Todos os anos</option>
+                    <option th:each="a : ${anos}" th:value="${a}" th:text="${a}"
+                            th:selected="${anoFiltro != null and anoFiltro == a}">2024</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <a th:href="@{/corregedoria/sindicancias}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpar
+                </a>
+            </div>
+        </form>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar" th:if="${not #lists.isEmpty(sindicancias)}">
+            <span class="summary-text">
+                Mostrando <strong th:text="${#lists.size(sindicancias)}">0</strong> sindicancias
+            </span>
+            <div class="summary-stats">
+                <div class="summary-item" th:if="${contEmAndamento != null and contEmAndamento > 0}">
+                    <span class="dot dot-warning"></span>
+                    <span th:text="${contEmAndamento}">0</span> Em Andamento
+                </div>
+                <div class="summary-item" th:if="${contVencidas != null and contVencidas > 0}">
+                    <span class="dot dot-danger"></span>
+                    <span th:text="${contVencidas}">0</span> Vencidas
+                </div>
+                <div class="summary-item" th:if="${contConcluidas != null and contConcluidas > 0}">
+                    <span class="dot dot-success"></span>
+                    <span th:text="${contConcluidas}">0</span> Concluidas
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista -->
+        <div class="card">
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(sindicancias)}" class="empty-state">
+                    <i class="fas fa-search fa-4x"></i>
+                    <p>Nenhuma sindicancia encontrada</p>
+                    <a th:href="@{/corregedoria/sindicancias/nova}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus"></i> Instaurar Sindicancia
+                    </a>
+                </div>
+
+                <div th:if="${not #lists.isEmpty(sindicancias)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Numero</th>
+                                <th>Data Instauracao</th>
+                                <th>Status</th>
+                                <th>GCM Sindicado</th>
+                                <th>Prazo</th>
+                                <th>Sindicante</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="sin : ${sindicancias}"
+                                th:classappend="${sin.isEmAndamento() and sin.diasRestantes < 0 ? 'urgency-critical' : (sin.isEmAndamento() and sin.diasRestantes <= 5 ? 'urgency-warning' : '')}">
+                                <td>
+                                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" th:text="${sin.numero}" style="font-weight: 600;">SIN-2024-001</a>
+                                </td>
+                                <td th:text="${#temporals.format(sin.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <td>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${sin.status.cor}">
+                                        <i th:classappend="${sin.status.name() == 'EM_ANDAMENTO' ? 'fas fa-spinner' : (sin.status.name() == 'CONCLUIDA' ? 'fas fa-check' : 'fas fa-folder')}"></i>
+                                        <span th:text="${sin.status.descricao}">Status</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span th:text="${sin.gcmSindicado.nome}">Nome do GCM</span>
+                                        <small class="text-muted" th:text="'Mat: ' + ${sin.gcmSindicado.matricula}">Mat: 001</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${sin.isEmAndamento()}" class="badge badge-icon"
+                                          th:classappend="${sin.diasRestantes < 0 ? 'bg-danger' : (sin.diasRestantes <= 5 ? 'bg-warning text-dark' : 'bg-success')}">
+                                        <i class="fas fa-clock"></i>
+                                        <span th:text="${sin.diasRestantes < 0 ? (sin.diasRestantes * -1) + ' dias atrasado' : sin.diasRestantes + ' dias'}">10 dias</span>
+                                    </span>
+                                    <span th:if="${!sin.isEmAndamento()}" class="text-muted">-</span>
+                                </td>
+                                <td th:text="${sin.sindicante?.nome ?: '-'}">Sindicante</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" class="btn btn-outline-primary" title="Ver detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a th:if="${sin.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/editar(id=${sin.id})}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:if="${sin.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/concluir(id=${sin.id})}" class="btn btn-outline-success" title="Concluir">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginacao Visual -->
+                <div th:if="${not #lists.isEmpty(sindicancias) and #lists.size(sindicancias) > 10}" class="pagination-bar">
+                    <span class="pagination-info">
+                        Mostrando 1-<span th:text="${#lists.size(sindicancias) > 20 ? 20 : #lists.size(sindicancias)}">20</span> de <span th:text="${#lists.size(sindicancias)}">100</span>
+                    </span>
+                    <div class="pagination-controls">
+                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+/* ==========================================================================
+   MVPGCM - Control GCM Jales
+   Sistema de Estilos Modular v2.0
+
+   Este arquivo eh o entry point que importa todos os modulos CSS.
+   Para desenvolvimento, mantenha os imports separados.
+   Para producao, considere usar um bundler para concatenar.
+
+   Estrutura:
+   - base/       : Reset, variaveis e tipografia
+   - layout/     : Sidebar, topbar, main
+   - components/ : Botoes, cards, forms, tables, etc.
+   - pages/      : Estilos especificos por pagina
+   - utilities/  : Classes utilitarias
+   ========================================================================== */
+
+/* ==========================================================================
+   BASE - Fundacao do sistema de design
+   ========================================================================== */
+@import url('base/_variables.css');
+@import url('base/_reset.css');
+@import url('base/_typography.css');
+
+/* ==========================================================================
+   LAYOUT - Estrutura da aplicacao
+   ========================================================================== */
+@import url('layout/_sidebar.css');
+@import url('layout/_topbar.css');
+@import url('layout/_main.css');
+
+/* ==========================================================================
+   COMPONENTS - Componentes reutilizaveis
+   ========================================================================== */
+@import url('components/_buttons.css');
+@import url('components/_cards.css');
+@import url('components/_forms.css');
+@import url('components/_tables.css');
+@import url('components/_badges.css');
+@import url('components/_alerts.css');
+@import url('components/_modals.css');
+@import url('components/_toasts.css');
+@import url('components/_skeleton.css');
+@import url('components/_alerts-sidebar.css');
+@import url('components/_extras.css');
+
+/* ==========================================================================
+   PAGES - Estilos especificos de paginas
+   ========================================================================== */
+@import url('pages/_login.css');
+@import url('pages/_dashboard.css');
+@import url('pages/_corregedoria.css');
+
+/* ==========================================================================
+   UTILITIES - Classes utilitarias
+   ========================================================================== */
+@import url('utilities/_spacing.css');
+@import url('utilities/_display.css');
+@import url('utilities/_accessibility.css');

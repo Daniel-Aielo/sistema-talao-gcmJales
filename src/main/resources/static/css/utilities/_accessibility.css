@@ -1,0 +1,132 @@
+/* ==========================================================================
+   MVPGCM - Acessibilidade
+   Estilos para melhorar acessibilidade
+   ========================================================================== */
+
+/* Focus styles melhorados para navegacao por teclado */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus,
+[tabindex]:focus {
+    outline: 2px solid var(--status-blue);
+    outline-offset: 2px;
+}
+
+/* Focus visible para navegacao por teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--status-blue);
+    outline-offset: 2px;
+}
+
+/* Remove outline em click de mouse */
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Classe para esconder visualmente mas manter acessivel para leitores de tela */
+.sr-only,
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Skip link */
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: -9999px;
+    background: var(--primary-900);
+    color: white;
+    padding: 0.75rem 1rem;
+    z-index: 10000;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 0 0 var(--radius-md) 0;
+    transition: top 0.2s ease;
+    opacity: 0;
+}
+
+.skip-link:focus {
+    top: 0;
+    left: 0;
+    opacity: 1;
+    outline: 3px solid var(--status-yellow);
+    outline-offset: 2px;
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+    .btn {
+        border: 2px solid currentColor;
+    }
+
+    .card {
+        border: 2px solid var(--gray-900);
+    }
+
+    .form-control {
+        border: 2px solid var(--gray-900);
+    }
+
+    a {
+        text-decoration: underline;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .skeleton {
+        animation: none;
+        background: var(--gray-200);
+    }
+}
+
+/* Print styles */
+@media print {
+    .sidebar,
+    .topbar,
+    .no-print,
+    .btn,
+    .actions {
+        display: none !important;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 0;
+    }
+
+    .card {
+        box-shadow: none;
+        border: 1px solid #000;
+    }
+
+    a[href]::after {
+        content: " (" attr(href) ")";
+        font-size: 0.8em;
+    }
+}

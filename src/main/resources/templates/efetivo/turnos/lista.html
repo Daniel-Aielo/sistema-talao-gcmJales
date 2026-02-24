@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Turnos - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-blue);">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.totalTurnos}">0</span>
+                    <span class="kpi-label">TOTAL DE TURNOS</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-green);">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.turnosAtivos}">0</span>
+                    <span class="kpi-label">TURNOS ATIVOS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Principal -->
+        <div class="card">
+            <div class="card-header">
+                <div class="header-title">
+                    <h2><i class="fas fa-clock"></i> Turnos</h2>
+                    <span class="subtitle">Configuracao de turnos de servico</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/efetivo/escalas}" class="btn btn-outline">
+                        <i class="fas fa-calendar-alt"></i> Escalas
+                    </a>
+                    <a th:href="@{/efetivo/turnos/novo}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Novo Turno
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Tabela de Turnos -->
+                <div class="table-container">
+                    <table class="table" th:if="${not #lists.isEmpty(turnos)}">
+                        <thead>
+                            <tr>
+                                <th>NOME</th>
+                                <th>HORARIO</th>
+                                <th>REGIME</th>
+                                <th>SETOR</th>
+                                <th>MIN. AGENTES</th>
+                                <th>STATUS</th>
+                                <th>ACOES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="turno : ${turnos}">
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <span class="turno-cor" th:style="'background:' + ${turno.cor}"></span>
+                                        <strong th:text="${turno.nome}">Alfa</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="valor-mono" th:text="${turno.horarioFormatado}">06:00 - 18:00</span>
+                                    <span class="badge badge-secondary" th:text="${turno.duracaoFormatada}">12h</span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="'badge-' + ${turno.regime.badge}"
+                                          th:text="${turno.regime.descricao}">12x36</span>
+                                </td>
+                                <td th:text="${turno.setor} ?: '-'">Operacional</td>
+                                <td>
+                                    <span class="badge badge-info" th:text="${turno.minimoAgentes}">2</span>
+                                </td>
+                                <td>
+                                    <span th:if="${turno.ativo}" class="badge badge-success">Ativo</span>
+                                    <span th:unless="${turno.ativo}" class="badge badge-secondary">Inativo</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a th:href="@{/efetivo/turnos/{id}/equipes(id=${turno.id})}"
+                                           class="btn btn-sm btn-primary" title="Gerenciar Equipes">
+                                            <i class="fas fa-users"></i> Equipes
+                                        </a>
+                                        <a th:href="@{/efetivo/turnos/editar/{id}(id=${turno.id})}"
+                                           class="btn btn-sm btn-outline" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form th:if="${turno.ativo}" th:action="@{/efetivo/turnos/desativar/{id}(id=${turno.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar este turno?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Desativar">
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                        </form>
+                                        <form th:unless="${turno.ativo}" th:action="@{/efetivo/turnos/ativar/{id}(id=${turno.id})}" method="post" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Ativar">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Estado vazio -->
+                    <div th:if="${#lists.isEmpty(turnos)}" class="empty-state">
+                        <i class="fas fa-clock"></i>
+                        <h3>Nenhum turno cadastrado</h3>
+                        <p>Crie turnos para organizar as escalas de servico.</p>
+                        <a th:href="@{/efetivo/turnos/novo}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Criar Primeiro Turno
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .turno-cor {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .valor-mono {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+        }
+    </style>
+</body>
+</html>

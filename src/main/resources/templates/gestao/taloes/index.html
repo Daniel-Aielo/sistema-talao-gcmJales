@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Gestão - Ocorrências')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- ========== HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Ocorrências</h1>
+                <p>Análise de atendimentos e produtividade operacional</p>
+            </div>
+            <div class="page-header-actions">
+                <!-- Filtro de Período com HTMX -->
+                <div class="filter-form">
+                    <label for="periodo" class="filter-label"><i class="fas fa-calendar-alt"></i> Período</label>
+                    <select name="periodo" id="periodo" class="filter-select"
+                            hx-get="/gestao/taloes/charts"
+                            hx-target="#charts-section"
+                            hx-swap="outerHTML"
+                            hx-indicator="#chart-loading"
+                            hx-include="this">
+                        <option value="7" th:selected="${periodoSelecionado == 7}">Últimos 7 dias</option>
+                        <option value="15" th:selected="${periodoSelecionado == 15}">Últimos 15 dias</option>
+                        <option value="30" th:selected="${periodoSelecionado == 30}">Últimos 30 dias</option>
+                        <option value="60" th:selected="${periodoSelecionado == 60}">Últimos 60 dias</option>
+                        <option value="90" th:selected="${periodoSelecionado == 90}">Últimos 90 dias</option>
+                        <option value="180" th:selected="${periodoSelecionado == 180}">Últimos 6 meses</option>
+                        <option value="365" th:selected="${periodoSelecionado == 365}">Último ano</option>
+                    </select>
+                    <span id="chart-loading" class="htmx-indicator">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </div>
+                <span class="update-time" id="update-time">
+                    <i class="fas fa-sync-alt"></i>
+                    <span id="last-update">Atualizado agora</span>
+                </span>
+                <a th:href="@{/talao/novo}" class="btn-action">
+                    <i class="fas fa-plus"></i> Novo Talão
+                </a>
+            </div>
+        </div>
+
+        <!-- ========== ALERTAS ========== -->
+        <div class="alert-box" th:if="${stats['abertosAntigos'] != null and !stats['abertosAntigos'].isEmpty()}">
+            <div class="alert-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="alert-content">
+                <strong th:text="${#lists.size(stats['abertosAntigos'])} + ' talão(ões) aberto(s) há mais de 4 horas'">Alerta</strong>
+                <span th:each="t, stat : ${stats['abertosAntigos']}" th:if="${stat.index < 3}">
+                    <a th:href="@{/talao/{id}(id=${t.id})}" th:text="${t.numero}" class="alert-link"></a>
+                    <span th:if="${!stat.last and stat.index < 2}">, </span>
+                </span>
+                <span th:if="${#lists.size(stats['abertosAntigos']) > 3}">
+                    e mais <span th:text="${#lists.size(stats['abertosAntigos']) - 3}"></span>...
+                </span>
+            </div>
+        </div>
+
+        <!-- ========== SITUAÇÃO ATUAL ========== -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Situação Atual</h2>
+                <span class="auto-refresh-badge" title="Atualização automática a cada 30s">
+                    <i class="fas fa-sync-alt"></i> Auto
+                </span>
+            </div>
+            <!-- KPIs com auto-refresh via HTMX -->
+            <div id="kpis-situacao"
+                 hx-get="/gestao/taloes/kpis/situacao"
+                 hx-trigger="every 30s"
+                 hx-swap="innerHTML">
+                <div class="kpi-grid kpi-grid-4">
+                    <div class="kpi-card" th:classappend="${stats['emAberto'] > 0 ? 'kpi-warning' : 'kpi-success'}">
+                        <div class="kpi-value" th:text="${stats['emAberto']}">0</div>
+                        <div class="kpi-label">Em Aberto</div>
+                        <div class="kpi-detail" th:if="${stats['emAberto'] > 0}">
+                            <i class="fas fa-clock"></i> Aguardando fechamento
+                        </div>
+                        <div class="kpi-detail" th:if="${stats['emAberto'] == 0}">
+                            <i class="fas fa-check"></i> Nenhum pendente
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-blue">
+                        <div class="kpi-value" th:text="${stats['totalHoje']}">0</div>
+                        <div class="kpi-label">Hoje</div>
+                        <div class="kpi-detail">
+                            <span class="tag-success" th:text="${stats['fechadosHoje']}">0</span> finalizados
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-purple">
+                        <div class="kpi-value" th:text="${stats['totalSemana']}">0</div>
+                        <div class="kpi-label">Esta Semana</div>
+                        <div class="kpi-detail" th:classappend="${stats['variacaoSemana'] >= 0 ? 'trend-up' : 'trend-down'}">
+                            <i th:class="${stats['variacaoSemana'] >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'}"></i>
+                            <span th:text="${stats['variacaoSemana'] >= 0 ? '+' : ''}"></span><span th:text="${stats['variacaoSemana']}">0</span>% vs anterior
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-cyan">
+                        <div class="kpi-value" th:text="${stats['totalMes']}">0</div>
+                        <div class="kpi-label">Este Mês</div>
+                        <div class="kpi-detail" th:classappend="${stats['variacaoMes'] >= 0 ? 'trend-up' : 'trend-down'}">
+                            <i th:class="${stats['variacaoMes'] >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'}"></i>
+                            <span th:text="${stats['variacaoMes'] >= 0 ? '+' : ''}"></span><span th:text="${stats['variacaoMes']}">0</span>% vs anterior
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== INDICADORES DE EFICIÊNCIA ========== -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Indicadores de Eficiência</h2>
+                <span class="section-badge" id="periodo-badge">Últimos <span th:text="${periodoSelecionado}">30</span> dias</span>
+            </div>
+            <!-- KPIs de eficiência - atualizam junto com os gráficos -->
+            <div id="kpis-eficiencia"
+                 hx-get="/gestao/taloes/kpis/eficiencia"
+                 hx-trigger="htmx:afterSwap from:#charts-section"
+                 hx-swap="innerHTML"
+                 hx-include="#periodo">
+                <div class="kpi-grid kpi-grid-5">
+                    <div class="kpi-card kpi-compact">
+                        <div class="kpi-icon icon-orange"><i class="fas fa-stopwatch"></i></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value-sm" th:text="${stats['tempoMedioFormatado']}">-</div>
+                            <div class="kpi-label-sm">Tempo Médio</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-compact">
+                        <div class="kpi-icon icon-green"><i class="fas fa-check-double"></i></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value-sm"><span th:text="${stats['taxaResolucaoDia']}">0</span>%</div>
+                            <div class="kpi-label-sm">Resolução no Dia</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-compact">
+                        <div class="kpi-icon icon-blue"><i class="fas fa-chart-line"></i></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value-sm" th:text="${stats['mediaDiaria']}">0</div>
+                            <div class="kpi-label-sm">Média/Dia</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-compact">
+                        <div class="kpi-icon icon-purple"><i class="fas fa-road"></i></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value-sm" th:text="${#numbers.formatDecimal(stats['kmRodadosMes'], 0, 'POINT', 0, 'COMMA')}">0</div>
+                            <div class="kpi-label-sm">KM Rodados</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-compact">
+                        <div class="kpi-icon icon-cyan"><i class="fas fa-database"></i></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value-sm" th:text="${#numbers.formatDecimal(stats['totalGeral'], 0, 'POINT', 0, 'COMMA')}">0</div>
+                            <div class="kpi-label-sm">Total Geral</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PADRÕES IDENTIFICADOS ========== -->
+        <section class="section" th:if="${stats['horaPico'] != null or stats['diaPico'] != null}">
+            <div class="section-header">
+                <h2>Padrões Identificados</h2>
+            </div>
+            <div class="insights-grid">
+                <div class="insight-card" th:if="${stats['horaPico'] != null}">
+                    <div class="insight-icon insight-orange"><i class="fas fa-clock"></i></div>
+                    <div class="insight-content">
+                        <div class="insight-title">Horário de Pico</div>
+                        <div class="insight-value" th:text="${stats['horaPico']}">-</div>
+                        <div class="insight-detail"><span th:text="${stats['horaPicoQtd']}">0</span> ocorrências no mês</div>
+                    </div>
+                </div>
+                <div class="insight-card" th:if="${stats['diaPico'] != null}">
+                    <div class="insight-icon insight-blue"><i class="fas fa-calendar-day"></i></div>
+                    <div class="insight-content">
+                        <div class="insight-title">Dia de Maior Movimento</div>
+                        <div class="insight-value" th:text="${stats['diaPico']}">-</div>
+                        <div class="insight-detail"><span th:text="${stats['diaPicoQtd']}">0</span> ocorrências no mês</div>
+                    </div>
+                </div>
+                <div class="insight-card" th:if="${stats['topNaturezas'] != null and !stats['topNaturezas'].isEmpty()}">
+                    <div class="insight-icon insight-green"><i class="fas fa-tag"></i></div>
+                    <div class="insight-content">
+                        <div class="insight-title">Principal Natureza</div>
+                        <div class="insight-value" th:text="${stats['topNaturezas'][0]['nome']}">-</div>
+                        <div class="insight-detail"><span th:text="${stats['topNaturezas'][0]['percentual']}">0</span>% do total</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== GRÁFICOS ========== -->
+        <section class="section">
+            <div id="charts-section" class="charts-grid">
+                <!-- Evolução Diária -->
+                <div class="chart-panel chart-wide">
+                    <div class="chart-header">
+                        <h3>Evolução Diária</h3>
+                        <span class="chart-badge">Últimos <span th:text="${periodoSelecionado}">30</span> dias</span>
+                    </div>
+                    <div class="chart-body chart-lg">
+                        <canvas id="chartEvolucao"></canvas>
+                    </div>
+                </div>
+
+                <!-- Por Turno -->
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h3>Por Turno</h3>
+                    </div>
+                    <div class="chart-body chart-md">
+                        <canvas id="chartTurno"></canvas>
+                    </div>
+                </div>
+
+                <!-- Por Hora -->
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h3>Distribuição por Hora</h3>
+                    </div>
+                    <div class="chart-body chart-md">
+                        <canvas id="chartHora"></canvas>
+                    </div>
+                </div>
+
+                <!-- Por Dia da Semana -->
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h3>Por Dia da Semana</h3>
+                    </div>
+                    <div class="chart-body chart-md">
+                        <canvas id="chartDiaSemana"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== ANÁLISES DETALHADAS ========== -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Análises Detalhadas</h2>
+                <span class="section-badge">Últimos <span th:text="${periodoSelecionado}">30</span> dias</span>
+            </div>
+            <div class="tables-grid">
+                <!-- Top Naturezas -->
+                <div class="table-panel panel-green">
+                    <div class="table-header">
+                        <h3><i class="fas fa-tag"></i> Por Natureza</h3>
+                    </div>
+                    <table class="data-table" th:if="${stats['topNaturezas'] != null and !stats['topNaturezas'].isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">#</th>
+                                <th>Natureza</th>
+                                <th style="width: 60px;">Qtd</th>
+                                <th style="width: 60px;">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item, stat : ${stats['topNaturezas']}" th:if="${stat.index < 8}">
+                                <td class="rank-cell" th:text="${stat.index + 1}">1</td>
+                                <td th:text="${item['nome']}">Natureza</td>
+                                <td class="num-cell" th:text="${item['quantidade']}">0</td>
+                                <td class="num-cell"><span th:text="${item['percentual']}">0</span>%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${stats['topNaturezas'] == null or stats['topNaturezas'].isEmpty()}" class="empty-state">
+                        Sem dados no período
+                    </div>
+                </div>
+
+                <!-- Top Viaturas -->
+                <div class="table-panel panel-blue">
+                    <div class="table-header">
+                        <h3><i class="fas fa-car"></i> Por Viatura</h3>
+                    </div>
+                    <table class="data-table" th:if="${stats['topViaturas'] != null and !stats['topViaturas'].isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">#</th>
+                                <th>Viatura</th>
+                                <th style="width: 60px;">Atend.</th>
+                                <th style="width: 70px;">KM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item, stat : ${stats['topViaturas']}" th:if="${stat.index < 8}">
+                                <td class="rank-cell" th:text="${stat.index + 1}">1</td>
+                                <td th:text="${item['prefixo']}">VTR-01</td>
+                                <td class="num-cell" th:text="${item['atendimentos']}">0</td>
+                                <td class="num-cell" th:text="${item['kmRodados']}">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${stats['topViaturas'] == null or stats['topViaturas'].isEmpty()}" class="empty-state">
+                        Sem dados no período
+                    </div>
+                </div>
+
+                <!-- Top Agentes -->
+                <div class="table-panel panel-purple">
+                    <div class="table-header">
+                        <h3><i class="fas fa-user-shield"></i> Por Agente</h3>
+                    </div>
+                    <table class="data-table" th:if="${stats['topGcms'] != null and !stats['topGcms'].isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">#</th>
+                                <th>Agente</th>
+                                <th style="width: 60px;">Atend.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item, stat : ${stats['topGcms']}" th:if="${stat.index < 8}">
+                                <td class="rank-cell" th:text="${stat.index + 1}">1</td>
+                                <td th:text="${item['nome']}">Nome</td>
+                                <td class="num-cell" th:text="${item['atendimentos']}">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${stats['topGcms'] == null or stats['topGcms'].isEmpty()}" class="empty-state">
+                        Sem dados no período
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== ATIVIDADE RECENTE ========== -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Atividade Recente</h2>
+                <a th:href="@{/talao}" class="section-link">Ver todos <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="activity-panel">
+                <table class="data-table" th:if="${stats['ultimosTaloes'] != null and !stats['ultimosTaloes'].isEmpty()}">
+                    <thead>
+                        <tr>
+                            <th style="width: 140px;">Número</th>
+                            <th style="width: 80px;">Hora</th>
+                            <th>Natureza</th>
+                            <th>Local</th>
+                            <th style="width: 100px;">Viatura</th>
+                            <th style="width: 90px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="talao : ${stats['ultimosTaloes']}">
+                            <td>
+                                <a th:href="@{/talao/{id}(id=${talao.id})}" class="link-primary" th:text="${talao.numero}">Número</a>
+                            </td>
+                            <td th:text="${#temporals.format(talao.dataHoraAbertura, 'HH:mm')}">00:00</td>
+                            <td th:text="${talao.natureza.descricao}">Natureza</td>
+                            <td class="truncate" th:text="${#strings.abbreviate(talao.local, 40)}">Local</td>
+                            <td th:text="${talao.viatura.prefixo}">VTR-01</td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${talao.status.name() == 'ABERTO' ? 'status-warning' : 'status-success'}"
+                                      th:text="${talao.status.name() == 'ABERTO' ? 'Aberto' : 'Fechado'}">Status</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div th:if="${stats['ultimosTaloes'] == null or stats['ultimosTaloes'].isEmpty()}" class="empty-state">
+                    Nenhum talão registrado
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin: 0 0 0.25rem 0;
+        }
+        .page-header p {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .page-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .update-time {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+        }
+        .update-time i { margin-right: 0.25rem; }
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            background: var(--primary-700);
+            color: white;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .btn-action:hover { background: var(--primary-600); }
+
+        /* Filter Form */
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-lg);
+            padding: 0.5rem 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .filter-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .filter-label i {
+            margin-right: 0.35rem;
+            color: var(--primary-600);
+        }
+        .filter-select {
+            border: 1px solid var(--gray-300);
+            background: white;
+            font-size: 0.85rem;
+            color: var(--gray-800);
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.4rem 2rem 0.4rem 0.75rem;
+            border-radius: var(--radius-md);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            min-width: 160px;
+            transition: all 0.2s ease;
+        }
+        .filter-select:hover {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* ===== ALERTS ===== */
+        .alert-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: var(--status-yellow-bg);
+            border: 1px solid #fbbf24;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+        .alert-icon {
+            color: var(--status-yellow);
+            font-size: 1.25rem;
+        }
+        .alert-content {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+        .alert-link {
+            color: var(--primary-700);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .alert-link:hover { text-decoration: underline; }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            margin-bottom: 2rem;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .section-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin: 0;
+        }
+        .section-badge {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            background: var(--gray-100);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .section-link {
+            font-size: 0.8rem;
+            color: var(--primary-600);
+            text-decoration: none;
+        }
+        .section-link:hover { text-decoration: underline; }
+
+        /* ===== KPI CARDS ===== */
+        .kpi-grid {
+            display: grid;
+            gap: 1rem;
+        }
+        .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .kpi-grid-5 { grid-template-columns: repeat(5, 1fr); }
+        .kpi-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            text-align: center;
+            border-top: 4px solid var(--gray-300);
+        }
+        .kpi-card.kpi-warning {
+            border-color: var(--status-yellow);
+            border-top-color: var(--status-yellow);
+            background: var(--status-yellow-bg);
+        }
+        .kpi-card.kpi-success {
+            border-color: var(--status-green);
+            border-top-color: var(--status-green);
+            background: var(--status-green-bg);
+        }
+        .kpi-card.kpi-blue {
+            border-top-color: #3b82f6;
+        }
+        .kpi-card.kpi-purple {
+            border-top-color: #8b5cf6;
+        }
+        .kpi-card.kpi-cyan {
+            border-top-color: #06b6d4;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            line-height: 1;
+        }
+        .kpi-warning .kpi-value { color: var(--status-yellow); }
+        .kpi-success .kpi-value { color: var(--status-green); }
+        .kpi-blue .kpi-value { color: #3b82f6; }
+        .kpi-purple .kpi-value { color: #8b5cf6; }
+        .kpi-cyan .kpi-value { color: #06b6d4; }
+        .kpi-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.5rem;
+        }
+        .kpi-detail {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+            margin-top: 0.5rem;
+        }
+        .kpi-detail.trend-up { color: var(--status-green); }
+        .kpi-detail.trend-down { color: var(--status-red); }
+        .tag-success {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* KPI Compact */
+        .kpi-compact {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+            padding: 1rem 1.25rem;
+            border-top: none;
+        }
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gray-100);
+            border-radius: 8px;
+            color: var(--primary-700);
+            font-size: 1rem;
+        }
+        .kpi-icon.icon-orange { background: #FFF7ED; color: #EA580C; }
+        .kpi-icon.icon-green { background: #F0FDF4; color: #16A34A; }
+        .kpi-icon.icon-blue { background: #EFF6FF; color: #2563EB; }
+        .kpi-icon.icon-purple { background: #FAF5FF; color: #9333EA; }
+        .kpi-icon.icon-cyan { background: #ECFEFF; color: #0891B2; }
+        .kpi-icon.icon-red { background: #FEF2F2; color: #DC2626; }
+        .kpi-icon.icon-pink { background: #FDF2F8; color: #DB2777; }
+        .kpi-value-sm {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        .kpi-label-sm {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        /* ===== INSIGHTS ===== */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .insight-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+        }
+        .insight-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-700);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+        }
+        .insight-icon.insight-orange { background: #EA580C; }
+        .insight-icon.insight-blue { background: #2563EB; }
+        .insight-icon.insight-green { background: #16A34A; }
+        .insight-icon.insight-purple { background: #9333EA; }
+        .insight-icon.insight-cyan { background: #0891B2; }
+        .insight-icon.insight-pink { background: #DB2777; }
+        .insight-title {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+        .insight-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin: 0.25rem 0;
+        }
+        .insight-detail {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+        }
+
+        /* ===== CHARTS ===== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+        }
+        .chart-panel {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+        }
+        .chart-wide {
+            grid-column: span 2;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .chart-header h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin: 0;
+        }
+        .chart-badge {
+            font-size: 0.7rem;
+            color: var(--gray-400);
+        }
+        .chart-body {
+            padding: 1rem 1.25rem;
+        }
+        .chart-lg { height: 220px; }
+        .chart-md { height: 180px; }
+
+        /* ===== TABLES ===== */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .table-panel {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            border-top: 3px solid var(--gray-300);
+        }
+        .table-panel.panel-green { border-top-color: #16A34A; }
+        .table-panel.panel-blue { border-top-color: #2563EB; }
+        .table-panel.panel-purple { border-top-color: #9333EA; }
+        .table-panel.panel-orange { border-top-color: #EA580C; }
+        .table-panel.panel-cyan { border-top-color: #0891B2; }
+        .table-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .table-header h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin: 0;
+        }
+        .panel-green .table-header h3 i { color: #16A34A; }
+        .panel-blue .table-header h3 i { color: #2563EB; }
+        .panel-purple .table-header h3 i { color: #9333EA; }
+        .panel-orange .table-header h3 i { color: #EA580C; }
+        .panel-cyan .table-header h3 i { color: #0891B2; }
+        .table-header h3 i {
+            margin-right: 0.5rem;
+            color: var(--gray-400);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th {
+            padding: 0.6rem 1rem;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            background: var(--gray-50);
+        }
+        .data-table td {
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: var(--gray-50); }
+        .rank-cell {
+            font-weight: 600;
+            color: var(--gray-400);
+        }
+        .data-table tr:first-child .rank-cell { color: var(--primary-700); }
+        .num-cell {
+            font-weight: 600;
+            color: var(--gray-900);
+            text-align: right;
+        }
+        .truncate {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ===== ACTIVITY ===== */
+        .activity-panel {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+        }
+        .link-primary {
+            color: var(--primary-700);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .link-primary:hover { text-decoration: underline; }
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-warning {
+            background: var(--status-yellow-bg);
+            color: var(--status-yellow);
+        }
+        .status-success {
+            background: var(--status-green-bg);
+            color: var(--status-green);
+        }
+
+        .empty-state {
+            padding: 2rem;
+            text-align: center;
+            color: var(--gray-400);
+            font-size: 0.9rem;
+        }
+
+        /* ===== AUTO-REFRESH BADGE ===== */
+        .auto-refresh-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.7rem;
+            color: var(--status-green);
+            background: var(--status-green-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-full);
+            font-weight: 500;
+        }
+        .auto-refresh-badge i {
+            font-size: 0.6rem;
+            animation: spin 2s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== HTMX INDICATOR ===== */
+        .htmx-indicator {
+            display: none;
+            margin-left: 0.5rem;
+            color: var(--primary-600);
+        }
+        .htmx-request .htmx-indicator,
+        .htmx-request.htmx-indicator {
+            display: inline-block;
+        }
+
+        /* ===== HTMX TRANSITIONS ===== */
+        #charts-section,
+        #kpis-situacao,
+        #kpis-eficiencia {
+            transition: opacity 200ms ease-out;
+        }
+        .htmx-swapping #charts-section,
+        .htmx-swapping #kpis-situacao,
+        .htmx-swapping #kpis-eficiencia {
+            opacity: 0.5;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1400px) {
+            .kpi-grid-5 { grid-template-columns: repeat(3, 1fr); }
+            .tables-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 1200px) {
+            .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+            .chart-wide { grid-column: span 1; }
+            .insights-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .tables-grid { grid-template-columns: 1fr; }
+            .kpi-grid-5 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .page-header { flex-direction: column; gap: 1rem; }
+            .page-header-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+            .filter-form { width: 100%; order: -1; margin-bottom: 0.5rem; }
+            .filter-select { flex: 1; min-width: 0; }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        const evolucaoData = /*[[${stats['evolucaoDiaria']}]]*/ [];
+        const porTurnoMap = /*[[${stats['porTurno']}]]*/ {};
+        const porHoraMap = /*[[${stats['porHora']}]]*/ {};
+        const porDiaSemanaMap = /*[[${stats['porDiaSemana']}]]*/ {};
+
+        // Aguardar Chart.js carregar (defer)
+        window.addEventListener('load', function() {
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js não carregado');
+                return;
+            }
+
+            Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+            Chart.defaults.font.size = 11;
+            Chart.defaults.animation.duration = 0;
+            Chart.defaults.responsive = true;
+            Chart.defaults.maintainAspectRatio = false;
+            Chart.defaults.plugins.legend.display = false;
+
+            const colors = {
+                primary: '#1B2A4A',
+                secondary: '#3B82F6',
+                gray: '#CBD5E1',
+                green: '#16A34A',
+                orange: '#EA580C',
+                purple: '#9333EA',
+                cyan: '#0891B2',
+                grid: '#f0f2f5',
+                turno: ['#3B82F6', '#8B5CF6', '#1B2A4A'],
+                diasSemana: ['#E0E7FF', '#C7D2FE', '#A5B4FC', '#818CF8', '#6366F1', '#4F46E5', '#4338CA']
+            };
+
+            // Evolução Diária
+            if (evolucaoData.length > 0) {
+                new Chart(document.getElementById('chartEvolucao'), {
+                    type: 'line',
+                    data: {
+                        labels: evolucaoData.map(d => d.data),
+                        datasets: [{
+                            label: 'Total',
+                            data: evolucaoData.map(d => d.total),
+                            borderColor: colors.primary,
+                            backgroundColor: 'rgba(27, 42, 74, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }, {
+                            label: 'Fechados',
+                            data: evolucaoData.map(d => d.fechados),
+                            borderColor: colors.green,
+                            borderWidth: 2,
+                            tension: 0.3,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 12, padding: 15 } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: colors.grid } },
+                            x: { grid: { display: false }, ticks: { maxRotation: 0, callback: (v, i) => i % 5 === 0 ? evolucaoData[i]?.data : '' } }
+                        }
+                    }
+                });
+            }
+
+            // Por Turno
+            if (Object.keys(porTurnoMap).length > 0) {
+                new Chart(document.getElementById('chartTurno'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(porTurnoMap),
+                        datasets: [{
+                            data: Object.values(porTurnoMap),
+                            backgroundColor: colors.turno,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        cutout: '60%',
+                        plugins: {
+                            legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            // Por Hora
+            if (Object.keys(porHoraMap).length > 0) {
+                const horaValues = Object.values(porHoraMap);
+                const maxHora = Math.max(...horaValues);
+                new Chart(document.getElementById('chartHora'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(porHoraMap),
+                        datasets: [{
+                            data: horaValues,
+                            backgroundColor: horaValues.map(v => v === maxHora ? colors.orange : colors.secondary),
+                            borderRadius: 2,
+                            maxBarThickness: 12
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: colors.grid } },
+                            x: { grid: { display: false }, ticks: { maxRotation: 0, callback: (v, i) => i % 4 === 0 ? Object.keys(porHoraMap)[i] : '' } }
+                        }
+                    }
+                });
+            }
+
+            // Por Dia da Semana
+            if (Object.keys(porDiaSemanaMap).length > 0) {
+                new Chart(document.getElementById('chartDiaSemana'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(porDiaSemanaMap),
+                        datasets: [{
+                            data: Object.values(porDiaSemanaMap),
+                            backgroundColor: colors.diasSemana,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: colors.grid } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }); // Fim do window.addEventListener('load')
+
+        // Atualizar badge de período quando os gráficos são atualizados via HTMX
+        document.body.addEventListener('htmx:afterSwap', function(event) {
+            if (event.detail.target.id === 'charts-section') {
+                const periodo = document.getElementById('periodo').value;
+                const badge = document.getElementById('periodo-badge');
+                if (badge) {
+                    badge.innerHTML = 'Últimos <span>' + periodo + '</span> dias';
+                }
+                const updateEl = document.getElementById('last-update');
+                if (updateEl) {
+                    updateEl.textContent = 'Atualizado agora';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

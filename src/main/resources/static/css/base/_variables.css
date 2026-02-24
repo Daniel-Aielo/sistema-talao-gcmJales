@@ -1,0 +1,128 @@
+/* ==========================================================================
+   MVPGCM - CSS Variables
+   Sistema de Design Tokens
+   ========================================================================== */
+
+:root {
+    /* Layout */
+    --sidebar-width: 250px;
+    --sidebar-collapsed: 70px;
+    --topbar-height: 56px;
+
+    /* Cores Primarias - Azul Marinho institucional */
+    --primary-900: #0A1628;
+    --primary-800: #111D35;
+    --primary-700: #1B2A4A;
+    --primary-600: #24375F;
+    --primary-500: #2E4574;
+
+    /* Aliases para compatibilidade */
+    --primary-color: var(--primary-900);
+    --primary-dark: var(--primary-900);
+    --primary-light: var(--primary-600);
+    --accent-color: var(--primary-600);
+
+    /* Cinzas Operacionais */
+    --gray-50:  #F8F9FB;
+    --gray-100: #F0F2F5;
+    --gray-200: #E2E5EB;
+    --gray-300: #C5CAD4;
+    --gray-400: #8B95A5;
+    --gray-500: #5C6678;
+    --gray-600: #4B5563;
+    --gray-700: #2D3443;
+    --gray-800: #1F2937;
+    --gray-900: #111827;
+
+    /* Aliases para compatibilidade */
+    --bg-color: var(--gray-50);
+    --card-bg: #ffffff;
+    --text-color: var(--gray-700);
+    --text-muted: var(--gray-500);
+
+    /* Cores de Status */
+    --status-green:     #15803D;
+    --status-green-bg:  #F0FDF4;
+    --status-yellow:    #A16207;
+    --status-yellow-bg: #FEFCE8;
+    --status-red:       #B91C1C;
+    --status-red-bg:    #FEF2F2;
+    --status-blue:      #1D4ED8;
+    --status-blue-bg:   #EFF6FF;
+    --status-orange:    #C2410C;
+    --status-orange-bg: #FFF7ED;
+    --status-purple:    #7b1fa2;
+    --status-purple-bg: #F3E5F5;
+
+    /* Aliases para compatibilidade */
+    --success-color: var(--status-green);
+    --warning-color: var(--status-orange);
+    --danger-color: var(--status-red);
+    --info-color: var(--status-blue);
+
+    /* Sombras e Elevacao */
+    --shadow-sm: 0 1px 2px rgba(10, 22, 40, 0.06);
+    --shadow-md: 0 2px 8px rgba(10, 22, 40, 0.10);
+    --shadow-lg: 0 4px 16px rgba(10, 22, 40, 0.12);
+    --shadow-xl: 0 8px 24px rgba(10, 22, 40, 0.16);
+
+    /* Bordas */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-full: 9999px;
+
+    /* Transicoes */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 350ms ease;
+
+    /* Z-index scale */
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-fixed: 300;
+    --z-modal-backdrop: 400;
+    --z-modal: 500;
+    --z-popover: 600;
+    --z-tooltip: 700;
+    --z-toast: 800;
+    --z-sidebar: 1000;
+
+    /* Tipografia */
+    --font-sans: 'IBM Plex Sans', 'Source Sans Pro', 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Source Code Pro', 'Consolas', monospace;
+
+    /* Escala de tamanhos (minimos inviolaveis conforme front.md) */
+    --text-xs:   0.8125rem;  /* 13px - APENAS timestamps/metadados */
+    --text-sm:   0.875rem;   /* 14px - labels, texto secundario */
+    --text-base: 1rem;       /* 16px - CORPO PADRAO */
+    --text-lg:   1.125rem;   /* 18px - subtitulos */
+    --text-xl:   1.25rem;    /* 20px - titulos cards */
+    --text-2xl:  1.5rem;     /* 24px - titulo pagina */
+    --text-3xl:  1.875rem;   /* 30px - KPI valores */
+    --text-4xl:  2.25rem;    /* 36px - numeros destaque */
+
+    /* Gradientes */
+    --gradient-primary: linear-gradient(135deg, var(--primary-900) 0%, var(--primary-700) 100%);
+    --gradient-chart: linear-gradient(135deg, #00bcd4, #0097a7);
+
+    /* Espacamento */
+    --space-xs:  4px;
+    --space-sm:  8px;
+    --space-md:  16px;
+    --space-lg:  24px;
+    --space-xl:  32px;
+    --space-2xl: 48px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --primary-900: #000000;
+        --text-color: #000000;
+        --bg-color: #ffffff;
+        --gray-200: #000000;
+        --gray-300: #000000;
+    }
+}

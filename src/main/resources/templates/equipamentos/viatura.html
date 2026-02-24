@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Equipamentos da Viatura - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 th:text="'Equipamentos - ' + ${viatura.prefixoPlaca}">Equipamentos</h2>
+                <div>
+                    <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}" class="btn btn-secondary">Voltar</a>
+                    <a th:href="@{/equipamentos/novo(viaturaId=${viatura.id})}" class="btn btn-primary">Novo Equipamento</a>
+                </div>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Descricao</th>
+                        <th>Patrimonio</th>
+                        <th>N. Serie</th>
+                        <th>Instalacao</th>
+                        <th>Validade</th>
+                        <th>Status</th>
+                        <th>Acoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <th:block th:if="${equipamentos != null and !equipamentos.isEmpty()}">
+                        <tr th:each="equip : ${equipamentos}" th:style="${equip.temAlerta ? 'background-color: #fff3e0;' : ''}">
+                            <td th:text="${equip.tipo.descricao}"></td>
+                            <td th:text="${equip.descricao}"></td>
+                            <td th:text="${equip.patrimonio != null ? equip.patrimonio : '-'}"></td>
+                            <td th:text="${equip.numeroSerie != null ? equip.numeroSerie : '-'}"></td>
+                            <td th:text="${equip.dataInstalacao != null ? #temporals.format(equip.dataInstalacao, 'dd/MM/yyyy') : '-'}"></td>
+                            <td>
+                                <span th:if="${equip.dataValidade != null}" th:text="${#temporals.format(equip.dataValidade, 'dd/MM/yyyy')}" th:class="${equip.vencido ? 'badge badge-danger' : (equip.proximoVencer ? 'badge badge-warning' : '')}"></span>
+                                <span th:if="${equip.dataValidade == null}">-</span>
+                            </td>
+                            <td>
+                                <span th:if="${equip.operacional}" class="badge badge-ativo">Operacional</span>
+                                <span th:unless="${equip.operacional}" class="badge badge-danger">Inoperante</span>
+                            </td>
+                            <td class="actions">
+                                <a th:href="@{/equipamentos/operacional/{id}(id=${equip.id}, viaturaId=${viatura.id})}" class="btn btn-sm" th:classappend="${equip.operacional ? 'btn-danger' : 'btn-success'}" th:text="${equip.operacional ? 'Inoperante' : 'Operacional'}"></a>
+                                <a th:href="@{/equipamentos/editar/{id}(id=${equip.id})}" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i></a>
+                                <form th:action="@{/equipamentos/excluir/{id}(id=${equip.id})}" method="post" style="display:inline;" onsubmit="return confirm('Excluir este equipamento?')">
+                                    <input type="hidden" name="viaturaId" th:value="${viatura.id}"/>
+                                    <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    </th:block>
+                    <tr th:if="${equipamentos == null or equipamentos.isEmpty()}">
+                        <td colspan="8" style="text-align: center; color: #666; padding: 2rem;">Nenhum equipamento cadastrado nesta viatura</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

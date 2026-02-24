@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Editar Talão - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-edit"></i> Editar Talão</h1>
+                <p class="subtitle">#<span th:text="${talao.numero}"></span></p>
+            </div>
+            <span class="status-badge">Em Aberto</span>
+        </div>
+
+        <div class="card">
+            <div class="info-bar">
+                <span><i class="fas fa-calendar"></i> <strong>Aberto em:</strong> <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></span></span>
+                <span><i class="fas fa-user"></i> <strong>Operador:</strong> <span th:text="${talao.operador.nome}"></span></span>
+            </div>
+
+            <form th:action="@{/talao/atualizar/{id}(id=${talao.id})}" method="post" id="formEditar">
+                <!-- Seleção em cascata: Grupo → Natureza -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="grupoSelect">Grupo</label>
+                        <select id="grupoSelect" class="form-control" required>
+                            <option value="">Selecione o grupo...</option>
+                            <option th:each="g : ${grupos}"
+                                    th:value="${g.id}"
+                                    th:text="${g.codigo + ' - ' + g.nome}"
+                                    th:data-cor-texto="${g.corTexto}"
+                                    th:data-cor-fundo="${g.corFundo}"
+                                    th:selected="${grupoIdSelecionado != null && grupoIdSelecionado == g.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="naturezaSelect">Natureza</label>
+                        <select id="naturezaSelect" class="form-control" name="naturezaId" required>
+                            <option value="">Selecione a natureza...</option>
+                            <option th:each="n : ${naturezas}"
+                                    th:value="${n.id}"
+                                    th:text="${n.codigo + ' - ' + n.nome}"
+                                    th:data-grupo="${n.grupo != null ? n.grupo.id : ''}"
+                                    th:selected="${talao.natureza != null && talao.natureza.id == n.id}"
+                                    style="display: none;">
+                            </option>
+                        </select>
+                        <input type="hidden" id="naturezaIdAtual" th:value="${talao.natureza.id}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="viaturaInput">Viatura</label>
+                        <div class="combo-wrapper">
+                            <input type="text" id="viaturaInput" class="form-control"
+                                   th:value="${talao.viatura.prefixo + ' ' + talao.viatura.placa}"
+                                   placeholder="Digite ou clique para selecionar..." autocomplete="off" required>
+                            <button type="button" class="combo-toggle" onclick="toggleList('viaturaList', 'viaturaInput')">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <input type="hidden" id="viaturaId" name="viaturaId"
+                                   th:value="${talao.viatura.id}" required>
+                            <div class="combo-list" id="viaturaList"></div>
+                        </div>
+                        <div id="viaturaKmInfo" class="km-info-box"
+                             th:style="${talao.viatura.kmAtual != null} ? '' : 'display: none;'">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>KM Atual: <strong id="viaturaKmValor"
+                                th:text="${talao.viatura.kmAtual != null ? talao.viatura.kmAtual + ' km' : '-'}">-</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gcmInput">GCM Solicitante</label>
+                        <div class="combo-wrapper">
+                            <input type="text" id="gcmInput" class="form-control"
+                                   th:value="${talao.gcmSolicitante.nome + ' ' + talao.gcmSolicitante.matricula}"
+                                   placeholder="Digite ou clique para selecionar..." autocomplete="off" required>
+                            <button type="button" class="combo-toggle" onclick="toggleList('gcmList', 'gcmInput')">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <input type="hidden" id="gcmId" name="gcmId"
+                                   th:value="${talao.gcmSolicitante.id}" required>
+                            <div class="combo-list" id="gcmList"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kmInicial">KM Inicial</label>
+                        <input type="number" id="kmInicial" name="kmInicial" class="form-control"
+                               th:value="${talao.kmInicial}" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="local">Local</label>
+                    <input type="text" id="local" name="local" class="form-control"
+                           th:value="${talao.local}"
+                           placeholder="Ex: Rua 10, numero 100 - Centro" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="observacoes">Observacoes</label>
+                    <textarea id="observacoes" name="observacoes" class="form-control" rows="3"
+                              th:text="${talao.observacoes}"
+                              placeholder="Anotacoes sobre o atendimento em andamento..."></textarea>
+                    <small class="form-hint">Adicione informacoes relevantes durante o atendimento</small>
+                </div>
+
+                <!-- Campos opcionais (colapsavel) -->
+                <div class="campos-opcionais">
+                    <button type="button" class="btn-toggle-opcionais" onclick="toggleOpcionais()">
+                        <i class="fas fa-chevron-down" id="iconOpcionais"></i>
+                        Campos opcionais (narrativa, encaminhamento)
+                    </button>
+                    <div id="camposOpcionais" class="opcionais-content" th:style="${talao.narrativa != null or talao.encaminhamento != null} ? 'display: block;' : 'display: none;'">
+                        <div class="form-group">
+                            <label for="narrativa">Narrativa/Relato</label>
+                            <textarea id="narrativa" name="narrativa" class="form-control" rows="4"
+                                      th:text="${talao.narrativa}"
+                                      placeholder="Descricao detalhada dos fatos..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="encaminhamento">Encaminhamento</label>
+                            <input type="text" id="encaminhamento" name="encaminhamento" class="form-control"
+                                   th:value="${talao.encaminhamento}"
+                                   placeholder="Ex: Delegacia, Hospital, Conselho Tutelar">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                    <a th:href="@{/talao/fechar/{id}(id=${talao.id})}" class="btn btn-success">
+                        <i class="fas fa-check"></i> Fechar Talão
+                    </a>
+                    <a th:href="@{/talao}" class="btn">Cancelar</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Anexos -->
+        <div class="card anexos-card">
+            <div class="anexos-header">
+                <h3><i class="fas fa-paperclip"></i> Anexos e Fotos</h3>
+                <span class="anexos-count" th:text="${anexos != null ? anexos.size() : 0}"></span>
+            </div>
+
+            <!-- Form de Upload -->
+            <div class="anexos-upload">
+                <form th:action="@{/talao/{id}/anexo(id=${talao.id})}" method="post" enctype="multipart/form-data" class="upload-form">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Arraste arquivos aqui ou clique para selecionar</p>
+                        <small>Imagens (JPG, PNG, GIF) ou PDF - Max 10MB</small>
+                        <input type="file" name="arquivo" id="arquivo" accept="image/*,.pdf" required>
+                    </div>
+                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                        <img id="previewImg" src="" alt="Preview">
+                        <div id="previewInfo">
+                            <span id="previewName"></span>
+                            <span id="previewSize"></span>
+                        </div>
+                        <button type="button" class="btn-remove-preview" onclick="clearPreview()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="upload-actions">
+                        <input type="text" name="descricao" class="form-control" placeholder="Descricao do arquivo (opcional)">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Enviar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lista de Anexos -->
+            <div class="anexos-lista">
+                <div th:if="${anexos == null || anexos.isEmpty()}" class="anexos-vazio">
+                    <i class="fas fa-folder-open"></i>
+                    <p>Nenhum anexo adicionado</p>
+                </div>
+
+                <div th:if="${anexos != null && !anexos.isEmpty()}" class="anexos-grid">
+                    <div th:each="anexo : ${anexos}" class="anexo-item">
+                        <a th:href="@{/talao/anexo/{id}(id=${anexo.id})}" target="_blank" class="anexo-link">
+                            <!-- Preview para imagens -->
+                            <div th:if="${anexo.imagem}" class="anexo-thumb">
+                                <img th:src="@{/talao/anexo/{id}(id=${anexo.id})}" alt="Preview">
+                            </div>
+                            <!-- Icone para outros tipos -->
+                            <div th:unless="${anexo.imagem}" class="anexo-thumb anexo-thumb-file">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="anexo-info">
+                                <span class="anexo-nome" th:text="${anexo.nomeOriginal}"></span>
+                                <span class="anexo-meta">
+                                    <span th:text="${anexo.tamanhoFormatado}"></span>
+                                    <span th:text="${#temporals.format(anexo.dataUpload, 'dd/MM HH:mm')}"></span>
+                                </span>
+                                <span th:if="${anexo.descricao}" class="anexo-desc" th:text="${anexo.descricao}"></span>
+                            </div>
+                        </a>
+                        <form th:action="@{/talao/anexo/{id}/excluir(id=${anexo.id})}" method="post" class="anexo-excluir"
+                              onsubmit="return confirm('Excluir este anexo?');">
+                            <button type="submit" class="btn-excluir" title="Excluir anexo">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        /* ========== PAGE HEADER ========== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin: 0;
+        }
+        .page-header h1 i {
+            margin-right: 0.5rem;
+            color: var(--status-orange);
+        }
+        .page-header .subtitle {
+            color: var(--gray-500);
+            font-size: 1.05rem;
+            margin: 0.25rem 0 0 0;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .status-badge {
+            padding: 0.375rem 0.875rem;
+            background: var(--status-blue-bg);
+            color: var(--status-blue);
+            border-radius: 9999px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* ========== INFO BAR ========== */
+        .info-bar {
+            display: flex;
+            gap: 2rem;
+            padding: 1rem;
+            margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            color: var(--gray-700);
+            font-size: 1.05rem;
+        }
+        .info-bar i {
+            color: var(--gray-400);
+            margin-right: 0.375rem;
+        }
+
+        /* ========== FORM ACTIONS ========== */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* ========== COMBOBOX ========== */
+        .combo-wrapper {
+            position: relative;
+            display: flex;
+        }
+        .combo-wrapper .form-control {
+            padding-right: 40px;
+            border-radius: var(--radius-md);
+        }
+        .combo-toggle {
+            position: absolute;
+            right: 1px;
+            top: 1px;
+            bottom: 1px;
+            width: 36px;
+            background: var(--gray-100);
+            border: none;
+            border-left: 1px solid var(--gray-300);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            cursor: pointer;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 150ms ease;
+        }
+        .combo-toggle:hover {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+        .combo-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-top: none;
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: var(--shadow-md);
+        }
+        .combo-list.show {
+            display: block;
+        }
+        .combo-item {
+            padding: 0.5rem 0.875rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 1.05rem;
+            transition: background 150ms ease;
+        }
+        .combo-item:last-child {
+            border-bottom: none;
+        }
+        .combo-item:hover,
+        .combo-item.active {
+            background: var(--gray-100);
+        }
+        .combo-item .primary {
+            color: var(--gray-900);
+            font-weight: 500;
+        }
+        .combo-item .secondary {
+            color: var(--gray-500);
+            margin-left: 0.5rem;
+            font-size: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .form-control.invalid {
+            border-color: var(--status-red);
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+        }
+
+        /* Select nativo estilizado */
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235C6678' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        select.form-control:disabled {
+            background-color: var(--gray-100);
+            color: var(--gray-400);
+            cursor: not-allowed;
+        }
+
+        /* Info box de KM da viatura */
+        .km-info-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: var(--status-blue-bg);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            color: var(--status-blue);
+        }
+        .km-info-box i {
+            font-size: 1rem;
+        }
+        .km-info-box strong {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .combo-empty {
+            padding: 1rem;
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 1.05rem;
+        }
+
+        /* Form hint */
+        .form-hint {
+            display: block;
+            margin-top: 0.375rem;
+            font-size: 1rem;
+            color: var(--gray-400);
+        }
+
+        /* Textarea */
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* ========== CAMPOS OPCIONAIS ========== */
+        .campos-opcionais {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed var(--gray-300);
+        }
+        .btn-toggle-opcionais {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            color: var(--gray-500);
+            font-size: 1.05rem;
+            cursor: pointer;
+            padding: 0.5rem 0;
+            transition: color 150ms ease;
+        }
+        .btn-toggle-opcionais:hover {
+            color: var(--gray-700);
+        }
+        .btn-toggle-opcionais i {
+            transition: transform 200ms ease;
+        }
+        .btn-toggle-opcionais.active i {
+            transform: rotate(180deg);
+        }
+        .opcionais-content {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+        }
+
+        /* ========== ANEXOS ========== */
+        .anexos-card {
+            padding: 0;
+            margin-top: 1.5rem;
+        }
+        .anexos-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .anexos-header h3 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .anexos-header h3 i {
+            color: var(--gray-400);
+        }
+        .anexos-count {
+            background: var(--primary-600);
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Upload Area */
+        .anexos-upload {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .upload-area {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            position: relative;
+        }
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--primary-600);
+            background: var(--gray-50);
+        }
+        .upload-area i {
+            font-size: 2.5rem;
+            color: var(--gray-400);
+            margin-bottom: 0.75rem;
+        }
+        .upload-area p {
+            margin: 0;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+        .upload-area small {
+            display: block;
+            margin-top: 0.375rem;
+            color: var(--gray-400);
+            font-size: 1rem;
+        }
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .upload-preview {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+        }
+        .upload-preview img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+        }
+        #previewInfo {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        #previewName {
+            font-weight: 500;
+            color: var(--gray-900);
+            font-size: 1.05rem;
+        }
+        #previewSize {
+            color: var(--gray-500);
+            font-size: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .btn-remove-preview {
+            background: var(--status-red-bg);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: var(--status-red);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 150ms ease;
+        }
+        .btn-remove-preview:hover {
+            background: var(--status-red);
+            color: white;
+        }
+        .upload-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .upload-actions .form-control {
+            flex: 1;
+        }
+
+        /* Lista de Anexos */
+        .anexos-lista {
+            padding: 1.5rem;
+        }
+        .anexos-vazio {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-400);
+        }
+        .anexos-vazio i {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+        .anexos-vazio p {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+        .anexos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .anexo-item {
+            position: relative;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: all 150ms ease;
+        }
+        .anexo-item:hover {
+            border-color: var(--primary-600);
+            box-shadow: var(--shadow-sm);
+        }
+        .anexo-link {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            text-decoration: none;
+            color: inherit;
+        }
+        .anexo-thumb {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            flex-shrink: 0;
+            background: white;
+            border: 1px solid var(--gray-200);
+        }
+        .anexo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .anexo-thumb-file {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--status-red-bg);
+        }
+        .anexo-thumb-file i {
+            font-size: 1.5rem;
+            color: var(--status-red);
+        }
+        .anexo-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .anexo-nome {
+            font-weight: 500;
+            font-size: 1.05rem;
+            color: var(--gray-900);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .anexo-meta {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--gray-400);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .anexo-desc {
+            font-size: 1rem;
+            color: var(--gray-500);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .anexo-excluir {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+        }
+        .btn-excluir {
+            background: white;
+            border: 1px solid var(--gray-200);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: var(--gray-400);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 150ms ease;
+            opacity: 0;
+        }
+        .anexo-item:hover .btn-excluir {
+            opacity: 1;
+        }
+        .btn-excluir:hover {
+            background: var(--status-red);
+            border-color: var(--status-red);
+            color: white;
+        }
+    </style>
+
+    <script th:inline="javascript">
+        const viaturas = /*[[${viaturas}]]*/ [];
+        const gcms = /*[[${gcms}]]*/ [];
+
+        // ========== SELEÇÃO EM CASCATA: GRUPO → NATUREZA ==========
+        const grupoSelect = document.getElementById('grupoSelect');
+        const naturezaSelect = document.getElementById('naturezaSelect');
+
+        function filtrarNaturezasPorGrupo(grupoId) {
+            const options = naturezaSelect.querySelectorAll('option[data-grupo]');
+
+            options.forEach(opt => {
+                if (opt.dataset.grupo === String(grupoId)) {
+                    opt.style.display = '';
+                } else {
+                    opt.style.display = 'none';
+                    opt.selected = false;
+                }
+            });
+
+            const placeholder = naturezaSelect.querySelector('option[value=""]');
+            if (grupoId) {
+                placeholder.textContent = 'Selecione a natureza...';
+                naturezaSelect.disabled = false;
+            } else {
+                placeholder.textContent = 'Selecione o grupo primeiro...';
+                naturezaSelect.disabled = true;
+                naturezaSelect.value = '';
+            }
+        }
+
+        grupoSelect.addEventListener('change', function() {
+            const grupoId = this.value;
+            filtrarNaturezasPorGrupo(grupoId);
+            naturezaSelect.value = '';
+        });
+
+        // Inicializar com grupo selecionado (edição)
+        if (grupoSelect.value) {
+            filtrarNaturezasPorGrupo(grupoSelect.value);
+            // Restaurar natureza selecionada
+            const naturezaIdAtual = document.getElementById('naturezaIdAtual');
+            if (naturezaIdAtual && naturezaIdAtual.value) {
+                naturezaSelect.value = naturezaIdAtual.value;
+            }
+        }
+
+        // ========== COMBOBOX PARA VIATURA E GCM ==========
+        function toggleList(listId, inputId) {
+            const list = document.getElementById(listId);
+            const input = document.getElementById(inputId);
+
+            document.querySelectorAll('.combo-list.show').forEach(l => {
+                if (l.id !== listId) l.classList.remove('show');
+            });
+
+            if (list.classList.contains('show')) {
+                list.classList.remove('show');
+            } else {
+                input.value = '';
+                input.dispatchEvent(new Event('input'));
+                input.focus();
+            }
+        }
+
+        function setupCombobox(inputId, listId, hiddenId, items, displayFn, searchFn, onSelectCallback) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+            const hidden = document.getElementById(hiddenId);
+            let currentFocus = -1;
+
+            function renderItems(filtered) {
+                list.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'combo-empty';
+                    empty.textContent = 'Nenhum resultado encontrado';
+                    list.appendChild(empty);
+                } else {
+                    filtered.forEach((item) => {
+                        const div = document.createElement('div');
+                        div.className = 'combo-item';
+                        div.innerHTML = displayFn(item);
+                        div.addEventListener('click', function() {
+                            selectItem(input, hidden, list, item, displayFn, onSelectCallback);
+                        });
+                        list.appendChild(div);
+                    });
+                }
+                list.classList.add('show');
+                currentFocus = -1;
+            }
+
+            input.addEventListener('input', function() {
+                const val = this.value.toLowerCase();
+                hidden.value = '';
+                const filtered = !val ? items : items.filter(item => searchFn(item, val));
+                renderItems(filtered);
+            });
+
+            input.addEventListener('focus', function() {
+                if (!list.classList.contains('show')) {
+                    renderItems(items);
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                const itemElements = list.querySelectorAll('.combo-item');
+                if (e.key === 'ArrowDown') {
+                    currentFocus++;
+                    setActive(itemElements, currentFocus);
+                    e.preventDefault();
+                } else if (e.key === 'ArrowUp') {
+                    currentFocus--;
+                    setActive(itemElements, currentFocus);
+                    e.preventDefault();
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (currentFocus > -1 && itemElements[currentFocus]) {
+                        itemElements[currentFocus].click();
+                    }
+                } else if (e.key === 'Escape') {
+                    list.classList.remove('show');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.combo-wrapper') ||
+                    (e.target.closest('.combo-wrapper') && !e.target.closest('.combo-wrapper').contains(input))) {
+                    list.classList.remove('show');
+                }
+            });
+
+            function setActive(itemElements, index) {
+                itemElements.forEach(item => item.classList.remove('active'));
+                if (index >= itemElements.length) currentFocus = 0;
+                if (index < 0) currentFocus = itemElements.length - 1;
+                if (itemElements[currentFocus]) {
+                    itemElements[currentFocus].classList.add('active');
+                    itemElements[currentFocus].scrollIntoView({ block: 'nearest' });
+                }
+            }
+        }
+
+        function selectItem(input, hidden, list, item, displayFn, onSelect) {
+            const text = displayFn(item).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            input.value = text;
+            hidden.value = item.id;
+            list.classList.remove('show');
+            if (onSelect) onSelect(item);
+        }
+
+        // Função para mostrar KM da viatura
+        function mostrarKmViatura(viatura) {
+            const infoBox = document.getElementById('viaturaKmInfo');
+            const valorSpan = document.getElementById('viaturaKmValor');
+            if (viatura.kmAtual) {
+                valorSpan.textContent = viatura.kmAtual.toLocaleString('pt-BR') + ' km';
+                infoBox.style.display = 'flex';
+            } else {
+                infoBox.style.display = 'none';
+            }
+        }
+
+        setupCombobox('viaturaInput', 'viaturaList', 'viaturaId', viaturas,
+            item => `<span class="primary">${item.prefixo}</span><span class="secondary">${item.placa}</span>`,
+            (item, val) => item.prefixo.toLowerCase().includes(val) || item.placa.toLowerCase().includes(val),
+            mostrarKmViatura
+        );
+
+        setupCombobox('gcmInput', 'gcmList', 'gcmId', gcms,
+            item => `<span class="primary">${item.nome}</span><span class="secondary">${item.matricula}</span>`,
+            (item, val) => item.nome.toLowerCase().includes(val) || item.matricula.toLowerCase().includes(val)
+        );
+
+        // ========== VALIDAÇÃO DO FORMULÁRIO ==========
+        document.getElementById('formEditar').addEventListener('submit', function(e) {
+            let valido = true;
+
+            // Validar natureza (select nativo)
+            if (!naturezaSelect.value) {
+                naturezaSelect.classList.add('invalid');
+                valido = false;
+            } else {
+                naturezaSelect.classList.remove('invalid');
+            }
+
+            // Validar viatura e GCM (combobox)
+            ['viaturaId', 'gcmId'].forEach(campo => {
+                const hidden = document.getElementById(campo);
+                const input = document.getElementById(campo.replace('Id', 'Input'));
+                if (!hidden.value) {
+                    input.classList.add('invalid');
+                    valido = false;
+                } else {
+                    input.classList.remove('invalid');
+                }
+            });
+
+            if (!valido) {
+                e.preventDefault();
+                alert('Por favor, preencha todos os campos obrigatórios.');
+            }
+        });
+
+        // Upload preview
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('arquivo');
+        const uploadPreview = document.getElementById('uploadPreview');
+        const previewImg = document.getElementById('previewImg');
+        const previewName = document.getElementById('previewName');
+        const previewSize = document.getElementById('previewSize');
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    previewName.textContent = file.name;
+                    previewSize.textContent = formatFileSize(file.size);
+
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewImg.src = e.target.result;
+                            previewImg.style.display = 'block';
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        previewImg.style.display = 'none';
+                    }
+
+                    uploadArea.style.display = 'none';
+                    uploadPreview.style.display = 'flex';
+                }
+            });
+        }
+
+        if (uploadArea) {
+            ['dragenter', 'dragover'].forEach(evt => {
+                uploadArea.addEventListener(evt, function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                uploadArea.addEventListener(evt, function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                });
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    fileInput.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+
+        function clearPreview() {
+            fileInput.value = '';
+            uploadArea.style.display = 'block';
+            uploadPreview.style.display = 'none';
+            previewImg.src = '';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // Toggle campos opcionais
+        function toggleOpcionais() {
+            const content = document.getElementById('camposOpcionais');
+            const btn = document.querySelector('.btn-toggle-opcionais');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                btn.classList.add('active');
+            } else {
+                content.style.display = 'none';
+                btn.classList.remove('active');
+            }
+        }
+
+        // Auto-expand if fields have values
+        document.addEventListener('DOMContentLoaded', function() {
+            const narrativa = document.getElementById('narrativa');
+            const encaminhamento = document.getElementById('encaminhamento');
+            if ((narrativa && narrativa.value) || (encaminhamento && encaminhamento.value)) {
+                document.querySelector('.btn-toggle-opcionais').classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

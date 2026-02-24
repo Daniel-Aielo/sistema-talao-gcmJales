@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Novo PAD - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-gavel"></i> <span th:text="${pad.id != null ? 'Editar' : 'Novo'}">Novo</span> PAD</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/pads}">PADs</a></li>
+                        <li class="breadcrumb-item active" th:text="${pad.id != null ? 'Editar' : 'Novo'}">Novo</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Sindicancia de Origem (se houver) -->
+        <div th:if="${sindicancia != null}" class="alert-panel alert-panel-info">
+            <i class="fas fa-link"></i>
+            <div>
+                <strong>Originado da sindicancia:</strong>
+                <a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" th:text="${sindicancia.numero}" style="color: inherit; font-weight: 600;">SIN-001</a>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="form-progress">
+            <div class="progress-step active" data-step="1">
+                <span class="step-number">1</span>
+                <span class="step-label">Acusado</span>
+            </div>
+            <div class="progress-step" data-step="2">
+                <span class="step-number">2</span>
+                <span class="step-label">Comissao</span>
+            </div>
+            <div class="progress-step" data-step="3">
+                <span class="step-number">3</span>
+                <span class="step-label">Acusacao</span>
+            </div>
+            <div class="progress-step" data-step="4">
+                <span class="step-number">4</span>
+                <span class="step-label">Finalizacao</span>
+            </div>
+        </div>
+
+        <form th:action="@{/corregedoria/pads/salvar}" method="post" th:object="${pad}" id="form-pad">
+            <input type="hidden" th:field="*{id}" />
+            <input type="hidden" th:if="${sindicancia != null}" name="sindicanciaId" th:value="${sindicancia.id}" />
+
+            <!-- Secao 1: Acusado -->
+            <div class="card form-section" data-section="1">
+                <div class="card-header">
+                    <div class="section-title">
+                        <span class="section-badge">1</span>
+                        <h5><i class="fas fa-user-slash"></i> GCM Acusado</h5>
+                    </div>
+                    <span class="required-hint"><span class="text-danger">*</span> Campos obrigatorios</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">GCM Acusado <span class="text-danger">*</span></label>
+                            <select name="gcmAcusadoId" class="form-select" required th:disabled="${sindicancia != null}">
+                                <option value="">Selecione o GCM...</option>
+                                <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                                        th:selected="${(pad.gcmAcusado != null and pad.gcmAcusado.id == g.id) or (sindicancia != null and sindicancia.gcmSindicado.id == g.id)}">GCM</option>
+                            </select>
+                            <input th:if="${sindicancia != null}" type="hidden" name="gcmAcusadoId" th:value="${sindicancia.gcmSindicado.id}" />
+                            <div class="field-hint">
+                                <i class="fas fa-info-circle"></i>
+                                <span>GCM que sera formalmente processado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secao 2: Comissao Processante -->
+            <div class="card form-section mt-3" data-section="2">
+                <div class="card-header">
+                    <div class="section-title">
+                        <span class="section-badge">2</span>
+                        <h5><i class="fas fa-users"></i> Comissao Processante</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Presidente da Comissao <span class="text-danger">*</span></label>
+                            <select name="presidenteId" class="form-select" required>
+                                <option value="">Selecione o Presidente...</option>
+                                <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                                        th:selected="${pad.presidente != null and pad.presidente.id == g.id}">GCM</option>
+                            </select>
+                            <div class="field-hint">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Responsavel por presidir os trabalhos da comissao</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Membro 1</label>
+                            <select name="membro1Id" class="form-select">
+                                <option value="">Selecione...</option>
+                                <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                                        th:selected="${pad.membro1 != null and pad.membro1.id == g.id}">GCM</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Membro 2</label>
+                            <select name="membro2Id" class="form-select">
+                                <option value="">Selecione...</option>
+                                <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                                        th:selected="${pad.membro2 != null and pad.membro2.id == g.id}">GCM</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secao 3: Acusacao -->
+            <div class="card form-section mt-3" data-section="3">
+                <div class="card-header">
+                    <div class="section-title">
+                        <span class="section-badge">3</span>
+                        <h5><i class="fas fa-balance-scale"></i> Acusacao Formal</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Ementa / Acusacao <span class="text-danger">*</span></label>
+                            <textarea th:field="*{ementa}" class="form-control" rows="3" required minlength="20" maxlength="2000"
+                                      placeholder="Descreva a acusacao formal (ex: Apurar possivel infracao disciplinar consistente em...)"></textarea>
+                            <div class="field-hint">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Resumo formal da acusacao (min. 20 caracteres)</span>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Fatos</label>
+                            <textarea th:field="*{fatos}" class="form-control" rows="4" maxlength="5000"
+                                      placeholder="Descreva os fatos que fundamentam a acusacao..."></textarea>
+                            <div class="field-hint">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Detalhamento dos fatos que motivaram a instauracao do PAD</span>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Enquadramento Legal</label>
+                            <textarea th:field="*{enquadramentoLegal}" class="form-control" rows="2" maxlength="2000"
+                                      placeholder="Artigos do estatuto ou regulamento supostamente infringidos..."></textarea>
+                            <div class="field-hint">
+                                <i class="fas fa-gavel"></i>
+                                <span>Dispositivos legais/regulamentares que teriam sido violados</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secao 4: Finalizacao -->
+            <div class="card form-section mt-3" data-section="4">
+                <div class="card-header">
+                    <div class="section-title">
+                        <span class="section-badge">4</span>
+                        <h5><i class="fas fa-sticky-note"></i> Finalizacao</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Observacoes</label>
+                            <textarea th:field="*{observacoes}" class="form-control" rows="3" maxlength="2000"
+                                      placeholder="Observacoes adicionais, informacoes complementares..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botoes -->
+            <div class="form-actions mt-4">
+                <a th:href="@{/corregedoria/pads}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Salvar PAD
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        // Update progress bar on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.form-section');
+            const progressSteps = document.querySelectorAll('.progress-step');
+
+            function updateProgress() {
+                let currentSection = 1;
+                sections.forEach((section, index) => {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top < window.innerHeight / 2) {
+                        currentSection = index + 1;
+                    }
+                });
+
+                progressSteps.forEach((step, index) => {
+                    step.classList.remove('active', 'completed');
+                    if (index + 1 < currentSection) {
+                        step.classList.add('completed');
+                    } else if (index + 1 === currentSection) {
+                        step.classList.add('active');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', updateProgress);
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

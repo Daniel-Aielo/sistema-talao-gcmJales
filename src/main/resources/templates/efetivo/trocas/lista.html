@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Trocas de Plantao - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-yellow);">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.pendentes}">0</span>
+                    <span class="kpi-label">PENDENTES</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-blue);">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.aguardandoAprovacao}">0</span>
+                    <span class="kpi-label">AGUARDANDO APROVACAO</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-green);">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.aprovadas}">0</span>
+                    <span class="kpi-label">APROVADAS</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-red);">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.rejeitadas}">0</span>
+                    <span class="kpi-label">REJEITADAS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Principal -->
+        <div class="card">
+            <div class="card-header">
+                <div class="header-title">
+                    <h2><i class="fas fa-exchange-alt"></i> Trocas de Plantao</h2>
+                    <span class="subtitle">Solicitacoes de troca entre GCMs</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/efetivo/escalas}" class="btn btn-outline">
+                        <i class="fas fa-calendar-alt"></i> Escalas
+                    </a>
+                    <a th:href="@{/efetivo/trocas/nova}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nova Troca
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filtros-nav">
+                <a th:href="@{/efetivo/trocas}" class="filtro-tab"
+                   th:classappend="${filtroAtivo == 'todas' ? 'active' : ''}">
+                    Recentes
+                </a>
+                <a th:href="@{/efetivo/trocas(filtro='pendentes')}" class="filtro-tab"
+                   th:classappend="${filtroAtivo == 'pendentes' ? 'active' : ''}">
+                    <i class="fas fa-clock"></i> Pendentes
+                </a>
+                <a th:href="@{/efetivo/trocas(filtro='aprovacao')}" class="filtro-tab"
+                   th:classappend="${filtroAtivo == 'aprovacao' ? 'active' : ''}">
+                    <i class="fas fa-user-check"></i> Aguardando Aprovacao
+                </a>
+                <a th:href="@{/efetivo/trocas(filtro='aprovadas')}" class="filtro-tab"
+                   th:classappend="${filtroAtivo == 'aprovadas' ? 'active' : ''}">
+                    <i class="fas fa-check"></i> Aprovadas
+                </a>
+            </div>
+
+            <div class="card-body">
+                <!-- Tabela de Trocas -->
+                <div class="table-container">
+                    <table class="table" th:if="${not #lists.isEmpty(trocas)}">
+                        <thead>
+                            <tr>
+                                <th>DATA</th>
+                                <th>SOLICITANTE</th>
+                                <th>SUBSTITUTO</th>
+                                <th>TURNO</th>
+                                <th>STATUS</th>
+                                <th>SOLICITADO EM</th>
+                                <th>ACOES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="troca : ${trocas}">
+                                <td>
+                                    <strong th:text="${#temporals.format(troca.data, 'dd/MM')}">01/02</strong>
+                                    <small th:text="${troca.data.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).SHORT, new java.util.Locale('pt', 'BR'))}" style="color: var(--gray-500);">Seg</small>
+                                </td>
+                                <td>
+                                    <div class="gcm-info">
+                                        <strong th:text="${troca.solicitante.nome}">GCM Nome</strong>
+                                        <small th:text="${troca.solicitante.matricula}">12345</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="gcm-info">
+                                        <strong th:text="${troca.substituto.nome}">GCM Nome</strong>
+                                        <small th:text="${troca.substituto.matricula}">12345</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:text="${troca.escala.turno.nome}">Alfa</span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="'badge-' + ${troca.status.badge}"
+                                          th:text="${troca.status.descricao}">Pendente</span>
+                                </td>
+                                <td>
+                                    <span th:text="${#temporals.format(troca.dataSolicitacao, 'dd/MM HH:mm')}">01/02 10:00</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <!-- Acao principal: Ver detalhes (todas as acoes sao feitas na tela de detalhe) -->
+                                        <a th:href="@{/efetivo/trocas/{id}(id=${troca.id})}"
+                                           class="btn btn-sm"
+                                           th:classappend="${troca.status.name() == 'PENDENTE' or troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'btn-primary' : 'btn-outline'}"
+                                           th:title="${troca.status.name() == 'PENDENTE' ? 'Responder solicitacao' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'Avaliar solicitacao' : 'Ver detalhes')}">
+                                            <i th:classappend="${troca.status.name() == 'PENDENTE' ? 'fa-reply' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'fa-gavel' : 'fa-eye')}" class="fas"></i>
+                                            <span th:text="${troca.status.name() == 'PENDENTE' ? 'Responder' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'Avaliar' : 'Ver')}">Ver</span>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Estado vazio -->
+                    <div th:if="${#lists.isEmpty(trocas)}" class="empty-state">
+                        <i class="fas fa-exchange-alt"></i>
+                        <h3>Nenhuma troca encontrada</h3>
+                        <p th:if="${filtroAtivo == 'todas'}">Nao ha solicitacoes de troca recentes. Crie uma nova solicitacao para trocar plantao com outro GCM.</p>
+                        <p th:if="${filtroAtivo == 'pendentes'}">Nao ha trocas aguardando resposta do substituto.</p>
+                        <p th:if="${filtroAtivo == 'aprovacao'}">Nao ha trocas aguardando aprovacao do supervisor.</p>
+                        <p th:if="${filtroAtivo == 'aprovadas'}">Nenhuma troca foi aprovada ainda.</p>
+                        <a th:if="${filtroAtivo == 'todas'}" th:href="@{/efetivo/trocas/nova}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nova Solicitacao de Troca
+                        </a>
+                        <a th:if="${filtroAtivo != 'todas'}" th:href="@{/efetivo/trocas}" class="btn btn-outline">
+                            <i class="fas fa-list"></i> Ver Todas as Trocas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .filtros-nav {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0 1rem;
+        }
+        .filtro-tab {
+            padding: 0.75rem 1.25rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            border-bottom: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: all 150ms;
+        }
+        .filtro-tab:hover {
+            color: var(--primary-600);
+            background: var(--gray-50);
+        }
+        .filtro-tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-600);
+            font-weight: 500;
+        }
+        .gcm-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+        }
+        .gcm-info small {
+            color: var(--gray-500);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8125rem; /* 13px - mínimo */
+        }
+    </style>
+</body>
+</html>

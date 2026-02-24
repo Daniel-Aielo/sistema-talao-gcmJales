@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Concluir Sindicancia - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-check-circle"></i> Concluir Sindicancia</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/sindicancias}">Sindicancias</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" th:text="${sindicancia.numero}">SIN-001</a></li>
+                        <li class="breadcrumb-item active">Concluir</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Resumo da Sindicancia -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5><i class="fas fa-file-alt"></i> Resumo da Sindicancia</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-2">Numero</dt>
+                    <dd class="col-sm-4" th:text="${sindicancia.numero}">SIN-001</dd>
+
+                    <dt class="col-sm-2">GCM Sindicado</dt>
+                    <dd class="col-sm-4" th:text="${sindicancia.gcmSindicado.matriculaNome}">001 - Nome</dd>
+
+                    <dt class="col-sm-2">Data Instauracao</dt>
+                    <dd class="col-sm-4" th:text="${#temporals.format(sindicancia.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</dd>
+
+                    <dt class="col-sm-2">Prazo Final</dt>
+                    <dd class="col-sm-4" th:text="${#temporals.format(sindicancia.prazoFinal, 'dd/MM/yyyy')}">01/02/2024</dd>
+                </dl>
+                <hr>
+                <strong>Ementa:</strong>
+                <p th:text="${sindicancia.ementa}" style="white-space: pre-wrap;">Ementa...</p>
+            </div>
+        </div>
+
+        <!-- Formulario de Conclusao -->
+        <form th:action="@{/corregedoria/sindicancias/{id}/concluir(id=${sindicancia.id})}" method="post">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-edit"></i> Relatorio de Conclusao</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Proposta <span class="text-danger">*</span></label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="proposta" id="arquivar" value="ARQUIVAR" required>
+                                <label class="btn btn-outline-secondary" for="arquivar">
+                                    <i class="fas fa-archive"></i> Arquivar - Sem Irregularidade
+                                </label>
+
+                                <input type="radio" class="btn-check" name="proposta" id="pad" value="PAD">
+                                <label class="btn btn-outline-danger" for="pad">
+                                    <i class="fas fa-gavel"></i> Instaurar PAD - Irregularidade Constatada
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Conclusao / Relatorio Final <span class="text-danger">*</span></label>
+                            <textarea name="conclusao" class="form-control" rows="10" required minlength="100" maxlength="10000"
+                                      placeholder="Apresente o relatorio final da sindicancia com as conclusoes alcancadas..."></textarea>
+                            <small class="text-muted">Minimo 100 caracteres. Descreva as diligencias realizadas, provas colhidas e conclusoes.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botoes -->
+            <div class="form-actions mt-3">
+                <a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary" onclick="return confirm('Confirma a conclusao desta sindicancia? Esta acao nao podera ser desfeita.')">
+                    <i class="fas fa-check"></i> Concluir Sindicancia
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

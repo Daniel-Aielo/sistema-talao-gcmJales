@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Relatórios - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <h2 style="color: #1a237e; margin-bottom: 1.5rem;">Central de Relatórios</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <!-- Relatório de Talões -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="color: #1a237e;">Relatório de Talões</h2>
+                </div>
+
+                <form id="filtroTaloesForm">
+                    <div class="form-group">
+                        <label for="operadorId">Filtrar por Operador</label>
+                        <select id="operadorId" name="operadorId" class="form-control">
+                            <option value="">Todos os operadores</option>
+                            <option th:each="operador : ${operadores}"
+                                    th:value="${operador.id}"
+                                    th:text="${operador.nome}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dataInicio">Data Início</label>
+                            <input type="date" id="dataInicio" name="dataInicio" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dataFim">Data Fim</label>
+                            <input type="date" id="dataFim" name="dataFim" class="form-control">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                        <button type="button" onclick="exportarTaloes('excel')" class="btn btn-success">
+                            Exportar Excel
+                        </button>
+                        <button type="button" onclick="exportarTaloes('pdf')" class="btn btn-danger">
+                            Exportar PDF
+                        </button>
+                    </div>
+                </form>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <p style="font-size: 1rem; color: #666;">
+                        <strong>Dados incluídos:</strong> Número, data abertura/fechamento, natureza, local, viatura, GCM, operador, status, KM inicial/final/rodados.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Relatório de Manutenções -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="color: #7b1fa2;">Relatório de Manutenções</h2>
+                </div>
+
+                <form id="filtroManutencoesForm">
+                    <div class="form-group">
+                        <label for="viaturaId">Filtrar por Viatura</label>
+                        <select id="viaturaId" name="viaturaId" class="form-control">
+                            <option value="">Todas as viaturas</option>
+                            <option th:each="viatura : ${viaturas}"
+                                    th:value="${viatura.id}"
+                                    th:text="${viatura.prefixo + ' - ' + viatura.placa}"></option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                        <button type="button" onclick="exportarManutencoes('excel')" class="btn btn-success">
+                            Exportar Excel
+                        </button>
+                        <button type="button" onclick="exportarManutencoes('pdf')" class="btn btn-danger">
+                            Exportar PDF
+                        </button>
+                    </div>
+                </form>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <p style="font-size: 1rem; color: #666;">
+                        <strong>Dados incluídos:</strong> Data, viatura, placa, tipo, descrição, custo, KM, status. Inclui totalizador de custos.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dicas -->
+        <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <h2>Dicas</h2>
+            </div>
+            <ul style="padding-left: 1.5rem; line-height: 1.8;">
+                <li><strong>Excel:</strong> Ideal para análise detalhada, criação de gráficos e manipulação dos dados</li>
+                <li><strong>PDF:</strong> Ideal para impressão, arquivamento e envio por e-mail</li>
+                <li>Deixe os filtros em branco para exportar todos os registros</li>
+                <li>Os relatórios incluem título, data de geração e totalizadores</li>
+            </ul>
+        </div>
+    </main>
+
+    <script th:inline="javascript">
+        const contextPath = /*[[@{/}]]*/ '/';
+
+        function exportarTaloes(tipo) {
+            const form = document.getElementById('filtroTaloesForm');
+            const params = new URLSearchParams(new FormData(form));
+            window.location.href = contextPath + 'relatorios/' + tipo + '?' + params.toString();
+        }
+
+        function exportarManutencoes(tipo) {
+            const form = document.getElementById('filtroManutencoesForm');
+            const params = new URLSearchParams(new FormData(form));
+            window.location.href = contextPath + 'relatorios/manutencoes/' + tipo + '?' + params.toString();
+        }
+    </script>
+</body>
+</html>

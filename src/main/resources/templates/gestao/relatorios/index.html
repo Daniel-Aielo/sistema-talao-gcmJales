@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Relatórios - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Cabeçalho -->
+        <div class="page-header">
+            <div class="header-info">
+                <h1>
+                    <i class="fas fa-file-alt"></i>
+                    Central de Relatórios
+                </h1>
+                <p style="color: var(--gray-500); margin: 0;">Exportação de dados e relatórios operacionais</p>
+            </div>
+        </div>
+
+        <!-- Navegação por abas -->
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="showTab('diarios')" id="tab-diarios">
+                <i class="fas fa-calendar-day"></i> Relatórios Diários
+            </button>
+            <button class="tab-btn" onclick="showTab('taloes')" id="tab-taloes">
+                <i class="fas fa-clipboard-list"></i> Exportar Talões
+            </button>
+            <button class="tab-btn" onclick="showTab('frota')" id="tab-frota">
+                <i class="fas fa-car-side"></i> Exportar Frota
+            </button>
+            <button class="tab-btn" onclick="showTab('efetivo')" id="tab-efetivo">
+                <i class="fas fa-user-shield"></i> Exportar Efetivo
+            </button>
+            <button class="tab-btn" onclick="showTab('agente')" id="tab-agente">
+                <i class="fas fa-id-card"></i> Ficha do Agente
+            </button>
+        </div>
+
+        <!-- Aba: Relatórios Diários -->
+        <div id="section-diarios" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-calendar-day"></i> Relatórios Diários</h3>
+                    <a th:href="@{/gestao/relatorios/diarios}" class="btn btn-sm btn-primary">
+                        Ver Lista <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div style="padding: 1.5rem;">
+                    <p style="color: var(--gray-500); margin-bottom: 1rem;">
+                        Acesse relatórios detalhados por dia, com estatísticas de talões, naturezas e viaturas utilizadas.
+                    </p>
+                    <a th:href="@{/gestao/relatorios/diarios}" class="btn btn-primary">
+                        <i class="fas fa-list"></i> Ver Relatórios Diários
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba: Exportar Talões -->
+        <div id="section-taloes" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clipboard-list"></i> Exportar Talões</h3>
+                </div>
+
+                <form id="filtroTaloesForm" style="padding: 1.5rem;">
+                    <div class="filtros-grid">
+                        <!-- Período -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Período</label>
+                            <div class="filtro-periodo">
+                                <input type="date" id="dataInicio" name="dataInicio" class="form-control">
+                                <span>até</span>
+                                <input type="date" id="dataFim" name="dataFim" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Natureza -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Natureza</label>
+                            <select id="naturezaId" name="naturezaId" class="form-control">
+                                <option value="">Todas as naturezas</option>
+                                <option th:each="nat : ${naturezas}"
+                                        th:value="${nat.id}"
+                                        th:text="${nat.codigo + ' - ' + nat.descricao}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Viatura -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Viatura</label>
+                            <select id="viaturaIdTalao" name="viaturaId" class="form-control">
+                                <option value="">Todas as viaturas</option>
+                                <option th:each="v : ${viaturas}"
+                                        th:value="${v.id}"
+                                        th:text="${v.prefixo + ' - ' + v.placa}"></option>
+                            </select>
+                        </div>
+
+                        <!-- GCM -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">GCM</label>
+                            <select id="gcmId" name="gcmId" class="form-control">
+                                <option value="">Todos os GCMs</option>
+                                <option th:each="gcm : ${gcms}"
+                                        th:value="${gcm.id}"
+                                        th:text="${gcm.nome}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filtro-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span><strong>Dados incluídos:</strong> Número, data abertura/fechamento, natureza, local, viatura, GCM, status, KM rodados.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" onclick="limparFiltrosTaloes()" class="btn btn-sm">
+                            <i class="fas fa-eraser"></i> Limpar Filtros
+                        </button>
+                        <button type="button" onclick="exportarTaloes('excel')" class="btn btn-success">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </button>
+                        <button type="button" onclick="exportarTaloes('pdf')" class="btn btn-danger">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aba: Exportar Frota -->
+        <div id="section-frota" class="tab-content" style="display: none;">
+            <!-- Seção: Manutenções -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3><i class="fas fa-wrench"></i> Exportar Manutenções</h3>
+                </div>
+
+                <form id="filtroManutencoesForm" style="padding: 1.5rem;">
+                    <div class="filtros-grid">
+                        <!-- Período -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Período</label>
+                            <div class="filtro-periodo">
+                                <input type="date" id="dataInicioManut" name="dataInicio" class="form-control">
+                                <span>até</span>
+                                <input type="date" id="dataFimManut" name="dataFim" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Viatura -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Viatura</label>
+                            <select id="viaturaIdManut" name="viaturaId" class="form-control">
+                                <option value="">Todas as viaturas</option>
+                                <option th:each="v : ${viaturas}"
+                                        th:value="${v.id}"
+                                        th:text="${v.prefixo + ' - ' + v.placa}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Tipo -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Tipo de Serviço</label>
+                            <select id="tipoManut" name="tipo" class="form-control">
+                                <option value="">Todos os tipos</option>
+                                <option th:each="tipo : ${tiposManutencao}"
+                                        th:value="${tipo}"
+                                        th:text="${tipo}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Categoria -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Categoria</label>
+                            <select id="categoriaManut" name="categoria" class="form-control">
+                                <option value="">Todas</option>
+                                <option value="PREVENTIVA">Preventiva</option>
+                                <option value="CORRETIVA">Corretiva</option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Status</label>
+                            <select id="concluidaManut" name="concluida" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="true">Concluídas</option>
+                                <option value="false">Pendentes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filtro-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span><strong>Dados incluídos:</strong> Data, viatura, placa, tipo, categoria, descrição, custo, KM, status. Inclui totalizador de custos.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" onclick="limparFiltrosManutencoes()" class="btn btn-sm">
+                            <i class="fas fa-eraser"></i> Limpar Filtros
+                        </button>
+                        <button type="button" onclick="exportarManutencoes('excel')" class="btn btn-success">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </button>
+                        <button type="button" onclick="exportarManutencoes('pdf')" class="btn btn-danger">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Seção: Abastecimentos -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-gas-pump"></i> Exportar Abastecimentos</h3>
+                </div>
+
+                <form id="filtroAbastecimentosForm" style="padding: 1.5rem;">
+                    <div class="filtros-grid">
+                        <!-- Período -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Período</label>
+                            <div class="filtro-periodo">
+                                <input type="date" id="dataInicioAbast" name="dataInicio" class="form-control">
+                                <span>até</span>
+                                <input type="date" id="dataFimAbast" name="dataFim" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Viatura -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Viatura</label>
+                            <select id="viaturaIdAbast" name="viaturaId" class="form-control">
+                                <option value="">Todas as viaturas</option>
+                                <option th:each="v : ${viaturas}"
+                                        th:value="${v.id}"
+                                        th:text="${v.prefixo + ' - ' + v.placa}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filtro-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span><strong>Dados incluídos:</strong> Data/hora, viatura, placa, litros, valor total, preço/litro, KM, posto. Inclui totalizadores.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" onclick="limparFiltrosAbastecimentos()" class="btn btn-sm">
+                            <i class="fas fa-eraser"></i> Limpar Filtros
+                        </button>
+                        <button type="button" onclick="exportarAbastecimentos('excel')" class="btn btn-success">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </button>
+                        <button type="button" onclick="exportarAbastecimentos('pdf')" class="btn btn-danger">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aba: Exportar Efetivo -->
+        <div id="section-efetivo" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-shield"></i> Exportar Efetivo</h3>
+                </div>
+
+                <form id="filtroEfetivoForm" style="padding: 1.5rem;">
+                    <div class="filtros-grid">
+                        <!-- Situação -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Situação</label>
+                            <select id="situacaoEfetivo" name="situacao" class="form-control">
+                                <option value="">Todas as situações</option>
+                                <option th:each="sit : ${situacoes}"
+                                        th:value="${sit.name()}"
+                                        th:text="${sit.descricao}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Posto/Graduação -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Posto/Graduação</label>
+                            <select id="postoEfetivo" name="posto" class="form-control">
+                                <option value="">Todos os postos</option>
+                                <option th:each="posto : ${postos}"
+                                        th:value="${posto.name()}"
+                                        th:text="${posto.descricao}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Lotação -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Lotação</label>
+                            <select id="lotacaoEfetivo" name="lotacao" class="form-control">
+                                <option value="">Todas as lotações</option>
+                                <option th:each="lot : ${lotacoes}"
+                                        th:value="${lot}"
+                                        th:text="${lot}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Status do Cadastro</label>
+                            <select id="ativoEfetivo" name="ativo" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="true">Ativos</option>
+                                <option value="false">Inativos</option>
+                            </select>
+                        </div>
+
+                        <!-- Porte de Arma -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Porte de Arma</label>
+                            <select id="porteEfetivo" name="possuiPorte" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="true">Com Porte</option>
+                                <option value="false">Sem Porte</option>
+                            </select>
+                        </div>
+
+                        <!-- Alertas -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Documentos</label>
+                            <select id="alertasEfetivo" name="comAlertas" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="true">Com Pendências</option>
+                                <option value="false">Sem Pendências</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filtro-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span><strong>Dados incluídos:</strong> Matrícula, nome, posto, situação, lotação, CNH (categoria/validade), porte de arma (validade), telefone, e-mail, data de admissão, alertas pendentes.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" onclick="limparFiltrosEfetivo()" class="btn btn-sm">
+                            <i class="fas fa-eraser"></i> Limpar Filtros
+                        </button>
+                        <button type="button" onclick="exportarEfetivo('excel')" class="btn btn-success">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </button>
+                        <button type="button" onclick="exportarEfetivo('pdf')" class="btn btn-danger">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aba: Ficha do Agente -->
+        <div id="section-agente" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-id-card"></i> Ficha Individual do Agente</h3>
+                </div>
+
+                <form id="filtroAgenteForm" style="padding: 1.5rem;">
+                    <!-- Seleção do Agente -->
+                    <div class="filtro-grupo" style="margin-bottom: 1rem;">
+                        <label class="filtro-label">Selecione o Agente <span style="color: var(--danger);">*</span></label>
+                        <select id="gcmIdAgente" name="gcmId" class="form-control" required>
+                            <option value="">-- Selecione um agente --</option>
+                            <option th:each="gcm : ${gcms}"
+                                    th:value="${gcm.id}"
+                                    th:text="${gcm.matricula + ' - ' + gcm.nome + (gcm.posto != null ? ' (' + gcm.posto.descricao + ')' : '')}"></option>
+                        </select>
+                    </div>
+
+                    <div class="filtros-grid">
+                        <!-- Período dos Talões -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Período dos Talões</label>
+                            <div class="filtro-periodo">
+                                <input type="date" id="dataInicioAgente" name="dataInicio" class="form-control">
+                                <span>até</span>
+                                <input type="date" id="dataFimAgente" name="dataFim" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Status dos Talões -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Status dos Talões</label>
+                            <select id="statusTalaoAgente" name="statusTalao" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="ABERTO">Abertos</option>
+                                <option value="FECHADO">Fechados</option>
+                            </select>
+                        </div>
+
+                        <!-- Natureza -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Natureza</label>
+                            <select id="naturezaIdAgente" name="naturezaId" class="form-control">
+                                <option value="">Todas</option>
+                                <option th:each="nat : ${naturezas}"
+                                        th:value="${nat.id}"
+                                        th:text="${nat.codigo + ' - ' + nat.descricao}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Incluir Seções -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Incluir no Relatório</label>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.25rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer;">
+                                    <input type="checkbox" name="incluirDadosPessoais" value="true" checked style="width: 16px; height: 16px;">
+                                    Dados Pessoais/Funcionais
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer;">
+                                    <input type="checkbox" name="incluirTaloes" value="true" checked style="width: 16px; height: 16px;">
+                                    Histórico de Talões
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer;">
+                                    <input type="checkbox" name="incluirEstatisticas" value="true" checked style="width: 16px; height: 16px;">
+                                    Estatísticas de Atendimento
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filtro-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span><strong>Dados incluídos:</strong> Ficha completa do agente com dados pessoais, funcionais, documentação (CNH, porte), alertas pendentes, e histórico detalhado de talões com estatísticas de atendimento.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" onclick="limparFiltrosAgente()" class="btn btn-sm">
+                            <i class="fas fa-eraser"></i> Limpar Filtros
+                        </button>
+                        <button type="button" onclick="exportarFichaAgente('excel')" class="btn btn-success">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </button>
+                        <button type="button" onclick="exportarFichaAgente('pdf')" class="btn btn-danger">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dicas -->
+        <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <h3><i class="fas fa-lightbulb"></i> Dicas</h3>
+            </div>
+            <ul style="padding: 1.5rem; padding-left: 2.5rem; line-height: 1.8; margin: 0; color: var(--gray-600);">
+                <li><strong>Excel:</strong> Ideal para análise detalhada, criação de gráficos e manipulação dos dados</li>
+                <li><strong>PDF:</strong> Ideal para impressão, arquivamento e envio por e-mail</li>
+                <li>Deixe os filtros em branco para exportar todos os registros</li>
+                <li>Os relatórios incluem título, data de geração e totalizadores</li>
+            </ul>
+        </div>
+    </main>
+
+    <style>
+        .tabs-nav {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+        .tabs-nav::-webkit-scrollbar {
+            height: 4px;
+        }
+        .tabs-nav::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 2px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .tab-btn:hover {
+            color: var(--primary-900);
+            background: var(--gray-50);
+        }
+        .tab-btn.active {
+            color: var(--primary-900);
+            font-weight: 600;
+            border-bottom-color: var(--primary-900);
+        }
+        @media (max-width: 768px) {
+            .tab-btn {
+                padding: 0.625rem 0.75rem;
+                font-size: 0.8125rem;
+            }
+            .tab-btn i {
+                display: none;
+            }
+        }
+        .filtros-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .filtro-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+        .filtro-label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .filtro-periodo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .filtro-periodo span {
+            color: var(--gray-400);
+            font-size: 0.875rem;
+        }
+        .filtro-periodo input {
+            flex: 1;
+        }
+        .filtro-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        .filtro-info i {
+            color: var(--gray-400);
+            margin-top: 2px;
+        }
+        .form-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            padding-top: 1rem;
+            border-top: 1px solid var(--gray-100);
+        }
+    </style>
+
+    <script th:inline="javascript">
+        const contextPath = /*[[@{/}]]*/ '/';
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('section-' + tabName).style.display = 'block';
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function exportarTaloes(tipo) {
+            const form = document.getElementById('filtroTaloesForm');
+            const params = new URLSearchParams(new FormData(form));
+            window.location.href = contextPath + 'gestao/relatorios/' + tipo + '?' + params.toString();
+        }
+
+        function exportarManutencoes(tipo) {
+            const form = document.getElementById('filtroManutencoesForm');
+            const params = new URLSearchParams(new FormData(form));
+            window.location.href = contextPath + 'gestao/relatorios/manutencoes/' + tipo + '?' + params.toString();
+        }
+
+        function exportarAbastecimentos(tipo) {
+            const form = document.getElementById('filtroAbastecimentosForm');
+            const params = new URLSearchParams(new FormData(form));
+            window.location.href = contextPath + 'gestao/relatorios/abastecimentos/' + tipo + '?' + params.toString();
+        }
+
+        function limparFiltrosTaloes() {
+            document.getElementById('filtroTaloesForm').reset();
+        }
+
+        function limparFiltrosManutencoes() {
+            document.getElementById('filtroManutencoesForm').reset();
+        }
+
+        function limparFiltrosAbastecimentos() {
+            document.getElementById('filtroAbastecimentosForm').reset();
+        }
+
+        function exportarEfetivo(tipo) {
+            const form = document.getElementById('filtroEfetivoForm');
+            const params = new URLSearchParams(new FormData(form));
+            window.location.href = contextPath + 'gestao/relatorios/efetivo/' + tipo + '?' + params.toString();
+        }
+
+        function limparFiltrosEfetivo() {
+            document.getElementById('filtroEfetivoForm').reset();
+        }
+
+        function exportarFichaAgente(tipo) {
+            const gcmId = document.getElementById('gcmIdAgente').value;
+            if (!gcmId) {
+                alert('Por favor, selecione um agente.');
+                return;
+            }
+            const form = document.getElementById('filtroAgenteForm');
+            const params = new URLSearchParams(new FormData(form));
+            window.location.href = contextPath + 'gestao/relatorios/agente/' + tipo + '?' + params.toString();
+        }
+
+        function limparFiltrosAgente() {
+            document.getElementById('filtroAgenteForm').reset();
+        }
+    </script>
+</body>
+</html>

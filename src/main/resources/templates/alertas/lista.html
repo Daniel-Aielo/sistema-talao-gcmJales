@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alertas - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- KPIs de Alertas -->
+        <div class="kpi-grid">
+            <div class="kpi-card" th:classappend="${contadores.criticos > 0 ? 'kpi-danger' : ''}">
+                <div class="kpi-icon" th:classappend="${contadores.criticos > 0 ? 'icon-red' : 'icon-green'}">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${contadores.criticos}">0</span>
+                    <span class="kpi-label">Criticos</span>
+                </div>
+            </div>
+            <div class="kpi-card" th:classappend="${contadores.urgentes > 0 ? 'kpi-warning' : ''}">
+                <div class="kpi-icon" th:classappend="${contadores.urgentes > 0 ? 'icon-orange' : 'icon-green'}">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${contadores.urgentes}">0</span>
+                    <span class="kpi-label">Urgentes</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-blue">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${contadores.atencao}">0</span>
+                    <span class="kpi-label">Atencao</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-green">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${contadores.total}">0</span>
+                    <span class="kpi-label">Total</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros por Categoria -->
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <i class="fas fa-bell"></i>
+                    <span th:if="${filtroCriticos == true}">Alertas Criticos</span>
+                    <span th:unless="${filtroCriticos == true}">Central de Alertas</span>
+                </h2>
+                <div class="quick-actions">
+                    <a th:href="@{/alertas/criticos}" class="btn btn-outline btn-sm"
+                       th:classappend="${filtroCriticos == true ? 'active' : ''}">
+                        <i class="fas fa-exclamation-circle"></i> Criticos
+                    </a>
+                    <a th:href="@{/alertas}" class="btn btn-outline btn-sm"
+                       th:classappend="${filtroCriticos != true ? 'active' : ''}">
+                        <i class="fas fa-list"></i> Todos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertas de Documentacao -->
+        <th:block th:if="${alertasDocumentacao != null and not #lists.isEmpty(alertasDocumentacao)}">
+            <div class="card">
+                <div class="section-header">
+                    <h3><i class="fas fa-file-alt"></i> Documentacao</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(alertasDocumentacao)}"></span>
+                </div>
+                <div class="alert-list">
+                    <div th:each="alerta : ${alertasDocumentacao}"
+                         class="alert-item"
+                         th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'alert-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'alert-item-warning' : 'alert-item-info')}">
+                        <div class="alert-item-icon">
+                            <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-title">
+                                <span class="badge" th:classappend="'badge-' + ${alerta.tipo.badge}" th:text="${alerta.tipo.descricao}"></span>
+                                <strong th:text="${alerta.titulo}"></strong>
+                            </div>
+                            <div class="alert-item-desc" th:text="${alerta.descricao}"></div>
+                        </div>
+                        <div class="alert-item-action">
+                            <a th:href="${alerta.linkAcao}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Alertas de Manutencao -->
+        <th:block th:if="${alertasManutencao != null and not #lists.isEmpty(alertasManutencao)}">
+            <div class="card">
+                <div class="section-header">
+                    <h3><i class="fas fa-wrench"></i> Manutencao</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(alertasManutencao)}"></span>
+                </div>
+                <div class="alert-list">
+                    <div th:each="alerta : ${alertasManutencao}"
+                         class="alert-item"
+                         th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'alert-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'alert-item-warning' : 'alert-item-info')}">
+                        <div class="alert-item-icon">
+                            <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-title">
+                                <span class="badge" th:classappend="'badge-' + ${alerta.tipo.badge}" th:text="${alerta.tipo.descricao}"></span>
+                                <strong th:text="${alerta.titulo}"></strong>
+                            </div>
+                            <div class="alert-item-desc" th:text="${alerta.descricao}"></div>
+                        </div>
+                        <div class="alert-item-action">
+                            <a th:href="${alerta.linkAcao}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Alertas de Equipamentos -->
+        <th:block th:if="${alertasEquipamentos != null and not #lists.isEmpty(alertasEquipamentos)}">
+            <div class="card">
+                <div class="section-header">
+                    <h3><i class="fas fa-toolbox"></i> Equipamentos</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(alertasEquipamentos)}"></span>
+                </div>
+                <div class="alert-list">
+                    <div th:each="alerta : ${alertasEquipamentos}"
+                         class="alert-item"
+                         th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'alert-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'alert-item-warning' : 'alert-item-info')}">
+                        <div class="alert-item-icon">
+                            <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-title">
+                                <span class="badge" th:classappend="'badge-' + ${alerta.tipo.badge}" th:text="${alerta.tipo.descricao}"></span>
+                                <strong th:text="${alerta.titulo}"></strong>
+                            </div>
+                            <div class="alert-item-desc" th:text="${alerta.descricao}"></div>
+                        </div>
+                        <div class="alert-item-action">
+                            <a th:href="${alerta.linkAcao}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Alertas de Checklists -->
+        <th:block th:if="${alertasChecklists != null and not #lists.isEmpty(alertasChecklists)}">
+            <div class="card">
+                <div class="section-header">
+                    <h3><i class="fas fa-clipboard-check"></i> Checklists</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(alertasChecklists)}"></span>
+                </div>
+                <div class="alert-list">
+                    <div th:each="alerta : ${alertasChecklists}"
+                         class="alert-item"
+                         th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'alert-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'alert-item-warning' : 'alert-item-info')}">
+                        <div class="alert-item-icon">
+                            <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-title">
+                                <span class="badge" th:classappend="'badge-' + ${alerta.tipo.badge}" th:text="${alerta.tipo.descricao}"></span>
+                                <strong th:text="${alerta.titulo}"></strong>
+                            </div>
+                            <div class="alert-item-desc" th:text="${alerta.descricao}"></div>
+                        </div>
+                        <div class="alert-item-action">
+                            <a th:href="${alerta.linkAcao}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Alertas de Escalas -->
+        <th:block th:if="${alertasEscalas != null and not #lists.isEmpty(alertasEscalas)}">
+            <div class="card">
+                <div class="section-header">
+                    <h3><i class="fas fa-calendar-alt"></i> Escalas</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(alertasEscalas)}"></span>
+                </div>
+                <div class="alert-list">
+                    <div th:each="alerta : ${alertasEscalas}"
+                         class="alert-item"
+                         th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'alert-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'alert-item-warning' : 'alert-item-info')}">
+                        <div class="alert-item-icon">
+                            <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-title">
+                                <span class="badge" th:classappend="'badge-' + ${alerta.tipo.badge}" th:text="${alerta.tipo.descricao}"></span>
+                                <strong th:text="${alerta.titulo}"></strong>
+                            </div>
+                            <div class="alert-item-desc" th:text="${alerta.descricao}"></div>
+                        </div>
+                        <div class="alert-item-action">
+                            <a th:href="${alerta.linkAcao}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Alertas de Ocorrencias -->
+        <th:block th:if="${alertasOcorrencias != null and not #lists.isEmpty(alertasOcorrencias)}">
+            <div class="card">
+                <div class="section-header">
+                    <h3><i class="fas fa-clipboard-list"></i> Ocorrencias</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(alertasOcorrencias)}"></span>
+                </div>
+                <div class="alert-list">
+                    <div th:each="alerta : ${alertasOcorrencias}"
+                         class="alert-item"
+                         th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'alert-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'alert-item-warning' : 'alert-item-info')}">
+                        <div class="alert-item-icon">
+                            <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-title">
+                                <span class="badge" th:classappend="'badge-' + ${alerta.tipo.badge}" th:text="${alerta.tipo.descricao}"></span>
+                                <strong th:text="${alerta.titulo}"></strong>
+                            </div>
+                            <div class="alert-item-desc" th:text="${alerta.descricao}"></div>
+                        </div>
+                        <div class="alert-item-action">
+                            <a th:href="${alerta.linkAcao}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Alertas de GCMs -->
+        <th:block th:if="${alertasGcms != null and not #lists.isEmpty(alertasGcms)}">
+            <div class="card">
+                <div class="section-header">
+                    <h3><i class="fas fa-user-shield"></i> GCMs</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(alertasGcms)}"></span>
+                </div>
+                <div class="alert-list">
+                    <div th:each="alerta : ${alertasGcms}"
+                         class="alert-item"
+                         th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'alert-item-danger' : (alerta.tipo.name() == 'URGENTE' ? 'alert-item-warning' : 'alert-item-info')}">
+                        <div class="alert-item-icon">
+                            <i class="fas" th:classappend="${alerta.categoria.icone}"></i>
+                        </div>
+                        <div class="alert-item-content">
+                            <div class="alert-item-title">
+                                <span class="badge" th:classappend="'badge-' + ${alerta.tipo.badge}" th:text="${alerta.tipo.descricao}"></span>
+                                <strong th:text="${alerta.titulo}"></strong>
+                            </div>
+                            <div class="alert-item-desc" th:text="${alerta.descricao}"></div>
+                        </div>
+                        <div class="alert-item-action">
+                            <a th:href="${alerta.linkAcao}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Mensagem quando nao ha alertas -->
+        <div th:if="${#lists.isEmpty(alertas)}" class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-check-circle" style="color: var(--status-green);"></i></div>
+                <div class="empty-state-text">Nenhum alerta no momento</div>
+                <p class="text-muted">Viaturas, equipamentos, GCMs, escalas e ocorrencias estao em dia.</p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

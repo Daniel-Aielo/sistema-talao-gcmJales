@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard ' + ${dataFormatada} + ' - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Cabeçalho com data e ações -->
+        <div class="card" style="margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="margin: 0;">Relatório do Dia <span th:text="${dataFormatada}"></span></h2>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a th:href="@{/relatorios/diarios/{data}/pdf(data=${data})}" class="btn btn-danger">Exportar PDF</a>
+                    <a th:href="@{/relatorios/diarios}" class="btn btn-warning">Voltar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards de resumo -->
+        <div class="stats-grid" style="margin-bottom: 1.5rem;">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalTaloes}">0</div>
+                <div class="stat-label">Total de Talões</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-number" th:text="${totalFechados}">0</div>
+                <div class="stat-label">Fechados</div>
+            </div>
+            <div class="stat-card stat-warning">
+                <div class="stat-number" th:text="${totalAbertos}">0</div>
+                <div class="stat-label">Abertos</div>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+            <!-- Gráfico de Naturezas -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 style="margin: 0;">Por Natureza</h3>
+                </div>
+                <div style="padding: 1rem;">
+                    <canvas id="chartNaturezas" height="250"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Viaturas -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 style="margin: 0;">Por Viatura</h3>
+                </div>
+                <div style="padding: 1rem;">
+                    <canvas id="chartViaturas" height="250"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de GCMs -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 style="margin: 0;">Por GCM</h3>
+                </div>
+                <div style="padding: 1rem;">
+                    <canvas id="chartGcms" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de talões do dia -->
+        <div class="card">
+            <div class="card-header">
+                <h3 style="margin: 0;">Talões do Dia</h3>
+            </div>
+
+            <table class="table" th:if="${!taloes.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Hora</th>
+                        <th>Natureza</th>
+                        <th>Local</th>
+                        <th>Viatura</th>
+                        <th>GCM</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="talao : ${taloes}">
+                        <td th:text="${talao.numero}"></td>
+                        <td th:text="${#temporals.format(talao.dataHoraAbertura, 'HH:mm')}"></td>
+                        <td th:text="${talao.natureza.descricao}"></td>
+                        <td th:text="${#strings.abbreviate(talao.local, 25)}"></td>
+                        <td th:text="${talao.viatura.prefixo}"></td>
+                        <td th:text="${talao.gcmSolicitante.nome}"></td>
+                        <td>
+                            <span th:class="'badge badge-' + ${talao.status.name().toLowerCase()}"
+                                  th:text="${talao.status}"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p th:if="${taloes.isEmpty()}" style="text-align: center; color: #666; padding: 2rem;">
+                Nenhum talão neste dia.
+            </p>
+        </div>
+    </main>
+
+    <script th:inline="javascript">
+        // Dados dos gráficos
+        const naturezasMap = /*[[${naturezasContagem}]]*/ {};
+        const naturezasLabels = Object.keys(naturezasMap);
+        const naturezasData = Object.values(naturezasMap);
+
+        const viaturasMap = /*[[${viaturasContagem}]]*/ {};
+        const viaturasLabels = Object.keys(viaturasMap);
+        const viaturasData = Object.values(viaturasMap);
+
+        const gcmsMap = /*[[${gcmsContagem}]]*/ {};
+        const gcmsLabels = Object.keys(gcmsMap);
+        const gcmsData = Object.values(gcmsMap);
+
+        // Cores para os gráficos
+        const cores = [
+            '#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6',
+            '#1abc9c', '#34495e', '#e67e22', '#95a5a6', '#d35400'
+        ];
+
+        // Gráfico de Naturezas (Pizza)
+        if (naturezasLabels.length > 0) {
+            new Chart(document.getElementById('chartNaturezas'), {
+                type: 'doughnut',
+                data: {
+                    labels: naturezasLabels,
+                    datasets: [{
+                        data: naturezasData,
+                        backgroundColor: cores.slice(0, naturezasLabels.length)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de Viaturas (Barras)
+        if (viaturasLabels.length > 0) {
+            new Chart(document.getElementById('chartViaturas'), {
+                type: 'bar',
+                data: {
+                    labels: viaturasLabels,
+                    datasets: [{
+                        label: 'Talões',
+                        data: viaturasData,
+                        backgroundColor: '#3498db'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de GCMs (Barras Horizontais)
+        if (gcmsLabels.length > 0) {
+            new Chart(document.getElementById('chartGcms'), {
+                type: 'bar',
+                data: {
+                    labels: gcmsLabels,
+                    datasets: [{
+                        label: 'Talões',
+                        data: gcmsData,
+                        backgroundColor: '#2ecc71'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

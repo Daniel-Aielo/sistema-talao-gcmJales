@@ -5,7 +5,9 @@ target/
 .claude/
 
 ### Credentials ###
-src/main/resources/application.properties
+.env
+.env.local
+.env.*.local
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

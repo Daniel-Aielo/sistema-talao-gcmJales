@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Detalhes da Troca - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <div class="header-title">
+                    <h2>
+                        <i class="fas fa-exchange-alt"></i>
+                        Troca #<span th:text="${troca.id}">1</span>
+                    </h2>
+                    <span class="badge"
+                          th:classappend="'badge-' + ${troca.status.badge}"
+                          th:text="${troca.status.descricao}">Pendente</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/efetivo/trocas}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="troca-detalhes">
+                    <!-- Resumo Visual -->
+                    <div class="troca-visual">
+                        <div class="troca-gcm solicitante">
+                            <div class="gcm-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="gcm-info">
+                                <span class="gcm-label">Solicitante</span>
+                                <strong th:text="${troca.solicitante.nome}">Nome GCM</strong>
+                                <small th:text="${troca.solicitante.matricula}">12345</small>
+                            </div>
+                        </div>
+
+                        <div class="troca-seta">
+                            <i class="fas fa-exchange-alt"></i>
+                            <div class="troca-data">
+                                <strong th:text="${#temporals.format(troca.data, 'dd/MM/yyyy')}">01/02/2024</strong>
+                                <span th:text="${troca.data.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).FULL, new java.util.Locale('pt', 'BR'))}">Segunda-feira</span>
+                            </div>
+                        </div>
+
+                        <div class="troca-gcm substituto">
+                            <div class="gcm-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="gcm-info">
+                                <span class="gcm-label">Substituto</span>
+                                <strong th:text="${troca.substituto.nome}">Nome GCM</strong>
+                                <small th:text="${troca.substituto.matricula}">12345</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informacoes -->
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Escala</label>
+                            <span th:text="${troca.escala.turno.nome + ' - ' + troca.escala.mesAnoFormatado}">Alfa - Fevereiro/2024</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Solicitado em</label>
+                            <span th:text="${#temporals.format(troca.dataSolicitacao, 'dd/MM/yyyy HH:mm')}">01/02/2024 10:00</span>
+                        </div>
+                        <div class="info-item" th:if="${troca.criadoPor != null}">
+                            <label>Criado por</label>
+                            <span th:text="${troca.criadoPor.nome}">Usuario</span>
+                        </div>
+                        <div class="info-item" th:if="${troca.motivo != null and troca.motivo != ''}">
+                            <label>Motivo</label>
+                            <span th:text="${troca.motivo}">Motivo da troca</span>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="timeline">
+                        <div class="timeline-item done">
+                            <div class="timeline-icon"><i class="fas fa-paper-plane"></i></div>
+                            <div class="timeline-content">
+                                <strong>Solicitacao criada</strong>
+                                <span th:text="${#temporals.format(troca.dataSolicitacao, 'dd/MM/yyyy HH:mm')}">01/02/2024</span>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item"
+                             th:classappend="${troca.dataRespostaSubstituto != null ? 'done' : (troca.status.name() == 'PENDENTE' ? 'current' : '')}">
+                            <div class="timeline-icon"><i class="fas fa-user-check"></i></div>
+                            <div class="timeline-content">
+                                <strong>Resposta do substituto</strong>
+                                <span th:if="${troca.dataRespostaSubstituto != null}"
+                                      th:text="${#temporals.format(troca.dataRespostaSubstituto, 'dd/MM/yyyy HH:mm')}">01/02/2024</span>
+                                <span th:if="${troca.dataRespostaSubstituto == null}" class="aguardando">Aguardando...</span>
+                                <small th:if="${troca.observacaoSubstituto != null and troca.observacaoSubstituto != ''}"
+                                       th:text="${troca.observacaoSubstituto}">Observacao</small>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item"
+                             th:if="${troca.status.name() != 'PENDENTE' and troca.status.name() != 'REJEITADA_SUBSTITUTO'}"
+                             th:classappend="${troca.dataAprovacao != null ? 'done' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'current' : '')}">
+                            <div class="timeline-icon"><i class="fas fa-gavel"></i></div>
+                            <div class="timeline-content">
+                                <strong>Aprovacao do supervisor</strong>
+                                <span th:if="${troca.dataAprovacao != null}"
+                                      th:text="${#temporals.format(troca.dataAprovacao, 'dd/MM/yyyy HH:mm') + ' - ' + troca.aprovadoPor.nome}">01/02/2024</span>
+                                <span th:if="${troca.dataAprovacao == null}" class="aguardando">Aguardando...</span>
+                                <small th:if="${troca.observacaoAprovador != null and troca.observacaoAprovador != ''}"
+                                       th:text="${troca.observacaoAprovador}">Observacao</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acoes -->
+                    <div class="acoes-troca" th:if="${!troca.status.finalizado}">
+                        <!-- Acoes para PENDENTE -->
+                        <div th:if="${troca.status.name() == 'PENDENTE'}" class="acoes-grupo">
+                            <h4>Acoes do Substituto</h4>
+                            <form th:action="@{/efetivo/trocas/{id}/aceitar(id=${troca.id})}" method="post" class="acao-form">
+                                <div class="form-group">
+                                    <label>Observacao (opcional)</label>
+                                    <input type="text" name="observacao" class="form-control" placeholder="Ex: OK, posso cobrir"/>
+                                </div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> Aceitar Troca
+                                </button>
+                            </form>
+                            <form th:action="@{/efetivo/trocas/{id}/recusar(id=${troca.id})}" method="post" class="acao-form">
+                                <div class="form-group">
+                                    <label>Motivo da recusa (opcional)</label>
+                                    <input type="text" name="observacao" class="form-control" placeholder="Ex: Tenho compromisso neste dia"/>
+                                </div>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-times"></i> Recusar
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Acoes para ACEITA_SUBSTITUTO -->
+                        <div th:if="${troca.status.name() == 'ACEITA_SUBSTITUTO'}" class="acoes-grupo"
+                             sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                            <h4>Acoes do Supervisor</h4>
+                            <form th:action="@{/efetivo/trocas/{id}/aprovar(id=${troca.id})}" method="post" class="acao-form">
+                                <div class="form-group">
+                                    <label>Observacao (opcional)</label>
+                                    <input type="text" name="observacao" class="form-control"/>
+                                </div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check-double"></i> Aprovar Troca
+                                </button>
+                            </form>
+                            <form th:action="@{/efetivo/trocas/{id}/rejeitar(id=${troca.id})}" method="post" class="acao-form">
+                                <div class="form-group">
+                                    <label>Motivo da rejeicao</label>
+                                    <input type="text" name="observacao" class="form-control" placeholder="Ex: Minimo de agentes nao atendido"/>
+                                </div>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-ban"></i> Rejeitar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .troca-detalhes {
+            max-width: 800px;
+        }
+        .troca-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            padding: 2rem;
+            background: var(--gray-50);
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        .troca-gcm {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+        .gcm-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--gray-500);
+        }
+        .troca-gcm .gcm-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .gcm-label {
+            font-size: 0.8125rem; /* 13px - mínimo */
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+        .troca-gcm strong {
+            font-size: 1rem;
+        }
+        .troca-gcm small {
+            color: var(--gray-500);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .troca-seta {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .troca-seta i {
+            font-size: 1.5rem;
+            color: var(--primary-600);
+        }
+        .troca-data {
+            text-align: center;
+        }
+        .troca-data strong {
+            display: block;
+            font-size: 1.1rem;
+        }
+        .troca-data span {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .info-item label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+        .info-item span {
+            font-size: 0.95rem;
+        }
+
+        .timeline {
+            border-left: 2px solid var(--gray-200);
+            padding-left: 2rem;
+            margin: 2rem 0;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        .timeline-icon {
+            position: absolute;
+            left: -2.6rem;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem; /* ícones podem ser menores */
+            color: var(--gray-500);
+        }
+        .timeline-item.done .timeline-icon {
+            background: var(--status-green);
+            color: white;
+        }
+        .timeline-item.current .timeline-icon {
+            background: var(--status-yellow);
+            color: white;
+        }
+        .timeline-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .timeline-content strong {
+            font-size: 0.95rem;
+        }
+        .timeline-content span {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+        .timeline-content .aguardando {
+            color: var(--status-yellow);
+            font-style: italic;
+        }
+        .timeline-content small {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            font-style: italic;
+        }
+
+        .acoes-troca {
+            border-top: 1px solid var(--gray-200);
+            padding-top: 2rem;
+        }
+        .acoes-grupo h4 {
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+            color: var(--gray-700);
+        }
+        .acao-form {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: 6px;
+        }
+        .acao-form .form-group {
+            flex: 1;
+            margin: 0;
+        }
+        .acao-form .form-group label {
+            font-size: 0.85rem;
+        }
+    </style>
+</body>
+</html>

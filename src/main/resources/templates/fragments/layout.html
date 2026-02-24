@@ -1,34 +1,421 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR">
 
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title}">GCM Jales</title>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+    <!-- SEO e Acessibilidade -->
+    <meta name="description" content="Sistema de Controle de Taloes da Guarda Civil Municipal de Jales">
+    <meta name="author" content="GCM Jales">
+    <meta name="theme-color" content="#0A1628">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- PWA -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Control GCM">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/favicon-32x32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/images/favicon-16x16.png}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/images/apple-touch-icon.png}">
+
+    <title th:text="${title}">Control GCM</title>
+
+    <!-- Fontes Institucionais -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS (usar style.css original ate modularizacao ser completa) -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Leaflet para mapas -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- HTMX -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- Scripts carregados com defer para nao bloquear renderizacao -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
+    <!-- JS Modular do Sistema -->
+    <script th:src="@{/js/core/utils.js}" defer></script>
+    <script th:src="@{/js/core/toast.js}" defer></script>
+    <script th:src="@{/js/core/loading.js}" defer></script>
+    <script th:src="@{/js/core/htmx-config.js}" defer></script>
+    <script th:src="@{/js/core/input-masks.js}" defer></script>
+    <script th:src="@{/js/components/sidebar.js}" defer></script>
+    <script th:src="@{/js/components/modal.js}" defer></script>
+    <script th:src="@{/js/core/validation.js}" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 
-<header th:fragment="header">
-    <div class="header">
-        <h1>GCM Jales - Sistema de Talao</h1>
-        <div class="header-right">
-            <span sec:authentication="name">Usuario</span>
-            <span sec:authentication="principal.authorities">Perfil</span>
-            <a href="/logout" class="btn-logout">Sair</a>
+<div th:fragment="header">
+    <!-- Link para pular navegacao (acessibilidade) -->
+    <a href="#main-content" class="skip-link">Pular para o conteudo principal</a>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" role="navigation" aria-label="Menu principal">
+        <div class="sidebar-header">
+            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+            <span>Control GCM</span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Navegacao principal">
+            <ul role="menubar">
+                <!-- Menu Gestão Operacional com Submenu -->
+                <li class="has-submenu"
+                    th:classappend="${currentPage == 'gestao-taloes' or currentPage == 'gestao-frota' or currentPage == 'gestao-efetivo' or currentPage == 'gestao-relatorios' ? 'open' : ''}">
+                    <a href="javascript:void(0)" class="submenu-toggle" onclick="toggleSubmenu(this)">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Gestão Operacional</span>
+                        <i class="fas fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a th:href="@{/gestao/taloes}" th:classappend="${currentPage == 'gestao-taloes' ? 'active' : ''}">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span>Talões</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/gestao/frota}" th:classappend="${currentPage == 'gestao-frota' ? 'active' : ''}">
+                                <i class="fas fa-car-side"></i>
+                                <span>Frota</span>
+                            </a>
+                        </li>
+                        <li sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'CORREGEDOR')">
+                            <a th:href="@{/gestao/efetivo}" th:classappend="${currentPage == 'gestao-efetivo' ? 'active' : ''}">
+                                <i class="fas fa-user-shield"></i>
+                                <span>Efetivo</span>
+                            </a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a th:href="@{/gestao/relatorios}" th:classappend="${currentPage == 'gestao-relatorios' ? 'active' : ''}">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>Relatórios</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Menu Talões com Submenu -->
+                <li class="has-submenu"
+                    th:classappend="${currentPage == 'talao' or currentPage == 'templates' or currentPage == 'naturezas' ? 'open' : ''}">
+                    <a href="javascript:void(0)" class="submenu-toggle" onclick="toggleSubmenu(this)">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Talões</span>
+                        <i class="fas fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a th:href="@{/talao}" th:classappend="${currentPage == 'talao' ? 'active' : ''}">
+                                <i class="fas fa-file-alt"></i>
+                                <span>Talões</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/templates}" th:classappend="${currentPage == 'templates' ? 'active' : ''}">
+                                <i class="fas fa-layer-group"></i>
+                                <span>Templates</span>
+                            </a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a th:href="@{/cadastros/naturezas}" th:classappend="${currentPage == 'naturezas' ? 'active' : ''}">
+                                <i class="fas fa-tags"></i>
+                                <span>Naturezas</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Menu Frota com Submenu -->
+                <li class="has-submenu"
+                    th:classappend="${currentPage == 'viaturas' or currentPage == 'checklists' or currentPage == 'abastecimentos' or currentPage == 'equipamentos' or currentPage == 'manutencoes' ? 'open' : ''}">
+                    <a href="javascript:void(0)" class="submenu-toggle" onclick="toggleSubmenu(this)">
+                        <i class="fas fa-car-side"></i>
+                        <span>Frota</span>
+                        <i class="fas fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a th:href="@{/cadastros/viaturas}" th:classappend="${currentPage == 'viaturas' ? 'active' : ''}">
+                                <i class="fas fa-car"></i>
+                                <span>Viaturas</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/checklists}" th:classappend="${currentPage == 'checklists' ? 'active' : ''}">
+                                <i class="fas fa-clipboard-check"></i>
+                                <span>Checklists</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/abastecimentos}" th:classappend="${currentPage == 'abastecimentos' ? 'active' : ''}">
+                                <i class="fas fa-gas-pump"></i>
+                                <span>Abastecimentos</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/equipamentos}" th:classappend="${currentPage == 'equipamentos' ? 'active' : ''}">
+                                <i class="fas fa-toolbox"></i>
+                                <span>Equipamentos</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/manutencoes}" th:classappend="${currentPage == 'manutencoes' ? 'active' : ''}">
+                                <i class="fas fa-wrench"></i>
+                                <span>Manutenções</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Menu Efetivo com Submenu -->
+                <li class="has-submenu"
+                    sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'CORREGEDOR')"
+                    th:classappend="${currentPage == 'agentes' or currentPage == 'alertas-efetivo' or currentPage == 'escalas' or currentPage == 'turnos' or currentPage == 'trocas' or currentPage == 'treinamentos' or currentPage == 'armamento' ? 'open' : ''}">
+                    <a href="javascript:void(0)" class="submenu-toggle" onclick="toggleSubmenu(this)">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Efetivo</span>
+                        <i class="fas fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a th:href="@{/efetivo/agentes}" th:classappend="${currentPage == 'agentes' ? 'active' : ''}">
+                                <i class="fas fa-users"></i>
+                                <span>Agentes</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/efetivo/agentes/alertas}" th:classappend="${currentPage == 'alertas-efetivo' ? 'active' : ''}">
+                                <i class="fas fa-bell"></i>
+                                <span>Alertas</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/efetivo/escalas}" th:classappend="${currentPage == 'escalas' ? 'active' : ''}">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Escalas</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/efetivo/turnos}" th:classappend="${currentPage == 'turnos' ? 'active' : ''}">
+                                <i class="fas fa-clock"></i>
+                                <span>Turnos</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/efetivo/trocas}" th:classappend="${currentPage == 'trocas' ? 'active' : ''}">
+                                <i class="fas fa-exchange-alt"></i>
+                                <span>Trocas de Plantão</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/efetivo/treinamentos}" th:classappend="${currentPage == 'treinamentos' ? 'active' : ''}">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>Treinamentos</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/efetivo/armamento}" th:classappend="${currentPage == 'armamento' ? 'active' : ''}">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Armamento</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Menu Corregedoria com Submenu -->
+                <li class="has-submenu"
+                    sec:authorize="hasAnyRole('ADMIN', 'CORREGEDOR')"
+                    th:classappend="${currentPage == 'corregedoria' or currentPage == 'denuncias' or currentPage == 'sindicancias' or currentPage == 'pads' or currentPage == 'penalidades' ? 'open' : ''}">
+                    <a href="javascript:void(0)" class="submenu-toggle" onclick="toggleSubmenu(this)">
+                        <i class="fas fa-balance-scale"></i>
+                        <span>Corregedoria</span>
+                        <i class="fas fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a th:href="@{/corregedoria}" th:classappend="${currentPage == 'corregedoria' ? 'active' : ''}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/corregedoria/denuncias}" th:classappend="${currentPage == 'denuncias' ? 'active' : ''}">
+                                <i class="fas fa-envelope-open-text"></i>
+                                <span>Denuncias</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/corregedoria/sindicancias}" th:classappend="${currentPage == 'sindicancias' ? 'active' : ''}">
+                                <i class="fas fa-search"></i>
+                                <span>Sindicancias</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/corregedoria/pads}" th:classappend="${currentPage == 'pads' ? 'active' : ''}">
+                                <i class="fas fa-gavel"></i>
+                                <span>PADs</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/corregedoria/penalidades}" th:classappend="${currentPage == 'penalidades' ? 'active' : ''}">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Penalidades</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/usuarios}" th:classappend="${currentPage == 'usuarios' ? 'active' : ''}">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Usuários</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Painel de Alertas -->
+        <div class="sidebar-alerts">
+            <a th:href="@{/alertas}" class="alert-trigger"
+               th:classappend="${currentPage == 'alertas' ? 'active' : ''}"
+               hx-get="/alertas/resumo"
+               hx-trigger="mouseenter"
+               hx-target="#alert-popup"
+               hx-swap="innerHTML">
+                <i class="fas fa-bell"></i>
+                <span>Alertas</span>
+                <span id="alert-counter"
+                      hx-get="/alertas/contador"
+                      hx-trigger="load, every 60s"
+                      hx-swap="innerHTML"></span>
+            </a>
+            <div id="alert-popup" class="alert-popup"></div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle" aria-hidden="true"></i>
+                <div class="user-details">
+                    <span class="user-name" sec:authentication="name">Usuário</span>
+                    <span class="user-role" sec:authentication="principal.authorities"></span>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" class="btn-logout" title="Sair do sistema" aria-label="Sair do sistema">
+                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                    <span class="sr-only">Sair</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Top bar para mobile e título -->
+    <header class="topbar" role="banner">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Abrir menu" aria-expanded="false">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+        <h1>Control GCM - Jales</h1>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" aria-hidden="true">
+        <div class="loading-spinner" role="status">
+            <span class="sr-only">Carregando...</span>
         </div>
     </div>
-    <nav class="nav">
-        <ul>
-            <li><a th:href="@{/}" th:classappend="${currentPage == 'dashboard' ? 'active' : ''}">Dashboard</a></li>
-            <li><a th:href="@{/talao}" th:classappend="${currentPage == 'talao' ? 'active' : ''}">Taloes</a></li>
-            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/cadastros/naturezas}" th:classappend="${currentPage == 'naturezas' ? 'active' : ''}">Naturezas</a></li>
-            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/cadastros/viaturas}" th:classappend="${currentPage == 'viaturas' ? 'active' : ''}">Viaturas</a></li>
-            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/cadastros/gcms}" th:classappend="${currentPage == 'gcms' ? 'active' : ''}">GCMs</a></li>
-            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/usuarios}" th:classappend="${currentPage == 'usuarios' ? 'active' : ''}">Usuarios</a></li>
-        </ul>
-    </nav>
-</header>
+
+    <!-- Progress Bar -->
+    <div id="progress-bar-container" class="progress-bar-container">
+        <div id="progress-bar" class="progress-bar"></div>
+    </div>
+
+    <!-- Modal Dinâmico HTMX -->
+    <div id="modal-container" class="modal-backdrop" style="display: none;"
+         hx-on:htmx:after-swap="DynamicModal.show()"
+         onclick="if(event.target === this) DynamicModal.hide()">
+        <div id="modal-content" class="modal-dialog">
+            <!-- Conteúdo carregado via HTMX -->
+        </div>
+    </div>
+
+    <!-- Scripts inline removidos - agora em arquivos externos:
+         - /js/core/toast.js
+         - /js/core/loading.js
+         - /js/core/htmx-config.js
+         - /js/components/sidebar.js
+         - /js/app.js
+    -->
+
+    <!-- Funcoes legado para compatibilidade (serao removidas futuramente) -->
+    <script>
+        // Toggle sidebar (compatibilidade com onclick inline)
+        function toggleSidebar() {
+            if (typeof Sidebar !== 'undefined') {
+                Sidebar.toggleSidebar();
+            } else {
+                document.querySelector('.sidebar').classList.toggle('open');
+            }
+        }
+
+        // Toggle submenu (compatibilidade com onclick inline)
+        function toggleSubmenu(element) {
+            const parent = element.parentElement;
+            parent.classList.toggle('open');
+        }
+    </script>
+</div>
+
+<!-- Footer Fragment -->
+<footer th:fragment="footer" class="main-footer">
+    <div class="footer-content">
+        <span>Control GCM - Jales &copy; <span th:text="${#dates.year(#dates.createNow())}">2024</span></span>
+        <span class="footer-version">v1.0.0</span>
+    </div>
+</footer>
+
+<!-- Scripts Fragment -->
+<div th:fragment="scripts">
+    <!-- Scripts principais ja carregados no head com defer -->
+    <!-- Este fragment pode ser usado para scripts especificos de pagina -->
+
+    <!-- Funcoes utilitarias legado (agora em /js/core/utils.js) -->
+    <script>
+        // Funcoes de compatibilidade que delegam para Utils
+        function formatDate(dateString) {
+            if (typeof Utils !== 'undefined') {
+                return Utils.formatDate(dateString, 'date');
+            }
+            if (!dateString) return '-';
+            var date = new Date(dateString);
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        function formatDateTime(dateString) {
+            if (typeof Utils !== 'undefined') {
+                return Utils.formatDate(dateString, 'datetime');
+            }
+            if (!dateString) return '-';
+            var date = new Date(dateString);
+            return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+        }
+    </script>
+</div>
 
 </html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Fragment: KPIs da Situação Atual (retorna grid para innerHTML) -->
+<div th:fragment="situacao-atual" class="kpi-grid kpi-grid-4">
+    <div class="kpi-card" th:classappend="${stats['emAberto'] > 0 ? 'kpi-warning' : 'kpi-success'}">
+        <div class="kpi-value" th:text="${stats['emAberto']}">0</div>
+        <div class="kpi-label">Em Aberto</div>
+        <div class="kpi-detail" th:if="${stats['emAberto'] > 0}">
+            <i class="fas fa-clock"></i> Aguardando fechamento
+        </div>
+        <div class="kpi-detail" th:if="${stats['emAberto'] == 0}">
+            <i class="fas fa-check"></i> Nenhum pendente
+        </div>
+    </div>
+    <div class="kpi-card kpi-blue">
+        <div class="kpi-value" th:text="${stats['totalHoje']}">0</div>
+        <div class="kpi-label">Hoje</div>
+        <div class="kpi-detail">
+            <span class="tag-success" th:text="${stats['fechadosHoje']}">0</span> finalizados
+        </div>
+    </div>
+    <div class="kpi-card kpi-purple">
+        <div class="kpi-value" th:text="${stats['totalSemana']}">0</div>
+        <div class="kpi-label">Esta Semana</div>
+        <div class="kpi-detail" th:classappend="${stats['variacaoSemana'] >= 0 ? 'trend-up' : 'trend-down'}">
+            <i th:class="${stats['variacaoSemana'] >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'}"></i>
+            <span th:text="${stats['variacaoSemana'] >= 0 ? '+' : ''}"></span><span th:text="${stats['variacaoSemana']}">0</span>% vs anterior
+        </div>
+    </div>
+    <div class="kpi-card kpi-cyan">
+        <div class="kpi-value" th:text="${stats['totalMes']}">0</div>
+        <div class="kpi-label">Este Mês</div>
+        <div class="kpi-detail" th:classappend="${stats['variacaoMes'] >= 0 ? 'trend-up' : 'trend-down'}">
+            <i th:class="${stats['variacaoMes'] >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'}"></i>
+            <span th:text="${stats['variacaoMes'] >= 0 ? '+' : ''}"></span><span th:text="${stats['variacaoMes']}">0</span>% vs anterior
+        </div>
+    </div>
+</div>
+
+<!-- Fragment: Indicadores de Eficiência (retorna grid para innerHTML) -->
+<div th:fragment="eficiencia" class="kpi-grid kpi-grid-5">
+    <div class="kpi-card kpi-compact">
+        <div class="kpi-icon icon-orange"><i class="fas fa-stopwatch"></i></div>
+        <div class="kpi-data">
+            <div class="kpi-value-sm" th:text="${stats['tempoMedioFormatado']}">-</div>
+            <div class="kpi-label-sm">Tempo Médio</div>
+        </div>
+    </div>
+    <div class="kpi-card kpi-compact">
+        <div class="kpi-icon icon-green"><i class="fas fa-check-double"></i></div>
+        <div class="kpi-data">
+            <div class="kpi-value-sm"><span th:text="${stats['taxaResolucaoDia']}">0</span>%</div>
+            <div class="kpi-label-sm">Resolução no Dia</div>
+        </div>
+    </div>
+    <div class="kpi-card kpi-compact">
+        <div class="kpi-icon icon-blue"><i class="fas fa-chart-line"></i></div>
+        <div class="kpi-data">
+            <div class="kpi-value-sm" th:text="${stats['mediaDiaria']}">0</div>
+            <div class="kpi-label-sm">Média/Dia</div>
+        </div>
+    </div>
+    <div class="kpi-card kpi-compact">
+        <div class="kpi-icon icon-purple"><i class="fas fa-road"></i></div>
+        <div class="kpi-data">
+            <div class="kpi-value-sm" th:text="${#numbers.formatDecimal(stats['kmRodadosMes'], 0, 'POINT', 0, 'COMMA')}">0</div>
+            <div class="kpi-label-sm">KM Rodados</div>
+        </div>
+    </div>
+    <div class="kpi-card kpi-compact">
+        <div class="kpi-icon icon-cyan"><i class="fas fa-database"></i></div>
+        <div class="kpi-data">
+            <div class="kpi-value-sm" th:text="${#numbers.formatDecimal(stats['totalGeral'], 0, 'POINT', 0, 'COMMA')}">0</div>
+            <div class="kpi-label-sm">Total Geral</div>
+        </div>
+    </div>
+</div>
+
+</html>

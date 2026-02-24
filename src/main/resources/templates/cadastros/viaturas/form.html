@@ -1,40 +1,170 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Viatura - GCM Jales')}"></head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Viatura - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main class="main">
         <div class="card">
             <div class="card-header">
-                <h2 th:text="${viatura.id != null ? 'Editar Viatura' : 'Nova Viatura'}"></h2>
+                <h2 th:text="${viatura.id != null ? 'Editar Viatura' : 'Nova Viatura'}">Viatura</h2>
+                <a th:href="@{/cadastros/viaturas}" class="btn btn-outline btn-sm">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
             </div>
 
-            <form th:action="@{/cadastros/viaturas/salvar}" method="post" th:object="${viatura}">
-                <input type="hidden" th:field="*{id}">
-                <input type="hidden" th:field="*{ativo}">
+            <form th:action="@{/cadastros/viaturas/salvar}" method="post" class="form">
+                <input type="hidden" th:field="*{viatura.id}" />
+
+                <div class="section-header">
+                    <h3><i class="fas fa-car"></i> Dados Basicos</h3>
+                </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="prefixo">Prefixo</label>
-                        <input type="text" id="prefixo" th:field="*{prefixo}" class="form-control" required>
+                        <label for="prefixo">Prefixo *</label>
+                        <input type="text" id="prefixo" name="prefixo" th:value="${viatura.prefixo}"
+                               required class="form-control" placeholder="Ex: J01, J02" />
                     </div>
 
                     <div class="form-group">
-                        <label for="placa">Placa</label>
-                        <input type="text" id="placa" th:field="*{placa}" class="form-control" required>
+                        <label for="placa">Placa *</label>
+                        <input type="text" id="placa" name="placa" th:value="${viatura.placa}"
+                               required class="form-control" placeholder="ABC-1234" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select name="status" id="status" class="form-control">
+                            <option th:each="s : ${statusDisponiveis}" th:value="${s}"
+                                    th:text="${s.descricao}"
+                                    th:selected="${viatura.status == s}"></option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="modelo">Modelo</label>
-                    <input type="text" id="modelo" th:field="*{modelo}" class="form-control">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="marca">Marca</label>
+                        <input type="text" id="marca" name="marca" th:value="${viatura.marca}"
+                               class="form-control" placeholder="Ex: Chevrolet, Fiat" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modelo">Modelo</label>
+                        <input type="text" id="modelo" name="modelo" th:value="${viatura.modelo}"
+                               class="form-control" placeholder="Ex: Spin, Strada" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cor">Cor</label>
+                        <input type="text" id="cor" name="cor" th:value="${viatura.cor}"
+                               class="form-control" placeholder="Ex: Branca" />
+                    </div>
                 </div>
 
-                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-                    <button type="submit" class="btn btn-success">Salvar</button>
-                    <a th:href="@{/cadastros/viaturas}" class="btn btn-danger">Cancelar</a>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="anoFabricacao">Ano Fabricacao</label>
+                        <input type="number" id="anoFabricacao" name="anoFabricacao"
+                               th:value="${viatura.anoFabricacao}" class="form-control"
+                               min="1990" max="2030" placeholder="Ex: 2023" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="anoModelo">Ano Modelo</label>
+                        <input type="number" id="anoModelo" name="anoModelo"
+                               th:value="${viatura.anoModelo}" class="form-control"
+                               min="1990" max="2030" placeholder="Ex: 2024" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dataAquisicao">Data de Aquisicao</label>
+                        <input type="date" id="dataAquisicao" name="dataAquisicao"
+                               th:value="${viatura.dataAquisicao}" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h3><i class="fas fa-file-alt"></i> Documentacao</h3>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="chassi">Chassi</label>
+                        <input type="text" id="chassi" name="chassi" th:value="${viatura.chassi}"
+                               class="form-control" placeholder="Numero do chassi" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="renavam">Renavam</label>
+                        <input type="text" id="renavam" name="renavam" th:value="${viatura.renavam}"
+                               class="form-control" placeholder="Numero do Renavam" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vencimentoLicenciamento">Vencimento Licenciamento</label>
+                        <input type="date" id="vencimentoLicenciamento" name="vencimentoLicenciamento"
+                               th:value="${viatura.vencimentoLicenciamento}" class="form-control" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vencimentoSeguro">Vencimento Seguro</label>
+                        <input type="date" id="vencimentoSeguro" name="vencimentoSeguro"
+                               th:value="${viatura.vencimentoSeguro}" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h3><i class="fas fa-tachometer-alt"></i> Quilometragem e Manutencao</h3>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kmAtual">KM Atual</label>
+                        <input type="number" id="kmAtual" name="kmAtual"
+                               th:value="${viatura.kmAtual}" class="form-control"
+                               min="0" placeholder="Hodometro atual" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kmProximaTrocaOleo">KM Proxima Troca de Oleo</label>
+                        <input type="number" id="kmProximaTrocaOleo" name="kmProximaTrocaOleo"
+                               th:value="${viatura.kmProximaTrocaOleo}" class="form-control"
+                               min="0" placeholder="Ex: 85000" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kmProximaRevisao">KM Proxima Revisao</label>
+                        <input type="number" id="kmProximaRevisao" name="kmProximaRevisao"
+                               th:value="${viatura.kmProximaRevisao}" class="form-control"
+                               min="0" placeholder="Ex: 90000" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dataProximaRevisao">Data Proxima Revisao</label>
+                        <input type="date" id="dataProximaRevisao" name="dataProximaRevisao"
+                               th:value="${viatura.dataProximaRevisao}" class="form-control" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ativo">Situacao</label>
+                        <select name="ativo" id="ativo" class="form-control">
+                            <option value="true" th:selected="${viatura.ativo == true}">Ativa</option>
+                            <option value="false" th:selected="${viatura.ativo == false}">Inativa</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions quick-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                    <a th:href="@{/cadastros/viaturas}" class="btn btn-outline">Cancelar</a>
                 </div>
             </form>
         </div>

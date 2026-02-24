@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Alertas Efetivo - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Alertas do Efetivo</h2>
+                <a th:href="@{/efetivo/agentes}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+
+            <!-- PORTE VENCENDO -->
+            <div class="alerta-section" th:if="${porteVencendo != null && !porteVencendo.isEmpty()}">
+                <h3 class="section-title section-danger">
+                    <i class="fas fa-shield-alt"></i> Porte de Arma
+                    <span class="badge badge-danger" th:text="${porteVencendo.size()}"></span>
+                </h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Matricula</th>
+                            <th>Nome</th>
+                            <th>Validade</th>
+                            <th>Status</th>
+                            <th>Acao</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gcm : ${porteVencendo}">
+                            <td th:text="${gcm.matricula}"></td>
+                            <td th:text="${gcm.nome}"></td>
+                            <td th:text="${#temporals.format(gcm.validadePorte, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <span th:if="${gcm.porteVencido}" class="badge badge-danger">VENCIDO</span>
+                                <span th:unless="${gcm.porteVencido}" class="badge badge-warning">Vencendo</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/efetivo/agentes/editar/{id}(id=${gcm.id})}" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-edit"></i> Atualizar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CNH VENCENDO -->
+            <div class="alerta-section" th:if="${cnhVencendo != null && !cnhVencendo.isEmpty()}">
+                <h3 class="section-title section-warning">
+                    <i class="fas fa-car"></i> CNH
+                    <span class="badge badge-warning" th:text="${cnhVencendo.size()}"></span>
+                </h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Matricula</th>
+                            <th>Nome</th>
+                            <th>Categoria</th>
+                            <th>Validade</th>
+                            <th>Status</th>
+                            <th>Acao</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gcm : ${cnhVencendo}">
+                            <td th:text="${gcm.matricula}"></td>
+                            <td th:text="${gcm.nome}"></td>
+                            <td th:text="${gcm.cnhCategoria ?: '-'}"></td>
+                            <td th:text="${#temporals.format(gcm.cnhValidade, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <span th:if="${gcm.cnhVencida}" class="badge badge-danger">VENCIDA</span>
+                                <span th:unless="${gcm.cnhVencida}" class="badge badge-warning">Vencendo</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/efetivo/agentes/editar/{id}(id=${gcm.id})}" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-edit"></i> Atualizar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- AVALIACAO PSICOLOGICA -->
+            <div class="alerta-section" th:if="${avaliacaoVencendo != null && !avaliacaoVencendo.isEmpty()}">
+                <h3 class="section-title section-info">
+                    <i class="fas fa-brain"></i> Avaliacao Psicologica
+                    <span class="badge badge-info" th:text="${avaliacaoVencendo.size()}"></span>
+                </h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Matricula</th>
+                            <th>Nome</th>
+                            <th>Proxima Avaliacao</th>
+                            <th>Status</th>
+                            <th>Acao</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gcm : ${avaliacaoVencendo}">
+                            <td th:text="${gcm.matricula}"></td>
+                            <td th:text="${gcm.nome}"></td>
+                            <td th:text="${#temporals.format(gcm.proximaAvaliacaoPsicologica, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <span th:if="${gcm.avaliacaoPsicologicaVencida}" class="badge badge-danger">VENCIDA</span>
+                                <span th:unless="${gcm.avaliacaoPsicologicaVencida}" class="badge badge-warning">Vencendo</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/efetivo/agentes/editar/{id}(id=${gcm.id})}" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-edit"></i> Atualizar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TREINAMENTO DE TIRO -->
+            <div class="alerta-section" th:if="${treinamentoVencendo != null && !treinamentoVencendo.isEmpty()}">
+                <h3 class="section-title section-warning">
+                    <i class="fas fa-crosshairs"></i> Treinamento de Tiro
+                    <span class="badge badge-warning" th:text="${treinamentoVencendo.size()}"></span>
+                </h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Matricula</th>
+                            <th>Nome</th>
+                            <th>Proximo Treinamento</th>
+                            <th>Status</th>
+                            <th>Acao</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gcm : ${treinamentoVencendo}">
+                            <td th:text="${gcm.matricula}"></td>
+                            <td th:text="${gcm.nome}"></td>
+                            <td th:text="${#temporals.format(gcm.proximoTreinamentoTiro, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <span th:if="${gcm.treinamentoTiroVencido}" class="badge badge-danger">VENCIDO</span>
+                                <span th:unless="${gcm.treinamentoTiroVencido}" class="badge badge-warning">Vencendo</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/efetivo/agentes/editar/{id}(id=${gcm.id})}" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-edit"></i> Atualizar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- NENHUM ALERTA -->
+            <div th:if="${(porteVencendo == null || porteVencendo.isEmpty()) &&
+                          (cnhVencendo == null || cnhVencendo.isEmpty()) &&
+                          (avaliacaoVencendo == null || avaliacaoVencendo.isEmpty()) &&
+                          (treinamentoVencendo == null || treinamentoVencendo.isEmpty())}"
+                 class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <h3>Nenhuma pendencia</h3>
+                <p>Todos os agentes estao com documentacao em dia.</p>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .alerta-section {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .alerta-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid;
+        }
+
+        .section-danger { border-color: var(--status-red); color: var(--status-red); }
+        .section-warning { border-color: var(--status-orange); color: var(--status-orange); }
+        .section-info { border-color: var(--status-blue); color: var(--status-blue); }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--status-green);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</body>
+</html>

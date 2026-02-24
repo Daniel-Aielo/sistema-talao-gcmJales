@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Relatório ' + ${dataFormatada} + ' - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Cabeçalho da Página -->
+        <div class="page-header">
+            <div class="header-info">
+                <h1>
+                    <i class="fas fa-calendar-day"></i>
+                    Relatório Diário
+                </h1>
+                <p style="color: var(--gray-500); margin: 0;">
+                    <strong th:text="${dataFormatada}"></strong> - <span th:text="${diaSemana}"></span>
+                    <span style="margin-left: 0.5rem; font-size: 0.875rem;">| Período: 00:00 às 23:59</span>
+                </p>
+            </div>
+            <div class="header-actions">
+                <a th:if="${diaAnterior != null}"
+                   th:href="@{/gestao/relatorios/diarios/{data}(data=${diaAnterior})}"
+                   class="btn btn-sm">
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </a>
+                <a th:if="${diaPosterior != null}"
+                   th:href="@{/gestao/relatorios/diarios/{data}(data=${diaPosterior})}"
+                   class="btn btn-sm">
+                    Próximo <i class="fas fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Ações Rápidas -->
+        <div class="quick-actions" style="margin-bottom: 1.5rem;">
+            <a th:href="@{/gestao/relatorios/diarios/{data}/exportar(data=${data})}" class="btn btn-danger btn-sm">
+                <i class="fas fa-file-pdf"></i> Exportar PDF
+            </a>
+            <a th:href="@{/gestao/relatorios/diarios/{data}/pdf(data=${data})}" class="btn btn-sm" title="PDF completo">
+                <i class="fas fa-download"></i> Download Rápido
+            </a>
+            <a th:href="@{/gestao/relatorios/diarios}" class="btn btn-sm">
+                <i class="fas fa-list"></i> Todos os Dias
+            </a>
+            <a th:href="@{/gestao/relatorios}" class="btn btn-sm">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+
+        <!-- KPIs Principais - Visão Rápida do Comandante -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon icon-blue">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${totalTaloes}">0</span>
+                    <span class="kpi-label">Total de Talões</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon icon-green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${totalFechados}">0</span>
+                    <span class="kpi-label">Fechados</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon icon-orange">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${totalAbertos}">0</span>
+                    <span class="kpi-label">Abertos</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon icon-blue">
+                    <i class="fas fa-road"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value"><span th:text="${kmRodados}">0</span> km</span>
+                    <span class="kpi-label">KM Rodados</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon icon-blue">
+                    <i class="fas fa-stopwatch"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" style="font-size: 1.25rem;" th:text="${tempoMedioFormatado}">-</span>
+                    <span class="kpi-label">Tempo Médio</span>
+                </div>
+            </div>
+
+            <div class="kpi-card" th:if="${horaPicoQtd > 0}">
+                <div class="kpi-icon icon-red">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" style="font-size: 1.125rem;" th:text="${horaPico}">-</span>
+                    <span class="kpi-label">Hora Pico (<span th:text="${horaPicoQtd}"></span>)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Análise Principal: Naturezas e Turnos -->
+        <div class="graficos-grid">
+            <!-- Distribuição por Natureza - Principal -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-tags"></i> Ocorrências por Natureza</h3>
+                </div>
+                <div style="padding: 1rem;">
+                    <div th:if="${naturezaMaisFrequente != '-'}" class="natureza-destaque">
+                        <span class="destaque-label">Principal:</span>
+                        <span class="destaque-valor" th:text="${naturezaMaisFrequente}"></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartNaturezas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribuição por Turno -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-sun"></i> Distribuição por Turno</h3>
+                </div>
+                <div style="padding: 1rem;">
+                    <div class="chart-container">
+                        <canvas id="chartTurno"></canvas>
+                    </div>
+                    <!-- Resumo em texto -->
+                    <div id="resumoTurno" class="resumo-turno"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumo Operacional: Viaturas e GCMs em formato compacto -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <h3><i class="fas fa-clipboard-check"></i> Resumo Operacional</h3>
+            </div>
+            <div class="resumo-operacional">
+                <!-- Viaturas Utilizadas -->
+                <div class="resumo-secao">
+                    <div class="resumo-titulo">
+                        <i class="fas fa-car-side"></i>
+                        Viaturas Empregadas
+                    </div>
+                    <div class="resumo-lista" id="listaViaturas">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+                <!-- GCMs que Atenderam -->
+                <div class="resumo-secao">
+                    <div class="resumo-titulo">
+                        <i class="fas fa-user-shield"></i>
+                        GCMs em Atendimento
+                    </div>
+                    <div class="resumo-lista" id="listaGcms">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Talões do Dia -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> Talões do Dia</h3>
+                <span class="badge badge-primary" th:text="${#lists.size(taloes)} + ' registros'"></span>
+            </div>
+
+            <div class="table-container" th:if="${!taloes.isEmpty()}">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Hora</th>
+                            <th>Natureza</th>
+                            <th>Local</th>
+                            <th>Viatura</th>
+                            <th>GCM</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="talao : ${taloes}">
+                            <td>
+                                <strong class="data-mono" th:text="${talao.numero}"></strong>
+                            </td>
+                            <td class="data-mono" th:text="${#temporals.format(talao.dataHoraAbertura, 'HH:mm')}"></td>
+                            <td>
+                                <span class="badge badge-blue" th:text="${talao.natureza.descricao}"></span>
+                            </td>
+                            <td th:text="${#strings.abbreviate(talao.local, 30)}"></td>
+                            <td>
+                                <span class="badge badge-gray" th:text="${talao.viatura.prefixo}"></span>
+                            </td>
+                            <td th:text="${talao.gcmSolicitante.nome}"></td>
+                            <td>
+                                <span th:if="${talao.status.name() == 'ABERTO'}" class="badge badge-warning">ABERTO</span>
+                                <span th:if="${talao.status.name() == 'FECHADO'}" class="badge badge-success">FECHADO</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/talao/{id}(id=${talao.id})}" class="btn btn-sm btn-outline-primary" title="Ver detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${taloes.isEmpty()}" class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>Nenhum talão registrado</h3>
+                <p>Não há ocorrências registradas neste dia.</p>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .graficos-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 900px) {
+            .graficos-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .chart-container {
+            position: relative;
+            height: 200px;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .chart-container canvas {
+            max-width: 100% !important;
+            height: 100% !important;
+        }
+        .natureza-destaque {
+            background: var(--gray-50);
+            border-left: 3px solid var(--primary-900);
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+        .destaque-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .destaque-valor {
+            display: block;
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.9375rem;
+        }
+        .resumo-turno {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--gray-100);
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        .resumo-turno span {
+            display: inline-block;
+            margin-right: 1rem;
+        }
+        .resumo-operacional {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            padding: 1rem 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .resumo-operacional {
+                grid-template-columns: 1fr;
+            }
+        }
+        .resumo-secao {
+            min-height: 60px;
+        }
+        .resumo-titulo {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .resumo-titulo i {
+            color: var(--gray-400);
+        }
+        .resumo-lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .resumo-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            background: var(--gray-100);
+            padding: 0.25rem 0.625rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8125rem;
+            color: var(--gray-700);
+        }
+        .resumo-item .count {
+            background: var(--primary-900);
+            color: #fff;
+            font-size: 0.6875rem;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .resumo-vazio {
+            color: var(--gray-400);
+            font-size: 0.875rem;
+            font-style: italic;
+        }
+    </style>
+
+    <script th:inline="javascript">
+        // Dados
+        const naturezasMap = /*[[${naturezasContagem}]]*/ {};
+        const viaturasMap = /*[[${viaturasContagem}]]*/ {};
+        const gcmsMap = /*[[${gcmsContagem}]]*/ {};
+        const turnoMap = /*[[${turnoContagem}]]*/ {};
+
+        // Aguardar Chart.js carregar (defer)
+        window.addEventListener('load', function() {
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js não carregado');
+                return;
+            }
+
+        // Paleta institucional
+        const coresInst = ['#0A1628', '#1B2A4A', '#2E4574', '#5C6678', '#8B95A5', '#A8B0BC', '#C5CAD3'];
+        const coresTurno = ['#A16207', '#C2410C', '#1B2A4A'];
+
+        // Gráfico de Naturezas (Horizontal Bar - mais legível)
+        const naturezasLabels = Object.keys(naturezasMap);
+        const naturezasData = Object.values(naturezasMap);
+
+        if (naturezasLabels.length > 0) {
+            new Chart(document.getElementById('chartNaturezas'), {
+                type: 'bar',
+                data: {
+                    labels: naturezasLabels,
+                    datasets: [{
+                        data: naturezasData,
+                        backgroundColor: coresInst.slice(0, naturezasLabels.length),
+                        borderRadius: 3
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 },
+                            grid: { color: '#F0F2F5' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('chartNaturezas').parentElement.innerHTML =
+                '<p class="resumo-vazio" style="padding: 2rem; text-align: center;">Sem dados de naturezas</p>';
+        }
+
+        // Gráfico de Turno (Doughnut)
+        const turnoLabels = Object.keys(turnoMap);
+        const turnoData = Object.values(turnoMap);
+
+        if (turnoLabels.length > 0 && turnoData.some(v => v > 0)) {
+            new Chart(document.getElementById('chartTurno'), {
+                type: 'doughnut',
+                data: {
+                    labels: turnoLabels,
+                    datasets: [{
+                        data: turnoData,
+                        backgroundColor: coresTurno.slice(0, turnoLabels.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 12, usePointStyle: true, font: { size: 11 } }
+                        }
+                    },
+                    cutout: '55%'
+                }
+            });
+
+            // Resumo em texto
+            const resumoDiv = document.getElementById('resumoTurno');
+            let resumoHtml = '';
+            turnoLabels.forEach((label, i) => {
+                if (turnoData[i] > 0) {
+                    resumoHtml += `<span><strong>${turnoData[i]}</strong> ${label.toLowerCase()}</span>`;
+                }
+            });
+            resumoDiv.innerHTML = resumoHtml;
+        } else {
+            document.getElementById('chartTurno').parentElement.innerHTML =
+                '<p class="resumo-vazio" style="padding: 2rem; text-align: center;">Sem dados de turnos</p>';
+        }
+
+        // Preencher lista de Viaturas
+        const listaViaturas = document.getElementById('listaViaturas');
+        const viaturasLabels = Object.keys(viaturasMap);
+        const viaturasData = Object.values(viaturasMap);
+
+        if (viaturasLabels.length > 0) {
+            let html = '';
+            viaturasLabels.forEach((label, i) => {
+                html += `<span class="resumo-item">${label} <span class="count">${viaturasData[i]}</span></span>`;
+            });
+            listaViaturas.innerHTML = html;
+        } else {
+            listaViaturas.innerHTML = '<span class="resumo-vazio">Nenhuma viatura utilizada</span>';
+        }
+
+        // Preencher lista de GCMs
+        const listaGcms = document.getElementById('listaGcms');
+        const gcmsLabels = Object.keys(gcmsMap);
+        const gcmsData = Object.values(gcmsMap);
+
+        if (gcmsLabels.length > 0) {
+            let html = '';
+            gcmsLabels.forEach((label, i) => {
+                html += `<span class="resumo-item">${label} <span class="count">${gcmsData[i]}</span></span>`;
+            });
+            listaGcms.innerHTML = html;
+        } else {
+            listaGcms.innerHTML = '<span class="resumo-vazio">Nenhum GCM em atendimento</span>';
+        }
+        }); // Fim do window.addEventListener('load')
+    </script>
+</body>
+</html>

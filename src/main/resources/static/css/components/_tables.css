@@ -1,0 +1,195 @@
+/* ==========================================================================
+   MVPGCM - Tables
+   Tabelas de dados
+   IMPORTANTE: Fonte de tabela NUNCA menor que 16px
+   ========================================================================== */
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--gray-200);
+    font-size: var(--text-base);  /* 16px - NUNCA REDUZIR */
+    vertical-align: middle;
+}
+
+.table th {
+    background-color: var(--primary-900);
+    color: white;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table th:first-child {
+    border-radius: var(--radius-md) 0 0 0;
+}
+
+.table th:last-child {
+    border-radius: 0 var(--radius-md) 0 0;
+}
+
+.table tbody tr:nth-child(odd) {
+    background-color: var(--gray-50);
+}
+
+.table tbody tr:hover {
+    background-color: var(--gray-100);
+    transition: background-color var(--transition-fast);
+}
+
+/* Clickable rows */
+.table tbody tr.row-clickable {
+    cursor: pointer;
+}
+
+/* Row states */
+.table tbody tr.row-alert {
+    background-color: var(--status-yellow-bg) !important;
+}
+
+.table tbody tr.row-danger {
+    background-color: var(--status-red-bg) !important;
+}
+
+.table tbody tr.row-warning {
+    background-color: var(--status-orange-bg) !important;
+}
+
+.table tbody tr.alert-row-critical {
+    background-color: var(--status-red-bg) !important;
+}
+
+.table tbody tr.alert-row-warning {
+    background-color: var(--status-yellow-bg) !important;
+}
+
+/* Table responsive wrapper */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Info table (detail views) */
+.info-table {
+    width: 100%;
+}
+
+.info-table td {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: var(--text-base);
+}
+
+.info-table td:first-child {
+    font-weight: 600;
+    color: var(--gray-500);
+    width: 45%;
+}
+
+.info-table td:last-child {
+    color: var(--gray-900);
+}
+
+/* Compact table */
+.table-sm th,
+.table-sm td {
+    padding: 0.75rem 1rem;
+}
+
+/* Striped table */
+.table-striped tbody tr:nth-child(odd) {
+    background-color: var(--gray-50);
+}
+
+/* Bordered table */
+.table-bordered {
+    border: 1px solid var(--gray-200);
+}
+
+.table-bordered th,
+.table-bordered td {
+    border: 1px solid var(--gray-200);
+}
+
+/* Table with actions column */
+.table .actions-cell {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Mobile cards pattern (CSS only) */
+@media (max-width: 768px) {
+    .table-mobile-cards {
+        border: none;
+    }
+
+    .table-mobile-cards thead {
+        display: none;
+    }
+
+    .table-mobile-cards tbody tr {
+        display: block;
+        background: white;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        margin-bottom: 0.75rem;
+        padding: 1rem;
+    }
+
+    .table-mobile-cards tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border: none;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .table-mobile-cards tbody td:last-child {
+        border-bottom: none;
+    }
+
+    .table-mobile-cards tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--gray-500);
+        font-size: var(--text-sm);
+        text-transform: uppercase;
+    }
+
+    .table-mobile-cards tbody td:first-child {
+        background: var(--gray-50);
+        margin: -1rem -1rem 0.5rem -1rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        font-weight: 700;
+    }
+
+    .table-mobile-cards tbody td:first-child::before {
+        display: none;
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .table th,
+    .table td {
+        padding: 0.75rem 0.5rem;
+        font-size: var(--text-sm);
+    }
+}
+
+@media (max-width: 480px) {
+    .table th,
+    .table td {
+        padding: 0.625rem 0.375rem;
+        font-size: 0.85rem;
+    }
+}
