@@ -10,10 +10,20 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private final LoginRateLimitFilter loginRateLimitFilter;
+    private final CustomAuthenticationHandler authenticationHandler;
+
+    public SecurityConfig(LoginRateLimitFilter loginRateLimitFilter,
+                          CustomAuthenticationHandler authenticationHandler) {
+        this.loginRateLimitFilter = loginRateLimitFilter;
+        this.authenticationHandler = authenticationHandler;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -78,10 +88,11 @@ public class SecurityConfig {
                 .requestMatchers("/cadastros/**", "/usuarios/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
+            .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/gestao/taloes", true)
-                .failureUrl("/login?error=true")
+                .successHandler(authenticationHandler)
+                .failureHandler(authenticationHandler)
                 .permitAll()
             )
             .logout(logout -> logout

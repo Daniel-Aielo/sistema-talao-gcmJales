@@ -184,13 +184,19 @@
                 <!-- Menu Efetivo com Submenu -->
                 <li class="has-submenu"
                     sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'CORREGEDOR')"
-                    th:classappend="${currentPage == 'agentes' or currentPage == 'alertas-efetivo' or currentPage == 'escalas' or currentPage == 'turnos' or currentPage == 'trocas' or currentPage == 'treinamentos' or currentPage == 'armamento' ? 'open' : ''}">
+                    th:classappend="${currentPage == 'agentes' or currentPage == 'efetivoHoje' or currentPage == 'alertas-efetivo' or currentPage == 'escalas' or currentPage == 'turnos' or currentPage == 'trocas' or currentPage == 'treinamentos' or currentPage == 'armamento' ? 'open' : ''}">
                     <a href="javascript:void(0)" class="submenu-toggle" onclick="toggleSubmenu(this)">
                         <i class="fas fa-user-shield"></i>
                         <span>Efetivo</span>
                         <i class="fas fa-chevron-down submenu-arrow"></i>
                     </a>
                     <ul class="submenu">
+                        <li>
+                            <a th:href="@{/efetivo/hoje}" th:classappend="${currentPage == 'efetivoHoje' ? 'active' : ''}">
+                                <i class="fas fa-users-cog"></i>
+                                <span>Efetivo Hoje</span>
+                            </a>
+                        </li>
                         <li>
                             <a th:href="@{/efetivo/agentes}" th:classappend="${currentPage == 'agentes' ? 'active' : ''}">
                                 <i class="fas fa-users"></i>
@@ -219,6 +225,12 @@
                             <a th:href="@{/efetivo/trocas}" th:classappend="${currentPage == 'trocas' ? 'active' : ''}">
                                 <i class="fas fa-exchange-alt"></i>
                                 <span>Trocas de Plantão</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/efetivo/banco-horas}" th:classappend="${currentPage == 'banco-horas' ? 'active' : ''}">
+                                <i class="fas fa-balance-scale-right"></i>
+                                <span>Banco de Horas</span>
                             </a>
                         </li>
                         <li>
@@ -306,6 +318,16 @@
             <div id="alert-popup" class="alert-popup"></div>
         </div>
 
+        <!-- Notificacoes do Usuario -->
+        <div class="sidebar-notificacoes">
+            <a th:href="@{/notificacoes}"
+               th:classappend="${currentPage == 'notificacoes' ? 'active' : ''}">
+                <i class="fas fa-inbox"></i>
+                <span>Notificacoes</span>
+                <span id="sidebar-notif-badge" class="notif-badge-sidebar"></span>
+            </a>
+        </div>
+
         <div class="sidebar-footer">
             <div class="user-info">
                 <i class="fas fa-user-circle" aria-hidden="true"></i>
@@ -329,7 +351,52 @@
             <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
         <h1>Control GCM - Jales</h1>
+        <div class="topbar-actions">
+            <a th:href="@{/notificacoes}" class="topbar-notif" id="notif-btn" aria-label="Notificacoes">
+                <i class="fas fa-bell"></i>
+                <span id="notif-badge" class="notif-badge" style="display: none;">0</span>
+            </a>
+        </div>
     </header>
+
+    <!-- Script para carregar contagem de notificacoes -->
+    <script th:inline="javascript">
+        function atualizarBadgeNotificacoes(count) {
+            const topbarBadge = document.getElementById('notif-badge');
+            const sidebarBadge = document.getElementById('sidebar-notif-badge');
+
+            if (count > 0) {
+                const texto = count > 99 ? '99+' : count;
+                if (topbarBadge) {
+                    topbarBadge.textContent = texto;
+                    topbarBadge.style.display = 'flex';
+                }
+                if (sidebarBadge) {
+                    sidebarBadge.textContent = texto;
+                    sidebarBadge.classList.add('has-notif');
+                }
+            } else {
+                if (topbarBadge) topbarBadge.style.display = 'none';
+                if (sidebarBadge) sidebarBadge.classList.remove('has-notif');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carregar contagem de notificacoes nao lidas
+            fetch('/notificacoes/count')
+                .then(response => response.json())
+                .then(data => atualizarBadgeNotificacoes(data.count))
+                .catch(() => {});
+
+            // Atualizar a cada 60 segundos
+            setInterval(function() {
+                fetch('/notificacoes/count')
+                    .then(response => response.json())
+                    .then(data => atualizarBadgeNotificacoes(data.count))
+                    .catch(() => {});
+            }, 60000);
+        });
+    </script>
 
     <!-- Toast Container -->
     <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>

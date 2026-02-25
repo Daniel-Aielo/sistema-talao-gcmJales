@@ -151,76 +151,100 @@
             </div>
 
             <div class="card-body">
-                <!-- Tabela de Escalas -->
-                <div class="table-container">
-                    <table class="table" th:if="${not #lists.isEmpty(escalas)}">
-                        <thead>
-                            <tr>
-                                <th>PERIODO</th>
-                                <th>TURNO</th>
-                                <th>REGIME</th>
-                                <th>STATUS</th>
-                                <th>ITENS</th>
-                                <th>CRIADA EM</th>
-                                <th>ACOES</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="escala : ${escalas}">
-                                <td>
-                                    <strong th:text="${escala.mesAnoFormatado}">Fevereiro/2024</strong>
-                                </td>
-                                <td>
-                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                        <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
-                                        <span th:text="${escala.turno.nome}">Alfa</span>
+                <!-- Contador de resultados -->
+                <div class="results-counter" th:if="${totalEscalas > 0}">
+                    <span th:text="${totalEscalas}">0</span> escala(s) encontrada(s)
+                    <span th:if="${#maps.size(escalasAgrupadas) > 1}">
+                        em <span th:text="${#maps.size(escalasAgrupadas)}">0</span> mes(es)
+                    </span>
+                </div>
+
+                <!-- Escalas agrupadas por mes -->
+                <div class="escalas-agrupadas" th:if="${totalEscalas > 0}">
+                    <div th:each="grupo : ${escalasAgrupadas}" class="mes-grupo">
+                        <!-- Cabecalho do mes -->
+                        <div class="mes-header">
+                            <div class="mes-titulo">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span th:text="${@escalaService.getNomeMesAno(grupo.key)}">Fevereiro 2026</span>
+                            </div>
+                            <span class="mes-contador" th:text="${#lists.size(grupo.value)} + ' escala(s)'">3 escalas</span>
+                        </div>
+
+                        <!-- Lista de escalas do mes -->
+                        <div class="escalas-lista">
+                            <div th:each="escala, iterStat : ${grupo.value}"
+                                 class="escala-item"
+                                 th:classappend="${iterStat.last} ? 'last' : ''">
+                                <div class="escala-conector">
+                                    <span class="conector-linha" th:classappend="${iterStat.last} ? 'last' : ''"></span>
+                                </div>
+                                <div class="escala-card">
+                                    <div class="escala-info">
+                                        <div class="escala-turno">
+                                            <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
+                                            <strong th:text="${escala.turno.nome}">Alfa</strong>
+                                            <span class="badge"
+                                                  th:classappend="'badge-' + ${escala.turno.regime.badge}"
+                                                  th:text="${escala.turno.regime.descricao}">12x36</span>
+                                        </div>
+                                        <div class="escala-meta">
+                                            <span class="badge"
+                                                  th:classappend="'badge-' + ${escala.status.badge}"
+                                                  th:text="${escala.status.descricao}">Rascunho</span>
+                                            <span class="escala-itens">
+                                                <i class="fas fa-list"></i>
+                                                <span th:text="${#lists.size(escala.itens)}">0</span> itens
+                                            </span>
+                                            <span class="escala-data">
+                                                <i class="fas fa-clock"></i>
+                                                <span th:text="${#temporals.format(escala.dataCriacao, 'dd/MM/yy')}">01/02/24</span>
+                                            </span>
+                                        </div>
                                     </div>
-                                </td>
-                                <td>
-                                    <span class="badge"
-                                          th:classappend="'badge-' + ${escala.turno.regime.badge}"
-                                          th:text="${escala.turno.regime.descricao}">12x36</span>
-                                </td>
-                                <td>
-                                    <span class="badge"
-                                          th:classappend="'badge-' + ${escala.status.badge}"
-                                          th:text="${escala.status.descricao}">Rascunho</span>
-                                </td>
-                                <td>
-                                    <span class="badge badge-info" th:text="${#lists.size(escala.itens)}">0</span>
-                                </td>
-                                <td>
-                                    <span th:text="${#temporals.format(escala.dataCriacao, 'dd/MM/yyyy')}">01/02/2024</span>
-                                </td>
-                                <td>
-                                    <div class="btn-group">
+                                    <div class="escala-acoes">
                                         <a th:href="@{/efetivo/escalas/{id}(id=${escala.id})}"
-                                           class="btn btn-sm btn-primary" title="Ver/Editar">
-                                            <i class="fas fa-eye"></i>
+                                           class="btn btn-sm btn-primary"
+                                           th:title="'Ver/Editar escala de ' + ${escala.mesAnoFormatado}"
+                                           th:aria-label="'Ver ou editar escala de ' + ${escala.mesAnoFormatado}">
+                                            <i class="fas fa-eye" aria-hidden="true"></i>
+                                            <span class="btn-texto">Ver</span>
                                         </a>
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                                th:title="'Duplicar escala de ' + ${escala.mesAnoFormatado}"
+                                                th:aria-label="'Duplicar escala de ' + ${escala.mesAnoFormatado}"
+                                                th:data-escala-id="${escala.id}"
+                                                th:data-turno-nome="${escala.turno.nome}"
+                                                th:data-mes="${escala.mes}"
+                                                th:data-ano="${escala.ano}"
+                                                onclick="abrirModalDuplicarFromButton(this)">
+                                            <i class="fas fa-copy" aria-hidden="true"></i>
+                                        </button>
                                         <form th:if="${escala.podeExcluir}"
                                               th:action="@{/efetivo/escalas/{id}/excluir(id=${escala.id})}"
                                               method="post" style="display: inline;"
                                               onsubmit="return confirm('Excluir esta escala?')">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
-                                                <i class="fas fa-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    th:title="'Excluir escala de ' + ${escala.mesAnoFormatado}"
+                                                    th:aria-label="'Excluir escala de ' + ${escala.mesAnoFormatado}">
+                                                <i class="fas fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- Estado vazio -->
-                    <div th:if="${#lists.isEmpty(escalas)}" class="empty-state">
-                        <i class="fas fa-calendar-alt"></i>
-                        <h3>Nenhuma escala encontrada</h3>
-                        <p>Crie uma nova escala para comecar a organizar os turnos.</p>
-                        <a th:href="@{/efetivo/escalas/nova}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Criar Nova Escala
-                        </a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                </div>
+
+                <!-- Estado vazio -->
+                <div th:if="${totalEscalas == 0}" class="empty-state">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>Nenhuma escala encontrada</h3>
+                    <p>Crie uma nova escala para comecar a organizar os turnos.</p>
+                    <a th:href="@{/efetivo/escalas/nova}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Criar Nova Escala
+                    </a>
                 </div>
             </div>
         </div>
@@ -269,23 +293,28 @@
             color: var(--gray-900);
         }
         .step-content span {
-            font-size: 0.8125rem;
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             color: var(--gray-500);
         }
         .step-link {
-            font-size: 0.8125rem;
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             color: var(--primary-600);
             text-decoration: none;
             padding: 0.25rem 0.5rem;
             border-radius: 4px;
             background: var(--gray-100);
+            transition: all 150ms ease;
         }
         .step-link:hover {
             background: var(--primary-600);
             color: white;
         }
+        .step-link:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
+        }
         .step-current {
-            font-size: 0.75rem;
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             color: var(--status-green);
             font-weight: 500;
             padding: 0.25rem 0.5rem;
@@ -310,7 +339,163 @@
             height: 14px;
             border-radius: 3px;
             display: inline-block;
+            flex-shrink: 0;
         }
+
+        /* === CONTADOR DE RESULTADOS === */
+        .results-counter {
+            padding: 0.75rem 1rem;
+            background: var(--gray-50);
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        .results-counter span {
+            font-weight: 600;
+            color: var(--primary-600);
+        }
+
+        /* === AGRUPAMENTO POR MES === */
+        .escalas-agrupadas {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .mes-grupo {
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .mes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.875rem 1rem;
+            background: var(--primary-50);
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .mes-titulo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--primary-700);
+            font-size: 1rem;
+        }
+        .mes-titulo i {
+            color: var(--primary-600);
+        }
+        .mes-contador {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            background: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+        }
+
+        /* === LISTA DE ESCALAS === */
+        .escalas-lista {
+            padding: 0.5rem 0;
+        }
+        .escala-item {
+            display: flex;
+            padding: 0.5rem 1rem;
+        }
+        .escala-conector {
+            width: 24px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .conector-linha {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gray-200);
+            transform: translateX(-50%);
+        }
+        .conector-linha::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 8px;
+            height: 8px;
+            background: var(--primary-600);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .conector-linha.last {
+            bottom: 50%;
+        }
+        .escala-card {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            gap: 1rem;
+            transition: all 150ms ease;
+        }
+        .escala-card:hover {
+            border-color: var(--primary-300);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .escala-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+        .escala-turno {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .escala-turno strong {
+            font-size: 0.9375rem;
+            color: var(--gray-900);
+        }
+        .escala-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .escala-itens,
+        .escala-data {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+        .escala-itens i,
+        .escala-data i {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+        }
+        .escala-acoes {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .escala-acoes .btn-texto {
+            display: none;
+        }
+        @media (min-width: 640px) {
+            .escala-acoes .btn-texto {
+                display: inline;
+            }
+        }
+
         .filtros-section {
             padding: 1rem 1.5rem;
             background: var(--gray-50);
@@ -325,6 +510,263 @@
         .filtros-form .form-group {
             min-width: 150px;
         }
+
+        /* Modal Duplicar */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.125rem;
+            color: var(--gray-900);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--gray-500);
+            cursor: pointer;
+        }
+        .modal-close:hover {
+            color: var(--gray-900);
+        }
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+        .modal-info {
+            background: var(--gray-50);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+        .modal-info strong {
+            color: var(--primary-600);
+        }
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        /* === ACESSIBILIDADE === */
+        .btn:focus,
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
+        }
+        .form-control:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 0;
+            border-color: var(--primary-600);
+        }
+        .modal-close:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
+        }
+
+        /* === MOBILE === */
+        @media (max-width: 640px) {
+            .workflow-steps {
+                padding: 0.75rem;
+            }
+            .workflow-step {
+                padding: 0.5rem;
+            }
+            .filtros-form .form-row {
+                flex-direction: column;
+            }
+            .filtros-form .form-group {
+                width: 100%;
+            }
+            .header-actions {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .header-actions .btn {
+                flex: 1;
+                min-width: 100px;
+                justify-content: center;
+            }
+            .modal-box {
+                max-width: calc(100vw - 1rem);
+                margin: 0.5rem;
+            }
+            /* Agrupamento mobile */
+            .mes-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .escala-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .escala-acoes {
+                width: 100%;
+                justify-content: flex-end;
+                padding-top: 0.5rem;
+                border-top: 1px solid var(--gray-100);
+                margin-top: 0.5rem;
+            }
+            .escala-meta {
+                gap: 0.75rem;
+            }
+            .escala-conector {
+                display: none;
+            }
+            .escala-item {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+        }
     </style>
+
+    <!-- Modal Duplicar Escala -->
+    <div id="modalDuplicar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-copy"></i> Duplicar Escala</h3>
+                <button type="button" class="modal-close" onclick="fecharModalDuplicar()">&times;</button>
+            </div>
+            <form id="formDuplicar" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="modal-body">
+                    <div class="modal-info">
+                        <i class="fas fa-info-circle"></i>
+                        Duplicando escala do turno <strong id="turnoOrigem">-</strong>
+                        de <strong id="periodoOrigem">-</strong>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mes de Destino</label>
+                        <select name="mesDestino" id="mesDestino" class="form-control" required>
+                            <option th:each="m : ${meses}" th:value="${m.key}" th:text="${m.value}">Janeiro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label>Ano de Destino</label>
+                        <select name="anoDestino" id="anoDestino" class="form-control" required>
+                            <option th:each="a : ${anos}" th:value="${a}" th:text="${a}">2024</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-warning" style="margin-top: 1rem; font-size: 0.8125rem;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Atencao:</strong> Se a escala original teve trocas de plantao aprovadas, os ajustes serao copiados.
+                        Para uma distribuicao equilibrada, use "Gerar com Equipes" apos a duplicacao.
+                    </div>
+
+                    <div class="alert alert-info" style="margin-top: 0.5rem; font-size: 0.8125rem;">
+                        <i class="fas fa-lightbulb"></i>
+                        Dias que nao existem no mes de destino serao ignorados (ex: dia 31 em fevereiro).
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="fecharModalDuplicar()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-copy"></i> Duplicar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const mesesNomes = {
+            1: 'Janeiro', 2: 'Fevereiro', 3: 'Marco', 4: 'Abril',
+            5: 'Maio', 6: 'Junho', 7: 'Julho', 8: 'Agosto',
+            9: 'Setembro', 10: 'Outubro', 11: 'Novembro', 12: 'Dezembro'
+        };
+
+        function abrirModalDuplicarFromButton(btn) {
+            const escalaId = btn.dataset.escalaId;
+            const turnoNome = btn.dataset.turnoNome;
+            const mesOrigem = parseInt(btn.dataset.mes);
+            const anoOrigem = parseInt(btn.dataset.ano);
+            abrirModalDuplicar(escalaId, turnoNome, mesOrigem, anoOrigem);
+        }
+
+        function abrirModalDuplicar(escalaId, turnoNome, mesOrigem, anoOrigem) {
+            // Atualizar informacoes do modal
+            document.getElementById('turnoOrigem').textContent = turnoNome;
+            document.getElementById('periodoOrigem').textContent = mesesNomes[mesOrigem] + '/' + anoOrigem;
+
+            // Configurar action do form
+            document.getElementById('formDuplicar').action = '/efetivo/escalas/' + escalaId + '/duplicar';
+
+            // Sugerir proximo mes
+            let proximoMes = mesOrigem + 1;
+            let proximoAno = anoOrigem;
+            if (proximoMes > 12) {
+                proximoMes = 1;
+                proximoAno++;
+            }
+            document.getElementById('mesDestino').value = proximoMes;
+
+            // Verificar se o ano sugerido existe nas opcoes
+            const selectAno = document.getElementById('anoDestino');
+            let anoExiste = false;
+            for (let option of selectAno.options) {
+                if (option.value == proximoAno) {
+                    anoExiste = true;
+                    break;
+                }
+            }
+            if (anoExiste) {
+                selectAno.value = proximoAno;
+            }
+
+            // Mostrar modal
+            document.getElementById('modalDuplicar').classList.add('active');
+        }
+
+        function fecharModalDuplicar() {
+            document.getElementById('modalDuplicar').classList.remove('active');
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('modalDuplicar').addEventListener('click', function(e) {
+            if (e.target === this) {
+                fecharModalDuplicar();
+            }
+        });
+
+        // Fechar modal com ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                fecharModalDuplicar();
+            }
+        });
+    </script>
 </body>
 </html>

@@ -176,7 +176,10 @@ public class GcmService {
         desativar(id, "Desativacao do cadastro");
     }
 
-    @CacheEvict(value = "gcms_ativos", allEntries = true)
+    @Caching(evict = {
+        @CacheEvict(value = "gcms_ativos", allEntries = true),
+        @CacheEvict(value = "lotacoes_distintas", allEntries = true)
+    })
     public void desativar(Long id, String motivo) {
         gcmRepository.findById(id).ifPresent(gcm -> {
             SituacaoGcm situacaoAnterior = gcm.getSituacao();
@@ -191,7 +194,10 @@ public class GcmService {
         ativar(id, "Reativacao do cadastro");
     }
 
-    @CacheEvict(value = "gcms_ativos", allEntries = true)
+    @Caching(evict = {
+        @CacheEvict(value = "gcms_ativos", allEntries = true),
+        @CacheEvict(value = "lotacoes_distintas", allEntries = true)
+    })
     public void ativar(Long id, String motivo) {
         gcmRepository.findById(id).ifPresent(gcm -> {
             SituacaoGcm situacaoAnterior = gcm.getSituacao();
@@ -202,10 +208,12 @@ public class GcmService {
         });
     }
 
+    @CacheEvict(value = "gcms_ativos", allEntries = true)
     public void alterarSituacao(Long id, SituacaoGcm situacao) {
         alterarSituacao(id, situacao, "Alteracao de situacao");
     }
 
+    @CacheEvict(value = "gcms_ativos", allEntries = true)
     public void alterarSituacao(Long id, SituacaoGcm situacao, String motivo) {
         gcmRepository.findById(id).ifPresent(gcm -> {
             SituacaoGcm situacaoAnterior = gcm.getSituacao();
@@ -215,6 +223,7 @@ public class GcmService {
         });
     }
 
+    @CacheEvict(value = "gcms_ativos", allEntries = true)
     public void alterarSituacao(Long id, SituacaoGcm situacao, String motivo, String observacao) {
         gcmRepository.findById(id).ifPresent(gcm -> {
             SituacaoGcm situacaoAnterior = gcm.getSituacao();

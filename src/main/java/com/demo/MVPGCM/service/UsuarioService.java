@@ -24,6 +24,31 @@ public class UsuarioService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    private static final int SENHA_MINIMO_CARACTERES = 8;
+
+    /**
+     * Valida a forca da senha
+     * @throws ValidationException se a senha nao atender aos requisitos
+     */
+    public void validarForcaSenha(String senha) {
+        if (senha == null || senha.length() < SENHA_MINIMO_CARACTERES) {
+            throw new com.demo.MVPGCM.exception.ValidationException("senha",
+                "Senha deve ter no minimo " + SENHA_MINIMO_CARACTERES + " caracteres");
+        }
+        if (!senha.matches(".*[A-Z].*")) {
+            throw new com.demo.MVPGCM.exception.ValidationException("senha",
+                "Senha deve conter ao menos uma letra maiuscula");
+        }
+        if (!senha.matches(".*[a-z].*")) {
+            throw new com.demo.MVPGCM.exception.ValidationException("senha",
+                "Senha deve conter ao menos uma letra minuscula");
+        }
+        if (!senha.matches(".*\\d.*")) {
+            throw new com.demo.MVPGCM.exception.ValidationException("senha",
+                "Senha deve conter ao menos um numero");
+        }
+    }
+
     public List<Usuario> listarTodos() {
         return usuarioRepository.findAll();
     }
@@ -42,6 +67,8 @@ public class UsuarioService {
 
     public Usuario salvar(Usuario usuario) {
         if (usuario.getId() == null) {
+            // Novo usuario - validar forca da senha
+            validarForcaSenha(usuario.getSenha());
             usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
         }
         return usuarioRepository.save(usuario);
@@ -49,6 +76,8 @@ public class UsuarioService {
 
     public Usuario atualizar(Usuario usuario, String novaSenha) {
         if (novaSenha != null && !novaSenha.isEmpty()) {
+            // Alteracao de senha - validar forca
+            validarForcaSenha(novaSenha);
             usuario.setSenha(passwordEncoder.encode(novaSenha));
         }
         return usuarioRepository.save(usuario);

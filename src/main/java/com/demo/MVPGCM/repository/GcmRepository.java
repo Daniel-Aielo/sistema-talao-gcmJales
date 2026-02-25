@@ -139,4 +139,14 @@ public interface GcmRepository extends JpaRepository<Gcm, Long> {
 
     @Query("SELECT g.lotacao, COUNT(g) FROM Gcm g WHERE g.ativo = true AND g.lotacao IS NOT NULL GROUP BY g.lotacao")
     List<Object[]> countByLotacao();
+
+    // GCMs com alertas pendentes (CNH, Porte, Avaliacao Psicologica ou Treinamento de Tiro vencendo)
+    @Query("SELECT DISTINCT g FROM Gcm g WHERE g.ativo = true AND (" +
+           "  (g.cnhValidade IS NOT NULL AND g.cnhValidade <= :limite) OR " +
+           "  (g.possuiPorteArma = true AND g.validadePorte IS NOT NULL AND g.validadePorte <= :limite) OR " +
+           "  (g.proximaAvaliacaoPsicologica IS NOT NULL AND g.proximaAvaliacaoPsicologica <= :limite) OR " +
+           "  (g.proximoTreinamentoTiro IS NOT NULL AND g.proximoTreinamentoTiro <= :limite) OR " +
+           "  (g.possuiPorteArma = true AND g.aptoServicoArmado = false)" +
+           ") ORDER BY g.nome")
+    List<Gcm> findComAlertasPendentes(@Param("limite") LocalDate limite);
 }

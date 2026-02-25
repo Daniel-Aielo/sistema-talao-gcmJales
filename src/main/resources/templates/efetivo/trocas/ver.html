@@ -41,9 +41,14 @@
 
                         <div class="troca-seta">
                             <i class="fas fa-exchange-alt"></i>
-                            <div class="troca-data">
+                            <!-- Data unica -->
+                            <div class="troca-data" th:if="${troca.itens == null or troca.itens.isEmpty()}">
                                 <strong th:text="${#temporals.format(troca.data, 'dd/MM/yyyy')}">01/02/2024</strong>
                                 <span th:text="${troca.data.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).FULL, new java.util.Locale('pt', 'BR'))}">Segunda-feira</span>
+                            </div>
+                            <!-- Multiplas datas -->
+                            <div class="troca-datas-multiplas" th:if="${troca.itens != null and !troca.itens.isEmpty()}">
+                                <span class="datas-count" th:text="${troca.totalDias + ' dia(s)'}">3 dia(s)</span>
                             </div>
                         </div>
 
@@ -77,6 +82,66 @@
                             <label>Motivo</label>
                             <span th:text="${troca.motivo}">Motivo da troca</span>
                         </div>
+                    </div>
+
+                    <!-- Lista de Datas (quando multiplas) -->
+                    <div class="datas-lista" th:if="${troca.itens != null and !troca.itens.isEmpty()}">
+                        <h4><i class="fas fa-calendar-alt"></i> Datas da Troca</h4>
+                        <div class="datas-itens">
+                            <div th:each="item : ${troca.itens}" class="data-item"
+                                 th:classappend="${item.status.name()}">
+                                <span class="data-valor" th:text="${#temporals.format(item.data, 'dd/MM/yyyy')}">01/02/2024</span>
+                                <span class="data-semana" th:text="${item.data.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).SHORT, new java.util.Locale('pt', 'BR'))}">Seg</span>
+                                <span class="data-status">
+                                    <i th:class="${item.status.icone}"></i>
+                                    <span th:text="${item.status.descricao}">Pendente</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banco de Horas -->
+                    <div class="banco-horas-info" th:if="${troca.status.name() == 'APROVADA' or (saldoSolicitante != null and (saldoSolicitante.creditos > 0 or saldoSolicitante.debitos > 0))}">
+                        <h4><i class="fas fa-balance-scale"></i> Banco de Horas</h4>
+                        <div class="saldos-grid">
+                            <div class="saldo-item">
+                                <span class="saldo-label" th:text="${troca.solicitante.nome}">Solicitante</span>
+                                <div class="saldo-valores" th:if="${saldoSolicitante != null}">
+                                    <span class="credito" th:if="${saldoSolicitante.creditos > 0}">
+                                        <i class="fas fa-plus-circle"></i>
+                                        <span th:text="${saldoSolicitante.creditos}">0</span> credito(s)
+                                    </span>
+                                    <span class="debito" th:if="${saldoSolicitante.debitos > 0}">
+                                        <i class="fas fa-minus-circle"></i>
+                                        <span th:text="${saldoSolicitante.debitos}">0</span> debito(s)
+                                    </span>
+                                    <span class="saldo-zero" th:if="${saldoSolicitante.creditos == 0 and saldoSolicitante.debitos == 0}">
+                                        Saldo zerado
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="saldo-item">
+                                <span class="saldo-label" th:text="${troca.substituto.nome}">Substituto</span>
+                                <div class="saldo-valores" th:if="${saldoSubstituto != null}">
+                                    <span class="credito" th:if="${saldoSubstituto.creditos > 0}">
+                                        <i class="fas fa-plus-circle"></i>
+                                        <span th:text="${saldoSubstituto.creditos}">0</span> credito(s)
+                                    </span>
+                                    <span class="debito" th:if="${saldoSubstituto.debitos > 0}">
+                                        <i class="fas fa-minus-circle"></i>
+                                        <span th:text="${saldoSubstituto.debitos}">0</span> debito(s)
+                                    </span>
+                                    <span class="saldo-zero" th:if="${saldoSubstituto.creditos == 0 and saldoSubstituto.debitos == 0}">
+                                        Saldo zerado
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="banco-horas-nota" th:if="${troca.status.name() == 'APROVADA'}">
+                            <i class="fas fa-info-circle"></i>
+                            Ao aprovar esta troca, <strong th:text="${troca.solicitante.nome}">Solicitante</strong> ficou devendo
+                            <strong th:text="${troca.totalDias}">1</strong> dia(s) a <strong th:text="${troca.substituto.nome}">Substituto</strong>.
+                        </p>
                     </div>
 
                     <!-- Timeline -->
@@ -165,6 +230,17 @@
                                 </button>
                             </form>
                         </div>
+
+                    </div>
+
+                    <!-- Cancelar Solicitacao - aparece quando pode cancelar -->
+                    <div class="acoes-cancelar" th:if="${troca.status.name() == 'PENDENTE' or troca.status.name() == 'ACEITA_SUBSTITUTO'}">
+                        <form th:action="@{/efetivo/trocas/{id}/cancelar(id=${troca.id})}" method="post"
+                              onsubmit="return confirm('Tem certeza que deseja cancelar esta solicitacao?');">
+                            <button type="submit" class="btn btn-outline">
+                                <i class="fas fa-times"></i> Cancelar Solicitacao
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -342,6 +418,158 @@
         }
         .acao-form .form-group label {
             font-size: 0.85rem;
+        }
+        .acoes-cancelar {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed var(--gray-300);
+            text-align: right;
+        }
+
+        /* Multiplas datas */
+        .troca-datas-multiplas {
+            text-align: center;
+        }
+        .datas-count {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--primary-100);
+            color: var(--primary-700);
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .datas-lista {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .datas-lista h4 {
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .datas-itens {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .data-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid var(--gray-200);
+        }
+        .data-item .data-valor {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .data-item .data-semana {
+            color: var(--gray-500);
+            font-size: 0.85rem;
+        }
+        .data-item .data-status {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+        }
+        .data-item.PENDENTE .data-status {
+            color: var(--status-yellow);
+        }
+        .data-item.EFETIVADO .data-status {
+            color: var(--status-green);
+        }
+        .data-item.FALHOU .data-status {
+            color: var(--status-red);
+        }
+        .data-item.EFETIVADO {
+            border-color: var(--status-green);
+            background: var(--status-green-bg);
+        }
+        .data-item.FALHOU {
+            border-color: var(--status-red);
+            background: var(--status-red-bg);
+        }
+
+        /* Banco de Horas */
+        .banco-horas-info {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--gray-200);
+        }
+        .banco-horas-info h4 {
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .saldos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .saldo-item {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--gray-200);
+        }
+        .saldo-label {
+            display: block;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .saldo-valores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .saldo-valores .credito {
+            color: var(--status-green);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+        }
+        .saldo-valores .debito {
+            color: var(--status-red);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+        }
+        .saldo-valores .saldo-zero {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+        }
+        .banco-horas-nota {
+            margin: 0;
+            padding: 0.75rem;
+            background: var(--status-blue-bg);
+            border-radius: 6px;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .banco-horas-nota i {
+            color: var(--status-blue);
+            margin-top: 2px;
         }
     </style>
 </body>

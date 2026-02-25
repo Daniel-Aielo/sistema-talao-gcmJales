@@ -5,9 +5,11 @@ import com.demo.MVPGCM.model.StatusTalao;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.time.LocalDateTime;
 
@@ -93,6 +95,11 @@ public interface TalaoRepository extends JpaRepository<Talao, Long> {
 
     // Contar taloes abertos em um periodo (para numeracao diaria)
     long countByDataHoraAberturaBetween(LocalDateTime inicio, LocalDateTime fim);
+
+    // Obter proximo numero sequencial com LOCK para evitar race condition
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT COUNT(t) FROM Talao t WHERE t.dataHoraAbertura BETWEEN :inicio AND :fim")
+    long countByDataHoraAberturaBetweenComLock(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
 
     // Contar por status em um periodo
     long countByStatusAndDataHoraAberturaBetween(StatusTalao status, LocalDateTime inicio, LocalDateTime fim);

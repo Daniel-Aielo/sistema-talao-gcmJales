@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Efetivo Hoje - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Cabecalho -->
+        <div class="page-header">
+            <div class="header-info">
+                <h1>
+                    <i class="fas fa-users-cog"></i>
+                    Efetivo Hoje
+                </h1>
+                <p class="header-date" th:text="${dataFormatada}">Segunda-feira, 24 de Fevereiro de 2026</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn btn-outline" onclick="location.reload()">
+                    <i class="fas fa-sync-alt"></i> Atualizar
+                </button>
+                <a th:href="@{/efetivo/escalas}" class="btn btn-outline">
+                    <i class="fas fa-calendar-alt"></i> Ver Escalas
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-primary">
+                <div class="kpi-icon"><i class="fas fa-user-check"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${atividade.totalEscaladosHoje ?: 0}">0</span>
+                    <span class="kpi-label">ESCALADOS HOJE</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-success">
+                <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${atividade.totalNoTurnoAtual ?: 0}">0</span>
+                    <span class="kpi-label">NO TURNO ATUAL</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <div class="kpi-icon"><i class="fas fa-headset"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${atividade.totalEmAtendimento ?: 0}">0</span>
+                    <span class="kpi-label">EM ATENDIMENTO</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-info">
+                <div class="kpi-icon"><i class="fas fa-car"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${atividade.viaturasEmOperacao ?: 0}">0</span>
+                    <span class="kpi-label">VIATURAS ATIVAS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Turno Atual em Destaque -->
+        <div class="turno-atual-card" th:if="${atividade.turnoAtual != null}">
+            <div class="turno-atual-header">
+                <div class="turno-info">
+                    <span class="turno-cor" th:style="'background:' + ${atividade.turnoAtual.cor}"></span>
+                    <div>
+                        <h3>
+                            Turno Atual: <strong th:text="${atividade.turnoAtual.nome}">Alfa</strong>
+                        </h3>
+                        <span class="turno-horario" th:text="${atividade.turnoAtual.horarioFormatado}">06:00 - 18:00</span>
+                    </div>
+                </div>
+                <span class="turno-badge badge-success">
+                    <i class="fas fa-broadcast-tower"></i> EM SERVICO
+                </span>
+            </div>
+
+            <div class="agentes-turno-atual">
+                <div th:if="${atividade.agentesNoTurnoAtual == null or #lists.isEmpty(atividade.agentesNoTurnoAtual)}" class="empty-mini">
+                    Nenhum agente escalado para este turno
+                </div>
+                <div class="agentes-grid">
+                    <th:block th:each="item : ${atividade.agentesNoTurnoAtual}">
+                        <div class="agente-card">
+                            <div class="agente-avatar">
+                                <span th:text="${#strings.substring(item.gcm.nome, 0, 1)}">G</span>
+                            </div>
+                            <div class="agente-info">
+                                <span class="agente-nome" th:text="${item.gcm.nome}">GCM Nome</span>
+                                <span class="agente-matricula" th:text="'#' + ${item.gcm.matricula}">12345</span>
+                            </div>
+                            <div class="agente-status" th:classappend="${#lists.contains(atividade.gcmsAtendendoAgora, item.gcm) ? 'status-atendendo' : 'status-disponivel'}">
+                                <th:block th:if="${#lists.contains(atividade.gcmsAtendendoAgora, item.gcm)}">
+                                    <i class="fas fa-headset"></i> Atendendo
+                                </th:block>
+                                <th:block th:unless="${#lists.contains(atividade.gcmsAtendendoAgora, item.gcm)}">
+                                    <i class="fas fa-check-circle"></i> Disponivel
+                                </th:block>
+                            </div>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${atividade.turnoAtual == null}" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            Nenhum turno ativo neste momento. Consulte as escalas para ver os turnos programados.
+        </div>
+
+        <!-- Grid Principal -->
+        <div class="dashboard-grid">
+            <!-- Escalados por Turno -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-layer-group"></i> Escalados por Turno</h3>
+                    <span class="badge badge-primary" th:text="${atividade.totalEscaladosHoje ?: 0} + ' total'">0 total</span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${atividade.escaladosPorTurno == null or #maps.isEmpty(atividade.escaladosPorTurno)}" class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>Nenhuma escala publicada para hoje</p>
+                    </div>
+
+                    <div th:unless="${atividade.escaladosPorTurno == null or #maps.isEmpty(atividade.escaladosPorTurno)}" class="turnos-lista">
+                        <div th:each="entry : ${atividade.escaladosPorTurno}" class="turno-item">
+                            <div class="turno-item-header">
+                                <div class="turno-item-info">
+                                    <span class="turno-cor-mini" th:style="'background:' + ${entry.value[0]?.escala?.turno?.cor ?: '#1e3a5f'}"></span>
+                                    <strong th:text="${entry.key}">Turno</strong>
+                                </div>
+                                <span class="badge badge-secondary" th:text="${#lists.size(entry.value)} + ' agentes'">0 agentes</span>
+                            </div>
+                            <div class="turno-gcms">
+                                <th:block th:each="item, stat : ${entry.value}">
+                                    <span class="gcm-chip"
+                                          th:classappend="${#lists.contains(atividade.gcmsAtendendoAgora, item.gcm) ? 'chip-atendendo' : ''}"
+                                          th:text="${item.gcm.nome}"
+                                          th:title="${item.gcm.matricula}">GCM</span>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Atendimentos em Aberto -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-headset"></i> Atendimentos em Aberto</h3>
+                    <span class="badge badge-warning" th:text="${atividade.totalEmAtendimento ?: 0}">0</span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${atividade.taloesEmAberto == null or #lists.isEmpty(atividade.taloesEmAberto)}" class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <p>Nenhum atendimento em aberto</p>
+                    </div>
+
+                    <div th:unless="${atividade.taloesEmAberto == null or #lists.isEmpty(atividade.taloesEmAberto)}" class="atendimentos-lista">
+                        <div th:each="talao : ${atividade.taloesEmAberto}" class="atendimento-item">
+                            <div class="atend-header">
+                                <span class="atend-numero" th:text="'#' + ${talao.numero}">123</span>
+                                <span class="badge badge-warning">Em andamento</span>
+                            </div>
+                            <div class="atend-info">
+                                <span th:if="${talao.gcmSolicitante != null}">
+                                    <i class="fas fa-user"></i>
+                                    <span th:text="${talao.gcmSolicitante.nome}">GCM</span>
+                                </span>
+                                <span th:if="${talao.viatura != null}">
+                                    <i class="fas fa-car"></i>
+                                    <span th:text="${talao.viatura.prefixo}">Viatura</span>
+                                </span>
+                            </div>
+                            <div class="atend-natureza" th:if="${talao.natureza != null}" th:text="${talao.natureza.descricao}">
+                                Natureza
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Atividade do Dia -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Atividade do Dia</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" th:text="${atividade.totalAtendimentosHoje ?: 0}">0</span>
+                            <span class="stat-label">Atendimentos</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" th:text="${atividade.fechadosHoje ?: 0}">0</span>
+                            <span class="stat-label">Concluidos</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" th:text="${atividade.totalGcmsComAtividade ?: 0}">0</span>
+                            <span class="stat-label">GCMs Ativos</span>
+                        </div>
+                    </div>
+
+                    <div th:if="${atividade.rankingAtividadeHoje != null and !#lists.isEmpty(atividade.rankingAtividadeHoje)}" class="ranking-section">
+                        <h4>Top Atividade</h4>
+                        <div class="ranking-lista">
+                            <div th:each="item, stat : ${atividade.rankingAtividadeHoje}" th:if="${stat.index < 5}" class="ranking-item">
+                                <span class="ranking-pos" th:text="${stat.index + 1}">1</span>
+                                <span class="ranking-nome" th:text="${item.nome}">GCM</span>
+                                <span class="ranking-count" th:text="${item.atendimentos}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ultimos Movimentos -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Ultimos Movimentos</h3>
+                    <small class="text-muted">Ultimas 2 horas</small>
+                </div>
+                <div class="card-body">
+                    <div th:if="${atividade.ultimosMovimentos == null or #lists.isEmpty(atividade.ultimosMovimentos)}" class="empty-state">
+                        <i class="fas fa-clock"></i>
+                        <p>Sem movimentos recentes</p>
+                    </div>
+
+                    <div th:unless="${atividade.ultimosMovimentos == null or #lists.isEmpty(atividade.ultimosMovimentos)}" class="movimentos-lista">
+                        <div th:each="mov : ${atividade.ultimosMovimentos}" class="movimento-item">
+                            <span class="mov-time" th:text="${#temporals.format(mov.dataHoraAbertura, 'HH:mm')}">10:30</span>
+                            <span class="mov-badge"
+                                  th:classappend="${mov.status.name() == 'ABERTO' ? 'mov-aberto' : 'mov-fechado'}">
+                                <th:block th:if="${mov.status.name() == 'ABERTO'}">Aberto</th:block>
+                                <th:block th:if="${mov.status.name() == 'FECHADO'}">Fechado</th:block>
+                            </span>
+                            <span class="mov-numero" th:text="'#' + ${mov.numero}">123</span>
+                            <span class="mov-gcm" th:if="${mov.gcmSolicitante != null}" th:text="${mov.gcmSolicitante.nome}">GCM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        /* === HEADER === */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .header-info h1 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+        .header-info h1 i {
+            color: var(--primary-600);
+        }
+        .header-date {
+            color: var(--gray-600);
+            font-size: 1rem;
+            margin: 0.5rem 0 0 0;
+            text-transform: capitalize;
+        }
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* === KPIs === */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        .kpi-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid var(--gray-200);
+        }
+        .kpi-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .kpi-content {
+            display: flex;
+            flex-direction: column;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .kpi-label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        .kpi-primary .kpi-icon { background: #dbeafe; color: #2563eb; }
+        .kpi-primary .kpi-value { color: #2563eb; }
+        .kpi-success .kpi-icon { background: #dcfce7; color: #16a34a; }
+        .kpi-success .kpi-value { color: #16a34a; }
+        .kpi-warning .kpi-icon { background: #fef3c7; color: #d97706; }
+        .kpi-warning .kpi-value { color: #d97706; }
+        .kpi-info .kpi-icon { background: #cffafe; color: #0891b2; }
+        .kpi-info .kpi-value { color: #0891b2; }
+
+        /* === TURNO ATUAL === */
+        .turno-atual-card {
+            background: white;
+            border: 2px solid #16a34a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .turno-atual-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .turno-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .turno-cor {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+        }
+        .turno-info h3 {
+            margin: 0;
+            font-size: 1.125rem;
+            color: var(--gray-700);
+        }
+        .turno-info h3 strong {
+            color: var(--gray-900);
+        }
+        .turno-horario {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+        .turno-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8125rem;
+        }
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .agentes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 0.75rem;
+        }
+        .agente-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--gray-50);
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+        }
+        .agente-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-600);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .agente-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .agente-nome {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--gray-800);
+        }
+        .agente-matricula {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+        .agente-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .status-disponivel {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-atendendo {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* === DASHBOARD GRID === */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        /* === CARD === */
+        .card {
+            background: white;
+            border-radius: 10px;
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-header h3 i {
+            color: var(--primary-600);
+        }
+        .card-body {
+            padding: 1.25rem;
+        }
+
+        /* === EMPTY STATE === */
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--gray-400);
+        }
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .empty-state p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        .empty-mini {
+            text-align: center;
+            padding: 1rem;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        /* === TURNOS LISTA === */
+        .turnos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .turno-item {
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        .turno-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        .turno-item-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .turno-cor-mini {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        .turno-gcms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .gcm-chip {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--gray-100);
+            border-radius: 20px;
+            color: var(--gray-700);
+        }
+        .gcm-chip.chip-atendendo {
+            background: #fef3c7;
+            color: #b45309;
+            font-weight: 600;
+        }
+
+        /* === ATENDIMENTOS === */
+        .atendimentos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .atendimento-item {
+            padding: 0.75rem;
+            background: var(--gray-50);
+            border-radius: 6px;
+            border-left: 3px solid #d97706;
+        }
+        .atend-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .atend-numero {
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        .atend-info {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+        .atend-info i {
+            margin-right: 0.25rem;
+        }
+        .atend-natureza {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 0.5rem;
+        }
+
+        /* === STATS === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .stat-item {
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: 8px;
+        }
+        .stat-value {
+            display: block;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-600);
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+
+        .ranking-section h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin: 0 0 0.75rem 0;
+        }
+        .ranking-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+        .ranking-pos {
+            width: 24px;
+            height: 24px;
+            background: var(--gray-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--gray-600);
+        }
+        .ranking-item:nth-child(1) .ranking-pos {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .ranking-nome {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        .ranking-count {
+            font-weight: 700;
+            color: var(--primary-600);
+        }
+
+        /* === MOVIMENTOS === */
+        .movimentos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .movimento-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        .movimento-item:hover {
+            background: var(--gray-50);
+        }
+        .mov-time {
+            font-weight: 600;
+            color: var(--gray-600);
+            width: 50px;
+        }
+        .mov-badge {
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .mov-aberto {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .mov-fechado {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .mov-numero {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        .mov-gcm {
+            color: var(--gray-600);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* === ALERTS === */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        /* === BADGES === */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-primary { background: #dbeafe; color: #1e40af; }
+        .badge-secondary { background: #f1f5f9; color: #475569; }
+        .badge-warning { background: #fef3c7; color: #b45309; }
+        .text-muted { color: var(--gray-500); }
+    </style>
+
+    <script>
+        // Auto-refresh a cada 60 segundos
+        setTimeout(function() {
+            location.reload();
+        }, 60000);
+    </script>
+</body>
+</html>

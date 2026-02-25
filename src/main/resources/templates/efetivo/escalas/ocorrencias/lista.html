@@ -139,14 +139,17 @@
                                                     type="button" class="btn btn-sm btn-outline-success"
                                                     onclick="abrirModalSubstituto(this)"
                                                     th:data-id="${oc.id}"
-                                                    title="Atribuir Substituto">
-                                                <i class="fas fa-user-plus"></i>
+                                                    title="Atribuir Substituto"
+                                                    th:aria-label="'Atribuir substituto para ' + ${oc.gcmOriginal.nome}">
+                                                <i class="fas fa-user-plus" aria-hidden="true"></i>
                                             </button>
                                             <form th:action="@{/efetivo/escalas/{escalaId}/ocorrencias/{id}/excluir(escalaId=${escala.id}, id=${oc.id})}"
                                                   method="post" style="display: inline;"
                                                   onsubmit="return confirm('Excluir esta ocorrencia?')">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
-                                                    <i class="fas fa-trash"></i>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        title="Excluir"
+                                                        th:aria-label="'Excluir ocorrencia de ' + ${oc.gcmOriginal.nome}">
+                                                    <i class="fas fa-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         </div>
@@ -242,6 +245,7 @@
                     <button type="button" class="modal-close" onclick="fecharModal()">&times;</button>
                 </div>
                 <form id="formSubstituto" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                     <div class="modal-body">
                         <div class="form-group">
                             <label for="gcmSubstitutoId">GCM Substituto *</label>
@@ -337,13 +341,13 @@
             gap: 0.125rem;
         }
         .pendente-info strong {
-            font-size: 0.85rem;
+            font-size: 0.875rem;
         }
         .pendente-info span {
-            font-size: 0.8rem;
+            font-size: 0.8125rem;
         }
         .pendente-info small {
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             color: var(--gray-500);
         }
 
@@ -358,7 +362,7 @@
             align-items: center;
             padding: 0.375rem 0;
             border-bottom: 1px solid var(--gray-100);
-            font-size: 0.85rem;
+            font-size: 0.8125rem;
         }
         .saldo-item:last-child {
             border-bottom: none;
@@ -378,7 +382,7 @@
             margin-top: 0.75rem;
             padding-top: 0.75rem;
             border-top: 1px solid var(--gray-200);
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             color: var(--gray-500);
         }
 
@@ -391,7 +395,7 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.8rem;
+            font-size: 0.8125rem;
         }
 
         .text-danger {
@@ -454,6 +458,22 @@
             display: flex;
             justify-content: flex-end;
             gap: 0.5rem;
+        }
+
+        /* === ACESSIBILIDADE === */
+        .btn:focus,
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
+        }
+        .form-control:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 0;
+            border-color: var(--primary-600);
+        }
+        .modal-close:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
         }
     </style>
 

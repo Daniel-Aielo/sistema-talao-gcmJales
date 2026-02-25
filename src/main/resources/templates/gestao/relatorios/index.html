@@ -259,6 +259,64 @@
                     </div>
                 </form>
             </div>
+
+            <!-- Seção: Checklists -->
+            <div class="card" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <h3><i class="fas fa-clipboard-check"></i> Exportar Checklist Individual</h3>
+                </div>
+
+                <div style="padding: 1.5rem;">
+                    <div class="filtros-grid">
+                        <!-- Filtro por Viatura -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Filtrar por Viatura</label>
+                            <select id="viaturaIdChecklist" class="form-control" onchange="filtrarChecklists()">
+                                <option value="">Todas as viaturas</option>
+                                <option th:each="v : ${viaturas}"
+                                        th:value="${v.id}"
+                                        th:text="${v.prefixo + ' - ' + v.placa}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Filtro por Período -->
+                        <div class="filtro-grupo">
+                            <label class="filtro-label">Período</label>
+                            <div class="filtro-periodo">
+                                <input type="date" id="dataInicioChecklist" class="form-control" onchange="filtrarChecklists()">
+                                <span>até</span>
+                                <input type="date" id="dataFimChecklist" class="form-control" onchange="filtrarChecklists()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selecionar Checklist -->
+                    <div class="filtro-grupo" style="margin-top: 1rem;">
+                        <label class="filtro-label">Selecione o Checklist <span style="color: var(--danger);">*</span></label>
+                        <select id="checklistId" name="checklistId" class="form-control" required style="max-height: 200px;">
+                            <option value="">-- Selecione um checklist --</option>
+                            <option th:each="c : ${checklists}"
+                                    th:value="${c.id}"
+                                    th:data-status="${c.statusGeral}"
+                                    th:text="${#temporals.format(c.dataHora, 'dd/MM/yyyy HH:mm') + ' | ' + c.viatura.prefixo + ' - ' + c.viatura.placa + ' | ' + c.tipo + ' | ' + (c.responsavel != null ? c.responsavel.nome : '-') + ' | Status: ' + c.statusGeral + (c.possuiAvaria ? ' [AVARIA]' : '')}"></option>
+                        </select>
+                    </div>
+
+                    <div class="filtro-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span><strong>Dados incluídos:</strong> Dados da viatura, data/hora, responsável, todos os 20 itens verificados com status, descrição de avaria (se houver), <strong>foto da avaria</strong> (se houver) e observações.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" onclick="limparFiltrosChecklists()" class="btn btn-sm">
+                            <i class="fas fa-eraser"></i> Limpar Filtros
+                        </button>
+                        <button type="button" onclick="exportarChecklist()" class="btn btn-danger">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF Completo
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Aba: Exportar Efetivo -->
@@ -627,6 +685,57 @@
 
         function limparFiltrosAgente() {
             document.getElementById('filtroAgenteForm').reset();
+        }
+
+        // ========== CHECKLISTS ==========
+
+        function filtrarChecklists() {
+            const viaturaId = document.getElementById('viaturaIdChecklist').value;
+            const dataInicio = document.getElementById('dataInicioChecklist').value;
+            const dataFim = document.getElementById('dataFimChecklist').value;
+
+            const params = new URLSearchParams();
+            if (viaturaId) params.append('viaturaId', viaturaId);
+            if (dataInicio) params.append('dataInicio', dataInicio);
+            if (dataFim) params.append('dataFim', dataFim);
+
+            fetch(contextPath + 'gestao/relatorios/checklists/filtrar?' + params.toString())
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('checklistId');
+                    select.innerHTML = '<option value="">-- Selecione um checklist --</option>';
+
+                    data.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = c.id;
+                        option.dataset.status = c.status;
+                        let label = c.dataHora + ' | ' + c.viatura + ' | ' + c.tipo + ' | ' + c.responsavel + ' | Status: ' + c.status;
+                        if (c.temAvaria) label += ' [AVARIA]';
+                        option.textContent = label;
+                        select.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro ao filtrar checklists:', error);
+                });
+        }
+
+        function exportarChecklist() {
+            const checklistId = document.getElementById('checklistId').value;
+            if (!checklistId) {
+                alert('Por favor, selecione um checklist para exportar.');
+                return;
+            }
+            window.location.href = contextPath + 'gestao/relatorios/checklist/pdf?checklistId=' + checklistId;
+        }
+
+        function limparFiltrosChecklists() {
+            document.getElementById('viaturaIdChecklist').value = '';
+            document.getElementById('dataInicioChecklist').value = '';
+            document.getElementById('dataFimChecklist').value = '';
+            document.getElementById('checklistId').value = '';
+            // Recarregar todos os checklists
+            filtrarChecklists();
         }
     </script>
 </body>

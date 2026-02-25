@@ -34,6 +34,9 @@ public interface EscalaItemRepository extends JpaRepository<EscalaItem, Long> {
     @Query("SELECT ei FROM EscalaItem ei WHERE ei.escala = :escala AND ei.tipo = :tipo ORDER BY ei.data, ei.gcm.nome")
     List<EscalaItem> findByEscalaAndTipo(@Param("escala") Escala escala, @Param("tipo") TipoEscalaItem tipo);
 
+    @Query("SELECT ei FROM EscalaItem ei WHERE ei.escala = :escala AND ei.gcm = :gcm AND ei.tipo = :tipo ORDER BY ei.data")
+    List<EscalaItem> findByEscalaAndGcmAndTipo(@Param("escala") Escala escala, @Param("gcm") Gcm gcm, @Param("tipo") TipoEscalaItem tipo);
+
     @Query("SELECT COUNT(ei) FROM EscalaItem ei WHERE ei.escala = :escala AND ei.data = :data AND ei.tipo = 'SERVICO'")
     long countServicosNaData(@Param("escala") Escala escala, @Param("data") LocalDate data);
 
@@ -45,6 +48,8 @@ public interface EscalaItemRepository extends JpaRepository<EscalaItem, Long> {
 
     @Query("SELECT COUNT(DISTINCT ei.gcm) FROM EscalaItem ei WHERE ei.escala = :escala")
     long countGcmsNaEscala(@Param("escala") Escala escala);
+
+    int countByEscala(Escala escala);
 
     @Modifying
     @Transactional
@@ -76,4 +81,73 @@ public interface EscalaItemRepository extends JpaRepository<EscalaItem, Long> {
            "WHERE ei.escala.turno = :turno AND ei.data = :data AND ei.tipo = 'SERVICO' AND ei.escala.status = 'PUBLICADA' " +
            "ORDER BY g.nome")
     List<EscalaItem> findServicosNoTurnoNaData(@Param("turno") com.demo.MVPGCM.model.Turno turno, @Param("data") LocalDate data);
+
+    // === VALIDACAO DE CONFLITO ENTRE TURNOS ===
+
+    /**
+     * Busca se o GCM tem SERVICO em outra escala (diferente turno) na mesma data.
+     * Considera apenas escalas PUBLICADAS para evitar conflitos reais.
+     * Exclui a escala atual para permitir edicao.
+     */
+    @Query("SELECT ei FROM EscalaItem ei " +
+           "JOIN FETCH ei.escala e " +
+           "JOIN FETCH e.turno t " +
+           "WHERE ei.gcm = :gcm " +
+           "AND ei.data = :data " +
+           "AND ei.tipo = 'SERVICO' " +
+           "AND e.status = 'PUBLICADA' " +
+           "AND e.id <> :escalaAtualId")
+    List<EscalaItem> findConflitosEmOutrasEscalas(
+        @Param("gcm") Gcm gcm,
+        @Param("data") LocalDate data,
+        @Param("escalaAtualId") Long escalaAtualId);
+
+    /**
+     * Busca conflitos em qualquer escala publicada (usado quando nao tem escala atual).
+     */
+    @Query("SELECT ei FROM EscalaItem ei " +
+           "JOIN FETCH ei.escala e " +
+           "JOIN FETCH e.turno t " +
+           "WHERE ei.gcm = :gcm " +
+           "AND ei.data = :data " +
+           "AND ei.tipo = 'SERVICO' " +
+           "AND e.status = 'PUBLICADA'")
+    List<EscalaItem> findConflitosEmEscalasPublicadas(
+        @Param("gcm") Gcm gcm,
+        @Param("data") LocalDate data);
+
+    // === VALIDACAO DE DESCANSO MINIMO 11 HORAS (CLT Art. 66) ===
+
+    /**
+     * Busca servicos do GCM em dias adjacentes (anterior e posterior) a uma data.
+     * Usado para validar o intervalo minimo de 11 horas entre jornadas.
+     * Considera todas as escalas (RASCUNHO e PUBLICADA) para validacao completa.
+     */
+    @Query("SELECT ei FROM EscalaItem ei " +
+           "JOIN FETCH ei.escala e " +
+           "JOIN FETCH e.turno t " +
+           "WHERE ei.gcm = :gcm " +
+           "AND ei.tipo = 'SERVICO' " +
+           "AND ei.data IN (:dataAnterior, :dataPosterior)")
+    List<EscalaItem> findServicosEmDiasAdjacentes(
+        @Param("gcm") Gcm gcm,
+        @Param("dataAnterior") LocalDate dataAnterior,
+        @Param("dataPosterior") LocalDate dataPosterior);
+
+    /**
+     * Busca servicos do GCM em dias adjacentes, excluindo uma escala especifica.
+     * Usado durante edicao de uma escala para nao conflitar consigo mesma.
+     */
+    @Query("SELECT ei FROM EscalaItem ei " +
+           "JOIN FETCH ei.escala e " +
+           "JOIN FETCH e.turno t " +
+           "WHERE ei.gcm = :gcm " +
+           "AND ei.tipo = 'SERVICO' " +
+           "AND ei.data IN (:dataAnterior, :dataPosterior) " +
+           "AND e.id <> :escalaAtualId")
+    List<EscalaItem> findServicosEmDiasAdjacentesExcluindoEscala(
+        @Param("gcm") Gcm gcm,
+        @Param("dataAnterior") LocalDate dataAnterior,
+        @Param("dataPosterior") LocalDate dataPosterior,
+        @Param("escalaAtualId") Long escalaAtualId);
 }

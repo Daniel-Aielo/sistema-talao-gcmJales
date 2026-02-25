@@ -43,4 +43,13 @@ public interface ViaturaEquipamentoRepository extends JpaRepository<ViaturaEquip
     @Query("SELECT e FROM ViaturaEquipamento e WHERE e.tipo = :tipo " +
            "AND (e.operacional = false OR (e.dataValidade IS NOT NULL AND e.dataValidade <= :limite))")
     List<ViaturaEquipamento> findComAlertaPorTipo(@Param("tipo") TipoEquipamento tipo, @Param("limite") LocalDate limite);
+
+    // Equipamentos com alertas pendentes (vencidos, proximos de vencer ou inoperantes)
+    @Query("SELECT e FROM ViaturaEquipamento e " +
+           "JOIN FETCH e.viatura v " +
+           "WHERE v.ativo = true AND (" +
+           "  e.operacional = false OR " +
+           "  (e.dataValidade IS NOT NULL AND e.dataValidade <= :limite)" +
+           ") ORDER BY e.dataValidade ASC NULLS LAST")
+    List<ViaturaEquipamento> findComAlertasPendentes(@Param("limite") LocalDate limite);
 }

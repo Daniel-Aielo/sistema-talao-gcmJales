@@ -10,6 +10,7 @@ import com.demo.MVPGCM.repository.AbastecimentoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map;
@@ -23,6 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.math.BigDecimal;
 
 @Service
+@Transactional
 public class ViaturaService {
 
     @Autowired

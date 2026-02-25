@@ -18,8 +18,18 @@
             <h1>Control GCM</h1>
             <p class="subtitle">Guarda Civil Municipal de Jales - SP</p>
 
+            <div th:if="${param.blocked}" class="alert alert-danger">
+                <strong>Acesso temporariamente bloqueado.</strong><br>
+                Muitas tentativas de login falhas. Aguarde
+                <span th:text="${param.tempo != null ? param.tempo[0] : '900'}">900</span> segundos
+                antes de tentar novamente.
+            </div>
+
             <div th:if="${param.error}" class="alert alert-danger">
                 Usuário ou senha inválidos.
+                <span th:if="${param.tentativas != null}">
+                    <br><small>Tentativas restantes: <strong th:text="${param.tentativas[0]}">5</strong></small>
+                </span>
             </div>
 
             <div th:if="${param.logout}" class="alert alert-success">

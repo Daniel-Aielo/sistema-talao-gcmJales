@@ -2,6 +2,7 @@ package com.demo.MVPGCM.controller;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.GcmService;
+import com.demo.MVPGCM.service.LoginRateLimitingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -34,6 +35,9 @@ class GcmControllerTest {
 
     @MockBean
     private GcmService gcmService;
+
+    @MockBean
+    private LoginRateLimitingService loginRateLimitingService;
 
     private Gcm gcm;
     private Gcm gcm2;

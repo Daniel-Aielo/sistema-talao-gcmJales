@@ -29,6 +29,9 @@ public class OcorrenciaService {
     @Autowired
     private GcmService gcmService;
 
+    @Autowired
+    private BancoHorasService bancoHorasService;
+
     @Value("${app.upload.path:uploads}")
     private String uploadPath;
 
@@ -98,7 +101,14 @@ public class OcorrenciaService {
             ocorrencia.setAnexoNome(anexo.getOriginalFilename());
         }
 
-        return ocorrenciaRepository.save(ocorrencia);
+        EscalaOcorrencia salva = ocorrenciaRepository.save(ocorrencia);
+
+        // Registrar no banco de horas se tem substituto
+        if (salva.getGcmSubstituto() != null) {
+            bancoHorasService.registrarDeOcorrencia(salva);
+        }
+
+        return salva;
     }
 
     @Transactional
@@ -114,13 +124,21 @@ public class OcorrenciaService {
         ocorrencia.setAtualizadoPor(usuario);
         ocorrencia.setAtualizadoEm(LocalDateTime.now());
 
-        return ocorrenciaRepository.save(ocorrencia);
+        EscalaOcorrencia salva = ocorrenciaRepository.save(ocorrencia);
+
+        // Atualizar banco de horas (remove antigo se existia, cria novo)
+        bancoHorasService.atualizarDeOcorrencia(salva);
+
+        return salva;
     }
 
     @Transactional
     public void excluir(Long id) {
         EscalaOcorrencia ocorrencia = buscarPorId(id)
             .orElseThrow(() -> new RuntimeException("Ocorrencia nao encontrada"));
+
+        // Remover registro do banco de horas se existir
+        bancoHorasService.removerDeOcorrencia(ocorrencia);
 
         // Excluir anexo se existir
         if (ocorrencia.temAnexo()) {

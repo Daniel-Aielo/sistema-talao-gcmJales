@@ -4,6 +4,7 @@ import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.ViaturaChecklistService;
 import com.demo.MVPGCM.service.ViaturaService;
 import com.demo.MVPGCM.service.UsuarioService;
+import com.demo.MVPGCM.service.RelatorioService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -27,7 +28,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Iterator;
 
 @Controller
@@ -45,6 +49,9 @@ public class ViaturaChecklistController {
 
     @Autowired
     private UsuarioService usuarioService;
+
+    @Autowired
+    private RelatorioService relatorioService;
 
     @GetMapping
     public String listar(Model model) {
@@ -236,6 +243,70 @@ public class ViaturaChecklistController {
                     return new ResponseEntity<>(c.getFotoAvaria(), headers, HttpStatus.OK);
                 })
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+
+    // ==================== EXPORTACAO ====================
+
+    @GetMapping("/exportar/excel")
+    public ResponseEntity<byte[]> exportarExcel(
+            @RequestParam(required = false) String dataInicio,
+            @RequestParam(required = false) String dataFim,
+            @RequestParam(required = false) Long viaturaId) {
+        try {
+            List<ViaturaChecklist> checklists = obterChecklistsFiltrados(dataInicio, dataFim, viaturaId);
+
+            byte[] excel = relatorioService.gerarExcelChecklists(checklists);
+
+            String filename = "checklists_" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + ".xlsx";
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            return new ResponseEntity<>(excel, headers, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @GetMapping("/exportar/pdf")
+    public ResponseEntity<byte[]> exportarPdf(
+            @RequestParam(required = false) String dataInicio,
+            @RequestParam(required = false) String dataFim,
+            @RequestParam(required = false) Long viaturaId) {
+        try {
+            List<ViaturaChecklist> checklists = obterChecklistsFiltrados(dataInicio, dataFim, viaturaId);
+
+            byte[] pdf = relatorioService.gerarPdfChecklists(checklists);
+
+            String filename = "checklists_" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + ".pdf";
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            return new ResponseEntity<>(pdf, headers, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private List<ViaturaChecklist> obterChecklistsFiltrados(String dataInicio, String dataFim, Long viaturaId) {
+        List<ViaturaChecklist> checklists;
+
+        if (viaturaId != null) {
+            checklists = checklistService.listarPorViatura(viaturaId);
+        } else if (dataInicio != null && dataFim != null && !dataInicio.isEmpty() && !dataFim.isEmpty()) {
+            LocalDate inicio = LocalDate.parse(dataInicio);
+            LocalDate fim = LocalDate.parse(dataFim);
+            checklists = checklistService.listarPorPeriodo(inicio, fim);
+        } else {
+            checklists = checklistService.listarTodos();
+        }
+
+        return checklists;
     }
 
     private byte[] comprimirImagem(MultipartFile file) throws IOException {

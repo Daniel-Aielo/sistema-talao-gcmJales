@@ -13,8 +13,19 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.ResponseEntity;
+
+import com.demo.MVPGCM.repository.EscalaItemRepository;
+
+import com.demo.MVPGCM.service.BancoHorasService;
+
+import org.springframework.data.domain.Page;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.ArrayList;
 
 @Controller
 @RequestMapping("/efetivo/trocas")
@@ -32,26 +43,70 @@ public class TrocaPlantaoController {
     @Autowired
     private UsuarioService usuarioService;
 
+    @Autowired
+    private EscalaItemRepository escalaItemRepository;
+
+    @Autowired
+    private com.demo.MVPGCM.repository.TrocaPlantaoRepository trocaPlantaoRepository;
+
+    @Autowired
+    private BancoHorasService bancoHorasService;
+
     // === LISTAGEM ===
 
     @GetMapping
-    public String listar(@RequestParam(required = false) String filtro, Model model) {
+    public String listar(
+            @RequestParam(required = false) String filtro,
+            @RequestParam(required = false) Integer mes,
+            @RequestParam(required = false) Integer ano,
+            @RequestParam(required = false) String busca,
+            @RequestParam(defaultValue = "0") int pagina,
+            Model model) {
+
         model.addAttribute("currentPage", "trocas");
         model.addAttribute("estatisticas", trocaService.getEstatisticas());
 
-        if ("pendentes".equals(filtro)) {
-            model.addAttribute("trocas", trocaService.listarPorStatus(StatusTroca.PENDENTE));
+        // Filtros disponiveis
+        model.addAttribute("anos", trocaService.getAnosDisponiveis());
+        model.addAttribute("meses", trocaService.getMeses());
+        model.addAttribute("mesSelecionado", mes);
+        model.addAttribute("anoSelecionado", ano);
+        model.addAttribute("busca", busca);
+
+        Page<TrocaPlantao> paginaResultado;
+
+        // Se tem busca ou filtro de periodo, usar filtro completo
+        if (busca != null && !busca.trim().isEmpty()) {
+            paginaResultado = trocaService.buscar(busca.trim(), pagina);
+            model.addAttribute("filtroAtivo", "busca");
+        } else if (mes != null && ano != null) {
+            paginaResultado = trocaService.listarPorPeriodo(mes, ano, pagina);
+            model.addAttribute("filtroAtivo", "periodo");
+        } else if ("pendentes".equals(filtro)) {
+            paginaResultado = trocaService.listarPorStatusPaginado(StatusTroca.PENDENTE, pagina);
             model.addAttribute("filtroAtivo", "pendentes");
         } else if ("aprovacao".equals(filtro)) {
-            model.addAttribute("trocas", trocaService.listarAguardandoAprovacao());
+            paginaResultado = trocaService.listarAguardandoAprovacaoPaginado(pagina);
             model.addAttribute("filtroAtivo", "aprovacao");
         } else if ("aprovadas".equals(filtro)) {
-            model.addAttribute("trocas", trocaService.listarPorStatus(StatusTroca.APROVADA));
+            paginaResultado = trocaService.listarPorStatusPaginado(StatusTroca.APROVADA, pagina);
             model.addAttribute("filtroAtivo", "aprovadas");
+        } else if ("historico".equals(filtro)) {
+            // Historico completo - todas as trocas (sem filtro de data)
+            paginaResultado = trocaService.listarComFiltros(null, null, null, null, pagina);
+            model.addAttribute("filtroAtivo", "historico");
         } else {
-            model.addAttribute("trocas", trocaService.listarRecentes());
+            // Padrao: recentes + pendentes
+            paginaResultado = trocaService.listarRecentesPaginado(pagina);
             model.addAttribute("filtroAtivo", "todas");
         }
+
+        model.addAttribute("trocas", paginaResultado.getContent());
+        model.addAttribute("paginaAtual", pagina);
+        model.addAttribute("totalPaginas", paginaResultado.getTotalPages());
+        model.addAttribute("totalItens", paginaResultado.getTotalElements());
+        model.addAttribute("temProxima", paginaResultado.hasNext());
+        model.addAttribute("temAnterior", paginaResultado.hasPrevious());
 
         return "efetivo/trocas/lista";
     }
@@ -76,18 +131,69 @@ public class TrocaPlantaoController {
         return "efetivo/trocas/form";
     }
 
+    // === AJAX: Retorna dias de servico do GCM ===
+
+    @GetMapping("/dias-servico")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getDiasServico(
+            @RequestParam Long escalaId,
+            @RequestParam Long gcmId) {
+
+        Escala escala = escalaService.buscarPorId(escalaId).orElse(null);
+        Gcm gcm = gcmService.buscarPorId(gcmId).orElse(null);
+
+        if (escala == null || gcm == null) {
+            return ResponseEntity.ok(new ArrayList<>());
+        }
+
+        // Buscar itens de SERVICO do GCM nesta escala
+        List<EscalaItem> itensServico = escalaItemRepository
+            .findByEscalaAndGcmAndTipo(escala, gcm, TipoEscalaItem.SERVICO);
+
+        List<Map<String, Object>> resultado = new ArrayList<>();
+
+        for (EscalaItem item : itensServico) {
+            Map<String, Object> dia = new HashMap<>();
+            dia.put("data", item.getData().toString());
+            dia.put("diaSemana", item.getDiaSemana());
+
+            // Verificar se ja existe troca pendente para esta data
+            boolean jaTemTroca = trocaPlantaoRepository.existsTrocaAtivaParaGcmNaData(gcm, item.getData());
+            dia.put("jaTemTroca", jaTemTroca);
+
+            resultado.add(dia);
+        }
+
+        // Ordenar por data
+        resultado.sort((a, b) -> ((String) a.get("data")).compareTo((String) b.get("data")));
+
+        return ResponseEntity.ok(resultado);
+    }
+
     @PostMapping("/solicitar")
     public String solicitar(@RequestParam Long escalaId,
                             @RequestParam Long solicitanteId,
                             @RequestParam Long substitutoId,
-                            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+                            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) List<LocalDate> datas,
                             @RequestParam(required = false) String motivo,
                             @AuthenticationPrincipal UserDetails userDetails,
                             RedirectAttributes attr) {
         try {
             Usuario usuario = usuarioService.buscarPorLogin(userDetails.getUsername()).orElse(null);
-            TrocaPlantao troca = trocaService.solicitar(escalaId, solicitanteId, substitutoId, data, motivo, usuario);
-            attr.addFlashAttribute("mensagem", "Solicitacao de troca criada com sucesso!");
+
+            TrocaPlantao troca;
+            if (datas.size() == 1) {
+                // Apenas uma data - usa metodo tradicional
+                troca = trocaService.solicitar(escalaId, solicitanteId, substitutoId, datas.get(0), motivo, usuario);
+            } else {
+                // Multiplas datas - usa novo metodo
+                troca = trocaService.solicitarMultiplasDatas(escalaId, solicitanteId, substitutoId, datas, motivo, usuario);
+            }
+
+            String msg = datas.size() == 1
+                ? "Solicitacao de troca criada com sucesso!"
+                : "Solicitacao de troca criada para " + troca.getTotalDias() + " dia(s)!";
+            attr.addFlashAttribute("mensagem", msg);
             return "redirect:/efetivo/trocas";
         } catch (Exception e) {
             attr.addFlashAttribute("erro", e.getMessage());
@@ -181,6 +287,49 @@ public class TrocaPlantaoController {
         model.addAttribute("currentPage", "trocas");
         model.addAttribute("troca", troca);
 
+        // Adicionar info do banco de horas
+        model.addAttribute("saldoSolicitante", bancoHorasService.getSaldoResumido(troca.getSolicitante()));
+        model.addAttribute("saldoSubstituto", bancoHorasService.getSaldoResumido(troca.getSubstituto()));
+
         return "efetivo/trocas/ver";
+    }
+
+    // === AJAX: Sugestoes de Substitutos baseadas em Banco de Horas ===
+
+    @GetMapping("/sugestoes-substituto")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getSugestoesSubstituto(@RequestParam Long gcmId) {
+        Gcm gcm = gcmService.buscarPorId(gcmId).orElse(null);
+        if (gcm == null) {
+            return ResponseEntity.ok(new ArrayList<>());
+        }
+
+        List<BancoHorasService.SugestaoTroca> sugestoes = trocaService.getSugestoesSubstitutos(gcm);
+
+        List<Map<String, Object>> resultado = new ArrayList<>();
+        for (BancoHorasService.SugestaoTroca sugestao : sugestoes) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("gcmId", sugestao.getGcm().getId());
+            item.put("gcmNome", sugestao.getGcm().getNome());
+            item.put("gcmMatricula", sugestao.getGcm().getMatricula());
+            item.put("diasDevidos", sugestao.getDiasDevidos());
+            item.put("motivo", sugestao.getMotivo());
+            resultado.add(item);
+        }
+
+        return ResponseEntity.ok(resultado);
+    }
+
+    // === AJAX: Saldo do Banco de Horas de um GCM ===
+
+    @GetMapping("/saldo-banco-horas")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getSaldoBancoHoras(@RequestParam Long gcmId) {
+        Gcm gcm = gcmService.buscarPorId(gcmId).orElse(null);
+        if (gcm == null) {
+            return ResponseEntity.ok(new HashMap<>());
+        }
+
+        return ResponseEntity.ok(trocaService.getSaldoBancoHoras(gcm));
     }
 }

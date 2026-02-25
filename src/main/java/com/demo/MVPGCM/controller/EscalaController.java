@@ -2,6 +2,7 @@ package com.demo.MVPGCM.controller;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.EscalaService;
+import com.demo.MVPGCM.service.EscalaHistoricoService;
 import com.demo.MVPGCM.service.TurnoService;
 import com.demo.MVPGCM.service.GcmService;
 import com.demo.MVPGCM.service.UsuarioService;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/efetivo/escalas")
@@ -22,6 +26,9 @@ public class EscalaController {
 
     @Autowired
     private EscalaService escalaService;
+
+    @Autowired
+    private EscalaHistoricoService historicoService;
 
     @Autowired
     private TurnoService turnoService;
@@ -57,8 +64,11 @@ public class EscalaController {
         model.addAttribute("mesSelecionado", mes);
         model.addAttribute("turnoSelecionado", turnoId);
 
-        // Lista de escalas
-        model.addAttribute("escalas", escalaService.listarComFiltros(ano, mes, turnoId));
+        // Lista de escalas agrupadas por mes
+        List<Escala> escalas = escalaService.listarComFiltros(ano, mes, turnoId);
+        Map<YearMonth, List<Escala>> escalasAgrupadas = escalaService.agruparPorMes(escalas);
+        model.addAttribute("escalasAgrupadas", escalasAgrupadas);
+        model.addAttribute("totalEscalas", escalas.size());
 
         return "efetivo/escalas/lista";
     }
@@ -202,6 +212,29 @@ public class EscalaController {
         return "redirect:/efetivo/escalas";
     }
 
+    // === DUPLICAR ESCALA ===
+
+    @PostMapping("/{id}/duplicar")
+    public String duplicar(@PathVariable Long id,
+                           @RequestParam Integer mesDestino,
+                           @RequestParam Integer anoDestino,
+                           @AuthenticationPrincipal UserDetails userDetails,
+                           RedirectAttributes attr) {
+        try {
+            Usuario usuario = usuarioService.buscarPorLogin(userDetails.getUsername()).orElse(null);
+            Escala novaEscala = escalaService.duplicarEscala(id, mesDestino, anoDestino, usuario);
+
+            String mesNome = escalaService.getMeses().get(mesDestino);
+            attr.addFlashAttribute("mensagem",
+                String.format("Escala duplicada com sucesso! Nova escala criada para %s/%d.", mesNome, anoDestino));
+
+            return "redirect:/efetivo/escalas/" + novaEscala.getId();
+        } catch (Exception e) {
+            attr.addFlashAttribute("erro", e.getMessage());
+            return "redirect:/efetivo/escalas";
+        }
+    }
+
     // === AJAX/Fragmentos ===
 
     @GetMapping("/{id}/itens-dia")
@@ -281,5 +314,23 @@ public class EscalaController {
         model.addAttribute("servicosPorGcm", escalaService.getServicosPorGcm(id));
 
         return "efetivo/escalas/imprimir";
+    }
+
+    // === HISTORICO ===
+
+    @GetMapping("/{id}/historico")
+    public String historico(@PathVariable Long id, Model model, RedirectAttributes attr) {
+        Escala escala = escalaService.buscarPorId(id).orElse(null);
+        if (escala == null) {
+            attr.addFlashAttribute("erro", "Escala nao encontrada");
+            return "redirect:/efetivo/escalas";
+        }
+
+        model.addAttribute("currentPage", "escalas");
+        model.addAttribute("escala", escala);
+        model.addAttribute("historico", historicoService.listarPorEscala(escala));
+        model.addAttribute("totalAlteracoes", historicoService.contarAlteracoes(escala));
+
+        return "efetivo/escalas/historico";
     }
 }

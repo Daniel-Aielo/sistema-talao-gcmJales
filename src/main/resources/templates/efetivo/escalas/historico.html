@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Historico da Escala - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Cabecalho -->
+        <div class="page-header">
+            <div class="header-info">
+                <h1>
+                    <i class="fas fa-history"></i>
+                    Historico de Alteracoes
+                </h1>
+                <div class="header-badges">
+                    <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
+                    <span th:text="${escala.turno.nome}">Alfa</span>
+                    <span class="header-separator">-</span>
+                    <span th:text="${escala.mesAnoFormatado}">Fevereiro/2024</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a th:href="@{/efetivo/escalas/{id}(id=${escala.id})}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-single">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-list-alt"></i></div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${totalAlteracoes}">0</span>
+                    <span class="kpi-label">ALTERACOES REGISTRADAS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline de Historico -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-stream"></i> Timeline de Alteracoes</h3>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(historico)}" class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>Nenhuma alteracao registrada ainda</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(historico)}" class="timeline">
+                    <div th:each="item : ${historico}" class="timeline-item">
+                        <div class="timeline-marker">
+                            <span class="marker-icon" th:classappend="'marker-' + ${item.tipo.badge}">
+                                <i class="fas" th:classappend="${item.tipo.icone}"></i>
+                            </span>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <span class="badge" th:classappend="'badge-' + ${item.tipo.badge}"
+                                      th:text="${item.tipo.descricao}">Tipo</span>
+                                <span class="timeline-date">
+                                    <i class="fas fa-clock"></i>
+                                    <span th:text="${#temporals.format(item.criadoEm, 'dd/MM/yyyy HH:mm')}">01/02/2024 10:00</span>
+                                </span>
+                            </div>
+                            <div class="timeline-body">
+                                <p class="timeline-desc" th:text="${item.descricao}">Descricao da alteracao</p>
+
+                                <!-- Detalhes adicionais -->
+                                <div class="timeline-details" th:if="${item.gcmAfetado != null or item.dataAfetada != null}">
+                                    <span th:if="${item.gcmAfetado != null}" class="detail-tag">
+                                        <i class="fas fa-user"></i>
+                                        <span th:text="${item.gcmAfetado.nome}">GCM</span>
+                                    </span>
+                                    <span th:if="${item.dataAfetada != null}" class="detail-tag">
+                                        <i class="fas fa-calendar-day"></i>
+                                        <span th:text="${#temporals.format(item.dataAfetada, 'dd/MM/yyyy')}">01/02</span>
+                                    </span>
+                                </div>
+
+                                <!-- Dados alterados -->
+                                <div class="timeline-changes" th:if="${item.dadosAnteriores != null or item.dadosNovos != null}">
+                                    <span th:if="${item.dadosAnteriores != null}" class="change-old">
+                                        <i class="fas fa-minus-circle"></i>
+                                        <span th:text="${item.dadosAnteriores}">Anterior</span>
+                                    </span>
+                                    <i th:if="${item.dadosAnteriores != null and item.dadosNovos != null}" class="fas fa-arrow-right change-arrow"></i>
+                                    <span th:if="${item.dadosNovos != null}" class="change-new">
+                                        <i class="fas fa-plus-circle"></i>
+                                        <span th:text="${item.dadosNovos}">Novo</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="timeline-footer" th:if="${item.usuario != null}">
+                                <i class="fas fa-user-edit"></i>
+                                Por: <strong th:text="${item.usuario.nome}">Usuario</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        /* === HEADER === */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .header-info h1 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+        .header-info h1 i {
+            color: var(--primary-600);
+        }
+        .header-badges {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+            color: var(--gray-600);
+        }
+        .turno-cor {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        .header-separator {
+            color: var(--gray-400);
+        }
+
+        /* === KPI === */
+        .kpi-single {
+            margin-bottom: 1.5rem;
+        }
+        .kpi-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            max-width: 300px;
+        }
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .kpi-content {
+            display: flex;
+            flex-direction: column;
+        }
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+            color: #2563eb;
+        }
+        .kpi-label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        /* === EMPTY STATE === */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray-400);
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .empty-state p {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        /* === TIMELINE === */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gray-200);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        /* Marker */
+        .timeline-marker {
+            position: absolute;
+            left: -2rem;
+            top: 0;
+        }
+        .marker-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            background: white;
+            border: 2px solid var(--gray-200);
+        }
+        .marker-success {
+            border-color: #16a34a;
+            color: #16a34a;
+            background: #dcfce7;
+        }
+        .marker-primary {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #dbeafe;
+        }
+        .marker-warning {
+            border-color: #d97706;
+            color: #d97706;
+            background: #fef3c7;
+        }
+        .marker-danger {
+            border-color: #dc2626;
+            color: #dc2626;
+            background: #fee2e2;
+        }
+        .marker-info {
+            border-color: #0891b2;
+            color: #0891b2;
+            background: #cffafe;
+        }
+        .marker-secondary {
+            border-color: #64748b;
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        /* Content */
+        .timeline-content {
+            flex: 1;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-left: 0.5rem;
+        }
+        .timeline-content:hover {
+            border-color: var(--gray-300);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .timeline-date {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .timeline-body {
+            margin-bottom: 0.5rem;
+        }
+        .timeline-desc {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.95rem;
+            color: var(--gray-800);
+        }
+
+        .timeline-details {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .detail-tag {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            background: var(--gray-100);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .detail-tag i {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .timeline-changes {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: var(--gray-50);
+            border-radius: 4px;
+            font-size: 0.8125rem;
+        }
+        .change-old {
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .change-new {
+            color: #16a34a;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .change-arrow {
+            color: var(--gray-400);
+            font-size: 0.75rem;
+        }
+
+        .timeline-footer {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--gray-100);
+        }
+        .timeline-footer i {
+            margin-right: 0.25rem;
+        }
+
+        /* === RESPONSIVO === */
+        @media (max-width: 640px) {
+            .timeline {
+                padding-left: 1.5rem;
+            }
+            .timeline::before {
+                left: 10px;
+            }
+            .timeline-marker {
+                left: -1.5rem;
+            }
+            .marker-icon {
+                width: 24px;
+                height: 24px;
+                font-size: 0.75rem;
+            }
+            .timeline-content {
+                margin-left: 0.25rem;
+            }
+            .timeline-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</body>
+</html>

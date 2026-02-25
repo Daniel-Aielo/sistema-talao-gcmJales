@@ -188,10 +188,10 @@
         }
         .tipo-nome {
             font-weight: 500;
-            font-size: 0.85rem;
+            font-size: 0.8125rem;
         }
         .tipo-hint {
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             color: var(--gray-500);
         }
 
@@ -199,6 +199,22 @@
             font-size: 0.75rem;
             color: var(--gray-500);
             margin-top: 0.25rem;
+        }
+
+        /* === ACESSIBILIDADE === */
+        .btn:focus,
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
+        }
+        .form-control:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 0;
+            border-color: var(--primary-600);
+        }
+        .tipo-option input[type="radio"]:focus + .tipo-card {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
         }
     </style>
 

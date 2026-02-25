@@ -11,11 +11,14 @@ import com.demo.MVPGCM.repository.TalaoHistoricoRepository;
 import com.demo.MVPGCM.repository.NaturezaRepository;
 import com.demo.MVPGCM.repository.ViaturaRepository;
 import com.demo.MVPGCM.repository.GcmRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,6 +33,8 @@ import java.util.ArrayList;
 @Service
 @Transactional(readOnly = true)
 public class TalaoService {
+
+    private static final Logger log = LoggerFactory.getLogger(TalaoService.class);
 
     @Autowired
     private TalaoRepository talaoRepository;
@@ -108,7 +113,7 @@ public class TalaoService {
             .orElseThrow(() -> new RuntimeException("Talao nao encontrado"));
 
         if (talao.getStatus() != StatusTalao.FECHADO) {
-            throw new RuntimeException("Apenas taloes fechados podem ser reabertos");
+            throw new com.demo.MVPGCM.exception.BusinessException("Apenas taloes fechados podem ser reabertos");
         }
 
         talao.setStatus(StatusTalao.ABERTO);
@@ -141,16 +146,25 @@ public class TalaoService {
         talaoRepository.delete(talao);
     }
 
-    private String gerarNumero() {
+    /**
+     * Gera numero sequencial do talao no formato DD/MM/YYYY-NNN
+     * Usa LOCK PESSIMISTA para evitar race condition em alta concorrencia
+     */
+    @Transactional(isolation = Isolation.SERIALIZABLE)
+    protected String gerarNumero() {
         LocalDate hoje = LocalDate.now();
         LocalDateTime inicioDia = hoje.atStartOfDay();
         LocalDateTime fimDia = hoje.atTime(LocalTime.MAX);
 
-        long taloesHoje = talaoRepository.countByDataHoraAberturaBetween(inicioDia, fimDia);
+        // Usa query com LOCK para garantir atomicidade
+        long taloesHoje = talaoRepository.countByDataHoraAberturaBetweenComLock(inicioDia, fimDia);
         long sequencial = taloesHoje + 1;
 
         String dataFormatada = hoje.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        return String.format("%s-%03d", dataFormatada, sequencial);
+        String numero = String.format("%s-%03d", dataFormatada, sequencial);
+
+        log.debug("Numero de talao gerado: {} (sequencial {} do dia)", numero, sequencial);
+        return numero;
     }
 
     public List<Talao> buscarPorPeriodo(LocalDateTime inicio, LocalDateTime fim) {
@@ -272,7 +286,7 @@ public class TalaoService {
             .orElseThrow(() -> new RuntimeException("Talao nao encontrado"));
 
         if (talao.getStatus() != StatusTalao.ABERTO) {
-            throw new RuntimeException("Apenas taloes abertos podem ser editados");
+            throw new com.demo.MVPGCM.exception.BusinessException("Apenas taloes abertos podem ser editados");
         }
 
         // Capturar valores antigos para historico
@@ -299,9 +313,12 @@ public class TalaoService {
             alteracoes.append("Observacoes atualizadas; ");
         }
 
-        talao.setNatureza(naturezaRepository.findById(naturezaId).orElse(null));
-        talao.setViatura(viaturaRepository.findById(viaturaId).orElse(null));
-        talao.setGcmSolicitante(gcmRepository.findById(gcmId).orElse(null));
+        talao.setNatureza(naturezaRepository.findById(naturezaId)
+            .orElseThrow(() -> new com.demo.MVPGCM.exception.ResourceNotFoundException("Natureza", naturezaId)));
+        talao.setViatura(viaturaRepository.findById(viaturaId)
+            .orElseThrow(() -> new com.demo.MVPGCM.exception.ResourceNotFoundException("Viatura", viaturaId)));
+        talao.setGcmSolicitante(gcmRepository.findById(gcmId)
+            .orElseThrow(() -> new com.demo.MVPGCM.exception.ResourceNotFoundException("GCM", gcmId)));
         talao.setKmInicial(kmInicial);
         talao.setLocal(local);
         talao.setObservacoes(observacoes);
@@ -801,11 +818,11 @@ public class TalaoService {
     @Transactional
     public Talao fecharComValidacao(Long id, Integer kmFinal, ClassificacaoTalao classificacao, TipoResultado tipoResultado, String observacoes, Usuario usuarioLogado) {
         Talao talao = talaoRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Talao nao encontrado"));
+            .orElseThrow(() -> new com.demo.MVPGCM.exception.ResourceNotFoundException("Talao", id));
 
         String erroKm = validarKm(talao.getKmInicial(), kmFinal);
         if (erroKm != null) {
-            throw new RuntimeException(erroKm);
+            throw new com.demo.MVPGCM.exception.ValidationException("kmFinal", erroKm);
         }
 
         talao.setStatus(StatusTalao.FECHADO);

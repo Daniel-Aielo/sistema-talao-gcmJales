@@ -30,6 +30,8 @@ public interface EscalaRepository extends JpaRepository<Escala, Long> {
 
     List<Escala> findByTurnoAndAnoOrderByMesDesc(Turno turno, Integer ano);
 
+    List<Escala> findByTurnoIdOrderByAnoDescMesDesc(Long turnoId);
+
     @Query("SELECT e FROM Escala e WHERE e.ano = :ano ORDER BY e.mes DESC, e.turno.nome")
     List<Escala> findEscalasAno(@Param("ano") Integer ano);
 

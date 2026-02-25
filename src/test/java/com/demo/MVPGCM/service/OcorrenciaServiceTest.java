@@ -31,6 +31,9 @@ class OcorrenciaServiceTest {
     @Mock
     private GcmService gcmService;
 
+    @Mock
+    private BancoHorasService bancoHorasService;
+
     @InjectMocks
     private OcorrenciaService ocorrenciaService;
 

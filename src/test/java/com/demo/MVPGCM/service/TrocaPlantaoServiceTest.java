@@ -36,6 +36,9 @@ class TrocaPlantaoServiceTest {
     @Mock
     private GcmService gcmService;
 
+    @Mock
+    private BancoHorasService bancoHorasService;
+
     @InjectMocks
     private TrocaPlantaoService trocaService;
 
@@ -226,11 +229,13 @@ class TrocaPlantaoServiceTest {
                 .thenReturn(Optional.empty());
             when(escalaItemRepository.save(any(EscalaItem.class))).thenAnswer(inv -> inv.getArgument(0));
             when(trocaRepository.save(any(TrocaPlantao.class))).thenAnswer(inv -> inv.getArgument(0));
+            when(bancoHorasService.registrarDebitoTroca(any(TrocaPlantao.class))).thenReturn(new java.util.ArrayList<>());
 
             TrocaPlantao resultado = trocaService.aprovar(1L, usuario, "Aprovado");
 
             assertEquals(StatusTroca.APROVADA, resultado.getStatus());
             assertEquals(usuario, resultado.getAprovadoPor());
+            verify(bancoHorasService).registrarDebitoTroca(any(TrocaPlantao.class));
         }
 
         @Test

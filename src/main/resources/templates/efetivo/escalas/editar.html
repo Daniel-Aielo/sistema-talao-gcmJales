@@ -46,6 +46,9 @@
                         <i class="fas fa-eraser"></i> Limpar
                     </button>
                 </form>
+                <a th:href="@{/efetivo/escalas/{id}/historico(id=${escala.id})}" class="btn btn-outline">
+                    <i class="fas fa-history"></i> Historico
+                </a>
                 <a th:href="@{/efetivo/escalas/{id}/imprimir(id=${escala.id})}" class="btn btn-outline" target="_blank">
                     <i class="fas fa-print"></i> Imprimir
                 </a>
@@ -131,8 +134,10 @@
                                         <form th:action="@{/efetivo/escalas/item/{id}/excluir(id=${item.id})}"
                                               method="post" class="item-delete">
                                             <input type="hidden" name="escalaId" th:value="${escala.id}"/>
-                                            <button type="submit" class="btn-icon-delete" title="Remover">
-                                                <i class="fas fa-times"></i>
+                                            <button type="submit" class="btn-icon-delete"
+                                                    th:title="'Remover ' + ${item.gcm.nome} + ' da escala'"
+                                                    th:aria-label="'Remover ' + ${item.gcm.nome} + ' da escala'">
+                                                <i class="fas fa-times" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     </div>
@@ -140,8 +145,10 @@
 
                                 <button type="button" class="btn-add-item"
                                         th:data-dia="${dia}"
+                                        th:title="'Adicionar GCM em ' + ${#temporals.format(dia, 'dd/MM')}"
+                                        th:aria-label="'Adicionar GCM em ' + ${#temporals.format(dia, 'dd/MM')}"
                                         onclick="abrirModalAdicionar(this)">
-                                    <i class="fas fa-plus"></i>
+                                    <i class="fas fa-plus" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
@@ -385,7 +392,7 @@
             font-size: 1.5rem;
         }
         .kpi-card-sm .kpi-label {
-            font-size: 0.8125rem; /* 13px - mínimo */
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
         }
         .kpi-danger {
             background: var(--status-red-bg);
@@ -417,7 +424,7 @@
         }
         .calendario-header span {
             text-align: center;
-            font-size: 0.8125rem; /* 13px - mínimo */
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             font-weight: 600;
             color: var(--gray-500);
             padding: 0.5rem 0;
@@ -453,7 +460,7 @@
             color: var(--gray-700);
         }
         .dia-cobertura {
-            font-size: 0.75rem; /* indicador pequeno OK */
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             background: var(--status-green);
             color: white;
             padding: 2px 6px;
@@ -482,8 +489,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.75rem; /* itens compactos no calendário */
-            padding: 3px 5px;
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
+            padding: 4px 6px;
             margin-bottom: 2px;
             border-radius: 3px;
             background: var(--gray-200);
@@ -503,26 +510,40 @@
         .tipo-dispensa { background: var(--gray-200); color: var(--gray-600); }
 
         .item-delete {
-            display: none;
-        }
-        .escala-item:hover .item-delete {
             display: block;
+            opacity: 0.4;
+            transition: opacity 150ms ease;
+        }
+        .escala-item:hover .item-delete,
+        .escala-item:focus-within .item-delete {
+            opacity: 1;
         }
         .btn-icon-delete {
             background: none;
             border: none;
             cursor: pointer;
             color: var(--status-red);
-            padding: 0 3px;
-            font-size: 0.75rem; /* ícones de ação */
+            padding: 4px 6px;
+            font-size: 0.875rem; /* 14px para touch */
+            min-width: 28px;
+            min-height: 28px;
+            border-radius: 4px;
+            transition: background 150ms ease;
+        }
+        .btn-icon-delete:hover {
+            background: var(--status-red-bg);
+        }
+        .btn-icon-delete:focus {
+            outline: 2px solid var(--status-red);
+            outline-offset: 1px;
         }
 
         .btn-add-item {
             position: absolute;
-            bottom: 4px;
-            right: 4px;
-            width: 22px;
-            height: 22px;
+            bottom: 2px;
+            right: 2px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             border: 1px dashed var(--gray-400);
             background: white;
@@ -530,17 +551,24 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.75rem; /* ícones de ação */
+            font-size: 0.875rem; /* 14px para melhor visibilidade */
             color: var(--gray-400);
-            opacity: 0;
-            transition: opacity 150ms;
+            opacity: 0.5;
+            transition: all 150ms ease;
         }
-        .calendario-dia:hover .btn-add-item {
+        .calendario-dia:hover .btn-add-item,
+        .calendario-dia:focus-within .btn-add-item {
             opacity: 1;
         }
         .btn-add-item:hover {
             border-color: var(--primary-600);
             color: var(--primary-600);
+            background: var(--gray-50);
+        }
+        .btn-add-item:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 1px;
+            opacity: 1;
         }
 
         .sidebar-escalas {
@@ -793,6 +821,50 @@
         /* Utilitarios */
         .hidden {
             display: none !important;
+        }
+
+        /* === ACESSIBILIDADE === */
+        .btn:focus,
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
+        }
+        .form-control:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 0;
+            border-color: var(--primary-600);
+        }
+        .modal-close:focus {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
+        }
+
+        /* === MOBILE === */
+        @media (max-width: 640px) {
+            .calendario-card .card-body {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .calendario {
+                min-width: 600px;
+            }
+            .modal-content {
+                max-width: calc(100vw - 1rem);
+                max-height: calc(100vh - 2rem);
+                margin: 0.5rem;
+            }
+            .modal-lg {
+                max-width: calc(100vw - 1rem);
+            }
+            .header-actions {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .header-actions .btn {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
         }
     </style>
 

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Banco de Horas - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-yellow);">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${estatisticas.totalPendentes}">0</span>
+                    <span class="kpi-label">DIAS PENDENTES</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-green);">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${rankingCredores != null ? rankingCredores.size() : 0}">0</span>
+                    <span class="kpi-label">GCMs COM CREDITO</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: var(--status-red);">
+                    <i class="fas fa-minus-circle"></i>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${rankingDevedores != null ? rankingDevedores.size() : 0}">0</span>
+                    <span class="kpi-label">GCMs COM DEBITO</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Principal -->
+        <div class="card">
+            <div class="card-header">
+                <div class="header-title">
+                    <h2><i class="fas fa-balance-scale"></i> Banco de Horas</h2>
+                    <span class="subtitle">Controle de debitos e creditos entre GCMs</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/efetivo/trocas}" class="btn btn-outline">
+                        <i class="fas fa-exchange-alt"></i> Trocas
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Filtro por GCM -->
+                <div class="filtro-gcm">
+                    <form th:action="@{/efetivo/banco-horas}" method="get" class="filtro-form">
+                        <div class="form-group">
+                            <label for="gcmId">Filtrar por GCM</label>
+                            <select id="gcmId" name="gcmId" class="form-control" onchange="this.form.submit()">
+                                <option value="">Selecione um GCM para ver detalhes...</option>
+                                <option th:each="gcm : ${gcms}"
+                                        th:value="${gcm.id}"
+                                        th:text="${gcm.matricula + ' - ' + gcm.nome}"
+                                        th:selected="${gcmSelecionado != null and gcmSelecionado.id == gcm.id}">GCM</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Detalhes do GCM Selecionado -->
+                <div th:if="${gcmSelecionado != null}" class="gcm-detalhes">
+                    <div class="gcm-header">
+                        <div class="gcm-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="gcm-info">
+                            <h3 th:text="${gcmSelecionado.nome}">Nome do GCM</h3>
+                            <span th:text="${'Matricula: ' + gcmSelecionado.matricula}">12345</span>
+                        </div>
+                        <div class="gcm-saldo">
+                            <div class="saldo-item credito">
+                                <i class="fas fa-plus-circle"></i>
+                                <span class="valor" th:text="${saldo.creditos}">0</span>
+                                <span class="label">credito(s)</span>
+                            </div>
+                            <div class="saldo-item debito">
+                                <i class="fas fa-minus-circle"></i>
+                                <span class="valor" th:text="${saldo.debitos}">0</span>
+                                <span class="label">debito(s)</span>
+                            </div>
+                            <div class="saldo-item total" th:classappend="${saldo.saldo >= 0 ? 'positivo' : 'negativo'}">
+                                <span class="label">Saldo:</span>
+                                <span class="valor" th:text="${saldo.saldo >= 0 ? '+' + saldo.saldo : saldo.saldo}">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Debitos Pendentes -->
+                    <div class="secao" th:if="${not #lists.isEmpty(debitosPendentes)}">
+                        <h4><i class="fas fa-arrow-up" style="color: var(--status-red);"></i> Deve a:</h4>
+                        <div class="registros-lista">
+                            <div th:each="bh : ${debitosPendentes}" class="registro-item debito">
+                                <div class="registro-info">
+                                    <strong th:text="${bh.credor.nome}">GCM Credor</strong>
+                                    <small th:text="${'Plantao de ' + #temporals.format(bh.dataPlantao, 'dd/MM/yyyy')}">01/02/2026</small>
+                                    <small th:text="${bh.origemDescricao}">Origem</small>
+                                </div>
+                                <div class="registro-acoes">
+                                    <form th:action="@{/efetivo/banco-horas/{id}/compensar(id=${bh.id})}" method="post" style="display: inline;">
+                                        <input type="hidden" name="observacao" value="Compensacao manual"/>
+                                        <input type="hidden" name="gcmId" th:value="${gcmSelecionado.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-success" title="Marcar como compensado">
+                                            <i class="fas fa-check"></i> Compensar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Creditos Pendentes -->
+                    <div class="secao" th:if="${not #lists.isEmpty(creditosPendentes)}">
+                        <h4><i class="fas fa-arrow-down" style="color: var(--status-green);"></i> Tem a receber de:</h4>
+                        <div class="registros-lista">
+                            <div th:each="bh : ${creditosPendentes}" class="registro-item credito">
+                                <div class="registro-info">
+                                    <strong th:text="${bh.devedor.nome}">GCM Devedor</strong>
+                                    <small th:text="${'Plantao de ' + #temporals.format(bh.dataPlantao, 'dd/MM/yyyy')}">01/02/2026</small>
+                                    <small th:text="${bh.origemDescricao}">Origem</small>
+                                </div>
+                                <div class="registro-status">
+                                    <span class="badge badge-yellow">Pendente</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historico -->
+                    <div class="secao" th:if="${not #lists.isEmpty(historico)}">
+                        <h4><i class="fas fa-history"></i> Historico Completo</h4>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>DATA PLANTAO</th>
+                                        <th>TIPO</th>
+                                        <th>GCM</th>
+                                        <th>ORIGEM</th>
+                                        <th>STATUS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="bh : ${historico}">
+                                        <td th:text="${#temporals.format(bh.dataPlantao, 'dd/MM/yyyy')}">01/02/2026</td>
+                                        <td>
+                                            <span th:if="${bh.devedor.id == gcmSelecionado.id}" class="tipo-debito">
+                                                <i class="fas fa-arrow-up"></i> Debito
+                                            </span>
+                                            <span th:if="${bh.credor.id == gcmSelecionado.id}" class="tipo-credito">
+                                                <i class="fas fa-arrow-down"></i> Credito
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${bh.devedor.id == gcmSelecionado.id}" th:text="${bh.credor.nome}">Credor</span>
+                                            <span th:if="${bh.credor.id == gcmSelecionado.id}" th:text="${bh.devedor.nome}">Devedor</span>
+                                        </td>
+                                        <td>
+                                            <a th:if="${bh.origemTroca}" th:href="@{/efetivo/trocas/{id}(id=${bh.trocaOrigem.id})}" class="link">
+                                                <span th:text="${bh.origemDescricao}">Troca #1</span>
+                                            </a>
+                                            <span th:if="${bh.origemOcorrencia}" th:text="${bh.origemDescricao}">Ocorrencia</span>
+                                            <span th:if="${!bh.origemTroca and !bh.origemOcorrencia}">-</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge"
+                                                  th:classappend="'badge-' + ${bh.status.badge}"
+                                                  th:text="${bh.status.descricao}">Pendente</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(debitosPendentes) and #lists.isEmpty(creditosPendentes)}" class="empty-state-small">
+                        <i class="fas fa-check-circle"></i>
+                        <p>Este GCM nao possui debitos ou creditos pendentes.</p>
+                    </div>
+                </div>
+
+                <!-- Rankings (quando nenhum GCM selecionado) -->
+                <div th:if="${gcmSelecionado == null}" class="rankings-container">
+                    <div class="ranking-section">
+                        <h4><i class="fas fa-medal" style="color: var(--status-green);"></i> Maiores Credores</h4>
+                        <p class="ranking-subtitle">GCMs com mais dias a receber</p>
+                        <div th:if="${rankingCredores != null and not #lists.isEmpty(rankingCredores)}" class="ranking-lista">
+                            <div th:each="item, iter : ${rankingCredores}" class="ranking-item" th:if="${iter.index < 10}">
+                                <span class="ranking-pos" th:text="${iter.index + 1}">1</span>
+                                <div class="ranking-gcm">
+                                    <strong th:text="${item.gcm.nome}">Nome</strong>
+                                    <small th:text="${item.gcm.matricula}">12345</small>
+                                </div>
+                                <span class="ranking-valor credito" th:text="${'+' + item.total + ' dia(s)'}">+3 dia(s)</span>
+                            </div>
+                        </div>
+                        <div th:if="${rankingCredores == null or #lists.isEmpty(rankingCredores)}" class="empty-ranking">
+                            <p>Nenhum GCM com creditos pendentes</p>
+                        </div>
+                    </div>
+
+                    <div class="ranking-section">
+                        <h4><i class="fas fa-exclamation-triangle" style="color: var(--status-red);"></i> Maiores Devedores</h4>
+                        <p class="ranking-subtitle">GCMs com mais dias a compensar</p>
+                        <div th:if="${rankingDevedores != null and not #lists.isEmpty(rankingDevedores)}" class="ranking-lista">
+                            <div th:each="item, iter : ${rankingDevedores}" class="ranking-item" th:if="${iter.index < 10}">
+                                <span class="ranking-pos" th:text="${iter.index + 1}">1</span>
+                                <div class="ranking-gcm">
+                                    <strong th:text="${item.gcm.nome}">Nome</strong>
+                                    <small th:text="${item.gcm.matricula}">12345</small>
+                                </div>
+                                <span class="ranking-valor debito" th:text="${'-' + item.total + ' dia(s)'}">-3 dia(s)</span>
+                            </div>
+                        </div>
+                        <div th:if="${rankingDevedores == null or #lists.isEmpty(rankingDevedores)}" class="empty-ranking">
+                            <p>Nenhum GCM com debitos pendentes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado vazio inicial -->
+                <div th:if="${gcmSelecionado == null and (rankingCredores == null or #lists.isEmpty(rankingCredores)) and (rankingDevedores == null or #lists.isEmpty(rankingDevedores))}" class="empty-state">
+                    <i class="fas fa-balance-scale"></i>
+                    <h3>Banco de Horas vazio</h3>
+                    <p>Nenhum registro de debito/credito foi criado ainda. Os registros sao criados automaticamente quando trocas de plantao sao aprovadas.</p>
+                    <a th:href="@{/efetivo/trocas}" class="btn btn-primary">
+                        <i class="fas fa-exchange-alt"></i> Ver Trocas de Plantao
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <h4><i class="fas fa-info-circle"></i> Como funciona o Banco de Horas</h4>
+            <ul>
+                <li><strong>Debito:</strong> Quando voce solicita uma troca e outro GCM te cobre, voce fica devendo a ele.</li>
+                <li><strong>Credito:</strong> Quando voce cobre o plantao de outro GCM, ele fica te devendo.</li>
+                <li><strong>Compensacao:</strong> Quando voce cobrir quem te deve, o debito e automaticamente compensado.</li>
+                <li><strong>Saldo:</strong> Creditos - Debitos. Saldo positivo = voce tem dias a receber.</li>
+            </ul>
+        </div>
+    </main>
+
+    <style>
+        .filtro-gcm {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .filtro-form {
+            max-width: 400px;
+        }
+
+        .gcm-detalhes {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+        .gcm-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .gcm-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-600);
+        }
+        .gcm-info {
+            flex: 1;
+        }
+        .gcm-info h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+        .gcm-info span {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+        .gcm-saldo {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .saldo-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: white;
+            border: 1px solid var(--gray-200);
+        }
+        .saldo-item.credito {
+            color: var(--status-green);
+        }
+        .saldo-item.debito {
+            color: var(--status-red);
+        }
+        .saldo-item.total {
+            font-weight: 600;
+        }
+        .saldo-item.total.positivo {
+            background: var(--status-green-bg);
+            border-color: var(--status-green);
+            color: var(--status-green);
+        }
+        .saldo-item.total.negativo {
+            background: var(--status-red-bg);
+            border-color: var(--status-red);
+            color: var(--status-red);
+        }
+        .saldo-item .valor {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        .saldo-item .label {
+            font-size: 0.85rem;
+        }
+
+        .secao {
+            margin-bottom: 1.5rem;
+        }
+        .secao h4 {
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .registros-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .registro-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid var(--gray-200);
+        }
+        .registro-item.debito {
+            border-left: 3px solid var(--status-red);
+        }
+        .registro-item.credito {
+            border-left: 3px solid var(--status-green);
+        }
+        .registro-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .registro-info strong {
+            font-size: 0.95rem;
+        }
+        .registro-info small {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+
+        .tipo-debito {
+            color: var(--status-red);
+            font-weight: 500;
+        }
+        .tipo-credito {
+            color: var(--status-green);
+            font-weight: 500;
+        }
+
+        .rankings-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .rankings-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .ranking-section {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+        .ranking-section h4 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .ranking-subtitle {
+            color: var(--gray-500);
+            font-size: 0.85rem;
+            margin: 0 0 1rem 0;
+        }
+        .ranking-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid var(--gray-200);
+        }
+        .ranking-pos {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+        .ranking-item:nth-child(1) .ranking-pos {
+            background: #fbbf24;
+            color: white;
+        }
+        .ranking-item:nth-child(2) .ranking-pos {
+            background: #9ca3af;
+            color: white;
+        }
+        .ranking-item:nth-child(3) .ranking-pos {
+            background: #d97706;
+            color: white;
+        }
+        .ranking-gcm {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .ranking-gcm strong {
+            font-size: 0.95rem;
+        }
+        .ranking-gcm small {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+        .ranking-valor {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .ranking-valor.credito {
+            color: var(--status-green);
+        }
+        .ranking-valor.debito {
+            color: var(--status-red);
+        }
+        .empty-ranking {
+            text-align: center;
+            padding: 1rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state-small {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-500);
+        }
+        .empty-state-small i {
+            font-size: 2rem;
+            color: var(--status-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--status-blue-bg);
+            border-radius: 8px;
+            border-left: 4px solid var(--status-blue);
+        }
+        .info-box h4 {
+            margin: 0 0 1rem 0;
+            color: var(--status-blue);
+            font-size: 1rem;
+        }
+        .info-box ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+        .info-box li {
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+
+        .link {
+            color: var(--primary-600);
+            text-decoration: none;
+        }
+        .link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</body>
+</html>

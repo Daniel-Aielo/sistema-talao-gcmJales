@@ -75,6 +75,7 @@ class EscalaServiceTest {
         gcm.setMatricula("001");
         gcm.setNome("Silva");
         gcm.setAtivo(true);
+        gcm.setSituacao(SituacaoGcm.ATIVO);
 
         item = new EscalaItem();
         item.setId(1L);
@@ -275,6 +276,7 @@ class EscalaServiceTest {
         LocalDate data = LocalDate.of(2024, 2, 15);
         when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
         when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+        when(itemRepository.findConflitosEmOutrasEscalas(gcm, data, 1L)).thenReturn(Collections.emptyList());
         when(itemRepository.findByEscalaAndGcmAndData(escala, gcm, data)).thenReturn(Optional.empty());
         when(itemRepository.save(any(EscalaItem.class))).thenAnswer(inv -> {
             EscalaItem i = inv.getArgument(0);
@@ -319,6 +321,108 @@ class EscalaServiceTest {
         assertThrows(RuntimeException.class, () ->
             escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.SERVICO, null, usuario)
         );
+    }
+
+    @Test
+    @DisplayName("Deve lancar excecao ao escalar GCM em ferias para SERVICO")
+    void deveLancarExcecaoAoEscalarGcmEmFeriasParaServico() {
+        // Arrange
+        gcm.setSituacao(SituacaoGcm.FERIAS);
+        LocalDate data = LocalDate.of(2024, 2, 15);
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () ->
+            escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.SERVICO, null, usuario)
+        );
+    }
+
+    @Test
+    @DisplayName("Deve lancar excecao ao escalar GCM afastado para FOLGA")
+    void deveLancarExcecaoAoEscalarGcmAfastadoParaFolga() {
+        // Arrange
+        gcm.setSituacao(SituacaoGcm.AFASTADO);
+        LocalDate data = LocalDate.of(2024, 2, 15);
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () ->
+            escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.FOLGA, null, usuario)
+        );
+    }
+
+    @Test
+    @DisplayName("Deve permitir registrar FERIAS para GCM em ferias")
+    void devePermitirRegistrarFeriasParaGcmEmFerias() {
+        // Arrange
+        gcm.setSituacao(SituacaoGcm.FERIAS);
+        LocalDate data = LocalDate.of(2024, 2, 15);
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+        when(itemRepository.findByEscalaAndGcmAndData(escala, gcm, data)).thenReturn(Optional.empty());
+        when(itemRepository.save(any(EscalaItem.class))).thenAnswer(inv -> {
+            EscalaItem i = inv.getArgument(0);
+            i.setId(1L);
+            return i;
+        });
+
+        // Act
+        EscalaItem resultado = escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.FERIAS, "Em ferias", usuario);
+
+        // Assert - nao deve lancar excecao e deve criar o item
+        assertNotNull(resultado);
+        assertEquals(TipoEscalaItem.FERIAS, resultado.getTipo());
+    }
+
+    @Test
+    @DisplayName("Deve permitir registrar LICENCA_MEDICA para GCM com licenca")
+    void devePermitirRegistrarLicencaMedicaParaGcmComLicenca() {
+        // Arrange
+        gcm.setSituacao(SituacaoGcm.LICENCA_MEDICA);
+        LocalDate data = LocalDate.of(2024, 2, 15);
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+        when(itemRepository.findByEscalaAndGcmAndData(escala, gcm, data)).thenReturn(Optional.empty());
+        when(itemRepository.save(any(EscalaItem.class))).thenAnswer(inv -> {
+            EscalaItem i = inv.getArgument(0);
+            i.setId(1L);
+            return i;
+        });
+
+        // Act
+        EscalaItem resultado = escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.LICENCA_MEDICA, "Atestado", usuario);
+
+        // Assert - nao deve lancar excecao e deve criar o item
+        assertNotNull(resultado);
+        assertEquals(TipoEscalaItem.LICENCA_MEDICA, resultado.getTipo());
+    }
+
+    @Test
+    @DisplayName("Deve retornar alerta para GCM com CNH vencida")
+    void deveRetornarAlertaParaGcmComCnhVencida() {
+        // Arrange
+        gcm.setCnhValidade(LocalDate.now().minusDays(10)); // CNH vencida
+
+        // Act
+        String alerta = escalaService.getAlertaGcmParaEscala(gcm);
+
+        // Assert
+        assertNotNull(alerta);
+        assertTrue(alerta.contains("CNH vencida"));
+    }
+
+    @Test
+    @DisplayName("Deve retornar null quando GCM nao tem alertas")
+    void deveRetornarNullQuandoGcmNaoTemAlertas() {
+        // Arrange - gcm ja esta configurado sem alertas
+
+        // Act
+        String alerta = escalaService.getAlertaGcmParaEscala(gcm);
+
+        // Assert
+        assertNull(alerta);
     }
 
     @Test
@@ -517,5 +621,271 @@ class EscalaServiceTest {
         // Assert
         assertNotNull(tipos);
         assertTrue(tipos.length > 0);
+    }
+
+    // ========== TESTES VALIDACAO DE CONFLITO ENTRE TURNOS ==========
+
+    @Test
+    @DisplayName("Deve lancar excecao ao escalar GCM que ja tem SERVICO em outro turno no mesmo dia")
+    void deveLancarExcecaoAoEscalarGcmComConflitoEntreTurnos() {
+        // Arrange
+        LocalDate data = LocalDate.of(2024, 2, 15);
+
+        // Criar outro turno e escala onde o GCM ja esta em SERVICO
+        Turno outroTurno = new Turno();
+        outroTurno.setId(2L);
+        outroTurno.setNome("Bravo");
+
+        Escala outraEscala = new Escala();
+        outraEscala.setId(2L);
+        outraEscala.setTurno(outroTurno);
+        outraEscala.setStatus(StatusEscala.PUBLICADA);
+
+        EscalaItem itemConflito = new EscalaItem();
+        itemConflito.setId(99L);
+        itemConflito.setEscala(outraEscala);
+        itemConflito.setGcm(gcm);
+        itemConflito.setData(data);
+        itemConflito.setTipo(TipoEscalaItem.SERVICO);
+
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+        when(itemRepository.findConflitosEmOutrasEscalas(gcm, data, 1L)).thenReturn(Arrays.asList(itemConflito));
+
+        // Act & Assert
+        RuntimeException exception = assertThrows(RuntimeException.class, () ->
+            escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.SERVICO, null, usuario)
+        );
+
+        // Verificar mensagem de erro
+        assertTrue(exception.getMessage().contains("ja esta escalado para SERVICO no turno"));
+        assertTrue(exception.getMessage().contains("Bravo"));
+    }
+
+    @Test
+    @DisplayName("Deve permitir FOLGA mesmo se GCM tem SERVICO em outro turno no mesmo dia")
+    void devePermitirFolgaMesmoComServicoEmOutroTurno() {
+        // Arrange
+        LocalDate data = LocalDate.of(2024, 2, 15);
+
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+        when(itemRepository.findByEscalaAndGcmAndData(escala, gcm, data)).thenReturn(Optional.empty());
+        when(itemRepository.save(any(EscalaItem.class))).thenAnswer(inv -> {
+            EscalaItem i = inv.getArgument(0);
+            i.setId(1L);
+            return i;
+        });
+
+        // Act - Adicionar FOLGA (nao deve verificar conflito de turno)
+        EscalaItem resultado = escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.FOLGA, null, usuario);
+
+        // Assert
+        assertNotNull(resultado);
+        assertEquals(TipoEscalaItem.FOLGA, resultado.getTipo());
+        // Nao deve chamar a query de conflitos para FOLGA
+        verify(itemRepository, never()).findConflitosEmOutrasEscalas(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Deve retornar null no verificarConflitoTurno quando nao ha conflito")
+    void deveRetornarNullQuandoNaoHaConflito() {
+        // Arrange
+        LocalDate data = LocalDate.of(2024, 2, 15);
+        when(itemRepository.findConflitosEmOutrasEscalas(gcm, data, 1L)).thenReturn(Collections.emptyList());
+
+        // Act
+        String resultado = escalaService.verificarConflitoTurno(gcm, data, 1L);
+
+        // Assert
+        assertNull(resultado);
+    }
+
+    @Test
+    @DisplayName("Deve retornar nome do turno no verificarConflitoTurno quando ha conflito")
+    void deveRetornarNomeTurnoQuandoHaConflito() {
+        // Arrange
+        LocalDate data = LocalDate.of(2024, 2, 15);
+
+        Turno outroTurno = new Turno();
+        outroTurno.setId(2L);
+        outroTurno.setNome("Charlie");
+
+        Escala outraEscala = new Escala();
+        outraEscala.setId(2L);
+        outraEscala.setTurno(outroTurno);
+        outraEscala.setStatus(StatusEscala.PUBLICADA);
+
+        EscalaItem itemConflito = new EscalaItem();
+        itemConflito.setEscala(outraEscala);
+        itemConflito.setGcm(gcm);
+        itemConflito.setData(data);
+        itemConflito.setTipo(TipoEscalaItem.SERVICO);
+
+        when(itemRepository.findConflitosEmOutrasEscalas(gcm, data, 1L)).thenReturn(Arrays.asList(itemConflito));
+
+        // Act
+        String resultado = escalaService.verificarConflitoTurno(gcm, data, 1L);
+
+        // Assert
+        assertNotNull(resultado);
+        assertTrue(resultado.contains("Charlie"));
+    }
+
+    @Test
+    @DisplayName("Nao deve verificar conflito para tipos de ausencia")
+    void naoDeveVerificarConflitoParaAusencia() {
+        // Arrange
+        LocalDate data = LocalDate.of(2024, 2, 15);
+        gcm.setSituacao(SituacaoGcm.FERIAS);
+
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
+        when(itemRepository.findByEscalaAndGcmAndData(escala, gcm, data)).thenReturn(Optional.empty());
+        when(itemRepository.save(any(EscalaItem.class))).thenAnswer(inv -> {
+            EscalaItem i = inv.getArgument(0);
+            i.setId(1L);
+            return i;
+        });
+
+        // Act - Adicionar FERIAS (tipo de ausencia)
+        EscalaItem resultado = escalaService.adicionarItem(1L, 1L, data, TipoEscalaItem.FERIAS, null, usuario);
+
+        // Assert
+        assertNotNull(resultado);
+        // Nao deve chamar a query de conflitos para tipos de ausencia
+        verify(itemRepository, never()).findConflitosEmOutrasEscalas(any(), any(), any());
+    }
+
+    // ========== TESTES DUPLICAR ESCALA ==========
+
+    @Test
+    @DisplayName("Deve duplicar escala para outro periodo com sucesso")
+    void deveDuplicarEscalaComSucesso() {
+        // Arrange
+        item.setData(LocalDate.of(2024, 2, 15)); // dia 15
+
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(escalaRepository.existsByMesAndAnoAndTurno(3, 2024, turno)).thenReturn(false);
+        when(escalaRepository.save(any(Escala.class))).thenAnswer(inv -> {
+            Escala e = inv.getArgument(0);
+            e.setId(2L);
+            return e;
+        });
+        when(itemRepository.findByEscalaOrderByDataAscGcmNomeAsc(escala)).thenReturn(Arrays.asList(item));
+        when(itemRepository.findConflitosEmOutrasEscalas(any(), any(), any())).thenReturn(Collections.emptyList());
+        when(itemRepository.save(any(EscalaItem.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // Act
+        Escala novaEscala = escalaService.duplicarEscala(1L, 3, 2024, usuario);
+
+        // Assert
+        assertNotNull(novaEscala);
+        assertEquals(3, novaEscala.getMes());
+        assertEquals(2024, novaEscala.getAno());
+        assertEquals(StatusEscala.RASCUNHO, novaEscala.getStatus());
+        assertEquals(turno, novaEscala.getTurno());
+
+        // Verificar que salvou a nova escala e o item copiado
+        verify(escalaRepository, times(1)).save(any(Escala.class));
+        verify(itemRepository, times(1)).save(any(EscalaItem.class));
+    }
+
+    @Test
+    @DisplayName("Deve lancar excecao ao duplicar para periodo que ja existe")
+    void deveLancarExcecaoAoDuplicarParaPeriodoExistente() {
+        // Arrange
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(escalaRepository.existsByMesAndAnoAndTurno(3, 2024, turno)).thenReturn(true);
+
+        // Act & Assert
+        RuntimeException exception = assertThrows(RuntimeException.class, () ->
+            escalaService.duplicarEscala(1L, 3, 2024, usuario)
+        );
+
+        assertTrue(exception.getMessage().contains("Ja existe uma escala"));
+    }
+
+    @Test
+    @DisplayName("Deve ignorar dias que nao existem no mes de destino")
+    void deveIgnorarDiasQueNaoExistemNoMesDestino() {
+        // Arrange - item no dia 31 de janeiro
+        EscalaItem itemDia31 = new EscalaItem();
+        itemDia31.setId(2L);
+        itemDia31.setEscala(escala);
+        itemDia31.setGcm(gcm);
+        itemDia31.setData(LocalDate.of(2024, 1, 31)); // dia 31
+        itemDia31.setTipo(TipoEscalaItem.SERVICO);
+
+        // Escala de Janeiro
+        escala.setMes(1);
+
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(escalaRepository.existsByMesAndAnoAndTurno(2, 2024, turno)).thenReturn(false);
+        when(escalaRepository.save(any(Escala.class))).thenAnswer(inv -> {
+            Escala e = inv.getArgument(0);
+            e.setId(2L);
+            return e;
+        });
+        when(itemRepository.findByEscalaOrderByDataAscGcmNomeAsc(escala)).thenReturn(Arrays.asList(itemDia31));
+
+        // Act - Duplicar para Fevereiro (nao tem dia 31)
+        Escala novaEscala = escalaService.duplicarEscala(1L, 2, 2024, usuario);
+
+        // Assert - Nao deve ter salvado nenhum item (dia 31 nao existe em fevereiro)
+        assertNotNull(novaEscala);
+        verify(itemRepository, never()).save(any(EscalaItem.class));
+    }
+
+    @Test
+    @DisplayName("Deve pular itens com conflito de turno ao duplicar")
+    void devePularItensComConflitoAoDuplicar() {
+        // Arrange
+        item.setData(LocalDate.of(2024, 2, 15));
+
+        // Criar conflito em outro turno
+        Turno outroTurno = new Turno();
+        outroTurno.setId(2L);
+        outroTurno.setNome("Bravo");
+
+        Escala outraEscala = new Escala();
+        outraEscala.setId(3L);
+        outraEscala.setTurno(outroTurno);
+
+        EscalaItem itemConflito = new EscalaItem();
+        itemConflito.setEscala(outraEscala);
+        itemConflito.setGcm(gcm);
+        itemConflito.setTipo(TipoEscalaItem.SERVICO);
+
+        when(escalaRepository.findById(1L)).thenReturn(Optional.of(escala));
+        when(escalaRepository.existsByMesAndAnoAndTurno(3, 2024, turno)).thenReturn(false);
+        when(escalaRepository.save(any(Escala.class))).thenAnswer(inv -> {
+            Escala e = inv.getArgument(0);
+            e.setId(2L);
+            return e;
+        });
+        when(itemRepository.findByEscalaOrderByDataAscGcmNomeAsc(escala)).thenReturn(Arrays.asList(item));
+        // Simular conflito no dia 15/03/2024
+        when(itemRepository.findConflitosEmOutrasEscalas(eq(gcm), eq(LocalDate.of(2024, 3, 15)), eq(2L)))
+            .thenReturn(Arrays.asList(itemConflito));
+
+        // Act
+        Escala novaEscala = escalaService.duplicarEscala(1L, 3, 2024, usuario);
+
+        // Assert - Nao deve ter salvado o item (conflito)
+        assertNotNull(novaEscala);
+        verify(itemRepository, never()).save(any(EscalaItem.class));
+    }
+
+    @Test
+    @DisplayName("Deve lancar excecao ao duplicar escala inexistente")
+    void deveLancarExcecaoAoDuplicarEscalaInexistente() {
+        // Arrange
+        when(escalaRepository.findById(999L)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () ->
+            escalaService.duplicarEscala(999L, 3, 2024, usuario)
+        );
     }
 }

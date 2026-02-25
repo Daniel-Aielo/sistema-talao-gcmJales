@@ -58,10 +58,14 @@ public class Turno {
     public String getDuracaoFormatada() {
         long horas;
         if (horarioFim.isAfter(horarioInicio)) {
+            // Turno diurno normal (ex: 06:00-18:00)
             horas = Duration.between(horarioInicio, horarioFim).toHours();
         } else {
-            // Turno noturno (passa da meia-noite)
-            horas = 24 - Duration.between(horarioFim, horarioInicio).toHours();
+            // Turno noturno que cruza meia-noite (ex: 18:00-06:00)
+            // Calcular: tempo ate meia-noite + tempo apos meia-noite
+            Duration atesMeiaNoite = Duration.between(horarioInicio, LocalTime.MAX).plusNanos(1);
+            Duration aposMeiaNoite = Duration.between(LocalTime.MIDNIGHT, horarioFim);
+            horas = atesMeiaNoite.plus(aposMeiaNoite).toHours();
         }
         return horas + "h";
     }

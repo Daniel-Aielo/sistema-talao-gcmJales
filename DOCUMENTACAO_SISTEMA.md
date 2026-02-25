@@ -540,6 +540,51 @@ Sistema para solicitacao e aprovacao de trocas entre GCMs.
 - `isAprovada()`, `isRejeitada()`, `isCancelada()`
 - `isPodeAceitar()`, `isPodeAprovar()`, `isPodeCancelar()`
 
+#### 9.4 Troca com Multiplas Datas
+- Permite solicitar troca para varios dias de uma vez
+- Cada dia tem status individual (TrocaPlantaoItem)
+- Status por item: PENDENTE, EFETIVADO, FALHOU
+
+---
+
+### 9.5 Banco de Horas
+
+Sistema de controle de debitos e creditos entre GCMs gerados por trocas de plantao.
+
+**Acesso:** Menu Efetivo > Banco de Horas (`/efetivo/banco-horas`)
+
+#### Conceito
+- Quando GCM A troca com GCM B, o B cobre o plantao de A
+- Isso gera um debito: A deve 1 dia a B
+- Quando A cobrir B no futuro, o debito e compensado automaticamente
+
+#### Status do Banco de Horas (StatusBancoHoras)
+
+| Status | Descricao |
+|--------|-----------|
+| PENDENTE | Debito ainda nao compensado |
+| COMPENSADO | Debito quitado por troca inversa |
+| CANCELADO | Registro cancelado manualmente |
+
+#### Dados do Registro (BancoHoras)
+- GCM devedor (quem foi coberto)
+- GCM credor (quem cobriu)
+- Quantidade de dias (normalmente 1)
+- Data do plantao
+- Troca de origem (FK)
+- Troca de compensacao (FK, quando compensado)
+- Status
+- Data de criacao e compensacao
+- Observacao
+
+#### Funcionalidades
+- Registro automatico ao aprovar troca
+- Compensacao automatica em trocas inversas
+- Sugestao de substitutos que devem dias
+- Compensacao manual pelo supervisor
+- Dashboard com rankings de credores/devedores
+- Historico completo por GCM
+
 ---
 
 ### 10. Abastecimentos
@@ -773,7 +818,22 @@ Sistema centralizado de alertas do sistema.
 - Estatisticas por turno
 - Exportacao consolidada
 
-#### 15.5 Dados Exportados (Taloes)
+### 15.5 Relatorio de Checklist Individual
+Exportacao completa de um checklist especifico em PDF:
+- **Localizacao:** Central de Relatorios > Exportar Frota > Exportar Checklist Individual
+- **Filtros disponiveis:** Por viatura, por periodo
+- **Conteudo do PDF:**
+  - Cabecalho institucional
+  - Dados da viatura (prefixo, placa, modelo)
+  - Data/hora, tipo (SAIDA/RETORNO), KM, responsavel
+  - Status geral com contagem de problemas/atencoes
+  - Todos os 20 itens verificados com status colorido
+  - Descricao da avaria (se houver)
+  - **Foto da avaria** (se houver) - redimensionada automaticamente
+  - Observacoes
+  - Rodape com data de geracao
+
+#### 15.6 Dados Exportados (Taloes)
 - Numero, Data/Hora abertura e fechamento
 - Natureza, Local, Viatura
 - GCM, Operador
@@ -884,7 +944,15 @@ Metodos estaticos:
 ### Trocas de Plantao
 - `GET /efetivo/trocas` - Listar trocas
 - `GET /efetivo/trocas/nova` - Nova solicitacao
+- `GET /efetivo/trocas/{id}` - Ver detalhes
+- `POST /efetivo/trocas/{id}/cancelar` - Cancelar solicitacao
 - Workflow: aceitar, rejeitar, aprovar, cancelar
+
+### Banco de Horas
+- `GET /efetivo/banco-horas` - Dashboard e rankings
+- `GET /efetivo/banco-horas?gcmId={id}` - Filtrar por GCM
+- `POST /efetivo/banco-horas/{id}/compensar` - Compensar manualmente
+- `POST /efetivo/banco-horas/{id}/cancelar` - Cancelar registro
 
 ### Cadastros
 - `/cadastros/viaturas` - Gestao de viaturas
@@ -955,6 +1023,30 @@ DB_PASSWORD=sua_senha
 - Sessoes seguras
 - Senhas criptografadas (BCrypt)
 - Protecao contra CSRF
+
+### Rate Limiting para Login
+O sistema implementa protecao contra ataques de forca bruta:
+- **Maximo de tentativas:** 5 por IP
+- **Tempo de bloqueio:** 15 minutos apos exceder tentativas
+- **Implementacao:** Caffeine cache (sem dependencias externas)
+- **Feedback ao usuario:** Mostra tentativas restantes e tempo de bloqueio
+
+**Componentes:**
+- `LoginRateLimitingService`: Gerencia contadores e bloqueios por IP
+- `LoginRateLimitFilter`: Intercepta POST /login e verifica bloqueio
+- `CustomAuthenticationHandler`: Registra falhas e limpa contador em sucesso
+
+### Validacao de Forca de Senha
+Senhas devem atender aos seguintes requisitos:
+- Minimo de 8 caracteres
+- Ao menos 1 letra maiuscula
+- Ao menos 1 letra minuscula
+- Ao menos 1 numero
+
+**Aplicacao:**
+- Criacao de novos usuarios
+- Alteracao de senha de usuarios existentes
+- Validacao via `UsuarioService.validarForcaSenha()`
 
 ### Headers de Seguranca
 - X-Frame-Options: DENY (protecao clickjacking)
@@ -1150,14 +1242,52 @@ src/main/resources/
 
 ---
 
+## Correcoes e Melhorias (Fev/2026)
+
+### Correcoes Criticas
+- **Race Condition em Taloes:** Corrigido problema de numeracao duplicada usando `@Lock(PESSIMISTIC_WRITE)` e `Isolation.SERIALIZABLE`
+- **Transacoes em ViaturaService:** Adicionado `@Transactional` para garantir consistencia
+- **Paginacao em AlertaService:** Adicionado limite maximo (500) para prevenir OutOfMemory
+
+### Correcoes de Alta Prioridade
+- **Validacao de FK:** Substituido `orElse(null)` por `orElseThrow()` com `ResourceNotFoundException`
+- **Invalidacao de Cache:** Adicionado `@CacheEvict` em todos os metodos que alteram estado no GcmService
+- **Logging:** Adicionado logging estruturado em blocos try-catch silenciosos
+- **Validacao de Indisponibilidade:** EscalaService agora verifica `gcm.isDisponivel()` antes de escalar
+
+### Correcoes de Media Prioridade
+- **Hierarquia de Excecoes:** Implementado `BusinessException`, `ValidationException`, `ResourceNotFoundException`
+- **Validacao de Senha:** Regras de forca implementadas no UsuarioService
+- **Rate Limiting:** Protecao contra forca bruta no login
+- **Filtros de Exportacao:** Corrigido problema de strings vazias nos filtros de manutencoes
+
+### Novos Recursos
+- **Exportacao de Checklist Individual:** PDF completo com foto de avaria
+- **Feedback de Login:** Mostra tentativas restantes e tempo de bloqueio
+
+### Estatisticas de Testes
+- **Total de testes:** 796
+- **Taxa de sucesso:** 100%
+
+---
+
 ## Versao
 
-**Versao:** 2.1
+**Versao:** 2.2
+**Data:** Fevereiro/2026
 **Sistema:** Control GCM - Sistema de Gestao da Guarda Civil Municipal
 **Desenvolvido para:** GCM Jales - SP
 **Tecnologia:** Spring Boot 3.3.7 + Thymeleaf + HTMX + Chart.js
 **Java:** 17
 **Frontend:** HTMX 3.5.1, Chart.js 4.4.1, Bootstrap 5
+
+### Changelog v2.2
+- Rate limiting para login (5 tentativas, bloqueio 15min)
+- Validacao de forca de senha (8 chars, maiuscula, minuscula, numero)
+- Exportacao de checklist individual com foto
+- Correcoes criticas de race condition e transacoes
+- Hierarquia de excecoes especificas
+- 796 testes passando
 
 ---
 

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Fragment para dropdown de notificacoes no header -->
+<div th:fragment="dropdown" class="notif-dropdown">
+    <div class="notif-dropdown-header">
+        <span>Notificacoes</span>
+        <span th:if="${totalNaoLidas > 0}" class="badge badge-primary" th:text="${totalNaoLidas}">0</span>
+    </div>
+
+    <div class="notif-dropdown-body">
+        <div th:if="${#lists.isEmpty(notificacoes)}" class="notif-empty">
+            <i class="fas fa-bell-slash"></i>
+            <p>Nenhuma notificacao</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(notificacoes)}" class="notif-list">
+            <div th:each="n : ${notificacoes}" class="notif-item" th:classappend="${!n.lida ? 'unread' : ''}">
+                <div class="notif-item-icon" th:classappend="'icon-' + ${n.tipo.badge}">
+                    <i class="fas" th:classappend="${n.tipo.icone}"></i>
+                </div>
+                <div class="notif-item-content">
+                    <a th:if="${n.link != null}" th:href="${n.link}" class="notif-item-link">
+                        <span class="notif-item-title" th:text="${n.titulo}">Titulo</span>
+                    </a>
+                    <span th:unless="${n.link != null}" class="notif-item-title" th:text="${n.titulo}">Titulo</span>
+                    <p class="notif-item-message" th:text="${#strings.abbreviate(n.mensagem, 60)}">Mensagem</p>
+                    <span class="notif-item-time" th:text="${n.tempoDecorrido}">2h</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notif-dropdown-footer">
+        <a th:href="@{/notificacoes}">Ver todas</a>
+    </div>
+</div>
+
+</html>

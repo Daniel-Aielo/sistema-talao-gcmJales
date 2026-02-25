@@ -56,7 +56,7 @@ class UsuarioServiceTest {
         usuario.setId(1L);
         usuario.setNome("Operador Teste");
         usuario.setLogin("operador");
-        usuario.setSenha("senha123");
+        usuario.setSenha("Senha123");
         usuario.setPerfil(Perfil.AGENTE);
         usuario.setAtivo(true);
 
@@ -64,7 +64,7 @@ class UsuarioServiceTest {
         usuario2.setId(2L);
         usuario2.setNome("Admin Sistema");
         usuario2.setLogin("admin");
-        usuario2.setSenha("admin123");
+        usuario2.setSenha("Admin123");
         usuario2.setPerfil(Perfil.ADMIN);
         usuario2.setAtivo(true);
     }
@@ -162,10 +162,10 @@ class UsuarioServiceTest {
             Usuario novoUsuario = new Usuario();
             novoUsuario.setNome("Novo Usuario");
             novoUsuario.setLogin("novo");
-            novoUsuario.setSenha("senha123");
+            novoUsuario.setSenha("Senha123");
             novoUsuario.setPerfil(Perfil.AGENTE);
 
-            when(passwordEncoder.encode("senha123")).thenReturn("$2a$10$encodedpassword");
+            when(passwordEncoder.encode("Senha123")).thenReturn("$2a$10$encodedpassword");
             when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> {
                 Usuario u = inv.getArgument(0);
                 u.setId(3L);
@@ -176,7 +176,7 @@ class UsuarioServiceTest {
 
             assertNotNull(resultado);
             assertEquals("$2a$10$encodedpassword", resultado.getSenha());
-            verify(passwordEncoder).encode("senha123");
+            verify(passwordEncoder).encode("Senha123");
             verify(usuarioRepository).save(novoUsuario);
         }
 
@@ -197,13 +197,13 @@ class UsuarioServiceTest {
         @Test
         @DisplayName("Deve atualizar usuario com nova senha")
         void deveAtualizarComNovaSenha() {
-            when(passwordEncoder.encode("novaSenha")).thenReturn("$2a$10$newpassword");
+            when(passwordEncoder.encode("NovaSenha1")).thenReturn("$2a$10$newpassword");
             when(usuarioRepository.save(any(Usuario.class))).thenReturn(usuario);
 
-            Usuario resultado = usuarioService.atualizar(usuario, "novaSenha");
+            Usuario resultado = usuarioService.atualizar(usuario, "NovaSenha1");
 
             assertEquals("$2a$10$newpassword", resultado.getSenha());
-            verify(passwordEncoder).encode("novaSenha");
+            verify(passwordEncoder).encode("NovaSenha1");
         }
 
         @Test
@@ -273,6 +273,62 @@ class UsuarioServiceTest {
             when(usuarioRepository.existsByLogin("inexistente")).thenReturn(false);
 
             assertFalse(usuarioService.existeLogin("inexistente"));
+        }
+
+        @Test
+        @DisplayName("Deve validar senha forte com sucesso")
+        void deveValidarSenhaForteComSucesso() {
+            assertDoesNotThrow(() -> usuarioService.validarForcaSenha("Senha123"));
+            assertDoesNotThrow(() -> usuarioService.validarForcaSenha("MinhaSenhaForte1"));
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar senha muito curta")
+        void deveRejeitarSenhaMuitoCurta() {
+            com.demo.MVPGCM.exception.ValidationException ex = assertThrows(
+                com.demo.MVPGCM.exception.ValidationException.class,
+                () -> usuarioService.validarForcaSenha("Abc1")
+            );
+            assertTrue(ex.getMessage().contains("8 caracteres"));
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar senha sem letra maiuscula")
+        void deveRejeitarSenhaSemMaiuscula() {
+            com.demo.MVPGCM.exception.ValidationException ex = assertThrows(
+                com.demo.MVPGCM.exception.ValidationException.class,
+                () -> usuarioService.validarForcaSenha("senha123")
+            );
+            assertTrue(ex.getMessage().contains("maiuscula"));
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar senha sem letra minuscula")
+        void deveRejeitarSenhaSemMinuscula() {
+            com.demo.MVPGCM.exception.ValidationException ex = assertThrows(
+                com.demo.MVPGCM.exception.ValidationException.class,
+                () -> usuarioService.validarForcaSenha("SENHA123")
+            );
+            assertTrue(ex.getMessage().contains("minuscula"));
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar senha sem numero")
+        void deveRejeitarSenhaSemNumero() {
+            com.demo.MVPGCM.exception.ValidationException ex = assertThrows(
+                com.demo.MVPGCM.exception.ValidationException.class,
+                () -> usuarioService.validarForcaSenha("SenhaForte")
+            );
+            assertTrue(ex.getMessage().contains("numero"));
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar senha nula")
+        void deveRejeitarSenhaNula() {
+            assertThrows(
+                com.demo.MVPGCM.exception.ValidationException.class,
+                () -> usuarioService.validarForcaSenha(null)
+            );
         }
     }
 

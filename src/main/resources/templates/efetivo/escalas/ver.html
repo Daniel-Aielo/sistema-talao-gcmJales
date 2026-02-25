@@ -36,9 +36,12 @@
                 <a th:href="@{/efetivo/escalas/{id}/ocorrencias(id=${escala.id})}" class="btn btn-outline">
                     <i class="fas fa-clipboard-list"></i> Ocorrencias
                 </a>
-                <button type="button" class="btn btn-outline" onclick="window.print()">
+                <a th:href="@{/efetivo/escalas/{id}/historico(id=${escala.id})}" class="btn btn-outline">
+                    <i class="fas fa-history"></i> Historico
+                </a>
+                <a th:href="@{/efetivo/escalas/{id}/imprimir(id=${escala.id})}" target="_blank" class="btn btn-outline">
                     <i class="fas fa-print"></i> Imprimir
-                </button>
+                </a>
             </div>
         </div>
 
@@ -348,7 +351,7 @@
             line-height: 1;
         }
         .kpi-label {
-            font-size: 0.7rem;
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             font-weight: 600;
             color: var(--gray-500);
             margin-top: 4px;
@@ -412,7 +415,7 @@
         }
         .calendario-header span {
             text-align: center;
-            font-size: 0.75rem;
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             font-weight: 600;
             color: var(--gray-500);
             padding: 0.5rem 0;
@@ -478,9 +481,9 @@
 
         /* Tag de Equipe */
         .equipe-tag {
-            font-size: 0.6rem;
+            font-size: 0.6875rem; /* 11px - excecao para badges compactos */
             font-weight: 700;
-            padding: 2px 5px;
+            padding: 2px 6px;
             border-radius: 3px;
             text-transform: uppercase;
         }
@@ -495,7 +498,7 @@
 
         /* Badge de Cobertura */
         .dia-cobertura {
-            font-size: 0.75rem;
+            font-size: 0.8125rem; /* 13px - minimo obrigatorio */
             font-weight: 700;
             padding: 2px 8px;
             border-radius: 10px;
@@ -528,8 +531,8 @@
 
         /* Item de Servico (destaque) */
         .escala-item {
-            font-size: 0.7rem;
-            padding: 3px 6px;
+            font-size: 0.75rem; /* 12px - compacto mas legivel */
+            padding: 4px 6px;
             border-radius: 4px;
             display: flex;
             align-items: center;
@@ -554,8 +557,8 @@
             padding-top: 4px;
         }
         .ausencia-badge {
-            font-size: 0.6rem;
-            padding: 2px 5px;
+            font-size: 0.6875rem; /* 11px - excecao para badges compactos */
+            padding: 2px 6px;
             border-radius: 3px;
             display: flex;
             align-items: center;
@@ -670,6 +673,13 @@
         .info-value {
             font-weight: 500;
             color: var(--gray-900);
+        }
+
+        /* === ACESSIBILIDADE === */
+        .btn:focus,
+        .btn:focus-visible {
+            outline: 2px solid var(--primary-600);
+            outline-offset: 2px;
         }
 
         /* === IMPRESSAO === */

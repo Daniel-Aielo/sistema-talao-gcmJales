@@ -113,6 +113,11 @@ class AlertaServiceTest {
         ocorrenciaSemCobertura.setGcmOriginal(gcm);
         ocorrenciaSemCobertura.setGcmSubstituto(null);
         ocorrenciaSemCobertura.setResolvida(false);
+
+        // Mocks padrão para as novas queries otimizadas
+        when(viaturaRepository.findComAlertas(any(), any(), any())).thenReturn(Collections.emptyList());
+        when(equipamentoRepository.findComAlertasPendentes(any())).thenReturn(Collections.emptyList());
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Collections.emptyList());
     }
 
     // ========== TESTES DE ESCALAS ==========
@@ -494,7 +499,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmComAlertaCnh));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmComAlertaCnh));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -524,7 +529,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmCnhProxima));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmCnhProxima));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -555,7 +560,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmPorteVencido));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmPorteVencido));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -578,7 +583,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmComAlertaPorte));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmComAlertaPorte));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -608,7 +613,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmAvaliacaoVencida));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmAvaliacaoVencida));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -638,7 +643,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmAvaliacaoProxima));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmAvaliacaoProxima));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -668,7 +673,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmTreinamentoVencido));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmTreinamentoVencido));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -698,7 +703,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmTreinamentoProximo));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmTreinamentoProximo));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -730,7 +735,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmPorteNaoApto));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmPorteNaoApto));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -761,7 +766,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmOk));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmOk));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();
@@ -779,7 +784,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmComAlertaCnh, gcmComAlertaPorte));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmComAlertaCnh, gcmComAlertaPorte));
 
         // Act
         Map<String, Object> contadores = alertaService.getContadores();
@@ -799,7 +804,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmComAlertaCnh, gcmComAlertaPorte));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmComAlertaCnh, gcmComAlertaPorte));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasPorGcm(2L); // ID do gcmComAlertaCnh
@@ -830,7 +835,7 @@ class AlertaServiceTest {
         when(checklistRepository.findByDataHoraBetween(any(), any())).thenReturn(Collections.emptyList());
         when(escalaRepository.findByMesAndAno(anyInt(), anyInt())).thenReturn(Collections.emptyList());
         when(ocorrenciaRepository.findAusenciasSemCobertura(any())).thenReturn(Collections.emptyList());
-        when(gcmRepository.findByAtivoTrue()).thenReturn(Arrays.asList(gcmComVarios));
+        when(gcmRepository.findComAlertasPendentes(any())).thenReturn(Arrays.asList(gcmComVarios));
 
         // Act
         List<Alerta> alertas = alertaService.buscarAlertasGcms();

@@ -4,6 +4,8 @@ import com.demo.MVPGCM.model.Talao;
 import com.demo.MVPGCM.model.Manutencao;
 import com.demo.MVPGCM.model.Abastecimento;
 import com.demo.MVPGCM.model.Gcm;
+import com.demo.MVPGCM.model.ViaturaChecklist;
+import com.demo.MVPGCM.model.StatusItem;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
@@ -14,6 +16,8 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +33,8 @@ import java.util.Map;
 
 @Service
 public class RelatorioService {
+
+    private static final Logger log = LoggerFactory.getLogger(RelatorioService.class);
 
     @Autowired
     private TalaoService talaoService;
@@ -377,6 +383,7 @@ public class RelatorioService {
     private static final java.awt.Color COR_CINZA_TEXTO = new java.awt.Color(92, 102, 120);  // #5C6678
     private static final java.awt.Color COR_VERDE = new java.awt.Color(21, 128, 61);         // #15803D
     private static final java.awt.Color COR_VERMELHO = new java.awt.Color(185, 28, 28);      // #B91C1C
+    private static final java.awt.Color COR_AMARELO = new java.awt.Color(202, 138, 4);       // #CA8A04
 
     public byte[] gerarPdf(List<Talao> taloes) throws DocumentException, IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -772,7 +779,9 @@ public class RelatorioService {
         kpiTable.setSpacingAfter(12);
         try {
             kpiTable.setWidths(new float[]{1f, 1f, 1f, 1f, 1f, 1f});
-        } catch (Exception e) {}
+        } catch (Exception e) {
+            log.debug("Erro ao definir larguras da tabela KPI: {}", e.getMessage());
+        }
 
         addKpiCellInst(kpiTable, "Total", String.valueOf(total), COR_SECUNDARIA);
         addKpiCellInst(kpiTable, "Fechados", String.valueOf(fechados), COR_VERDE);
@@ -797,7 +806,9 @@ public class RelatorioService {
             tableNat.setWidthPercentage(50);
             try {
                 tableNat.setWidths(new float[]{4f, 1f});
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                log.debug("Erro ao definir larguras da tabela Naturezas: {}", e.getMessage());
+            }
             tableNat.setHorizontalAlignment(Element.ALIGN_LEFT);
             tableNat.setSpacingAfter(10);
 
@@ -828,7 +839,9 @@ public class RelatorioService {
             tableTaloes.setWidthPercentage(100);
             try {
                 tableTaloes.setWidths(new float[]{1.3f, 0.8f, 2.2f, 2.5f, 1f, 1.5f, 1f});
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                log.debug("Erro ao definir larguras da tabela Taloes: {}", e.getMessage());
+            }
 
             String[] cols = {"Número", "Hora", "Natureza", "Local", "Viatura", "GCM", "Status"};
             for (String col : cols) {
@@ -884,7 +897,9 @@ public class RelatorioService {
             tableAbast.setWidthPercentage(100);
             try {
                 tableAbast.setWidths(new float[]{1f, 1.5f, 1.5f, 1.5f, 2f, 1.5f});
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                log.debug("Erro ao definir larguras da tabela Abastecimentos: {}", e.getMessage());
+            }
 
             String[] cols = {"Hora", "Viatura", "Litros", "Valor", "Posto", "Responsável"};
             for (String col : cols) {
@@ -943,7 +958,9 @@ public class RelatorioService {
             tableManut.setWidthPercentage(100);
             try {
                 tableManut.setWidths(new float[]{1.5f, 2f, 3f, 1.5f, 1.5f});
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                log.debug("Erro ao definir larguras da tabela Manutencoes: {}", e.getMessage());
+            }
 
             String[] cols = {"Viatura", "Tipo", "Descrição", "Custo", "Status"};
             for (String col : cols) {
@@ -2257,5 +2274,403 @@ public class RelatorioService {
         textoRodape.setAlignment(Element.ALIGN_CENTER);
         textoRodape.setSpacingBefore(5);
         document.add(textoRodape);
+    }
+
+    // ==================== RELATORIOS DE CHECKLISTS ====================
+
+    public byte[] gerarExcelChecklists(List<ViaturaChecklist> checklists) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Checklists de Viaturas");
+
+        // Estilos
+        CellStyle headerStyle = workbook.createCellStyle();
+        Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerFont.setColor(IndexedColors.WHITE.getIndex());
+        headerStyle.setFont(headerFont);
+        headerStyle.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        headerStyle.setAlignment(HorizontalAlignment.CENTER);
+        headerStyle.setBorderBottom(BorderStyle.THIN);
+
+        CellStyle dataStyle = workbook.createCellStyle();
+        dataStyle.setBorderBottom(BorderStyle.THIN);
+        dataStyle.setBorderTop(BorderStyle.THIN);
+        dataStyle.setBorderLeft(BorderStyle.THIN);
+        dataStyle.setBorderRight(BorderStyle.THIN);
+
+        CellStyle okStyle = workbook.createCellStyle();
+        okStyle.cloneStyleFrom(dataStyle);
+        okStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+        okStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        CellStyle atencaoStyle = workbook.createCellStyle();
+        atencaoStyle.cloneStyleFrom(dataStyle);
+        atencaoStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+        atencaoStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        CellStyle problemaStyle = workbook.createCellStyle();
+        problemaStyle.cloneStyleFrom(dataStyle);
+        problemaStyle.setFillForegroundColor(IndexedColors.CORAL.getIndex());
+        problemaStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Cabecalho
+        Row headerRow = sheet.createRow(0);
+        String[] colunas = {
+            "Data/Hora", "Viatura", "Tipo", "KM", "Responsavel", "Status Geral",
+            "Pneus", "Farois", "Lanternas", "Retrovisores", "Lataria", "Vidros",
+            "Giroflex", "Sirene", "Estepe", "Macaco", "Triangulo", "Extintor",
+            "Documentos", "Limp.Int", "Limp.Ext", "A/C", "Radio",
+            "Combustivel", "Oleo", "Agua", "Avaria", "Observacoes"
+        };
+
+        for (int i = 0; i < colunas.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(colunas[i]);
+            cell.setCellStyle(headerStyle);
+        }
+
+        // Dados
+        int rowNum = 1;
+        for (ViaturaChecklist c : checklists) {
+            Row row = sheet.createRow(rowNum++);
+            int col = 0;
+
+            createDataCell(row, col++, c.getDataHora().format(FORMATTER), dataStyle);
+            createDataCell(row, col++, c.getViatura().getPrefixo() + " - " + c.getViatura().getPlaca(), dataStyle);
+            createDataCell(row, col++, c.getTipo().name(), dataStyle);
+            createDataCell(row, col++, String.valueOf(c.getKmRegistrado()), dataStyle);
+            createDataCell(row, col++, c.getResponsavel() != null ? c.getResponsavel().getNome() : "-", dataStyle);
+            createStatusCell(row, col++, c.getStatusGeral(), okStyle, atencaoStyle, problemaStyle, dataStyle);
+
+            // Itens do checklist
+            createStatusCell(row, col++, formatStatus(c.getPneus()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getFarois()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getLanternas()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getRetrovisores()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getLataria()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getVidros()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getGiroflex()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getSirene()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getEstepe()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getMacaco()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getTriangulo()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getExtintor()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getDocumentos()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getLimpezaInterna()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getLimpezaExterna()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getArCondicionado()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getRadio()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getNivelCombustivel()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getNivelOleo()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+            createStatusCell(row, col++, formatStatus(c.getNivelAgua()), okStyle, atencaoStyle, problemaStyle, dataStyle);
+
+            createDataCell(row, col++, c.getPossuiAvaria() ? "SIM: " + (c.getDescricaoAvaria() != null ? c.getDescricaoAvaria() : "") : "Nao", dataStyle);
+            createDataCell(row, col++, c.getObservacoes() != null ? c.getObservacoes() : "", dataStyle);
+        }
+
+        // Ajustar larguras
+        for (int i = 0; i < colunas.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+
+        return outputStream.toByteArray();
+    }
+
+    private void createDataCell(Row row, int col, String value, CellStyle style) {
+        Cell cell = row.createCell(col);
+        cell.setCellValue(value);
+        cell.setCellStyle(style);
+    }
+
+    private void createStatusCell(Row row, int col, String value, CellStyle okStyle,
+                                  CellStyle atencaoStyle, CellStyle problemaStyle, CellStyle defaultStyle) {
+        Cell cell = row.createCell(col);
+        cell.setCellValue(value);
+        if ("OK".equals(value)) {
+            cell.setCellStyle(okStyle);
+        } else if ("ATENCAO".equals(value)) {
+            cell.setCellStyle(atencaoStyle);
+        } else if ("PROBLEMA".equals(value)) {
+            cell.setCellStyle(problemaStyle);
+        } else {
+            cell.setCellStyle(defaultStyle);
+        }
+    }
+
+    private String formatStatus(StatusItem status) {
+        if (status == null) return "-";
+        switch (status) {
+            case OK: return "OK";
+            case ATENCAO: return "ATENCAO";
+            case PROBLEMA: return "PROBLEMA";
+            default: return "-";
+        }
+    }
+
+    public byte[] gerarPdfChecklists(List<ViaturaChecklist> checklists) throws DocumentException, IOException {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        PdfWriter.getInstance(document, outputStream);
+        document.open();
+
+        // === CABECALHO INSTITUCIONAL ===
+        addCabecalhoInstitucional(document, "RELATÓRIO DE CHECKLISTS DE VIATURAS");
+
+        // === KPIs ===
+        long total = checklists.size();
+        long comProblemas = checklists.stream().filter(c -> c.contarProblemas() > 0).count();
+        long comAtencao = checklists.stream().filter(c -> c.contarAtencao() > 0 && c.contarProblemas() == 0).count();
+        long comAvaria = checklists.stream().filter(ViaturaChecklist::getPossuiAvaria).count();
+
+        PdfPTable kpiTable = new PdfPTable(4);
+        kpiTable.setWidthPercentage(80);
+        kpiTable.setSpacingBefore(15);
+        kpiTable.setSpacingAfter(20);
+        kpiTable.setHorizontalAlignment(Element.ALIGN_CENTER);
+
+        addKpiCellInst(kpiTable, "Total", String.valueOf(total), COR_SECUNDARIA);
+        addKpiCellInst(kpiTable, "Com Problemas", String.valueOf(comProblemas), COR_VERMELHO);
+        addKpiCellInst(kpiTable, "Atencao", String.valueOf(comAtencao), COR_AMARELO);
+        addKpiCellInst(kpiTable, "Com Avaria", String.valueOf(comAvaria), COR_VERMELHO);
+        document.add(kpiTable);
+
+        // === TABELA DE DADOS ===
+        PdfPTable table = new PdfPTable(10);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{1.5f, 1f, 0.8f, 0.8f, 1.5f, 0.7f, 0.7f, 0.7f, 0.7f, 2f});
+
+        String[] colunas = {"Data/Hora", "Viatura", "Tipo", "KM", "Responsavel", "Status", "Probl.", "Atenc.", "Avaria", "Obs"};
+        for (String coluna : colunas) {
+            addHeaderCellInst(table, coluna);
+        }
+
+        boolean alt = false;
+        for (ViaturaChecklist c : checklists) {
+            java.awt.Color bgColor = alt ? COR_CINZA_CLARO : java.awt.Color.WHITE;
+
+            addDataCellInst(table, c.getDataHora().format(FORMATTER), bgColor, Element.ALIGN_CENTER);
+            addDataCellInst(table, c.getViatura().getPrefixo(), bgColor, Element.ALIGN_CENTER);
+            addDataCellInst(table, c.getTipo().name(), bgColor, Element.ALIGN_CENTER);
+            addDataCellInst(table, String.valueOf(c.getKmRegistrado()), bgColor, Element.ALIGN_CENTER);
+            addDataCellInst(table, c.getResponsavel() != null ? abreviar(c.getResponsavel().getNome(), 15) : "-", bgColor, Element.ALIGN_LEFT);
+
+            // Status com cor
+            String status = c.getStatusGeral();
+            java.awt.Color statusColor = "PROBLEMA".equals(status) ? COR_VERMELHO :
+                                          "ATENCAO".equals(status) ? COR_AMARELO : COR_VERDE;
+            addDataCellInstColor(table, status, bgColor, statusColor);
+
+            addDataCellInst(table, String.valueOf(c.contarProblemas()), bgColor, Element.ALIGN_CENTER);
+            addDataCellInst(table, String.valueOf(c.contarAtencao()), bgColor, Element.ALIGN_CENTER);
+            addDataCellInst(table, c.getPossuiAvaria() ? "Sim" : "Nao", bgColor, Element.ALIGN_CENTER);
+            addDataCellInst(table, c.getObservacoes() != null ? abreviar(c.getObservacoes(), 25) : "-", bgColor, Element.ALIGN_LEFT);
+
+            alt = !alt;
+        }
+        document.add(table);
+
+        // === RODAPE ===
+        addRodapeRelatorio(document);
+
+        document.close();
+        return outputStream.toByteArray();
+    }
+
+    public byte[] gerarPdfChecklistIndividual(ViaturaChecklist checklist) throws DocumentException, IOException {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        Document document = new Document(PageSize.A4, 30, 30, 40, 40);
+        PdfWriter.getInstance(document, outputStream);
+        document.open();
+
+        // === CABECALHO INSTITUCIONAL ===
+        addCabecalhoInstitucional(document, "CHECKLIST DE VIATURA");
+
+        // === DADOS DO CHECKLIST ===
+        PdfPTable infoTable = new PdfPTable(2);
+        infoTable.setWidthPercentage(100);
+        infoTable.setSpacingBefore(15);
+        infoTable.setSpacingAfter(15);
+        infoTable.setWidths(new float[]{1f, 1f});
+
+        com.lowagie.text.Font labelFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, COR_CINZA_TEXTO);
+        com.lowagie.text.Font valueFont = FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.BLACK);
+
+        addInfoRow(infoTable, "Viatura:", checklist.getViatura().getPrefixo() + " - " + checklist.getViatura().getPlaca(), labelFont, valueFont);
+        addInfoRow(infoTable, "Modelo:", checklist.getViatura().getModelo() != null ? checklist.getViatura().getModelo() : "-", labelFont, valueFont);
+        addInfoRow(infoTable, "Data/Hora:", checklist.getDataHora().format(FORMATTER), labelFont, valueFont);
+        addInfoRow(infoTable, "Tipo:", checklist.getTipo().name(), labelFont, valueFont);
+        addInfoRow(infoTable, "KM Registrado:", String.valueOf(checklist.getKmRegistrado()), labelFont, valueFont);
+        addInfoRow(infoTable, "Responsavel:", checklist.getResponsavel() != null ? checklist.getResponsavel().getNome() : "-", labelFont, valueFont);
+
+        document.add(infoTable);
+
+        // === STATUS GERAL ===
+        String statusGeral = checklist.getStatusGeral();
+        java.awt.Color statusColor = "PROBLEMA".equals(statusGeral) ? COR_VERMELHO :
+                                      "ATENCAO".equals(statusGeral) ? COR_AMARELO : COR_VERDE;
+
+        Paragraph statusPara = new Paragraph();
+        statusPara.add(new Chunk("Status Geral: ", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, COR_PRIMARIA)));
+        statusPara.add(new Chunk(statusGeral + " (" + checklist.contarProblemas() + " problemas, " + checklist.contarAtencao() + " atencao)",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, statusColor)));
+        statusPara.setSpacingAfter(15);
+        document.add(statusPara);
+
+        // === ITENS DO CHECKLIST ===
+        Paragraph tituloItens = new Paragraph("ITENS VERIFICADOS",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, COR_PRIMARIA));
+        tituloItens.setSpacingBefore(10);
+        tituloItens.setSpacingAfter(10);
+        document.add(tituloItens);
+
+        PdfPTable itensTable = new PdfPTable(4);
+        itensTable.setWidthPercentage(100);
+        itensTable.setWidths(new float[]{2.5f, 1f, 2.5f, 1f});
+
+        // Parte Externa
+        addChecklistItemRow(itensTable, "Pneus", checklist.getPneus());
+        addChecklistItemRow(itensTable, "Farois", checklist.getFarois());
+        addChecklistItemRow(itensTable, "Lanternas", checklist.getLanternas());
+        addChecklistItemRow(itensTable, "Retrovisores", checklist.getRetrovisores());
+        addChecklistItemRow(itensTable, "Lataria", checklist.getLataria());
+        addChecklistItemRow(itensTable, "Vidros", checklist.getVidros());
+
+        // Equipamentos
+        addChecklistItemRow(itensTable, "Giroflex", checklist.getGiroflex());
+        addChecklistItemRow(itensTable, "Sirene", checklist.getSirene());
+
+        // Itens Obrigatorios
+        addChecklistItemRow(itensTable, "Estepe", checklist.getEstepe());
+        addChecklistItemRow(itensTable, "Macaco", checklist.getMacaco());
+        addChecklistItemRow(itensTable, "Triangulo", checklist.getTriangulo());
+        addChecklistItemRow(itensTable, "Extintor", checklist.getExtintor());
+
+        // Documentacao
+        addChecklistItemRow(itensTable, "Documentos", checklist.getDocumentos());
+
+        // Interior
+        addChecklistItemRow(itensTable, "Limpeza Interna", checklist.getLimpezaInterna());
+        addChecklistItemRow(itensTable, "Limpeza Externa", checklist.getLimpezaExterna());
+        addChecklistItemRow(itensTable, "Ar Condicionado", checklist.getArCondicionado());
+        addChecklistItemRow(itensTable, "Radio", checklist.getRadio());
+
+        // Niveis
+        addChecklistItemRow(itensTable, "Combustivel", checklist.getNivelCombustivel());
+        addChecklistItemRow(itensTable, "Oleo", checklist.getNivelOleo());
+        addChecklistItemRow(itensTable, "Agua", checklist.getNivelAgua());
+
+        document.add(itensTable);
+
+        // === AVARIA ===
+        if (checklist.getPossuiAvaria()) {
+            Paragraph tituloAvaria = new Paragraph("AVARIA REGISTRADA",
+                    FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, COR_VERMELHO));
+            tituloAvaria.setSpacingBefore(20);
+            tituloAvaria.setSpacingAfter(10);
+            document.add(tituloAvaria);
+
+            if (checklist.getDescricaoAvaria() != null && !checklist.getDescricaoAvaria().isEmpty()) {
+                Paragraph descAvaria = new Paragraph(checklist.getDescricaoAvaria(),
+                        FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.BLACK));
+                descAvaria.setSpacingAfter(10);
+                document.add(descAvaria);
+            }
+
+            // Foto da avaria
+            if (checklist.temFoto()) {
+                try {
+                    Paragraph fotoLabel = new Paragraph("Foto da Avaria:",
+                            FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, COR_CINZA_TEXTO));
+                    fotoLabel.setSpacingBefore(10);
+                    fotoLabel.setSpacingAfter(5);
+                    document.add(fotoLabel);
+
+                    com.lowagie.text.Image img = com.lowagie.text.Image.getInstance(checklist.getFotoAvaria());
+                    // Redimensionar para caber na pagina
+                    float maxWidth = 400;
+                    float maxHeight = 300;
+                    if (img.getWidth() > maxWidth || img.getHeight() > maxHeight) {
+                        img.scaleToFit(maxWidth, maxHeight);
+                    }
+
+                    // Usar tabela para forcar a imagem a ser renderizada inline
+                    PdfPTable imgTable = new PdfPTable(1);
+                    imgTable.setWidthPercentage(100);
+                    imgTable.setSpacingAfter(15);
+                    PdfPCell imgCell = new PdfPCell(img);
+                    imgCell.setBorder(0);
+                    imgCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+                    imgCell.setPadding(10);
+                    imgTable.addCell(imgCell);
+                    document.add(imgTable);
+                } catch (Exception e) {
+                    log.warn("Erro ao adicionar imagem ao PDF: {}", e.getMessage());
+                }
+            }
+        }
+
+        // === OBSERVACOES ===
+        if (checklist.getObservacoes() != null && !checklist.getObservacoes().isEmpty()) {
+            Paragraph tituloObs = new Paragraph("OBSERVACOES",
+                    FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, COR_PRIMARIA));
+            tituloObs.setSpacingBefore(20);
+            tituloObs.setSpacingAfter(10);
+            document.add(tituloObs);
+
+            Paragraph obs = new Paragraph(checklist.getObservacoes(),
+                    FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.BLACK));
+            document.add(obs);
+        }
+
+        // === RODAPE ===
+        addRodapeRelatorio(document);
+
+        document.close();
+        return outputStream.toByteArray();
+    }
+
+    private void addInfoRow(PdfPTable table, String label, String value,
+                            com.lowagie.text.Font labelFont, com.lowagie.text.Font valueFont) {
+        PdfPCell labelCell = new PdfPCell(new Phrase(label, labelFont));
+        labelCell.setBorder(0);
+        labelCell.setPadding(3);
+        table.addCell(labelCell);
+
+        PdfPCell valueCell = new PdfPCell(new Phrase(value, valueFont));
+        valueCell.setBorder(0);
+        valueCell.setPadding(3);
+        table.addCell(valueCell);
+    }
+
+    private void addChecklistItemRow(PdfPTable table, String item, StatusItem status) {
+        String statusText = formatStatus(status);
+        java.awt.Color statusColor = java.awt.Color.GRAY;
+        if (status == StatusItem.OK) {
+            statusColor = COR_VERDE;
+        } else if (status == StatusItem.ATENCAO) {
+            statusColor = COR_AMARELO;
+        } else if (status == StatusItem.PROBLEMA) {
+            statusColor = COR_VERMELHO;
+        }
+
+        PdfPCell itemCell = new PdfPCell(new Phrase(item,
+                FontFactory.getFont(FontFactory.HELVETICA, 9, java.awt.Color.BLACK)));
+        itemCell.setBorder(0);
+        itemCell.setPadding(4);
+        itemCell.setBackgroundColor(COR_CINZA_CLARO);
+        table.addCell(itemCell);
+
+        PdfPCell statusCell = new PdfPCell(new Phrase(statusText,
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, statusColor)));
+        statusCell.setBorder(0);
+        statusCell.setPadding(4);
+        statusCell.setBackgroundColor(COR_CINZA_CLARO);
+        statusCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        table.addCell(statusCell);
     }
 }

@@ -1,25 +1,28 @@
 package com.demo.MVPGCM.model;
 
 public enum TipoOcorrencia {
-    ATESTADO("Atestado Medico", "warning", "fa-file-medical", true),
-    FALTA("Falta", "danger", "fa-times-circle", false),
-    TROCA("Troca de Plantao", "info", "fa-exchange-alt", true),
-    DISPENSA("Dispensa", "secondary", "fa-user-minus", false),
-    COBERTURA("Cobertura Extra", "success", "fa-user-plus", true),
-    LICENCA("Licenca", "primary", "fa-calendar-minus", false),
-    FERIAS("Ferias", "primary", "fa-umbrella-beach", false),
-    ATRASO("Atraso", "warning", "fa-clock", false);
+    // tipo(descricao, badge, icone, exigeSubstituto, geraDebitoBancoHoras)
+    ATESTADO("Atestado Medico", "warning", "fa-file-medical", true, false),
+    FALTA("Falta", "danger", "fa-times-circle", false, true),
+    TROCA("Troca de Plantao", "info", "fa-exchange-alt", true, true),
+    DISPENSA("Dispensa", "secondary", "fa-user-minus", false, false),
+    COBERTURA("Cobertura Extra", "success", "fa-user-plus", true, false),
+    LICENCA("Licenca", "primary", "fa-calendar-minus", false, false),
+    FERIAS("Ferias", "primary", "fa-umbrella-beach", false, false),
+    ATRASO("Atraso", "warning", "fa-clock", false, false);
 
     private final String descricao;
     private final String badge;
     private final String icone;
     private final boolean exigeSubstituto;
+    private final boolean geraDebitoBancoHoras;
 
-    TipoOcorrencia(String descricao, String badge, String icone, boolean exigeSubstituto) {
+    TipoOcorrencia(String descricao, String badge, String icone, boolean exigeSubstituto, boolean geraDebitoBancoHoras) {
         this.descricao = descricao;
         this.badge = badge;
         this.icone = icone;
         this.exigeSubstituto = exigeSubstituto;
+        this.geraDebitoBancoHoras = geraDebitoBancoHoras;
     }
 
     public String getDescricao() {
@@ -38,6 +41,16 @@ public enum TipoOcorrencia {
         return exigeSubstituto;
     }
 
+    /**
+     * Indica se este tipo de ocorrencia gera debito no banco de horas.
+     * TROCA e FALTA geram debito (quem foi coberto deve a quem cobriu).
+     * ATESTADO, LICENCA, FERIAS, DISPENSA nao geram debito (sao direitos),
+     * mas quem cobre ainda ganha credito.
+     */
+    public boolean isGeraDebitoBancoHoras() {
+        return geraDebitoBancoHoras;
+    }
+
     public boolean isAusencia() {
         return this == ATESTADO || this == FALTA || this == DISPENSA ||
                this == LICENCA || this == FERIAS;
@@ -45,5 +58,13 @@ public enum TipoOcorrencia {
 
     public boolean isGeraDebito() {
         return this == TROCA || this == COBERTURA;
+    }
+
+    /**
+     * Indica se este tipo de ocorrencia gera credito no banco de horas
+     * para quem cobriu. Basicamente qualquer tipo que possa ter substituto.
+     */
+    public boolean isGeraCreditoBancoHoras() {
+        return this != ATRASO; // Atraso nao gera nada no banco de horas
     }
 }

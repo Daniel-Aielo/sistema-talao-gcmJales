@@ -65,6 +65,9 @@ class TalaoControllerTest {
     @MockBean
     private GrupoNaturezaService grupoNaturezaService;
 
+    @MockBean
+    private LoginRateLimitingService loginRateLimitingService;
+
     private Talao talao;
     private Natureza natureza;
     private Viatura viatura;

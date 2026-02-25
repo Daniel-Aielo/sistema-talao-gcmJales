@@ -15,6 +15,8 @@ import com.demo.MVPGCM.service.ViaturaService;
 import com.demo.MVPGCM.service.NaturezaService;
 import com.demo.MVPGCM.service.GcmService;
 import com.demo.MVPGCM.service.AbastecimentoService;
+import com.demo.MVPGCM.service.ViaturaChecklistService;
+import com.demo.MVPGCM.model.ViaturaChecklist;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -58,6 +60,9 @@ public class RelatorioController {
     @Autowired
     private AbastecimentoService abastecimentoService;
 
+    @Autowired
+    private ViaturaChecklistService checklistService;
+
     @GetMapping
     public String paginaRelatorios(Model model) {
         model.addAttribute("currentPage", "gestao-relatorios");
@@ -70,6 +75,8 @@ public class RelatorioController {
         model.addAttribute("situacoes", SituacaoGcm.values());
         model.addAttribute("postos", PostoGcm.values());
         model.addAttribute("lotacoes", gcmService.listarLotacoes());
+        // Para checklists
+        model.addAttribute("checklists", checklistService.listarTodos());
         return "gestao/relatorios/index";
     }
 
@@ -143,8 +150,10 @@ public class RelatorioController {
         try {
             LocalDate inicio = (dataInicio != null && !dataInicio.isEmpty()) ? LocalDate.parse(dataInicio) : null;
             LocalDate fim = (dataFim != null && !dataFim.isEmpty()) ? LocalDate.parse(dataFim) : null;
+            String tipoFiltro = (tipo != null && !tipo.isEmpty()) ? tipo : null;
+            String categoriaFiltro = (categoria != null && !categoria.isEmpty()) ? categoria : null;
 
-            List<Manutencao> manutencoes = manutencaoService.listarComFiltros(viaturaId, tipo, categoria, concluida, inicio, fim);
+            List<Manutencao> manutencoes = manutencaoService.listarComFiltros(viaturaId, tipoFiltro, categoriaFiltro, concluida, inicio, fim);
             byte[] excelBytes = relatorioService.gerarExcelManutencoes(manutencoes);
 
             String filename = "manutencoes_" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + ".xlsx";
@@ -172,8 +181,10 @@ public class RelatorioController {
         try {
             LocalDate inicio = (dataInicio != null && !dataInicio.isEmpty()) ? LocalDate.parse(dataInicio) : null;
             LocalDate fim = (dataFim != null && !dataFim.isEmpty()) ? LocalDate.parse(dataFim) : null;
+            String tipoFiltro = (tipo != null && !tipo.isEmpty()) ? tipo : null;
+            String categoriaFiltro = (categoria != null && !categoria.isEmpty()) ? categoria : null;
 
-            List<Manutencao> manutencoes = manutencaoService.listarComFiltros(viaturaId, tipo, categoria, concluida, inicio, fim);
+            List<Manutencao> manutencoes = manutencaoService.listarComFiltros(viaturaId, tipoFiltro, categoriaFiltro, concluida, inicio, fim);
             byte[] pdfBytes = relatorioService.gerarPdfManutencoes(manutencoes);
 
             String filename = "manutencoes_" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + ".pdf";
@@ -449,6 +460,79 @@ public class RelatorioController {
                     .toList();
             }
             return todos;
+        }
+    }
+
+    // ========== RELATÓRIO INDIVIDUAL DE CHECKLIST ==========
+
+    @GetMapping("/checklist/pdf")
+    public ResponseEntity<byte[]> exportarChecklistPdf(@RequestParam Long checklistId) {
+        try {
+            ViaturaChecklist checklist = checklistService.buscarPorId(checklistId).orElse(null);
+            if (checklist == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            byte[] pdfBytes = relatorioService.gerarPdfChecklistIndividual(checklist);
+
+            String filename = "checklist_" + checklist.getViatura().getPrefixo() + "_" +
+                    checklist.getDataHora().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm")) + ".pdf";
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename)
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .body(pdfBytes);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/checklists/filtrar")
+    public ResponseEntity<java.util.List<java.util.Map<String, Object>>> filtrarChecklists(
+            @RequestParam(required = false) Long viaturaId,
+            @RequestParam(required = false) String dataInicio,
+            @RequestParam(required = false) String dataFim) {
+
+        try {
+            java.util.List<ViaturaChecklist> checklists;
+
+            if (viaturaId != null) {
+                checklists = checklistService.listarPorViatura(viaturaId);
+            } else if (dataInicio != null && !dataInicio.isEmpty() && dataFim != null && !dataFim.isEmpty()) {
+                LocalDate inicio = LocalDate.parse(dataInicio);
+                LocalDate fim = LocalDate.parse(dataFim);
+                checklists = checklistService.listarPorPeriodo(inicio, fim);
+            } else {
+                checklists = checklistService.listarTodos();
+            }
+
+            // Limitar a 100 para não sobrecarregar
+            if (checklists.size() > 100) {
+                checklists = checklists.subList(0, 100);
+            }
+
+            java.util.List<java.util.Map<String, Object>> result = checklists.stream()
+                    .map(c -> {
+                        java.util.Map<String, Object> map = new java.util.HashMap<>();
+                        map.put("id", c.getId());
+                        map.put("dataHora", c.getDataHora().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+                        map.put("viatura", c.getViatura().getPrefixo() + " - " + c.getViatura().getPlaca());
+                        map.put("tipo", c.getTipo().name());
+                        map.put("responsavel", c.getResponsavel() != null ? c.getResponsavel().getNome() : "-");
+                        map.put("status", c.getStatusGeral());
+                        map.put("problemas", c.contarProblemas());
+                        map.put("temAvaria", c.getPossuiAvaria());
+                        return map;
+                    })
+                    .toList();
+
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().build();
         }
     }
 }

@@ -67,21 +67,31 @@
                                 </select>
                             </div>
                         </div>
+
+                        <!-- Sugestoes baseadas no Banco de Horas -->
+                        <div id="sugestoesContainer" class="sugestoes-container" style="display: none;">
+                            <div class="sugestoes-header">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Sugestoes baseadas no Banco de Horas:</span>
+                            </div>
+                            <div id="sugestoesLista" class="sugestoes-lista"></div>
+                        </div>
                     </div>
 
                     <div class="form-section">
-                        <h3>3. Selecione a Data</h3>
+                        <h3>3. Selecione as Datas</h3>
+                        <p class="section-hint">Selecione um ou mais dias para trocar. Apenas dias de servico do solicitante serao mostrados.</p>
 
-                        <div class="form-group">
-                            <label for="data">Data da troca *</label>
-                            <input type="date" id="data" name="data" class="form-control" required
-                                   th:min="${escala != null ? escala.primeiroDia : ''}"
-                                   th:max="${escala != null ? escala.ultimoDia : ''}"/>
-                            <small th:if="${escala != null}" class="form-hint">
-                                Periodo da escala:
-                                <span th:text="${#temporals.format(escala.primeiroDia, 'dd/MM')}">01/02</span> a
-                                <span th:text="${#temporals.format(escala.ultimoDia, 'dd/MM')}">28/02</span>
-                            </small>
+                        <div id="datasContainer" class="datas-container">
+                            <div class="empty-datas">
+                                <i class="fas fa-calendar-alt"></i>
+                                <p>Selecione a escala e o solicitante para ver os dias disponiveis</p>
+                            </div>
+                        </div>
+
+                        <div id="datasResumo" class="datas-resumo" style="display: none;">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="datasCount">0</span> dia(s) selecionado(s)
                         </div>
                     </div>
 
@@ -182,6 +192,343 @@
         .info-box li:last-child {
             margin-bottom: 0;
         }
+
+        /* Secao de datas */
+        .section-hint {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        .datas-container {
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 1rem;
+            min-height: 100px;
+            background: var(--gray-50);
+        }
+        .empty-datas {
+            text-align: center;
+            color: var(--gray-400);
+            padding: 1rem;
+        }
+        .empty-datas i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .datas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.5rem;
+        }
+        .data-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        .data-checkbox:hover {
+            border-color: var(--primary-400);
+            background: var(--primary-50);
+        }
+        .data-checkbox.selected {
+            border-color: var(--primary-600);
+            background: var(--primary-100);
+        }
+        .data-checkbox.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--gray-100);
+        }
+        .data-checkbox input[type="checkbox"] {
+            margin-right: 0.5rem;
+            accent-color: var(--primary-600);
+        }
+        .data-checkbox .data-info {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.9rem;
+        }
+        .data-checkbox .data-dia {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+        .data-checkbox .data-semana {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: capitalize;
+        }
+        .data-checkbox.weekend .data-dia {
+            color: var(--status-blue);
+        }
+        .datas-resumo {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background: var(--status-green-bg);
+            border-radius: 6px;
+            color: var(--status-green);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .datas-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .datas-actions button {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.85rem;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        .datas-actions button:hover {
+            background: var(--gray-100);
+        }
+        .loading-datas {
+            text-align: center;
+            padding: 1rem;
+            color: var(--gray-500);
+        }
+        .loading-datas i {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Sugestoes Banco de Horas */
+        .sugestoes-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--status-yellow-bg);
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+        }
+        .sugestoes-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #92400e;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+        .sugestoes-header i {
+            color: #f59e0b;
+        }
+        .sugestoes-lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .sugestao-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: white;
+            border: 1px solid #fbbf24;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        .sugestao-item:hover {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+        .sugestao-nome {
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+        .sugestao-dias {
+            padding: 0.125rem 0.5rem;
+            background: #f59e0b;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
     </style>
+
+    <script th:inline="javascript">
+        const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'];
+
+        // Carregar dias quando mudar escala ou solicitante
+        document.getElementById('escalaId').addEventListener('change', carregarDias);
+        document.getElementById('solicitanteId').addEventListener('change', function() {
+            carregarDias();
+            carregarSugestoes();
+        });
+
+        function carregarDias() {
+            const escalaId = document.getElementById('escalaId').value;
+            const solicitanteId = document.getElementById('solicitanteId').value;
+            const container = document.getElementById('datasContainer');
+
+            if (!escalaId || !solicitanteId) {
+                container.innerHTML = `
+                    <div class="empty-datas">
+                        <i class="fas fa-calendar-alt"></i>
+                        <p>Selecione a escala e o solicitante para ver os dias disponiveis</p>
+                    </div>`;
+                atualizarResumo();
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="loading-datas">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Carregando dias de servico...</p>
+                </div>`;
+
+            // Buscar dias de servico do solicitante via AJAX
+            fetch(`/efetivo/trocas/dias-servico?escalaId=${escalaId}&gcmId=${solicitanteId}`)
+                .then(response => response.json())
+                .then(dias => renderizarDias(dias))
+                .catch(error => {
+                    console.error('Erro ao carregar dias:', error);
+                    container.innerHTML = `
+                        <div class="empty-datas">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Erro ao carregar dias. Tente novamente.</p>
+                        </div>`;
+                });
+        }
+
+        function renderizarDias(dias) {
+            const container = document.getElementById('datasContainer');
+
+            if (!dias || dias.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-datas">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>Nenhum dia de servico encontrado para este GCM nesta escala</p>
+                    </div>`;
+                return;
+            }
+
+            let html = `
+                <div class="datas-actions">
+                    <button type="button" onclick="selecionarTodos()">
+                        <i class="fas fa-check-double"></i> Selecionar todos
+                    </button>
+                    <button type="button" onclick="limparSelecao()">
+                        <i class="fas fa-times"></i> Limpar
+                    </button>
+                </div>
+                <div class="datas-grid">`;
+
+            dias.forEach(dia => {
+                const date = new Date(dia.data + 'T00:00:00');
+                const diaSemana = diasSemana[date.getDay()];
+                const diaNum = date.getDate().toString().padStart(2, '0');
+                const mes = (date.getMonth() + 1).toString().padStart(2, '0');
+                const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+                const jaTemTroca = dia.jaTemTroca || false;
+
+                html += `
+                    <label class="data-checkbox ${isWeekend ? 'weekend' : ''} ${jaTemTroca ? 'disabled' : ''}">
+                        <input type="checkbox" name="datas" value="${dia.data}"
+                               ${jaTemTroca ? 'disabled' : ''}
+                               onchange="atualizarResumo(); this.parentElement.classList.toggle('selected', this.checked)">
+                        <div class="data-info">
+                            <span class="data-dia">${diaNum}/${mes}</span>
+                            <span class="data-semana">${diaSemana}${jaTemTroca ? ' (troca pendente)' : ''}</span>
+                        </div>
+                    </label>`;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function selecionarTodos() {
+            document.querySelectorAll('#datasContainer input[type="checkbox"]:not(:disabled)').forEach(cb => {
+                cb.checked = true;
+                cb.parentElement.classList.add('selected');
+            });
+            atualizarResumo();
+        }
+
+        function limparSelecao() {
+            document.querySelectorAll('#datasContainer input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                cb.parentElement.classList.remove('selected');
+            });
+            atualizarResumo();
+        }
+
+        function atualizarResumo() {
+            const selecionados = document.querySelectorAll('#datasContainer input[type="checkbox"]:checked').length;
+            const resumo = document.getElementById('datasResumo');
+            const count = document.getElementById('datasCount');
+
+            if (selecionados > 0) {
+                count.textContent = selecionados;
+                resumo.style.display = 'flex';
+            } else {
+                resumo.style.display = 'none';
+            }
+        }
+
+        // Validar antes de enviar
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const selecionados = document.querySelectorAll('#datasContainer input[type="checkbox"]:checked');
+            if (selecionados.length === 0) {
+                e.preventDefault();
+                alert('Selecione pelo menos uma data para a troca.');
+            }
+        });
+
+        // Carregar sugestoes de substitutos baseadas no Banco de Horas
+        function carregarSugestoes() {
+            const solicitanteId = document.getElementById('solicitanteId').value;
+            const container = document.getElementById('sugestoesContainer');
+            const lista = document.getElementById('sugestoesLista');
+
+            if (!solicitanteId) {
+                container.style.display = 'none';
+                return;
+            }
+
+            fetch(`/efetivo/trocas/sugestoes-substituto?gcmId=${solicitanteId}`)
+                .then(response => response.json())
+                .then(sugestoes => {
+                    if (!sugestoes || sugestoes.length === 0) {
+                        container.style.display = 'none';
+                        return;
+                    }
+
+                    let html = '';
+                    sugestoes.forEach(sug => {
+                        html += `
+                            <div class="sugestao-item" onclick="selecionarSubstituto(${sug.gcmId})" title="${sug.motivo}">
+                                <span class="sugestao-nome">${sug.gcmNome}</span>
+                                <span class="sugestao-dias">${sug.diasDevidos} dia(s)</span>
+                            </div>`;
+                    });
+
+                    lista.innerHTML = html;
+                    container.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar sugestoes:', error);
+                    container.style.display = 'none';
+                });
+        }
+
+        // Selecionar substituto ao clicar na sugestao
+        function selecionarSubstituto(gcmId) {
+            document.getElementById('substitutoId').value = gcmId;
+        }
+    </script>
 </body>
 </html>

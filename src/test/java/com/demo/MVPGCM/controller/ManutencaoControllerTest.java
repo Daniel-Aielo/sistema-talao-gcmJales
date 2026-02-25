@@ -2,6 +2,7 @@ package com.demo.MVPGCM.controller;
 
 import com.demo.MVPGCM.model.Manutencao;
 import com.demo.MVPGCM.model.Viatura;
+import com.demo.MVPGCM.service.LoginRateLimitingService;
 import com.demo.MVPGCM.service.ManutencaoService;
 import com.demo.MVPGCM.service.ViaturaService;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +36,9 @@ class ManutencaoControllerTest {
 
     @MockBean
     private ViaturaService viaturaService;
+
+    @MockBean
+    private LoginRateLimitingService loginRateLimitingService;
 
     private Viatura viatura;
     private Manutencao manutencao;

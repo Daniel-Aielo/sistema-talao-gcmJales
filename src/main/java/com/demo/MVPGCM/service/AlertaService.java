@@ -10,6 +10,8 @@ import com.demo.MVPGCM.repository.GcmRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -19,6 +21,11 @@ import java.util.stream.Collectors;
 
 @Service
 public class AlertaService {
+
+    private static final Logger log = LoggerFactory.getLogger(AlertaService.class);
+
+    /** Limite maximo de alertas para evitar OutOfMemoryError */
+    private static final int LIMITE_MAXIMO_ALERTAS = 500;
 
     @Autowired
     private ViaturaRepository viaturaRepository;
@@ -41,28 +48,61 @@ public class AlertaService {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /**
-     * Busca todos os alertas ativos do sistema
+     * Busca todos os alertas ativos do sistema (com limite padrao)
      */
     public List<Alerta> buscarTodosAlertas() {
+        return buscarTodosAlertas(LIMITE_MAXIMO_ALERTAS);
+    }
+
+    /**
+     * Busca alertas ativos do sistema com limite especificado
+     * @param limite Numero maximo de alertas a retornar
+     */
+    public List<Alerta> buscarTodosAlertas(int limite) {
+        log.debug("Buscando alertas com limite: {}", limite);
         List<Alerta> alertas = new ArrayList<>();
 
-        // Alertas de viaturas
-        alertas.addAll(buscarAlertasViaturas());
+        try {
+            // Alertas de viaturas (apenas com alertas pendentes)
+            alertas.addAll(buscarAlertasViaturas());
+        } catch (Exception e) {
+            log.error("Erro ao buscar alertas de viaturas: {}", e.getMessage());
+        }
 
-        // Alertas de equipamentos
-        alertas.addAll(buscarAlertasEquipamentos());
+        try {
+            // Alertas de equipamentos (apenas vencidos/proximos)
+            alertas.addAll(buscarAlertasEquipamentos());
+        } catch (Exception e) {
+            log.error("Erro ao buscar alertas de equipamentos: {}", e.getMessage());
+        }
 
-        // Alertas de checklists com problemas (ultimas 24h)
-        alertas.addAll(buscarAlertasChecklists());
+        try {
+            // Alertas de checklists com problemas (ultimas 24h)
+            alertas.addAll(buscarAlertasChecklists());
+        } catch (Exception e) {
+            log.error("Erro ao buscar alertas de checklists: {}", e.getMessage());
+        }
 
-        // Alertas de escalas
-        alertas.addAll(buscarAlertasEscalas());
+        try {
+            // Alertas de escalas
+            alertas.addAll(buscarAlertasEscalas());
+        } catch (Exception e) {
+            log.error("Erro ao buscar alertas de escalas: {}", e.getMessage());
+        }
 
-        // Alertas de ocorrencias (ausencias sem cobertura)
-        alertas.addAll(buscarAlertasOcorrencias());
+        try {
+            // Alertas de ocorrencias (ausencias sem cobertura)
+            alertas.addAll(buscarAlertasOcorrencias());
+        } catch (Exception e) {
+            log.error("Erro ao buscar alertas de ocorrencias: {}", e.getMessage());
+        }
 
-        // Alertas de GCMs (documentacao, capacitacao)
-        alertas.addAll(buscarAlertasGcms());
+        try {
+            // Alertas de GCMs (documentacao, capacitacao)
+            alertas.addAll(buscarAlertasGcms());
+        } catch (Exception e) {
+            log.error("Erro ao buscar alertas de GCMs: {}", e.getMessage());
+        }
 
         // Ordenar por tipo (criticos primeiro) e depois por data
         alertas.sort((a, b) -> {
@@ -73,15 +113,29 @@ public class AlertaService {
             return a.getDataReferencia().compareTo(b.getDataReferencia());
         });
 
+        // Aplicar limite para evitar OutOfMemoryError
+        if (alertas.size() > limite) {
+            log.warn("Numero de alertas ({}) excede o limite ({}). Truncando.", alertas.size(), limite);
+            return alertas.subList(0, limite);
+        }
+
+        log.debug("Retornando {} alertas", alertas.size());
         return alertas;
     }
 
     /**
      * Busca alertas de viaturas (documentacao e manutencao)
+     * Otimizado: usa query que filtra apenas viaturas com alertas pendentes
      */
     public List<Alerta> buscarAlertasViaturas() {
         List<Alerta> alertas = new ArrayList<>();
-        List<Viatura> viaturas = viaturaRepository.findByAtivoTrue();
+        LocalDate hoje = LocalDate.now();
+        LocalDate limiteAlerta = hoje.plusDays(30);
+
+        // Buscar apenas viaturas com alertas (documentacao ou manutencao)
+        List<Viatura> viaturas = viaturaRepository.findComAlertas(limiteAlerta, limiteAlerta, hoje.plusDays(15));
+
+        log.debug("Viaturas com alertas encontradas: {}", viaturas.size());
 
         for (Viatura v : viaturas) {
             // Licenciamento
@@ -188,10 +242,16 @@ public class AlertaService {
 
     /**
      * Busca alertas de equipamentos vencidos ou a vencer
+     * Otimizado: busca apenas equipamentos com problemas
      */
     public List<Alerta> buscarAlertasEquipamentos() {
         List<Alerta> alertas = new ArrayList<>();
-        List<ViaturaEquipamento> equipamentos = equipamentoRepository.findAll();
+        LocalDate limiteValidade = LocalDate.now().plusDays(30);
+
+        // Buscar apenas equipamentos vencidos, proximos de vencer ou inoperantes
+        List<ViaturaEquipamento> equipamentos = equipamentoRepository.findComAlertasPendentes(limiteValidade);
+
+        log.debug("Equipamentos com alertas encontrados: {}", equipamentos.size());
 
         for (ViaturaEquipamento eq : equipamentos) {
             if (eq.isVencido()) {
@@ -464,10 +524,16 @@ public class AlertaService {
 
     /**
      * Busca alertas de GCMs (documentacao e capacitacao)
+     * Otimizado: busca apenas GCMs com alertas pendentes
      */
     public List<Alerta> buscarAlertasGcms() {
         List<Alerta> alertas = new ArrayList<>();
-        List<Gcm> gcms = gcmRepository.findByAtivoTrue();
+        LocalDate limiteAlerta = LocalDate.now().plusDays(30);
+
+        // Buscar apenas GCMs com alertas (CNH, Porte, Avaliacao, Treinamento)
+        List<Gcm> gcms = gcmRepository.findComAlertasPendentes(limiteAlerta);
+
+        log.debug("GCMs com alertas encontrados: {}", gcms.size());
 
         for (Gcm gcm : gcms) {
             // CNH

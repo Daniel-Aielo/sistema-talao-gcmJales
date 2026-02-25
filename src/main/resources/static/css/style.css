@@ -250,6 +250,54 @@ body {
     width: 20px;
 }
 
+/* Sidebar Notificacoes */
+.sidebar-notificacoes {
+    padding: 0.5rem 1rem;
+    margin-top: auto;
+}
+
+.sidebar-notificacoes a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.sidebar-notificacoes a:hover,
+.sidebar-notificacoes a.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.sidebar-notificacoes a i {
+    width: 20px;
+    text-align: center;
+}
+
+.notif-badge-sidebar {
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background-color: #dc2626;
+    color: white;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border-radius: 10px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.notif-badge-sidebar.has-notif {
+    display: flex;
+}
+
 .sidebar-footer {
     padding: 1rem;
     border-top: 1px solid rgba(255,255,255,0.1);
@@ -339,6 +387,60 @@ body {
     font-size: 1.5rem;
     cursor: pointer;
     padding: 0.5rem;
+}
+
+.topbar h1 {
+    flex: 1;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.topbar-notif {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: white;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.topbar-notif:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.topbar-notif i {
+    font-size: 1.25rem;
+}
+
+.notif-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background-color: #dc2626;
+    color: white;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
 }
 
 /* ========== MAIN CONTENT ========== */

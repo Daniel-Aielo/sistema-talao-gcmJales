@@ -1,9 +1,17 @@
 package com.demo.MVPGCM.controller;
 
+import com.demo.MVPGCM.service.GcmService;
+import com.demo.MVPGCM.service.TurnoService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Controller para módulos futuros do Efetivo.
@@ -12,6 +20,34 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("/efetivo")
 public class EfetivoController {
+
+    @Autowired
+    private GcmService gcmService;
+
+    @Autowired
+    private TurnoService turnoService;
+
+    // === DASHBOARD EFETIVO HOJE ===
+
+    @GetMapping("/hoje")
+    public String efetivoHoje(Model model) {
+        model.addAttribute("currentPage", "efetivoHoje");
+
+        // Data atual formatada
+        LocalDate hoje = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, dd 'de' MMMM 'de' yyyy", new Locale("pt", "BR"));
+        model.addAttribute("dataHoje", hoje);
+        model.addAttribute("dataFormatada", hoje.format(formatter));
+
+        // Dados de atividade em tempo real do GcmService
+        Map<String, Object> atividade = gcmService.getAtividadeTempoReal();
+        model.addAttribute("atividade", atividade);
+
+        // Lista de turnos para referencia
+        model.addAttribute("turnos", turnoService.listarAtivos());
+
+        return "efetivo/hoje";
+    }
 
     // Escalas movido para EscalaController
 

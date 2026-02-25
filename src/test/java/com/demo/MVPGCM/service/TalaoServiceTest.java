@@ -173,7 +173,7 @@ class TalaoServiceTest {
         LocalDateTime inicioDia = hoje.atStartOfDay();
         LocalDateTime fimDia = hoje.atTime(LocalTime.MAX);
 
-        when(talaoRepository.countByDataHoraAberturaBetween(inicioDia, fimDia)).thenReturn(0L);
+        when(talaoRepository.countByDataHoraAberturaBetweenComLock(inicioDia, fimDia)).thenReturn(0L);
         when(talaoRepository.save(any(Talao.class))).thenAnswer(inv -> {
             Talao t = inv.getArgument(0);
             t.setId(1L);

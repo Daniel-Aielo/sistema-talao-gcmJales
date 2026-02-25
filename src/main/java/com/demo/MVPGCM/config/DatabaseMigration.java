@@ -26,6 +26,7 @@ public class DatabaseMigration implements ApplicationRunner {
         migrateNaturezas();
         migrateManutencoes();
         migrateGcms();
+        migrateBancoHoras();
 
         System.out.println("=== Migrações concluídas ===");
     }
@@ -183,5 +184,36 @@ public class DatabaseMigration implements ApplicationRunner {
         }
 
         System.out.println("  [OK] Tabela gcms atualizada com campos expandidos");
+    }
+
+    private void migrateBancoHoras() {
+        try {
+            // Adicionar coluna gera_debito com default true
+            addColumnIfNotExists("banco_horas", "gera_debito", "BOOLEAN DEFAULT true");
+
+            // Atualizar registros existentes que tem NULL
+            jdbcTemplate.update("UPDATE banco_horas SET gera_debito = true WHERE gera_debito IS NULL");
+
+            // Adicionar coluna para ocorrencia de origem
+            addColumnIfNotExists("banco_horas", "ocorrencia_origem_id", "BIGINT");
+
+            // Criar indice para consultas por ocorrencia
+            try {
+                jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_banco_horas_ocorrencia ON banco_horas(ocorrencia_origem_id)");
+            } catch (Exception e) {
+                // Index may already exist
+            }
+
+            // Criar indice para consultas por gera_debito
+            try {
+                jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_banco_horas_gera_debito ON banco_horas(gera_debito)");
+            } catch (Exception e) {
+                // Index may already exist
+            }
+
+            System.out.println("  [OK] Tabela banco_horas atualizada para suporte a ocorrencias");
+        } catch (Exception e) {
+            System.out.println("  [AVISO] Erro ao migrar banco_horas: " + e.getMessage());
+        }
     }
 }
