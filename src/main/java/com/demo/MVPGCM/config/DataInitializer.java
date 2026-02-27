@@ -2,6 +2,7 @@ package com.demo.MVPGCM.config;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.repository.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -14,6 +15,7 @@ import java.time.LocalTime;
 import java.math.BigDecimal;
 import java.util.*;
 
+@Slf4j
 @Component
 @Order(2) // Executa apos NaturezaDataInitializer
 public class DataInitializer implements CommandLineRunner {
@@ -53,25 +55,25 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        System.out.println("\n========================================");
-        System.out.println("  INICIALIZANDO DADOS DO SISTEMA");
-        System.out.println("========================================\n");
+        log.info("\n========================================");
+        log.info("  INICIALIZANDO DADOS DO SISTEMA");
+        log.info("========================================\n");
 
         if (forcarDadosDemo) {
-            System.out.println(">>> MODO DEMO ATIVADO - Forcando criacao de dados <<<\n");
+            log.info(">>> MODO DEMO ATIVADO - Forcando criacao de dados <<<\n");
         }
 
         // Log do estado atual
-        System.out.println("Estado atual do banco:");
-        System.out.println("  - Usuarios: " + usuarioRepository.count());
-        System.out.println("  - Naturezas: " + naturezaRepository.count());
-        System.out.println("  - Viaturas: " + viaturaRepository.count());
-        System.out.println("  - GCMs: " + gcmRepository.count());
-        System.out.println("  - Turnos: " + turnoRepository.count());
-        System.out.println("  - Manutencoes: " + manutencaoRepository.count());
-        System.out.println("  - Abastecimentos: " + abastecimentoRepository.count());
-        System.out.println("  - Taloes: " + talaoRepository.count());
-        System.out.println();
+        log.info("Estado atual do banco:");
+        log.info("  - Usuarios: {}", usuarioRepository.count());
+        log.info("  - Naturezas: {}", naturezaRepository.count());
+        log.info("  - Viaturas: {}", viaturaRepository.count());
+        log.info("  - GCMs: {}", gcmRepository.count());
+        log.info("  - Turnos: {}", turnoRepository.count());
+        log.info("  - Manutencoes: {}", manutencaoRepository.count());
+        log.info("  - Abastecimentos: {}", abastecimentoRepository.count());
+        log.info("  - Taloes: {}", talaoRepository.count());
+        log.info("");
 
         criarUsuarios();
         criarViaturas();
@@ -81,14 +83,14 @@ public class DataInitializer implements CommandLineRunner {
         criarAbastecimentos();
         criarTaloes();
 
-        System.out.println("\n========================================");
-        System.out.println("  DADOS INICIALIZADOS COM SUCESSO!");
-        System.out.println("========================================\n");
+        log.info("\n========================================");
+        log.info("  DADOS INICIALIZADOS COM SUCESSO!");
+        log.info("========================================\n");
     }
 
     // ========== USUARIOS ==========
     private void criarUsuarios() {
-        System.out.println("[1/7] Criando usuarios...");
+        log.info("[1/7] Criando usuarios...");
 
         // Admin
         if (!usuarioRepository.existsByLogin("admin")) {
@@ -99,7 +101,7 @@ public class DataInitializer implements CommandLineRunner {
             admin.setPerfil(Perfil.ADMIN);
             admin.setAtivo(true);
             usuarioRepository.save(admin);
-            System.out.println("    > Usuario ADMIN criado: admin / admin123");
+            log.info("    > Usuario ADMIN criado: admin / admin123");
         }
 
         // Comandante
@@ -111,7 +113,7 @@ public class DataInitializer implements CommandLineRunner {
             cmd.setPerfil(Perfil.COMANDANTE);
             cmd.setAtivo(true);
             usuarioRepository.save(cmd);
-            System.out.println("    > Usuario COMANDANTE criado: comandante / cmd123");
+            log.info("    > Usuario COMANDANTE criado: comandante / cmd123");
         }
 
         // Subcomandante
@@ -123,7 +125,7 @@ public class DataInitializer implements CommandLineRunner {
             subcmd.setPerfil(Perfil.SUBCOMANDANTE);
             subcmd.setAtivo(true);
             usuarioRepository.save(subcmd);
-            System.out.println("    > Usuario SUBCOMANDANTE criado: subcomandante / sub123");
+            log.info("    > Usuario SUBCOMANDANTE criado: subcomandante / sub123");
         }
 
         // Corregedor
@@ -135,7 +137,7 @@ public class DataInitializer implements CommandLineRunner {
             corr.setPerfil(Perfil.CORREGEDOR);
             corr.setAtivo(true);
             usuarioRepository.save(corr);
-            System.out.println("    > Usuario CORREGEDOR criado: corregedor / corr123");
+            log.info("    > Usuario CORREGEDOR criado: corregedor / corr123");
         }
 
         // Inspetor
@@ -147,7 +149,7 @@ public class DataInitializer implements CommandLineRunner {
             insp.setPerfil(Perfil.INSPETOR);
             insp.setAtivo(true);
             usuarioRepository.save(insp);
-            System.out.println("    > Usuario INSPETOR criado: inspetor / insp123");
+            log.info("    > Usuario INSPETOR criado: inspetor / insp123");
         }
 
         // Operador/Agente padrao
@@ -159,7 +161,7 @@ public class DataInitializer implements CommandLineRunner {
             operador.setPerfil(Perfil.AGENTE);
             operador.setAtivo(true);
             usuarioRepository.save(operador);
-            System.out.println("    > Usuario OPERADOR criado: operador / operador123");
+            log.info("    > Usuario OPERADOR criado: operador / operador123");
         }
 
         operadorPadrao = usuarioRepository.findByLogin("operador").orElse(null);
@@ -168,10 +170,10 @@ public class DataInitializer implements CommandLineRunner {
     // ========== VIATURAS ==========
     private void criarViaturas() {
         if (viaturaRepository.count() > 0 && !forcarDadosDemo) {
-            System.out.println("[2/7] Viaturas ja existem, pulando...");
+            log.info("[2/7] Viaturas ja existem, pulando...");
             return;
         }
-        System.out.println("[2/7] Criando viaturas...");
+        log.info("[2/7] Criando viaturas...");
 
         Object[][] viaturas = {
             // Prefixo, Placa, Modelo, Marca, Cor, AnoFab, AnoMod, KmAtual, Status
@@ -206,16 +208,16 @@ public class DataInitializer implements CommandLineRunner {
             viatura.setKmProximaRevisao((Integer) v[7] + 10000);
             viaturaRepository.save(viatura);
         }
-        System.out.println("    > " + viaturas.length + " viaturas criadas!");
+        log.info("    > {} viaturas criadas!", viaturas.length);
     }
 
     // ========== GCMs ==========
     private void criarGcms() {
         if (gcmRepository.count() > 0 && !forcarDadosDemo) {
-            System.out.println("[3/7] GCMs ja existem, pulando...");
+            log.info("[3/7] GCMs ja existem, pulando...");
             return;
         }
-        System.out.println("[3/7] Criando GCMs (agentes)...");
+        log.info("[3/7] Criando GCMs (agentes)...");
 
         Object[][] gcms = {
             // Matricula, Nome, Posto, Situacao, Lotacao, DataAdmissao, CNH, PorteArma
@@ -301,16 +303,16 @@ public class DataInitializer implements CommandLineRunner {
             gcmRepository.save(gcm);
             criados++;
         }
-        System.out.println("    > " + criados + " agentes GCM criados (de " + gcms.length + " definidos)!");
+        log.info("    > {} agentes GCM criados (de {} definidos)!", criados, gcms.length);
     }
 
     // ========== TURNOS ==========
     private void criarTurnos() {
         if (turnoRepository.count() > 0 && !forcarDadosDemo) {
-            System.out.println("[4/7] Turnos ja existem, pulando...");
+            log.info("[4/7] Turnos ja existem, pulando...");
             return;
         }
-        System.out.println("[4/7] Criando turnos...");
+        log.info("[4/7] Criando turnos...");
 
         Object[][] turnos = {
             {"Alfa", "Turno Diurno A", LocalTime.of(6, 0), LocalTime.of(18, 0), "Operacional", "#2E7D32"},
@@ -334,16 +336,16 @@ public class DataInitializer implements CommandLineRunner {
             turno.setAtivo(true);
             turnoRepository.save(turno);
         }
-        System.out.println("    > " + turnos.length + " turnos criados!");
+        log.info("    > {} turnos criados!", turnos.length);
     }
 
     // ========== MANUTENCOES ==========
     private void criarManutencoes() {
         if (manutencaoRepository.count() > 0 && !forcarDadosDemo) {
-            System.out.println("[5/7] Manutencoes ja existem, pulando...");
+            log.info("[5/7] Manutencoes ja existem, pulando...");
             return;
         }
-        System.out.println("[5/7] Criando manutencoes...");
+        log.info("[5/7] Criando manutencoes...");
 
         List<Viatura> viaturas = viaturaRepository.findAll();
         if (viaturas.isEmpty()) return;
@@ -396,20 +398,20 @@ public class DataInitializer implements CommandLineRunner {
             manutencaoRepository.save(m);
             count++;
         }
-        System.out.println("    > " + count + " manutencoes criadas!");
+        log.info("    > {} manutencoes criadas!", count);
     }
 
     // ========== ABASTECIMENTOS ==========
     private void criarAbastecimentos() {
         if (abastecimentoRepository.count() > 0 && !forcarDadosDemo) {
-            System.out.println("[6/7] Abastecimentos ja existem, pulando...");
+            log.info("[6/7] Abastecimentos ja existem, pulando...");
             return;
         }
         if (operadorPadrao == null) {
-            System.out.println("[6/7] ERRO: Operador padrao nao encontrado!");
+            log.info("[6/7] ERRO: Operador padrao nao encontrado!");
             return;
         }
-        System.out.println("[6/7] Criando abastecimentos...");
+        log.info("[6/7] Criando abastecimentos...");
 
         List<Viatura> viaturas = viaturaRepository.findAll();
         if (viaturas.isEmpty()) return;
@@ -437,50 +439,74 @@ public class DataInitializer implements CommandLineRunner {
             abastecimentoRepository.save(a);
             count++;
         }
-        System.out.println("    > " + count + " abastecimentos criados!");
+        log.info("    > {} abastecimentos criados!", count);
     }
 
     // ========== TALOES ==========
     private void criarTaloes() {
         if (talaoRepository.count() > 0 && !forcarDadosDemo) {
-            System.out.println("[7/7] Taloes ja existem, pulando...");
+            log.info("[7/7] Taloes ja existem, pulando...");
             return;
         }
         if (operadorPadrao == null) {
-            System.out.println("[7/7] ERRO: Operador padrao nao encontrado!");
+            log.info("[7/7] ERRO: Operador padrao nao encontrado!");
             return;
         }
-        System.out.println("[7/7] Criando taloes de ocorrencia...");
+
+        // Se forcarDadosDemo, apagar taloes existentes primeiro
+        if (forcarDadosDemo && talaoRepository.count() > 0) {
+            log.info("[7/7] Apagando {} taloes existentes para recriar com coordenadas corretas...", talaoRepository.count());
+            talaoRepository.deleteAll();
+        }
+
+        log.info("[7/7] Criando taloes de ocorrencia com coordenadas reais de Jales-SP...");
 
         List<Natureza> naturezas = naturezaRepository.findByAtivoTrue();
         List<Viatura> viaturas = viaturaRepository.findByAtivoTrueOrderByPrefixoAsc();
         List<Gcm> gcms = gcmRepository.findByAtivoTrueOrderByNomeAsc();
 
-        System.out.println("    > Naturezas disponiveis: " + naturezas.size());
-        System.out.println("    > Viaturas disponiveis: " + viaturas.size());
-        System.out.println("    > GCMs disponiveis: " + gcms.size());
+        log.info("    > Naturezas disponiveis: {}", naturezas.size());
+        log.info("    > Viaturas disponiveis: {}", viaturas.size());
+        log.info("    > GCMs disponiveis: {}", gcms.size());
 
         if (naturezas.isEmpty() || viaturas.isEmpty() || gcms.isEmpty()) {
-            System.out.println("    > ERRO: Faltam dados para criar taloes!");
+            log.info("    > ERRO: Faltam dados para criar taloes!");
             return;
         }
 
-        String[] locais = {
-            "Praca da Matriz - Centro",
-            "Av. Brasil, 1200 - Centro",
-            "Rua Sao Paulo, 500 - Jardim America",
-            "Av. Antonio Olympio, 2500 - Vila Maria",
-            "Rua XV de Novembro, 800 - Centro",
-            "Praca da Republica - Centro",
-            "Av. Francisco Jalles, 1800 - Jardim Paulista",
-            "Rua Minas Gerais, 350 - Vila Uniao",
-            "Terminal Rodoviario - Centro",
-            "Praca CEU - Jardim Paraiso",
-            "Av. 7 de Setembro, 1500 - Vila Industrial",
-            "Rua Rio de Janeiro, 220 - Centro",
-            "Lago Municipal - Centro",
-            "CAIC - Vila Maria",
-            "Parque de Exposicoes"
+        // Locais reais de Jales-SP com coordenadas corretas
+        // Formato: {endereco, latitude, longitude}
+        String[][] locaisJales = {
+            {"Praca da Matriz - Centro", "-20.26905", "-50.54628"},
+            {"Av. Brasil, 1500 - Centro", "-20.26784", "-50.54512"},
+            {"Rua Sao Paulo, 1200 - Jardim America", "-20.27156", "-50.54215"},
+            {"Av. Antonio Olympio, 850 - Vila Maria", "-20.26321", "-50.55012"},
+            {"Rua XV de Novembro, 600 - Centro", "-20.26842", "-50.54789"},
+            {"Praca da Republica - Centro", "-20.26756", "-50.54685"},
+            {"Av. Francisco Jalles, 2100 - Jardim Paulista", "-20.27512", "-50.53856"},
+            {"Rua Minas Gerais, 480 - Vila Uniao", "-20.26189", "-50.55234"},
+            {"Terminal Rodoviario - Jardim Elizabeth", "-20.27607", "-50.54805"},
+            {"Praca do CEU - Jardim Paraiso", "-20.28156", "-50.53512"},
+            {"Av. 7 de Setembro, 1800 - Vila Industrial", "-20.25923", "-50.55612"},
+            {"Rua Rio de Janeiro, 350 - Centro", "-20.26978", "-50.54856"},
+            {"Lago Municipal - Centro", "-20.26612", "-50.54923"},
+            {"CAIC - Vila Maria", "-20.26234", "-50.55145"},
+            {"Parque de Exposicoes - Jales", "-20.25678", "-50.56012"},
+            {"UPA 24h - Jardim America", "-20.27423", "-50.54089"},
+            {"Santa Casa de Jales - Centro", "-20.26534", "-50.54745"},
+            {"Prefeitura Municipal - Centro", "-20.26823", "-50.54534"},
+            {"Estadio Municipal - Vila Maria", "-20.26089", "-50.55345"},
+            {"FATEC Jales - Jardim Trianon", "-20.27856", "-50.53234"},
+            {"ETEC Jales - Centro", "-20.26456", "-50.54412"},
+            {"Corpo de Bombeiros - Centro", "-20.26712", "-50.54612"},
+            {"Delegacia de Policia - Centro", "-20.26634", "-50.54523"},
+            {"Forum de Jales - Centro", "-20.26789", "-50.54678"},
+            {"Mercado Municipal - Centro", "-20.26856", "-50.54734"},
+            {"Ginasio de Esportes - Vila Industrial", "-20.25812", "-50.55423"},
+            {"Cemiterio Municipal - Vila Uniao", "-20.26023", "-50.55534"},
+            {"Av. Jose Bonifacio, 1200 - Centro", "-20.26923", "-50.54289"},
+            {"Rua Parana, 800 - Jardim Oiti", "-20.27312", "-50.54567"},
+            {"Av. dos Pioneiros, 500 - Centro", "-20.26567", "-50.54834"}
         };
 
         String[] narrativas = {
@@ -515,7 +541,13 @@ public class DataInitializer implements CommandLineRunner {
                 talao.setNumero(String.valueOf(numeroTalao++));
                 talao.setDataHoraAbertura(abertura);
                 talao.setNatureza(natureza);
-                talao.setLocal(locais[random.nextInt(locais.length)]);
+                // Selecionar local com coordenadas reais
+                int localIndex = random.nextInt(locaisJales.length);
+                String[] localData = locaisJales[localIndex];
+                talao.setLocal(localData[0]);
+                talao.setLatitude(Double.parseDouble(localData[1]));
+                talao.setLongitude(Double.parseDouble(localData[2]));
+
                 talao.setKmInicial(viatura.getKmAtual() - random.nextInt(100));
                 talao.setViatura(viatura);
                 talao.setGcmSolicitante(gcm);
@@ -535,14 +567,10 @@ public class DataInitializer implements CommandLineRunner {
 
                 talao.setObservacoes("Atendimento de rotina - " + natureza.getDescricao());
 
-                // Adicionar coordenadas aleatorias (Jales-SP)
-                talao.setLatitude(-20.27 + (random.nextDouble() * 0.04 - 0.02));
-                talao.setLongitude(-50.55 + (random.nextDouble() * 0.04 - 0.02));
-
                 talaoRepository.save(talao);
                 count++;
             }
         }
-        System.out.println("    > " + count + " taloes de ocorrencia criados!");
+        log.info("    > {} taloes de ocorrencia criados!", count);
     }
 }

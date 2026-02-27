@@ -36,6 +36,9 @@ public class DenunciaAnexo {
     @Column(nullable = false, length = 100)
     private String tipoArquivo;
 
+    @NotNull(message = "Tamanho do arquivo e obrigatorio")
+    @Min(value = 1, message = "Arquivo deve ter pelo menos 1 byte")
+    @Max(value = 10485760, message = "Arquivo deve ter no maximo 10MB")
     @Column(nullable = false)
     private Long tamanho;
 

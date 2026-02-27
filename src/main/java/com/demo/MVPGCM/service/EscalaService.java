@@ -1064,4 +1064,24 @@ public class EscalaService {
         if (escala == null) return Map.of();
         return turnoGcmService.getEstatisticasEquipes(escala.getTurno().getId());
     }
+
+    // ==================== METODOS MOBILE ====================
+
+    /**
+     * Retorna os proximos servicos de um GCM (para dashboard mobile).
+     */
+    public List<EscalaItem> getProximosServicosDoGcm(Long gcmId, int limite) {
+        LocalDate hoje = LocalDate.now();
+        return itemRepository.findProximosServicosPorGcm(gcmId, hoje, TipoEscalaItem.SERVICO)
+            .stream()
+            .limit(limite)
+            .collect(Collectors.toList());
+    }
+
+    /**
+     * Retorna os servicos de um GCM em um mes especifico (para escala mobile).
+     */
+    public List<EscalaItem> getServicosDoGcmNoMes(Long gcmId, int mes, int ano) {
+        return itemRepository.findByGcmIdAndMesAno(gcmId, mes, ano);
+    }
 }

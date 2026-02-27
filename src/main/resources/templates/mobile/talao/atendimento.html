@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Talao ' + ${talao.numero})}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Mensagens -->
+    <div th:if="${mensagem}" class="mobile-alert mobile-alert-success">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${mensagem}"></span>
+    </div>
+    <div th:if="${erro}" class="mobile-alert mobile-alert-error">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span th:text="${erro}"></span>
+    </div>
+
+    <!-- Cabecalho do Talao -->
+    <div class="talao-header-mobile">
+        <div class="talao-header-top">
+            <a th:href="@{/mobile/talao}" class="btn-voltar-mobile">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div class="talao-info">
+                <h1 th:text="'Talao ' + ${talao.numero}">Talao 2024-001234</h1>
+                <span class="talao-abertura">
+                    Aberto em <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}">15/02 14:30</span>
+                </span>
+            </div>
+            <div class="talao-timer" id="timerContainer" th:data-abertura="${talao.dataHoraAbertura}">
+                <i class="fas fa-clock"></i>
+                <span id="timerValue">--:--</span>
+            </div>
+        </div>
+        <div class="talao-status-bar">
+            <span class="talao-status" th:classappend="${talao.status.name() == 'ABERTO' ? 'status-aberto' : 'status-fechado'}">
+                <i class="fas fa-circle"></i>
+                <span th:text="${talao.status.name() == 'ABERTO' ? 'Em Atendimento' : 'Fechado'}">Em Atendimento</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Se ABERTO: Formulario de Atendimento -->
+    <div th:if="${talao.status.name() == 'ABERTO'}" class="atendimento-sections">
+
+        <!-- SECAO 1: Dados da Ocorrencia -->
+        <div class="mobile-section-card">
+            <button type="button" class="section-header" onclick="toggleSection('secao1')">
+                <div class="section-title">
+                    <span class="section-number">1</span>
+                    <span>Dados da Ocorrencia</span>
+                </div>
+                <i class="fas fa-chevron-down section-chevron" id="chevron-secao1"></i>
+            </button>
+            <div id="secao1" class="section-content" style="display: none;">
+                <form th:action="@{/mobile/talao/{id}/atualizar(id=${talao.id})}" method="post" class="mobile-form">
+                    <div class="mobile-form-group">
+                        <label class="mobile-form-label">Natureza</label>
+                        <select name="naturezaId" class="mobile-form-select">
+                            <option th:each="n : ${naturezas}" th:value="${n.id}"
+                                    th:text="${n.codigo + ' - ' + n.nome}"
+                                    th:selected="${talao.natureza != null and talao.natureza.id == n.id}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mobile-form-group">
+                        <label class="mobile-form-label">Local / Endereco</label>
+                        <input type="text" name="local" class="mobile-form-input"
+                               th:value="${talao.local}" placeholder="Endereco, referencia...">
+                    </div>
+                    <div class="mobile-form-group">
+                        <label class="mobile-form-label">Viatura</label>
+                        <select name="viaturaId" class="mobile-form-select">
+                            <option th:each="v : ${viaturas}" th:value="${v.id}"
+                                    th:text="${v.prefixo + ' - ' + v.placa}"
+                                    th:selected="${talao.viatura != null and talao.viatura.id == v.id}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mobile-form-group">
+                        <label class="mobile-form-label">GCM Solicitante</label>
+                        <select name="gcmId" class="mobile-form-select">
+                            <option th:each="g : ${gcms}" th:value="${g.id}"
+                                    th:text="${g.matricula + ' - ' + g.nome}"
+                                    th:selected="${talao.gcmSolicitante != null and talao.gcmSolicitante.id == g.id}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mobile-form-group">
+                        <label class="mobile-form-label">KM Inicial</label>
+                        <input type="number" name="kmInicial" class="mobile-form-input"
+                               th:value="${talao.kmInicial}" min="0">
+                    </div>
+                    <!-- Campos hidden para manter dados -->
+                    <input type="hidden" name="narrativa" th:value="${talao.narrativa}">
+                    <input type="hidden" name="encaminhamento" th:value="${talao.encaminhamento}">
+                    <div class="section-actions">
+                        <button type="submit" class="mobile-btn mobile-btn-primary mobile-btn-sm">
+                            <i class="fas fa-save"></i> Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SECAO 2: Guarnicao -->
+        <div class="mobile-section-card">
+            <button type="button" class="section-header" onclick="toggleSection('secao2')">
+                <div class="section-title">
+                    <span class="section-number">2</span>
+                    <span>Guarnicao</span>
+                    <span class="section-badge" id="contadorGuarnicao" th:text="${guarnicao != null ? guarnicao.size() : 0}">0</span>
+                </div>
+                <i class="fas fa-chevron-down section-chevron" id="chevron-secao2"></i>
+            </button>
+            <div id="secao2" class="section-content" style="display: none;">
+                <!-- Lista de guarnicao -->
+                <div id="listaGuarnicao" class="lista-itens">
+                    <div th:each="g : ${guarnicao}" th:id="'guarnicao-' + ${g.id}" class="item-card">
+                        <div class="item-info">
+                            <strong th:text="${g.gcm.nome}">Nome</strong>
+                            <span th:text="${g.gcm.matricula}">001</span>
+                            <span th:if="${g.funcao}" class="item-tag" th:text="${g.funcao}">Funcao</span>
+                        </div>
+                        <button type="button" class="btn-remover-item" th:onclick="'removerGuarnicao(' + ${g.id} + ')'">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <p id="guarnicaoVazia" class="lista-vazia" th:style="${guarnicao != null && !guarnicao.isEmpty()} ? 'display: none;' : ''">
+                    Nenhum GCM na guarnicao
+                </p>
+                <!-- Formulario adicionar -->
+                <div class="adicionar-form">
+                    <select id="gcmIdGuarnicao" class="mobile-form-select">
+                        <option value="">Selecione o GCM...</option>
+                        <option th:each="g : ${gcms}" th:value="${g.id}"
+                                th:text="${g.matricula + ' - ' + g.nome}"></option>
+                    </select>
+                    <input type="text" id="funcaoGuarnicao" class="mobile-form-input"
+                           placeholder="Funcao (opcional)">
+                    <button type="button" class="mobile-btn mobile-btn-primary mobile-btn-sm" onclick="adicionarGuarnicao()">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                <div id="msgGuarnicao" class="msg-inline" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- SECAO 3: Narrativa -->
+        <div class="mobile-section-card secao-destaque">
+            <button type="button" class="section-header" onclick="toggleSection('secao3')">
+                <div class="section-title">
+                    <span class="section-number">3</span>
+                    <span>Narrativa / Relato</span>
+                    <span class="char-count" id="charCount">0</span>
+                </div>
+                <i class="fas fa-chevron-down section-chevron" id="chevron-secao3"></i>
+            </button>
+            <div id="secao3" class="section-content" style="display: block;">
+                <form th:action="@{/mobile/talao/{id}/atualizar(id=${talao.id})}" method="post" class="mobile-form">
+                    <div class="mobile-form-group">
+                        <textarea id="narrativa" name="narrativa" class="mobile-form-textarea narrativa-textarea"
+                                  placeholder="Descreva os fatos de forma clara e objetiva..."
+                                  th:text="${talao.narrativa}"></textarea>
+                    </div>
+                    <!-- Campos hidden -->
+                    <input type="hidden" name="naturezaId" th:value="${talao.natureza != null ? talao.natureza.id : ''}">
+                    <input type="hidden" name="viaturaId" th:value="${talao.viatura != null ? talao.viatura.id : ''}">
+                    <input type="hidden" name="gcmId" th:value="${talao.gcmSolicitante != null ? talao.gcmSolicitante.id : ''}">
+                    <input type="hidden" name="kmInicial" th:value="${talao.kmInicial}">
+                    <input type="hidden" name="local" th:value="${talao.local}">
+                    <input type="hidden" name="encaminhamento" th:value="${talao.encaminhamento}">
+                    <div class="section-actions">
+                        <button type="submit" class="mobile-btn mobile-btn-primary mobile-btn-sm">
+                            <i class="fas fa-save"></i> Salvar Narrativa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SECAO 4: Envolvidos -->
+        <div class="mobile-section-card">
+            <button type="button" class="section-header" onclick="toggleSection('secao4')">
+                <div class="section-title">
+                    <span class="section-number">4</span>
+                    <span>Envolvidos</span>
+                    <span class="section-badge" id="contadorEnvolvidos" th:text="${envolvidos != null ? envolvidos.size() : 0}">0</span>
+                </div>
+                <i class="fas fa-chevron-down section-chevron" id="chevron-secao4"></i>
+            </button>
+            <div id="secao4" class="section-content" style="display: none;">
+                <!-- Lista de envolvidos -->
+                <div id="listaEnvolvidos" class="lista-itens">
+                    <div th:each="e : ${envolvidos}" th:id="'envolvido-' + ${e.id}" class="item-card item-envolvido">
+                        <span class="tipo-badge" th:classappend="'tipo-' + ${e.tipo.name().toLowerCase()}"
+                              th:text="${e.tipo.descricao}">Vitima</span>
+                        <div class="item-info">
+                            <strong th:text="${e.nome}">Nome</strong>
+                            <span th:if="${e.cpf}" th:text="'CPF: ' + ${e.cpf}">CPF</span>
+                            <span th:if="${e.rg}" th:text="'RG: ' + ${e.rg}">RG</span>
+                            <span th:if="${e.telefone}" th:text="'Tel: ' + ${e.telefone}">Tel</span>
+                        </div>
+                        <button type="button" class="btn-remover-item" th:onclick="'removerEnvolvido(' + ${e.id} + ')'">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <p id="envolvidosVazio" class="lista-vazia" th:style="${envolvidos != null && !envolvidos.isEmpty()} ? 'display: none;' : ''">
+                    Nenhum envolvido registrado
+                </p>
+                <!-- Formulario adicionar -->
+                <div class="adicionar-form adicionar-envolvido">
+                    <select id="tipoEnvolvido" class="mobile-form-select">
+                        <option th:each="t : ${tiposEnvolvido}" th:value="${t}" th:text="${t.descricao}"></option>
+                    </select>
+                    <input type="text" id="nomeEnvolvido" class="mobile-form-input" placeholder="Nome *" required>
+                    <input type="text" id="cpfEnvolvido" class="mobile-form-input" placeholder="CPF">
+                    <input type="text" id="rgEnvolvido" class="mobile-form-input" placeholder="RG">
+                    <input type="text" id="telefoneEnvolvido" class="mobile-form-input" placeholder="Telefone">
+                    <button type="button" class="mobile-btn mobile-btn-primary mobile-btn-sm" onclick="adicionarEnvolvido()">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                <div id="msgEnvolvidos" class="msg-inline" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- SECAO 5: Encaminhamentos -->
+        <div class="mobile-section-card">
+            <button type="button" class="section-header" onclick="toggleSection('secao5')">
+                <div class="section-title">
+                    <span class="section-number">5</span>
+                    <span>Encaminhamentos</span>
+                </div>
+                <i class="fas fa-chevron-down section-chevron" id="chevron-secao5"></i>
+            </button>
+            <div id="secao5" class="section-content" style="display: none;">
+                <form th:action="@{/mobile/talao/{id}/atualizar(id=${talao.id})}" method="post" class="mobile-form">
+                    <div class="chips-container">
+                        <label class="chip" th:classappend="${talao.encaminhamento != null && talao.encaminhamento.contains('Delegacia')} ? 'chip-ativo' : ''">
+                            <input type="checkbox" class="chip-check" value="Delegacia"
+                                   th:checked="${talao.encaminhamento != null && talao.encaminhamento.contains('Delegacia')}">
+                            <i class="fas fa-landmark"></i> Delegacia
+                        </label>
+                        <label class="chip" th:classappend="${talao.encaminhamento != null && (talao.encaminhamento.contains('Hospital') || talao.encaminhamento.contains('UPA'))} ? 'chip-ativo' : ''">
+                            <input type="checkbox" class="chip-check" value="Hospital/UPA"
+                                   th:checked="${talao.encaminhamento != null && (talao.encaminhamento.contains('Hospital') || talao.encaminhamento.contains('UPA'))}">
+                            <i class="fas fa-hospital"></i> Hospital/UPA
+                        </label>
+                        <label class="chip" th:classappend="${talao.encaminhamento != null && talao.encaminhamento.contains('Conselho Tutelar')} ? 'chip-ativo' : ''">
+                            <input type="checkbox" class="chip-check" value="Conselho Tutelar"
+                                   th:checked="${talao.encaminhamento != null && talao.encaminhamento.contains('Conselho Tutelar')}">
+                            <i class="fas fa-child"></i> Conselho Tutelar
+                        </label>
+                        <label class="chip" th:classappend="${talao.encaminhamento != null && talao.encaminhamento.contains('SAMU')} ? 'chip-ativo' : ''">
+                            <input type="checkbox" class="chip-check" value="SAMU"
+                                   th:checked="${talao.encaminhamento != null && talao.encaminhamento.contains('SAMU')}">
+                            <i class="fas fa-ambulance"></i> SAMU
+                        </label>
+                        <label class="chip" th:classappend="${talao.encaminhamento != null && talao.encaminhamento.contains('PM')} ? 'chip-ativo' : ''">
+                            <input type="checkbox" class="chip-check" value="PM"
+                                   th:checked="${talao.encaminhamento != null && talao.encaminhamento.contains('PM')}">
+                            <i class="fas fa-shield-alt"></i> PM
+                        </label>
+                        <label class="chip" th:classappend="${talao.encaminhamento != null && talao.encaminhamento.contains('Defesa Civil')} ? 'chip-ativo' : ''">
+                            <input type="checkbox" class="chip-check" value="Defesa Civil"
+                                   th:checked="${talao.encaminhamento != null && talao.encaminhamento.contains('Defesa Civil')}">
+                            <i class="fas fa-hard-hat"></i> Defesa Civil
+                        </label>
+                    </div>
+                    <div class="mobile-form-group">
+                        <input type="text" name="encaminhamento" id="inputEncaminhamento" class="mobile-form-input"
+                               th:value="${talao.encaminhamento}" placeholder="Detalhes ou outros encaminhamentos...">
+                    </div>
+                    <!-- Campos hidden -->
+                    <input type="hidden" name="naturezaId" th:value="${talao.natureza != null ? talao.natureza.id : ''}">
+                    <input type="hidden" name="viaturaId" th:value="${talao.viatura != null ? talao.viatura.id : ''}">
+                    <input type="hidden" name="gcmId" th:value="${talao.gcmSolicitante != null ? talao.gcmSolicitante.id : ''}">
+                    <input type="hidden" name="kmInicial" th:value="${talao.kmInicial}">
+                    <input type="hidden" name="local" th:value="${talao.local}">
+                    <input type="hidden" name="narrativa" th:value="${talao.narrativa}">
+                    <div class="section-actions">
+                        <button type="submit" class="mobile-btn mobile-btn-primary mobile-btn-sm">
+                            <i class="fas fa-save"></i> Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SECAO 6: Anexos -->
+        <div class="mobile-section-card">
+            <button type="button" class="section-header" onclick="toggleSection('secao6')">
+                <div class="section-title">
+                    <span class="section-number">6</span>
+                    <span>Anexos</span>
+                    <span class="section-badge" th:text="${anexos != null ? anexos.size() : 0}">0</span>
+                </div>
+                <i class="fas fa-chevron-down section-chevron" id="chevron-secao6"></i>
+            </button>
+            <div id="secao6" class="section-content" style="display: none;">
+                <!-- Lista de anexos -->
+                <div class="lista-anexos" th:if="${anexos != null && !anexos.isEmpty()}">
+                    <div th:each="anexo : ${anexos}" class="item-anexo">
+                        <a th:href="@{/talao/anexo/{id}(id=${anexo.id})}" target="_blank" class="anexo-link">
+                            <i th:class="${anexo.imagem} ? 'fas fa-image' : 'fas fa-file-pdf'"></i>
+                            <span th:text="${anexo.nomeOriginal}">foto.jpg</span>
+                        </a>
+                        <form th:action="@{/talao/anexo/{id}/excluir(id=${anexo.id})}" method="post" class="inline-form">
+                            <button type="submit" class="btn-remover-item" onclick="return confirm('Excluir anexo?')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <p th:if="${anexos == null || anexos.isEmpty()}" class="lista-vazia">
+                    Nenhum anexo adicionado
+                </p>
+                <!-- Botoes adicionar -->
+                <form th:action="@{/talao/{id}/anexo(id=${talao.id})}" method="post" enctype="multipart/form-data" class="anexo-btns">
+                    <label class="mobile-btn mobile-btn-secondary mobile-btn-sm">
+                        <i class="fas fa-camera"></i> Foto
+                        <input type="file" name="arquivo" accept="image/*" capture="environment" onchange="this.form.submit()" style="display:none;">
+                    </label>
+                    <label class="mobile-btn mobile-btn-secondary mobile-btn-sm">
+                        <i class="fas fa-file-pdf"></i> PDF
+                        <input type="file" name="arquivo" accept=".pdf" onchange="this.form.submit()" style="display:none;">
+                    </label>
+                </form>
+            </div>
+        </div>
+
+        <!-- BARRA DE FECHAMENTO -->
+        <div class="fechar-section">
+            <form th:action="@{/mobile/talao/{id}/fechar(id=${talao.id})}" method="post" class="fechar-form">
+                <div class="mobile-form-group">
+                    <label class="mobile-form-label">KM Final</label>
+                    <input type="number" name="kmFinal" class="mobile-form-input"
+                           th:value="${talao.kmFinal}" th:min="${talao.kmInicial}" min="0" placeholder="Ex: 45050">
+                </div>
+                <input type="hidden" name="narrativa" th:value="${talao.narrativa}">
+                <input type="hidden" name="encaminhamento" th:value="${talao.encaminhamento}">
+                <button type="submit" class="mobile-btn mobile-btn-danger btn-fechar-talao">
+                    <i class="fas fa-check-circle"></i> Fechar Talao
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Se FECHADO: Apenas visualizacao -->
+    <div th:if="${talao.status.name() == 'FECHADO'}" class="talao-fechado-view">
+        <div class="mobile-card">
+            <div class="card-body">
+                <div class="info-row">
+                    <i class="fas fa-tag"></i>
+                    <span th:text="${talao.natureza != null ? talao.natureza.nome : 'Sem natureza'}">Natureza</span>
+                </div>
+                <div class="info-row">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span th:text="${talao.local}">Local</span>
+                </div>
+                <div class="info-row" th:if="${talao.viatura != null}">
+                    <i class="fas fa-car"></i>
+                    <span th:text="${talao.viatura.prefixo + ' - ' + talao.viatura.placa}">Viatura</span>
+                </div>
+                <div class="info-row" th:if="${talao.gcmSolicitante != null}">
+                    <i class="fas fa-user"></i>
+                    <span th:text="${talao.gcmSolicitante.nome}">GCM</span>
+                </div>
+                <div class="info-row" th:if="${talao.kmInicial != null or talao.kmFinal != null}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>
+                        KM: <span th:text="${talao.kmInicial}">0</span> -
+                        <span th:text="${talao.kmFinal}">0</span>
+                        (<span th:text="${talao.kmFinal != null and talao.kmInicial != null ? talao.kmFinal - talao.kmInicial : 0}">0</span> km)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${talao.narrativa != null and !talao.narrativa.isEmpty()}" class="mobile-card">
+            <h3 class="card-title"><i class="fas fa-file-alt"></i> Narrativa</h3>
+            <div class="card-body">
+                <p class="narrativa-text" th:text="${talao.narrativa}" style="white-space: pre-wrap;">Narrativa</p>
+            </div>
+        </div>
+
+        <div th:if="${talao.encaminhamento != null and !talao.encaminhamento.isEmpty()}" class="mobile-card">
+            <h3 class="card-title"><i class="fas fa-directions"></i> Encaminhamento</h3>
+            <div class="card-body">
+                <p th:text="${talao.encaminhamento}">Encaminhamento</p>
+            </div>
+        </div>
+
+        <div class="mobile-card">
+            <div class="card-body">
+                <div class="info-row fechamento-info">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Fechado em <span th:text="${#temporals.format(talao.dataHoraFechamento, 'dd/MM/yyyy HH:mm')}">15/02/2024 16:30</span></span>
+                </div>
+            </div>
+        </div>
+
+        <a th:href="@{/mobile/talao}" class="mobile-btn mobile-btn-secondary btn-voltar-lista">
+            <i class="fas fa-arrow-left"></i> Voltar para Lista
+        </a>
+    </div>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+/* Alertas */
+.mobile-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+.mobile-alert-success {
+    background: #D1FAE5;
+    color: #059669;
+}
+.mobile-alert-error {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+/* Cabecalho do Talao */
+.talao-header-mobile {
+    background: #0F172A;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    color: white;
+}
+.talao-header-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.btn-voltar-mobile {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+}
+.talao-info {
+    flex: 1;
+}
+.talao-info h1 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0;
+}
+.talao-abertura {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.7);
+}
+.talao-timer {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.talao-timer.alerta {
+    background: #FEF3C7;
+    color: #92400E;
+}
+.talao-timer.critico {
+    background: #FEE2E2;
+    color: #DC2626;
+    animation: pulse-timer 1.5s infinite;
+}
+@keyframes pulse-timer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+.talao-status-bar {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+.talao-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+.talao-status i {
+    font-size: 0.5rem;
+}
+.talao-status.status-aberto i {
+    color: #4ADE80;
+    animation: pulse 2s infinite;
+}
+.talao-status.status-fechado i {
+    color: #94A3B8;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* Secoes */
+.atendimento-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 2rem;
+}
+.mobile-section-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #E5E7EB;
+    overflow: hidden;
+}
+.mobile-section-card.secao-destaque {
+    border: 2px solid #2563EB;
+}
+.section-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #F9FAFB;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+}
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: #1F2937;
+}
+.section-number {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #2563EB;
+    color: white;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.section-badge {
+    background: #E5E7EB;
+    color: #6B7280;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: monospace;
+}
+.char-count {
+    font-size: 0.75rem;
+    color: #9CA3AF;
+    font-family: monospace;
+    font-weight: 400;
+}
+.section-chevron {
+    color: #9CA3AF;
+    transition: transform 0.2s;
+}
+.section-chevron.rotated {
+    transform: rotate(180deg);
+}
+.section-content {
+    padding: 1rem;
+    border-top: 1px solid #E5E7EB;
+}
+.section-actions {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Narrativa */
+.narrativa-textarea {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* Listas */
+.lista-itens {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.item-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+}
+.item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+.item-info strong {
+    font-size: 0.9rem;
+    color: #1F2937;
+}
+.item-info span {
+    font-size: 0.8rem;
+    color: #6B7280;
+}
+.item-tag {
+    display: inline-block;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+    font-size: 0.7rem !important;
+    font-weight: 500;
+    width: fit-content;
+}
+.btn-remover-item {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #9CA3AF;
+    cursor: pointer;
+    border-radius: 6px;
+}
+.btn-remover-item:active {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+.lista-vazia {
+    text-align: center;
+    color: #9CA3AF;
+    font-size: 0.875rem;
+    padding: 1rem;
+    margin: 0;
+}
+
+/* Envolvidos */
+.item-envolvido {
+    flex-wrap: wrap;
+}
+.tipo-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+.tipo-vitima { background: #DBEAFE; color: #1D4ED8; }
+.tipo-autor { background: #FEE2E2; color: #DC2626; }
+.tipo-testemunha { background: #D1FAE5; color: #059669; }
+.tipo-condutor { background: #FEF3C7; color: #92400E; }
+.tipo-outro { background: #E5E7EB; color: #6B7280; }
+
+/* Formulario adicionar */
+.adicionar-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed #E5E7EB;
+}
+.adicionar-envolvido .mobile-form-input {
+    flex: 1;
+}
+.msg-inline {
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+.msg-inline.sucesso {
+    background: #D1FAE5;
+    color: #059669;
+}
+.msg-inline.erro {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+/* Chips encaminhamento */
+.chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.625rem 0.875rem;
+    background: #F3F4F6;
+    border: 2px solid #E5E7EB;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #6B7280;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.chip input {
+    display: none;
+}
+.chip.chip-ativo,
+.chip:has(input:checked) {
+    background: #DBEAFE;
+    border-color: #2563EB;
+    color: #1D4ED8;
+}
+
+/* Anexos */
+.lista-anexos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.item-anexo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+}
+.anexo-link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #374151;
+    text-decoration: none;
+    font-size: 0.875rem;
+}
+.anexo-link i {
+    color: #9CA3AF;
+}
+.inline-form {
+    display: inline;
+}
+.anexo-btns {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Secao fechar */
+.fechar-section {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid #DC2626;
+    padding: 1rem;
+    margin-top: 0.5rem;
+}
+.fechar-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.btn-fechar-talao {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Visualizacao fechado */
+.talao-fechado-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.mobile-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #E5E7EB;
+    overflow: hidden;
+}
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: #F9FAFB;
+    border-bottom: 1px solid #E5E7EB;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #374151;
+    margin: 0;
+}
+.card-title i {
+    color: #6B7280;
+}
+.card-body {
+    padding: 1rem;
+}
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #374151;
+}
+.info-row i {
+    color: #6B7280;
+    width: 16px;
+    text-align: center;
+    margin-top: 2px;
+}
+.info-row:not(:last-child) {
+    border-bottom: 1px solid #F3F4F6;
+}
+.fechamento-info {
+    color: #059669;
+}
+.fechamento-info i {
+    color: #059669;
+}
+.narrativa-text {
+    margin: 0;
+    line-height: 1.6;
+}
+.btn-voltar-lista {
+    margin-top: 0.5rem;
+}
+
+/* Botoes */
+.mobile-btn-sm {
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+}
+.mobile-btn-danger {
+    background: #DC2626;
+    color: white;
+}
+.mobile-btn-danger:active {
+    background: #B91C1C;
+}
+</style>
+
+<script th:inline="javascript">
+const talaoId = /*[[${talao.id}]]*/ 0;
+
+// Toggle secoes
+function toggleSection(secaoId) {
+    const content = document.getElementById(secaoId);
+    const chevron = document.getElementById('chevron-' + secaoId);
+
+    if (content.style.display === 'none') {
+        content.style.display = 'block';
+        chevron.classList.add('rotated');
+    } else {
+        content.style.display = 'none';
+        chevron.classList.remove('rotated');
+    }
+}
+
+// Timer de tempo decorrido
+function atualizarTimer() {
+    const container = document.getElementById('timerContainer');
+    if (!container) return;
+
+    const timerValue = document.getElementById('timerValue');
+    const abertura = new Date(container.dataset.abertura);
+    const agora = new Date();
+    const diffMs = agora - abertura;
+    const diffMin = Math.floor(diffMs / 1000 / 60);
+
+    const horas = Math.floor(diffMin / 60);
+    const minutos = diffMin % 60;
+
+    if (horas > 0) {
+        timerValue.textContent = horas + 'h ' + minutos.toString().padStart(2, '0') + 'min';
+    } else {
+        timerValue.textContent = minutos + 'min';
+    }
+
+    container.classList.remove('alerta', 'critico');
+    if (diffMin > 120) {
+        container.classList.add('critico');
+    } else if (diffMin > 60) {
+        container.classList.add('alerta');
+    }
+}
+
+atualizarTimer();
+setInterval(atualizarTimer, 30000);
+
+// Contador de caracteres
+const narrativa = document.getElementById('narrativa');
+const charCount = document.getElementById('charCount');
+if (narrativa && charCount) {
+    function updateCharCount() {
+        charCount.textContent = narrativa.value.length + ' caracteres';
+    }
+    narrativa.addEventListener('input', updateCharCount);
+    updateCharCount();
+}
+
+// Chips de encaminhamento
+const chips = document.querySelectorAll('.chip-check');
+const inputEnc = document.getElementById('inputEncaminhamento');
+
+function atualizarEncaminhamentos() {
+    const selecionados = [];
+    chips.forEach(chip => {
+        const label = chip.closest('.chip');
+        if (chip.checked) {
+            label.classList.add('chip-ativo');
+            selecionados.push(chip.value);
+        } else {
+            label.classList.remove('chip-ativo');
+        }
+    });
+    if (inputEnc) {
+        inputEnc.value = selecionados.join(', ');
+    }
+}
+
+chips.forEach(chip => {
+    chip.addEventListener('change', atualizarEncaminhamentos);
+});
+
+// Mostrar mensagem inline
+function mostrarMsg(elementId, mensagem, tipo) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.innerHTML = '<i class="fas fa-' + (tipo === 'sucesso' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + mensagem;
+    el.className = 'msg-inline ' + tipo;
+    el.style.display = 'flex';
+    setTimeout(() => {
+        el.style.display = 'none';
+    }, 3000);
+}
+
+// AJAX Guarnicao
+function adicionarGuarnicao() {
+    const gcmId = document.getElementById('gcmIdGuarnicao').value;
+    const funcao = document.getElementById('funcaoGuarnicao').value;
+
+    if (!gcmId) {
+        mostrarMsg('msgGuarnicao', 'Selecione um GCM', 'erro');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('gcmId', gcmId);
+    formData.append('funcao', funcao);
+
+    fetch('/talao/' + talaoId + '/guarnicao/ajax', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const lista = document.getElementById('listaGuarnicao');
+            const funcaoHtml = data.funcao ? '<span class="item-tag">' + data.funcao + '</span>' : '';
+            const novoItem = document.createElement('div');
+            novoItem.id = 'guarnicao-' + data.id;
+            novoItem.className = 'item-card';
+            novoItem.innerHTML = '<div class="item-info"><strong>' + data.nome + '</strong><span>' + data.matricula + '</span>' + funcaoHtml + '</div><button type="button" class="btn-remover-item" onclick="removerGuarnicao(' + data.id + ')"><i class="fas fa-times"></i></button>';
+            lista.appendChild(novoItem);
+
+            document.getElementById('guarnicaoVazia').style.display = 'none';
+            const contador = document.getElementById('contadorGuarnicao');
+            contador.textContent = parseInt(contador.textContent) + 1;
+
+            document.getElementById('gcmIdGuarnicao').value = '';
+            document.getElementById('funcaoGuarnicao').value = '';
+
+            mostrarMsg('msgGuarnicao', 'GCM adicionado!', 'sucesso');
+        } else {
+            mostrarMsg('msgGuarnicao', data.erro || 'Erro ao adicionar', 'erro');
+        }
+    })
+    .catch(() => {
+        mostrarMsg('msgGuarnicao', 'Erro de conexao', 'erro');
+    });
+}
+
+function removerGuarnicao(id) {
+    if (!confirm('Remover este GCM da guarnicao?')) return;
+
+    fetch('/talao/guarnicao/' + id + '/remover/ajax', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const item = document.getElementById('guarnicao-' + id);
+            if (item) item.remove();
+
+            const contador = document.getElementById('contadorGuarnicao');
+            const novoValor = parseInt(contador.textContent) - 1;
+            contador.textContent = novoValor;
+
+            if (novoValor === 0) {
+                document.getElementById('guarnicaoVazia').style.display = '';
+            }
+
+            mostrarMsg('msgGuarnicao', 'GCM removido!', 'sucesso');
+        } else {
+            mostrarMsg('msgGuarnicao', data.erro || 'Erro ao remover', 'erro');
+        }
+    })
+    .catch(() => {
+        mostrarMsg('msgGuarnicao', 'Erro de conexao', 'erro');
+    });
+}
+
+// AJAX Envolvidos
+function adicionarEnvolvido() {
+    const tipo = document.getElementById('tipoEnvolvido').value;
+    const nome = document.getElementById('nomeEnvolvido').value;
+    const cpf = document.getElementById('cpfEnvolvido').value;
+    const rg = document.getElementById('rgEnvolvido').value;
+    const telefone = document.getElementById('telefoneEnvolvido').value;
+
+    if (!nome.trim()) {
+        mostrarMsg('msgEnvolvidos', 'Informe o nome', 'erro');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('tipo', tipo);
+    formData.append('nome', nome);
+    formData.append('cpf', cpf);
+    formData.append('rg', rg);
+    formData.append('telefone', telefone);
+
+    fetch('/talao/' + talaoId + '/envolvido/ajax', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const lista = document.getElementById('listaEnvolvidos');
+            const cpfHtml = data.cpf ? '<span>CPF: ' + data.cpf + '</span>' : '';
+            const rgHtml = data.rg ? '<span>RG: ' + data.rg + '</span>' : '';
+            const telHtml = data.telefone ? '<span>Tel: ' + data.telefone + '</span>' : '';
+
+            const novoItem = document.createElement('div');
+            novoItem.id = 'envolvido-' + data.id;
+            novoItem.className = 'item-card item-envolvido';
+            novoItem.innerHTML = '<span class="tipo-badge tipo-' + data.tipo.toLowerCase() + '">' + data.tipoDescricao + '</span><div class="item-info"><strong>' + data.nome + '</strong>' + cpfHtml + rgHtml + telHtml + '</div><button type="button" class="btn-remover-item" onclick="removerEnvolvido(' + data.id + ')"><i class="fas fa-times"></i></button>';
+            lista.appendChild(novoItem);
+
+            document.getElementById('envolvidosVazio').style.display = 'none';
+            const contador = document.getElementById('contadorEnvolvidos');
+            contador.textContent = parseInt(contador.textContent) + 1;
+
+            document.getElementById('nomeEnvolvido').value = '';
+            document.getElementById('cpfEnvolvido').value = '';
+            document.getElementById('rgEnvolvido').value = '';
+            document.getElementById('telefoneEnvolvido').value = '';
+
+            mostrarMsg('msgEnvolvidos', 'Envolvido adicionado!', 'sucesso');
+        } else {
+            mostrarMsg('msgEnvolvidos', data.erro || 'Erro ao adicionar', 'erro');
+        }
+    })
+    .catch(() => {
+        mostrarMsg('msgEnvolvidos', 'Erro de conexao', 'erro');
+    });
+}
+
+function removerEnvolvido(id) {
+    if (!confirm('Remover este envolvido?')) return;
+
+    fetch('/talao/envolvido/' + id + '/excluir/ajax', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const item = document.getElementById('envolvido-' + id);
+            if (item) item.remove();
+
+            const contador = document.getElementById('contadorEnvolvidos');
+            const novoValor = parseInt(contador.textContent) - 1;
+            contador.textContent = novoValor;
+
+            if (novoValor === 0) {
+                document.getElementById('envolvidosVazio').style.display = '';
+            }
+
+            mostrarMsg('msgEnvolvidos', 'Envolvido removido!', 'sucesso');
+        } else {
+            mostrarMsg('msgEnvolvidos', data.erro || 'Erro ao remover', 'erro');
+        }
+    })
+    .catch(() => {
+        mostrarMsg('msgEnvolvidos', 'Erro de conexao', 'erro');
+    });
+}
+
+// Abrir secao de narrativa por padrao
+document.addEventListener('DOMContentLoaded', function() {
+    const chevron3 = document.getElementById('chevron-secao3');
+    if (chevron3) {
+        chevron3.classList.add('rotated');
+    }
+});
+</script>
+
+</body>
+</html>

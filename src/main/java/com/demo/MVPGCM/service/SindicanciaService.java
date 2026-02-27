@@ -34,6 +34,9 @@ public class SindicanciaService {
     @Autowired
     private GcmRepository gcmRepository;
 
+    @Autowired
+    private AuditoriaCorregedoriaService auditoriaService;
+
     // === LISTAGENS ===
 
     public List<Sindicancia> listarTodas() {
@@ -88,6 +91,11 @@ public class SindicanciaService {
 
     @Transactional
     public Sindicancia instaurar(Sindicancia sindicancia) {
+        return instaurar(sindicancia, null);
+    }
+
+    @Transactional
+    public Sindicancia instaurar(Sindicancia sindicancia, Usuario usuarioLogado) {
         // Gerar numero
         int ano = LocalDate.now().getYear();
         long sequencial = sindicanciaRepository.countByAno(ano) + 1;
@@ -107,6 +115,9 @@ public class SindicanciaService {
             denuncia.setStatus(StatusDenuncia.SINDICANCIA_INSTAURADA);
             denunciaRepository.save(denuncia);
         }
+
+        // Registrar auditoria
+        auditoriaService.registrarInstauracaoSindicancia(salva, usuarioLogado);
 
         return salva;
     }
@@ -150,6 +161,11 @@ public class SindicanciaService {
 
     @Transactional
     public Sindicancia prorrogar(Long id, String motivo) {
+        return prorrogar(id, motivo, null);
+    }
+
+    @Transactional
+    public Sindicancia prorrogar(Long id, String motivo, Usuario usuarioLogado) {
         Sindicancia sindicancia = sindicanciaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Sindicancia nao encontrada"));
 
@@ -163,11 +179,22 @@ public class SindicanciaService {
         sindicancia.setPrazo(sindicancia.calcularNovoPrazo());
         sindicancia.setStatus(StatusSindicancia.PRORROGADA);
 
-        return sindicanciaRepository.save(sindicancia);
+        Sindicancia salva = sindicanciaRepository.save(sindicancia);
+
+        // Registrar auditoria
+        auditoriaService.registrarProrrogacaoSindicancia(salva, usuarioLogado);
+
+        return salva;
     }
 
     @Transactional
     public Sindicancia concluir(Long id, String conclusao, String recomendacao, StatusSindicancia resultado) {
+        return concluir(id, conclusao, recomendacao, resultado, null);
+    }
+
+    @Transactional
+    public Sindicancia concluir(Long id, String conclusao, String recomendacao, StatusSindicancia resultado,
+                                 Usuario usuarioLogado) {
         Sindicancia sindicancia = sindicanciaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Sindicancia nao encontrada"));
 
@@ -175,12 +202,19 @@ public class SindicanciaService {
             throw new RuntimeException("Sindicancia nao pode ser concluida neste status");
         }
 
+        String statusAnterior = sindicancia.getStatus().name();
+
         sindicancia.setConclusao(conclusao);
         sindicancia.setRecomendacao(recomendacao);
         sindicancia.setDataConclusao(LocalDate.now());
         sindicancia.setStatus(resultado);
 
-        return sindicanciaRepository.save(sindicancia);
+        Sindicancia salva = sindicanciaRepository.save(sindicancia);
+
+        // Registrar auditoria
+        auditoriaService.registrarConclusaoSindicancia(salva, statusAnterior, usuarioLogado);
+
+        return salva;
     }
 
     @Transactional

@@ -2,7 +2,7 @@ package com.demo.MVPGCM.controller;
 
 import com.demo.MVPGCM.model.Alerta;
 import com.demo.MVPGCM.service.AlertaService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +13,10 @@ import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/alertas")
+@RequiredArgsConstructor
 public class AlertaController {
 
-    @Autowired
-    private AlertaService alertaService;
+    private final AlertaService alertaService;
 
     /**
      * Pagina principal de alertas

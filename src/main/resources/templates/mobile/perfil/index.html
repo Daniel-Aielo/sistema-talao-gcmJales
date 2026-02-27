@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Perfil')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header do Perfil -->
+    <div class="mobile-profile-header">
+        <div class="mobile-profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <h2 class="mobile-profile-name" th:text="${gcm != null ? gcm.nome : usuario.login}">Nome do Usuario</h2>
+        <p class="mobile-profile-role" th:text="${usuario.perfil.descricao}">Agente</p>
+    </div>
+
+    <!-- Info do GCM -->
+    <div th:if="${gcm != null}" class="mobile-card mb-3">
+        <div class="card-body">
+            <div class="card-info">
+                <i class="fas fa-id-badge"></i>
+                <span>Matricula: <strong th:text="${gcm.matricula}">001</strong></span>
+            </div>
+            <div class="card-info" th:if="${gcm.posto != null}">
+                <i class="fas fa-star"></i>
+                <span>Posto: <strong th:text="${gcm.posto.descricao}">GCM</strong></span>
+            </div>
+            <div class="card-info" th:if="${gcm.lotacao != null}">
+                <i class="fas fa-building"></i>
+                <span>Lotacao: <strong th:text="${gcm.lotacao}">Base Central</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatisticas -->
+    <div class="mobile-kpis mb-3">
+        <div class="mobile-kpi kpi-success">
+            <div class="kpi-value" th:text="${totalTaloesMes}">0</div>
+            <div class="kpi-label">Taloes no Mes</div>
+        </div>
+    </div>
+
+    <!-- Menu de Opcoes -->
+    <div class="mobile-profile-menu">
+        <a th:href="@{/perfil}" class="mobile-profile-item">
+            <i class="fas fa-user-edit"></i>
+            <span>Editar Perfil</span>
+        </a>
+        <a th:href="@{/notificacoes}" class="mobile-profile-item">
+            <i class="fas fa-bell"></i>
+            <span>Notificacoes</span>
+        </a>
+        <a th:href="@{/(desktop=true)}" class="mobile-profile-item">
+            <i class="fas fa-desktop"></i>
+            <span>Usar Versao Desktop</span>
+        </a>
+    </div>
+
+    <!-- Logout -->
+    <form th:action="@{/logout}" method="post" class="mt-3">
+        <button type="submit" class="mobile-btn mobile-btn-danger">
+            <i class="fas fa-sign-out-alt"></i> Sair do Sistema
+        </button>
+    </form>
+
+    <!-- Versao -->
+    <p class="text-center text-muted mt-3" style="font-size: 0.75rem;">
+        Control GCM Mobile v1.0<br>
+        GCM Jales &copy; 2024
+    </p>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+.mt-3 { margin-top: 1.5rem; }
+</style>
+
+</body>
+</html>

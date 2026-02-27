@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Novo Checklist')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/checklist}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Novo Checklist</h2>
+    </div>
+
+    <form th:action="@{/mobile/checklist/salvar}" method="post" enctype="multipart/form-data"
+          class="mobile-form checklist-form" id="checklistForm">
+
+        <!-- Dados Basicos -->
+        <div class="mobile-card mb-3">
+            <div class="card-body">
+                <div class="mobile-form-group">
+                    <label class="mobile-form-label" for="viaturaId">Viatura *</label>
+                    <select id="viaturaId" name="viaturaId" class="mobile-form-select" required>
+                        <option value="">Selecione a viatura</option>
+                        <option th:each="vtr : ${viaturas}" th:value="${vtr.id}"
+                                th:data-km="${vtr.kmAtual}"
+                                th:text="${vtr.prefixo + ' - ' + vtr.placa + ' (KM: ' + #numbers.formatInteger(vtr.kmAtual, 1, 'POINT') + ')'}">
+                            VTR-01 - ABC1234
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mobile-form-group">
+                    <label class="mobile-form-label">Tipo de checklist *</label>
+                    <div class="tipo-selector">
+                        <label class="tipo-option">
+                            <input type="radio" name="tipo" value="SAIDA" checked>
+                            <span class="tipo-btn tipo-saida">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Saida
+                            </span>
+                        </label>
+                        <label class="tipo-option">
+                            <input type="radio" name="tipo" value="RETORNO">
+                            <span class="tipo-btn tipo-retorno">
+                                <i class="fas fa-sign-in-alt"></i>
+                                Retorno
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mobile-form-group">
+                    <label class="mobile-form-label" for="kmRegistrado">Km atual *</label>
+                    <input type="text" id="kmRegistrado" name="kmRegistrado"
+                           class="mobile-form-input km-input"
+                           inputmode="numeric"
+                           placeholder="Ex: 45.000" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Accordion: Parte Externa -->
+        <div class="mobile-accordion" data-section="externa">
+            <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                <span><i class="fas fa-car-side"></i> Parte Externa</span>
+                <div class="accordion-status">
+                    <span class="progress-badge" data-section="externa">0/6</span>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </div>
+            </button>
+            <div class="accordion-content">
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('pneus', 'Pneus', 'externa')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('farois', 'Farois', 'externa')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('lanternas', 'Lanternas', 'externa')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('retrovisores', 'Retrovisores', 'externa')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('lataria', 'Lataria', 'externa')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('vidros', 'Vidros', 'externa')}"></div>
+            </div>
+        </div>
+
+        <!-- Accordion: Sinalizacao -->
+        <div class="mobile-accordion" data-section="sinalizacao">
+            <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                <span><i class="fas fa-lightbulb"></i> Sinalizacao</span>
+                <div class="accordion-status">
+                    <span class="progress-badge" data-section="sinalizacao">0/2</span>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </div>
+            </button>
+            <div class="accordion-content">
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('giroflex', 'Giroflex', 'sinalizacao')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('sirene', 'Sirene', 'sinalizacao')}"></div>
+            </div>
+        </div>
+
+        <!-- Accordion: Itens Obrigatorios -->
+        <div class="mobile-accordion" data-section="obrigatorios">
+            <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                <span><i class="fas fa-tools"></i> Itens obrigatorios</span>
+                <div class="accordion-status">
+                    <span class="progress-badge" data-section="obrigatorios">0/5</span>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </div>
+            </button>
+            <div class="accordion-content">
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('estepe', 'Estepe', 'obrigatorios')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('macaco', 'Macaco', 'obrigatorios')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('triangulo', 'Triangulo', 'obrigatorios')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('extintor', 'Extintor', 'obrigatorios')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('documentos', 'Documentos', 'obrigatorios')}"></div>
+            </div>
+        </div>
+
+        <!-- Accordion: Interior -->
+        <div class="mobile-accordion" data-section="interior">
+            <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                <span><i class="fas fa-couch"></i> Interior</span>
+                <div class="accordion-status">
+                    <span class="progress-badge" data-section="interior">0/4</span>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </div>
+            </button>
+            <div class="accordion-content">
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('limpezaInterna', 'Limpeza interna', 'interior')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('limpezaExterna', 'Limpeza externa', 'interior')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('arCondicionado', 'Ar condicionado', 'interior')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('radio', 'Radio', 'interior')}"></div>
+            </div>
+        </div>
+
+        <!-- Accordion: Niveis -->
+        <div class="mobile-accordion" data-section="niveis">
+            <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                <span><i class="fas fa-oil-can"></i> Niveis</span>
+                <div class="accordion-status">
+                    <span class="progress-badge" data-section="niveis">0/3</span>
+                    <i class="fas fa-chevron-down accordion-icon"></i>
+                </div>
+            </button>
+            <div class="accordion-content">
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelCombustivel', 'Combustivel', 'niveis')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelOleo', 'Oleo', 'niveis')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelAgua', 'Agua', 'niveis')}"></div>
+            </div>
+        </div>
+
+        <!-- Avaria -->
+        <div class="mobile-card mb-3">
+            <div class="card-body">
+                <div class="mobile-form-group mb-0">
+                    <label class="mobile-form-label">Possui avaria?</label>
+                    <div class="avaria-selector">
+                        <label class="avaria-option">
+                            <input type="radio" name="possuiAvaria" value="false" checked onchange="toggleAvaria(false)">
+                            <span class="avaria-btn avaria-nao">
+                                <i class="fas fa-check-circle"></i>
+                                Nao
+                            </span>
+                        </label>
+                        <label class="avaria-option">
+                            <input type="radio" name="possuiAvaria" value="true" onchange="toggleAvaria(true)">
+                            <span class="avaria-btn avaria-sim">
+                                <i class="fas fa-exclamation-circle"></i>
+                                Sim
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="avaria-campos" class="avaria-campos" style="display: none;">
+                    <div class="mobile-form-group">
+                        <label class="mobile-form-label" for="descricaoAvaria">Descricao da avaria</label>
+                        <textarea id="descricaoAvaria" name="descricaoAvaria" class="mobile-form-textarea"
+                                  placeholder="Descreva a avaria encontrada..." maxlength="1000" rows="3"></textarea>
+                    </div>
+                    <div class="mobile-form-group mb-0">
+                        <label class="mobile-form-label" for="foto">Foto da avaria</label>
+                        <div class="foto-upload">
+                            <input type="file" id="foto" name="foto" accept="image/*" capture="environment">
+                            <label for="foto" class="foto-upload-btn">
+                                <i class="fas fa-camera"></i>
+                                <span>Tirar foto ou escolher</span>
+                            </label>
+                            <span id="foto-nome" class="foto-nome"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Observacoes -->
+        <div class="mobile-card mb-3">
+            <div class="card-body">
+                <div class="mobile-form-group mb-0">
+                    <label class="mobile-form-label" for="observacoes">Observacoes</label>
+                    <textarea id="observacoes" name="observacoes" class="mobile-form-textarea"
+                              placeholder="Observacoes adicionais..." maxlength="500" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botoes -->
+        <div class="checklist-actions">
+            <button type="submit" class="mobile-btn mobile-btn-success btn-salvar" id="btnSalvar">
+                <i class="fas fa-check"></i> Salvar Checklist
+            </button>
+            <a th:href="@{/mobile/frota}" class="mobile-btn mobile-btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+/* ========================================
+   CHECKLIST FORM - Estilos Melhorados
+   ======================================== */
+
+.checklist-form {
+    padding-bottom: 1rem;
+}
+
+/* Card de dados basicos */
+.mobile-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.mobile-card .card-body {
+    padding: 1rem;
+}
+
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-0 { margin-bottom: 0; }
+
+/* Tipo Selector - Botoes grandes para Saida/Retorno */
+.tipo-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.tipo-option {
+    cursor: pointer;
+}
+
+.tipo-option input {
+    display: none;
+}
+
+.tipo-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 2px solid var(--gray-200);
+    background: white;
+    color: var(--gray-500);
+    transition: all 0.2s ease;
+    min-height: 48px;
+}
+
+.tipo-option input:checked + .tipo-btn.tipo-saida {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: white;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3);
+}
+
+.tipo-option input:checked + .tipo-btn.tipo-retorno {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: white;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* KM Input */
+.km-input {
+    font-size: 1rem !important;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* ========================================
+   ACCORDION - Secoes colapsaveis
+   ======================================== */
+
+.mobile-accordion {
+    background: white;
+    border-radius: var(--radius-lg);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.accordion-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    background: var(--gray-50);
+    border: none;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.accordion-header:active {
+    background: var(--gray-100);
+}
+
+.accordion-header > span {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.accordion-header > span > i {
+    color: var(--primary-600);
+    font-size: 1rem;
+}
+
+.accordion-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.accordion-icon {
+    color: var(--gray-400);
+    font-size: 0.75rem;
+    transition: transform 0.2s;
+}
+
+.accordion-header.active .accordion-icon {
+    transform: rotate(180deg);
+}
+
+/* Progress Badge */
+.progress-badge {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--gray-200);
+    color: var(--gray-600);
+    min-width: 36px;
+    text-align: center;
+}
+
+.progress-badge.complete {
+    background: #16A34A;
+    color: white;
+}
+
+.progress-badge.has-warning {
+    background: #CA8A04;
+    color: white;
+}
+
+.progress-badge.has-problem {
+    background: #DC2626;
+    color: white;
+}
+
+.accordion-content {
+    display: none;
+    padding: 0;
+}
+
+.accordion-content.show {
+    display: block;
+}
+
+/* ========================================
+   CHECKLIST ITEM - Linha de cada item
+   ======================================== */
+
+.checklist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--gray-100);
+    gap: 0.75rem;
+}
+
+.checklist-item:last-child {
+    border-bottom: none;
+}
+
+.checklist-label {
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    flex: 1;
+    min-width: 0;
+}
+
+.checklist-options {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+/* ========================================
+   CHECK BUTTONS - Botoes de status
+   ======================================== */
+
+.check-option {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.check-option input {
+    display: none;
+}
+
+.check-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 2px solid var(--gray-200);
+    background: white;
+    color: var(--gray-400);
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition: all 0.15s ease;
+}
+
+.check-btn i {
+    font-size: 1rem;
+}
+
+/* Hover states */
+.check-option:active .check-btn {
+    transform: scale(0.95);
+}
+
+.check-option:hover .check-btn.check-ok {
+    border-color: #16A34A;
+    color: #16A34A;
+}
+
+.check-option:hover .check-btn.check-atencao {
+    border-color: #CA8A04;
+    color: #CA8A04;
+}
+
+.check-option:hover .check-btn.check-problema {
+    border-color: #DC2626;
+    color: #DC2626;
+}
+
+.check-option:hover .check-btn.check-nv {
+    border-color: #6B7280;
+    color: #6B7280;
+}
+
+/* Selected states */
+.check-option input:checked + .check-btn.check-ok {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: white;
+    box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
+}
+
+.check-option input:checked + .check-btn.check-atencao {
+    background: #CA8A04;
+    border-color: #CA8A04;
+    color: white;
+    box-shadow: 0 2px 4px rgba(202, 138, 4, 0.3);
+}
+
+.check-option input:checked + .check-btn.check-problema {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: white;
+    box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
+}
+
+.check-option input:checked + .check-btn.check-nv {
+    background: #6B7280;
+    border-color: #6B7280;
+    color: white;
+}
+
+/* ========================================
+   AVARIA - Selecao de avaria
+   ======================================== */
+
+.avaria-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.avaria-option {
+    cursor: pointer;
+}
+
+.avaria-option input {
+    display: none;
+}
+
+.avaria-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 2px solid var(--gray-200);
+    background: white;
+    color: var(--gray-500);
+    transition: all 0.2s ease;
+    min-height: 48px;
+}
+
+.avaria-option input:checked + .avaria-btn.avaria-nao {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: white;
+}
+
+.avaria-option input:checked + .avaria-btn.avaria-sim {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: white;
+}
+
+.avaria-campos {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gray-100);
+}
+
+/* Foto Upload */
+.foto-upload {
+    position: relative;
+}
+
+.foto-upload input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.foto-upload-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--radius-md);
+    background: var(--gray-50);
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.foto-upload-btn:active {
+    background: var(--gray-100);
+    border-color: var(--primary-400);
+}
+
+.foto-upload-btn i {
+    font-size: 1.25rem;
+    color: var(--primary-600);
+}
+
+.foto-nome {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--primary-600);
+}
+
+/* ========================================
+   ACTIONS - Botoes de acao
+   ======================================== */
+
+.checklist-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0 0 1rem;
+}
+
+.btn-salvar {
+    position: relative;
+}
+
+.btn-salvar.loading {
+    color: transparent;
+    pointer-events: none;
+}
+
+.btn-salvar.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid white;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+// Toggle accordion
+function toggleAccordion(button) {
+    button.classList.toggle('active');
+    var content = button.nextElementSibling;
+    content.classList.toggle('show');
+}
+
+// Toggle avaria fields
+function toggleAvaria(show) {
+    var campos = document.getElementById('avaria-campos');
+    campos.style.display = show ? 'block' : 'none';
+
+    // Se mostrar, focar no textarea
+    if (show) {
+        setTimeout(function() {
+            document.getElementById('descricaoAvaria').focus();
+        }, 100);
+    }
+}
+
+// Update progress badges
+function updateProgress(input) {
+    var item = input.closest('.checklist-item');
+    var section = item.dataset.section;
+
+    updateSectionProgress(section);
+}
+
+function updateSectionProgress(section) {
+    var accordion = document.querySelector('.mobile-accordion[data-section="' + section + '"]');
+    if (!accordion) return;
+
+    var items = accordion.querySelectorAll('.checklist-item');
+    var total = items.length;
+    var checked = 0;
+    var hasWarning = false;
+    var hasProblem = false;
+    var allOk = true;
+
+    items.forEach(function(item) {
+        var radios = item.querySelectorAll('input[type="radio"]');
+        radios.forEach(function(radio) {
+            if (radio.checked) {
+                if (radio.value !== 'NAO_VERIFICADO') {
+                    checked++;
+                }
+                if (radio.value === 'ATENCAO') {
+                    hasWarning = true;
+                    allOk = false;
+                }
+                if (radio.value === 'PROBLEMA') {
+                    hasProblem = true;
+                    allOk = false;
+                }
+                if (radio.value === 'NAO_VERIFICADO') {
+                    allOk = false;
+                }
+            }
+        });
+    });
+
+    var badge = accordion.querySelector('.progress-badge');
+    if (badge) {
+        badge.textContent = checked + '/' + total;
+        badge.classList.remove('complete', 'has-warning', 'has-problem');
+
+        if (hasProblem) {
+            badge.classList.add('has-problem');
+        } else if (hasWarning) {
+            badge.classList.add('has-warning');
+        } else if (checked === total && allOk) {
+            badge.classList.add('complete');
+            // Auto-colapsar se todos OK
+            var header = accordion.querySelector('.accordion-header');
+            var content = accordion.querySelector('.accordion-content');
+            if (header.classList.contains('active')) {
+                setTimeout(function() {
+                    header.classList.remove('active');
+                    content.classList.remove('show');
+                }, 300);
+            }
+        }
+    }
+}
+
+// KM mask - formato com pontos
+function formatKm(value) {
+    var num = value.replace(/\D/g, '');
+    if (num === '') return '';
+    return parseInt(num).toLocaleString('pt-BR');
+}
+
+// Viatura change - preencher KM
+document.getElementById('viaturaId').addEventListener('change', function() {
+    var option = this.options[this.selectedIndex];
+    if (option.value) {
+        var km = option.dataset.km;
+        if (km) {
+            document.getElementById('kmRegistrado').value = formatKm(km);
+        }
+    }
+});
+
+// KM input mask
+document.getElementById('kmRegistrado').addEventListener('input', function(e) {
+    var value = e.target.value;
+    e.target.value = formatKm(value);
+});
+
+// Antes de submit, remover formatacao do KM
+document.getElementById('checklistForm').addEventListener('submit', function(e) {
+    var kmInput = document.getElementById('kmRegistrado');
+    kmInput.value = kmInput.value.replace(/\D/g, '');
+
+    // Loading state
+    var btn = document.getElementById('btnSalvar');
+    btn.classList.add('loading');
+});
+
+// Foto nome
+document.getElementById('foto').addEventListener('change', function() {
+    var nome = this.files[0] ? this.files[0].name : '';
+    document.getElementById('foto-nome').textContent = nome;
+});
+
+// Abrir primeiro accordion por padrao
+document.addEventListener('DOMContentLoaded', function() {
+    var firstAccordion = document.querySelector('.accordion-header');
+    if (firstAccordion) {
+        firstAccordion.click();
+    }
+
+    // Inicializar progress de todas as secoes
+    ['externa', 'sinalizacao', 'obrigatorios', 'interior', 'niveis'].forEach(function(section) {
+        updateSectionProgress(section);
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,5 +1,6 @@
 package com.demo.MVPGCM.model;
 
+import com.demo.MVPGCM.validation.ValidPrazo;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
@@ -18,8 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "sindicancias")
+@Table(name = "sindicancias", indexes = {
+    @Index(name = "idx_sindicancia_numero", columnList = "numero"),
+    @Index(name = "idx_sindicancia_status", columnList = "status"),
+    @Index(name = "idx_sindicancia_data_abertura", columnList = "data_abertura"),
+    @Index(name = "idx_sindicancia_gcm_sindicado", columnList = "gcm_sindicado_id")
+})
 @EntityListeners(AuditingEntityListener.class)
+@ValidPrazo(dataInicio = "dataAbertura", prazo = "prazo", message = "Prazo deve ser posterior a data de abertura")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -53,6 +60,7 @@ public class Sindicancia {
     // === DATAS E PRAZOS ===
 
     @NotNull(message = "Data de abertura e obrigatoria")
+    @PastOrPresent(message = "Data de abertura nao pode ser futura")
     @Column(nullable = false)
     private LocalDate dataAbertura;
 
@@ -247,5 +255,35 @@ public class Sindicancia {
      */
     public LocalDate calcularNovoPrazo() {
         return prazo.plusDays(30);
+    }
+
+    /**
+     * Retorna a porcentagem de conclusao baseada no prazo.
+     */
+    public int getPercentualPrazo() {
+        if (dataAbertura == null || prazo == null) return 0;
+        long totalDias = ChronoUnit.DAYS.between(dataAbertura, prazo);
+        long diasDecorridos = ChronoUnit.DAYS.between(dataAbertura, LocalDate.now());
+        if (totalDias <= 0) return 100;
+        int percentual = (int) ((diasDecorridos * 100) / totalDias);
+        return Math.min(100, Math.max(0, percentual));
+    }
+
+    /**
+     * Retorna a classe CSS de urgencia baseada no prazo.
+     */
+    public String getClasseUrgencia() {
+        if (isFinalizada()) return "";
+        if (isPrazoVencido()) return "urgency-critical";
+        if (isPrazoProximoVencer()) return "urgency-warning";
+        return "";
+    }
+
+    /**
+     * Retorna o total de dias do prazo.
+     */
+    public long getTotalDiasPrazo() {
+        if (dataAbertura == null || prazo == null) return 30;
+        return ChronoUnit.DAYS.between(dataAbertura, prazo);
     }
 }

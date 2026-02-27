@@ -29,6 +29,9 @@ public class PenalidadeService {
     @Autowired
     private GcmRepository gcmRepository;
 
+    @Autowired
+    private AuditoriaCorregedoriaService auditoriaService;
+
     // === LISTAGENS ===
 
     public List<Penalidade> listarTodas() {
@@ -72,6 +75,11 @@ public class PenalidadeService {
 
     @Transactional
     public Penalidade aplicar(Penalidade penalidade) {
+        return aplicar(penalidade, null);
+    }
+
+    @Transactional
+    public Penalidade aplicar(Penalidade penalidade, Usuario usuarioLogado) {
         // Validacoes
         if (penalidade.getGcm() == null) {
             throw new RuntimeException("GCM e obrigatorio");
@@ -135,6 +143,9 @@ public class PenalidadeService {
             gcm.setSituacao(SituacaoGcm.SUSPENSO);
             gcmRepository.save(gcm);
         }
+
+        // Registrar auditoria
+        auditoriaService.registrarAplicacaoPenalidade(salva, usuarioLogado);
 
         return salva;
     }
@@ -213,6 +224,11 @@ public class PenalidadeService {
 
     @Transactional
     public Penalidade marcarComoCumprida(Long id, String observacoes) {
+        return marcarComoCumprida(id, observacoes, null);
+    }
+
+    @Transactional
+    public Penalidade marcarComoCumprida(Long id, String observacoes, Usuario usuarioLogado) {
         Penalidade penalidade = penalidadeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Penalidade nao encontrada"));
 
@@ -229,11 +245,21 @@ public class PenalidadeService {
             }
         }
 
-        return penalidadeRepository.save(penalidade);
+        Penalidade salva = penalidadeRepository.save(penalidade);
+
+        // Registrar auditoria
+        auditoriaService.registrarCumprimentoPenalidade(salva, usuarioLogado);
+
+        return salva;
     }
 
     @Transactional
     public Penalidade registrarRecurso(Long id, String resultado, boolean provido) {
+        return registrarRecurso(id, resultado, provido, null);
+    }
+
+    @Transactional
+    public Penalidade registrarRecurso(Long id, String resultado, boolean provido, Usuario usuarioLogado) {
         Penalidade penalidade = penalidadeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Penalidade nao encontrada"));
 
@@ -256,7 +282,12 @@ public class PenalidadeService {
             }
         }
 
-        return penalidadeRepository.save(penalidade);
+        Penalidade salva = penalidadeRepository.save(penalidade);
+
+        // Registrar auditoria
+        auditoriaService.registrarRecursoPenalidade(salva, provido, usuarioLogado);
+
+        return salva;
     }
 
     @Transactional

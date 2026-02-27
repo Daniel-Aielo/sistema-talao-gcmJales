@@ -30,7 +30,7 @@ public class CustomAuthenticationHandler implements AuthenticationSuccessHandler
                                         Authentication authentication) throws IOException, ServletException {
         String clientIp = getClientIp(request);
         rateLimitingService.limparTentativas(clientIp);
-        response.sendRedirect("/gestao/taloes");
+        response.sendRedirect(request.getContextPath() + "/gestao/taloes");
     }
 
     @Override
@@ -41,10 +41,10 @@ public class CustomAuthenticationHandler implements AuthenticationSuccessHandler
 
         if (bloqueado) {
             long tempoRestante = rateLimitingService.getTempoRestanteBloqueioSegundos(clientIp);
-            response.sendRedirect("/login?blocked=true&tempo=" + tempoRestante);
+            response.sendRedirect(request.getContextPath() + "/login?blocked=true&tempo=" + tempoRestante);
         } else {
             int tentativasRestantes = rateLimitingService.getTentativasRestantes(clientIp);
-            response.sendRedirect("/login?error=true&tentativas=" + tentativasRestantes);
+            response.sendRedirect(request.getContextPath() + "/login?error=true&tentativas=" + tentativasRestantes);
         }
     }
 

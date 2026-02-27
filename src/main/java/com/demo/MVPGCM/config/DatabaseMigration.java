@@ -1,5 +1,6 @@
 package com.demo.MVPGCM.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
  * Executa migrações de banco de dados na inicialização da aplicação.
  * Adiciona colunas novas de forma segura (IF NOT EXISTS).
  */
+@Slf4j
 @Component
 @Order(1)
 public class DatabaseMigration implements ApplicationRunner {
@@ -20,7 +22,7 @@ public class DatabaseMigration implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        System.out.println("=== Executando migrações de banco de dados ===");
+        log.info("=== Executando migrações de banco de dados ===");
 
         migrateUsuarios();  // DEVE SER PRIMEIRO - corrige enums antes de carregar entidades
         migrateNaturezas();
@@ -28,7 +30,7 @@ public class DatabaseMigration implements ApplicationRunner {
         migrateGcms();
         migrateBancoHoras();
 
-        System.out.println("=== Migrações concluídas ===");
+        log.info("=== Migrações concluídas ===");
     }
 
     private void migrateUsuarios() {
@@ -36,12 +38,12 @@ public class DatabaseMigration implements ApplicationRunner {
         try {
             int updated = jdbcTemplate.update("UPDATE usuarios SET perfil = 'AGENTE' WHERE perfil = 'OPERADOR'");
             if (updated > 0) {
-                System.out.println("  [OK] " + updated + " usuario(s) com perfil OPERADOR convertido(s) para AGENTE");
+                log.info("  [OK] {} usuario(s) com perfil OPERADOR convertido(s) para AGENTE", updated);
             }
         } catch (Exception e) {
-            System.out.println("  [AVISO] Erro ao migrar perfis: " + e.getMessage());
+            log.info("  [AVISO] Erro ao migrar perfis: {}", e.getMessage());
         }
-        System.out.println("  [OK] Tabela usuarios verificada");
+        log.info("  [OK] Tabela usuarios verificada");
     }
 
     private void migrateNaturezas() {
@@ -54,10 +56,10 @@ public class DatabaseMigration implements ApplicationRunner {
         try {
             jdbcTemplate.update("UPDATE naturezas SET nome = descricao WHERE nome IS NULL");
         } catch (Exception e) {
-            System.out.println("  [AVISO] Erro ao atualizar nome: " + e.getMessage());
+            log.info("  [AVISO] Erro ao atualizar nome: {}", e.getMessage());
         }
 
-        System.out.println("  [OK] Tabela naturezas atualizada");
+        log.info("  [OK] Tabela naturezas atualizada");
     }
 
     private void migrateManutencoes() {
@@ -87,7 +89,7 @@ public class DatabaseMigration implements ApplicationRunner {
         jdbcTemplate.update("UPDATE manutencoes SET criado_em = NOW() WHERE criado_em IS NULL");
         jdbcTemplate.update("UPDATE manutencoes SET atualizado_em = NOW() WHERE atualizado_em IS NULL");
 
-        System.out.println("  [OK] Tabela manutencoes atualizada");
+        log.info("  [OK] Tabela manutencoes atualizada");
     }
 
     private void fixFotoComprovanteColumn() {
@@ -101,18 +103,18 @@ public class DatabaseMigration implements ApplicationRunner {
             if (results.isEmpty()) {
                 // Coluna não existe, criar com tipo correto
                 jdbcTemplate.execute("ALTER TABLE manutencoes ADD COLUMN foto_comprovante BYTEA");
-                System.out.println("  [OK] Coluna foto_comprovante criada");
+                log.info("  [OK] Coluna foto_comprovante criada");
             } else {
                 String dataType = (String) results.get(0).get("data_type");
                 if (!"bytea".equals(dataType)) {
                     // Tipo errado, dropar e recriar
                     jdbcTemplate.execute("ALTER TABLE manutencoes DROP COLUMN foto_comprovante");
                     jdbcTemplate.execute("ALTER TABLE manutencoes ADD COLUMN foto_comprovante BYTEA");
-                    System.out.println("  [OK] Coluna foto_comprovante recriada com tipo BYTEA");
+                    log.info("  [OK] Coluna foto_comprovante recriada com tipo BYTEA");
                 }
             }
         } catch (Exception e) {
-            System.out.println("  [AVISO] Erro ao verificar foto_comprovante: " + e.getMessage());
+            log.info("  [AVISO] Erro ao verificar foto_comprovante: {}", e.getMessage());
         }
     }
 
@@ -124,7 +126,7 @@ public class DatabaseMigration implements ApplicationRunner {
             );
             jdbcTemplate.execute(sql);
         } catch (Exception e) {
-            System.out.println("  [AVISO] Coluna " + column + " já existe ou erro: " + e.getMessage());
+            log.info("  [AVISO] Coluna {} já existe ou erro: {}", column, e.getMessage());
         }
     }
 
@@ -180,10 +182,10 @@ public class DatabaseMigration implements ApplicationRunner {
             jdbcTemplate.update("UPDATE gcms SET possui_porte_arma = false WHERE possui_porte_arma IS NULL");
             jdbcTemplate.update("UPDATE gcms SET apto_servico_armado = false WHERE apto_servico_armado IS NULL");
         } catch (Exception e) {
-            System.out.println("  [AVISO] Erro ao atualizar valores padrao GCMs: " + e.getMessage());
+            log.info("  [AVISO] Erro ao atualizar valores padrao GCMs: {}", e.getMessage());
         }
 
-        System.out.println("  [OK] Tabela gcms atualizada com campos expandidos");
+        log.info("  [OK] Tabela gcms atualizada com campos expandidos");
     }
 
     private void migrateBancoHoras() {
@@ -211,9 +213,9 @@ public class DatabaseMigration implements ApplicationRunner {
                 // Index may already exist
             }
 
-            System.out.println("  [OK] Tabela banco_horas atualizada para suporte a ocorrencias");
+            log.info("  [OK] Tabela banco_horas atualizada para suporte a ocorrencias");
         } catch (Exception e) {
-            System.out.println("  [AVISO] Erro ao migrar banco_horas: " + e.getMessage());
+            log.info("  [AVISO] Erro ao migrar banco_horas: {}", e.getMessage());
         }
     }
 }

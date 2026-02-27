@@ -49,11 +49,15 @@ public class SecurityConfig {
                     .policyDirectives(
                         "default-src 'self'; " +
                         "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; " +
-                        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
+                        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; " +
+                        "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; " +
                         "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
                         "img-src 'self' data: https: blob:; " +
-                        "connect-src 'self' https://nominatim.openstreetmap.org; " +
-                        "frame-ancestors 'none'"
+                        "connect-src 'self' https://nominatim.openstreetmap.org https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://*.tile.openstreetmap.org https://tile.openweathermap.org https://api.open-meteo.com; " +
+                        "frame-src https://embed.windy.com; " +
+                        "frame-ancestors 'none'; " +
+                        "manifest-src 'self'; " +
+                        "worker-src 'self'"
                     )
                 )
                 // Referrer Policy
@@ -69,8 +73,10 @@ public class SecurityConfig {
                 .ignoringRequestMatchers("/api/**") // Ignora CSRF apenas para APIs REST (se houver)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/images/**", "/manifest.json", "/sw.js", "/offline.html", "/favicon.ico").permitAll()
                 .requestMatchers("/login", "/error").permitAll()
+                // Mobile - acesso para usuarios autenticados
+                .requestMatchers("/mobile/**").authenticated()
                 // Swagger/OpenAPI - acesso apenas para ADMIN em producao
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**").hasRole("ADMIN")
                 // Naturezas: visualização para todos, edição só ADMIN

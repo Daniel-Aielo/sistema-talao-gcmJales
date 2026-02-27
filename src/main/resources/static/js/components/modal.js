@@ -7,11 +7,16 @@ const DynamicModal = {
     container: null,
     content: null,
     isOpen: false,
+    initialized: false,
 
     /**
      * Inicializa o componente
      */
     init() {
+        // Evitar inicializacao duplicada
+        if (this.initialized) return;
+        this.initialized = true;
+
         this.container = document.getElementById('modal-container');
         this.content = document.getElementById('modal-content');
 
@@ -20,7 +25,7 @@ const DynamicModal = {
             return;
         }
 
-        // Listener para tecla ESC
+        // Listener para tecla ESC (apenas uma vez)
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && this.isOpen) {
                 this.hide();
@@ -31,8 +36,6 @@ const DynamicModal = {
         document.body.addEventListener('closeModal', () => {
             this.hide();
         });
-
-        console.log('DynamicModal: Inicializado');
     },
 
     /**
@@ -101,10 +104,15 @@ const DynamicModal = {
         this.show();
 
         // Disparar requisição HTMX
-        htmx.ajax('GET', url, {
-            target: '#modal-content',
-            swap: 'innerHTML'
-        });
+        if (typeof htmx !== 'undefined') {
+            htmx.ajax('GET', url, {
+                target: '#modal-content',
+                swap: 'innerHTML'
+            });
+        } else {
+            console.error('DynamicModal: HTMX não está disponível');
+            this.content.innerHTML = '<div class="modal-error">Erro ao carregar conteúdo</div>';
+        }
     },
 
     /**

@@ -76,20 +76,27 @@ const Validation = {
 
     /**
      * Inicializa o sistema de validação
+     * @param {HTMLElement} container - Container (default: document)
      */
-    init() {
+    init(container = document) {
         // Validar campos com data-validate no blur
-        document.querySelectorAll('[data-validate]').forEach(input => {
+        container.querySelectorAll('[data-validate]').forEach(input => {
+            // Evitar multiplos listeners verificando flag
+            if (input.dataset.validationInitialized) return;
+            input.dataset.validationInitialized = 'true';
+
             input.addEventListener('blur', () => this.validateField(input));
             input.addEventListener('input', () => this.clearError(input));
         });
 
         // Validar formulários no submit
-        document.querySelectorAll('form:not([novalidate])').forEach(form => {
+        container.querySelectorAll('form:not([novalidate])').forEach(form => {
+            // Evitar multiplos listeners
+            if (form.dataset.validationInitialized) return;
+            form.dataset.validationInitialized = 'true';
+
             form.addEventListener('submit', (e) => this.validateForm(e, form));
         });
-
-        console.log('Validation: Inicializado');
     },
 
     /**
@@ -280,7 +287,7 @@ const Validation = {
         }
 
         let resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
-        if (resultado != digitos.charAt(0)) return false;
+        if (resultado !== parseInt(digitos.charAt(0))) return false;
 
         tamanho = tamanho + 1;
         numeros = cnpj.substring(0, tamanho);
@@ -293,7 +300,7 @@ const Validation = {
         }
 
         resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
-        return resultado == digitos.charAt(1);
+        return resultado === parseInt(digitos.charAt(1));
     },
 
     /**

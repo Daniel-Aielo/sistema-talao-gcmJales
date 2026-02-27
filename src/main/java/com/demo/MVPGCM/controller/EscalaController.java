@@ -6,7 +6,7 @@ import com.demo.MVPGCM.service.EscalaHistoricoService;
 import com.demo.MVPGCM.service.TurnoService;
 import com.demo.MVPGCM.service.GcmService;
 import com.demo.MVPGCM.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,22 +22,14 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/efetivo/escalas")
+@RequiredArgsConstructor
 public class EscalaController {
 
-    @Autowired
-    private EscalaService escalaService;
-
-    @Autowired
-    private EscalaHistoricoService historicoService;
-
-    @Autowired
-    private TurnoService turnoService;
-
-    @Autowired
-    private GcmService gcmService;
-
-    @Autowired
-    private UsuarioService usuarioService;
+    private final EscalaService escalaService;
+    private final EscalaHistoricoService historicoService;
+    private final TurnoService turnoService;
+    private final GcmService gcmService;
+    private final UsuarioService usuarioService;
 
     // === LISTAGEM ===
 

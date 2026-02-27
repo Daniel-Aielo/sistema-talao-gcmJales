@@ -4,7 +4,7 @@ import com.demo.MVPGCM.model.Natureza;
 import com.demo.MVPGCM.model.GrupoNatureza;
 import com.demo.MVPGCM.service.NaturezaService;
 import com.demo.MVPGCM.service.GrupoNaturezaService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -12,13 +12,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/cadastros/naturezas")
+@RequiredArgsConstructor
 public class NaturezaController {
 
-    @Autowired
-    private NaturezaService naturezaService;
+    private final NaturezaService naturezaService;
 
-    @Autowired
-    private GrupoNaturezaService grupoNaturezaService;
+    private final GrupoNaturezaService grupoNaturezaService;
 
     @GetMapping
     public String listar(@RequestParam(required = false) Long grupoId, Model model) {

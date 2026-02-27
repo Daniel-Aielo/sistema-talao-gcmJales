@@ -32,6 +32,13 @@ public class AbastecimentoService {
         return abastecimentoRepository.findByViaturaIdOrderByDataHoraDesc(viaturaId);
     }
 
+    /**
+     * Lista abastecimentos do responsavel (para mobile)
+     */
+    public List<Abastecimento> listarPorResponsavel(Long responsavelId) {
+        return abastecimentoRepository.findByResponsavelIdOrderByDataHoraDesc(responsavelId);
+    }
+
     public Optional<Abastecimento> buscarPorId(Long id) {
         return abastecimentoRepository.findById(id);
     }

@@ -8,7 +8,7 @@ import com.demo.MVPGCM.service.GcmService;
 import com.demo.MVPGCM.service.TurnoGcmService;
 import com.demo.MVPGCM.service.TurnoService;
 import com.demo.MVPGCM.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -21,19 +21,13 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/efetivo/turnos")
+@RequiredArgsConstructor
 public class TurnoController {
 
-    @Autowired
-    private TurnoService turnoService;
-
-    @Autowired
-    private TurnoGcmService turnoGcmService;
-
-    @Autowired
-    private GcmService gcmService;
-
-    @Autowired
-    private UsuarioService usuarioService;
+    private final TurnoService turnoService;
+    private final TurnoGcmService turnoGcmService;
+    private final GcmService gcmService;
+    private final UsuarioService usuarioService;
 
     @GetMapping
     public String listar(Model model) {

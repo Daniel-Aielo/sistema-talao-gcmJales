@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Historico')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Historico de Taloes</h2>
+    </div>
+
+    <!-- Filtro de Datas -->
+    <form th:action="@{/mobile/historico}" method="get" class="mobile-card mb-3">
+        <div class="card-body" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 120px;">
+                <label class="mobile-form-label" for="dataInicio">De</label>
+                <input type="date" id="dataInicio" name="dataInicio" class="mobile-form-input"
+                       th:value="${#temporals.format(dataInicio, 'yyyy-MM-dd')}">
+            </div>
+            <div style="flex: 1; min-width: 120px;">
+                <label class="mobile-form-label" for="dataFim">Ate</label>
+                <input type="date" id="dataFim" name="dataFim" class="mobile-form-input"
+                       th:value="${#temporals.format(dataFim, 'yyyy-MM-dd')}">
+            </div>
+            <div style="flex: 0 0 100%;">
+                <button type="submit" class="mobile-btn mobile-btn-primary" style="margin-top: 0.5rem;">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Resumo -->
+    <div class="mobile-kpis mb-3">
+        <div class="mobile-kpi">
+            <div class="kpi-value" th:text="${taloes.totalElements}">0</div>
+            <div class="kpi-label">Total no Periodo</div>
+        </div>
+        <div class="mobile-kpi">
+            <div class="kpi-value" th:text="${taloes.totalPages}">0</div>
+            <div class="kpi-label">Paginas</div>
+        </div>
+    </div>
+
+    <!-- Lista de Taloes -->
+    <section class="mobile-section">
+        <div th:if="${taloes.isEmpty()}" class="mobile-card">
+            <div class="mobile-empty">
+                <i class="fas fa-inbox"></i>
+                <p>Nenhum talao encontrado no periodo</p>
+            </div>
+        </div>
+
+        <div th:each="talao : ${taloes.content}" class="mobile-card">
+            <div class="card-header">
+                <span class="card-numero" th:text="${talao.numero}">2024-001234</span>
+                <span class="card-status" th:classappend="${talao.status.name() == 'ABERTO' ? 'status-aberto' : 'status-fechado'}"
+                      th:text="${talao.status.name() == 'ABERTO' ? 'Aberto' : 'Fechado'}">Fechado</span>
+            </div>
+            <div class="card-body">
+                <div class="card-info">
+                    <i class="fas fa-tag"></i>
+                    <span th:text="${talao.natureza != null ? talao.natureza.nome : 'Sem natureza'}">Natureza</span>
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span th:text="${#strings.abbreviate(talao.local, 40)}">Local</span>
+                </div>
+                <div class="card-meta">
+                    <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}">15/02/2024 14:30</span>
+                    <span th:if="${talao.dataHoraFechamento != null}">
+                        - Fechado <span th:text="${#temporals.format(talao.dataHoraFechamento, 'HH:mm')}">16:30</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/mobile/talao/{id}(id=${talao.id})}" class="btn-action btn-secondary">
+                    <i class="fas fa-eye"></i> Ver Detalhes
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Paginacao -->
+    <div th:if="${taloes.totalPages > 1}" class="mobile-pagination">
+        <a th:if="${taloes.hasPrevious()}"
+           th:href="@{/mobile/historico(page=${taloes.number - 1}, dataInicio=${#temporals.format(dataInicio, 'yyyy-MM-dd')}, dataFim=${#temporals.format(dataFim, 'yyyy-MM-dd')})}"
+           class="mobile-btn mobile-btn-secondary" style="flex: 1;">
+            <i class="fas fa-chevron-left"></i> Anterior
+        </a>
+        <span class="pagination-info">
+            <span th:text="${taloes.number + 1}">1</span> / <span th:text="${taloes.totalPages}">5</span>
+        </span>
+        <a th:if="${taloes.hasNext()}"
+           th:href="@{/mobile/historico(page=${taloes.number + 1}, dataInicio=${#temporals.format(dataInicio, 'yyyy-MM-dd')}, dataFim=${#temporals.format(dataFim, 'yyyy-MM-dd')})}"
+           class="mobile-btn mobile-btn-secondary" style="flex: 1;">
+            Proximo <i class="fas fa-chevron-right"></i>
+        </a>
+    </div>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+.mobile-pagination {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.pagination-info {
+    flex: 0 0 auto;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+</style>
+
+</body>
+</html>

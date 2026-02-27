@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.demo.MVPGCM.util.DiaUtilUtil;
+
 @Entity
 @Table(name = "trocas_plantao")
 @Data
@@ -77,6 +79,9 @@ public class TrocaPlantao {
 
     @Column(length = 255)
     private String observacaoAprovador;
+
+    // Prazo limite para aprovacao do supervisor (apos aceite do substituto)
+    private LocalDate dataLimiteSupervisor;
 
     @PrePersist
     protected void onCreate() {
@@ -204,5 +209,49 @@ public class TrocaPlantao {
     public long getItensFalharam() {
         if (itens == null) return 0;
         return itens.stream().filter(TrocaPlantaoItem::isFalhou).count();
+    }
+
+    // === Metodos para controle de prazo do supervisor ===
+
+    /**
+     * Verifica se o prazo do supervisor expirou.
+     * So considera expirado se o status for ACEITA_SUBSTITUTO (aguardando aprovacao).
+     */
+    public boolean isPrazoSupervisorExpirado() {
+        if (status != StatusTroca.ACEITA_SUBSTITUTO || dataLimiteSupervisor == null) {
+            return false;
+        }
+        return LocalDate.now().isAfter(dataLimiteSupervisor);
+    }
+
+    /**
+     * Retorna quantos dias uteis faltam para o prazo do supervisor.
+     * Retorna -1 se nao houver prazo definido.
+     * Retorna 0 se o prazo for hoje.
+     * Retorna negativo se o prazo ja expirou.
+     */
+    public int getDiasRestantesSupervisor() {
+        if (dataLimiteSupervisor == null) {
+            return -1;
+        }
+        LocalDate hoje = LocalDate.now();
+        if (hoje.equals(dataLimiteSupervisor)) {
+            return 0;
+        }
+        if (hoje.isAfter(dataLimiteSupervisor)) {
+            return -DiaUtilUtil.diasUteisEntre(dataLimiteSupervisor, hoje);
+        }
+        return DiaUtilUtil.diasUteisEntre(hoje, dataLimiteSupervisor);
+    }
+
+    /**
+     * Verifica se o prazo do supervisor esta proximo de expirar (1 dia util ou menos).
+     */
+    public boolean isPrazoSupervisorProximo() {
+        if (status != StatusTroca.ACEITA_SUBSTITUTO || dataLimiteSupervisor == null) {
+            return false;
+        }
+        int diasRestantes = getDiasRestantesSupervisor();
+        return diasRestantes >= 0 && diasRestantes <= 1;
     }
 }

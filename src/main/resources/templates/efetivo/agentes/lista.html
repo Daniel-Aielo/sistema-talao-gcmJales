@@ -34,7 +34,7 @@
                 </div>
                 <div class="kpi-info">
                     <span class="kpi-value" th:text="${estatisticas.disponiveis}">0</span>
-                    <span class="kpi-label">Disponiveis</span>
+                    <span class="kpi-label">Disponíveis</span>
                 </div>
             </div>
 
@@ -69,11 +69,11 @@
             </div>
         </div>
 
-        <!-- ALERTAS RAPIDOS -->
+        <!-- ALERTAS RÁPIDOS -->
         <div th:if="${gcmsComAlertas != null && !gcmsComAlertas.isEmpty()}" class="alertas-rapidos">
             <div class="alertas-header">
                 <i class="fas fa-bell"></i>
-                <span>Agentes com pendencias</span>
+                <span>Agentes com pendências</span>
                 <a th:href="@{/efetivo/agentes/alertas}" class="btn btn-sm btn-outline">Ver todos</a>
             </div>
             <div class="alertas-lista">
@@ -104,86 +104,94 @@
             </div>
 
             <!-- FILTROS -->
-            <div class="filtros-section">
-                <form th:action="@{/efetivo/agentes}" method="get" class="filtros-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Busca</label>
-                            <input type="text" name="busca" class="form-control"
-                                   th:value="${buscaAtual}" placeholder="Nome ou matricula">
-                        </div>
+            <div class="filters-wrapper">
+                <button type="button" class="filters-toggle" aria-expanded="false">
+                    <i class="fas fa-filter"></i>
+                    <span>Filtros</span>
+                    <span class="filters-count" style="display: none;">0</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="filters-content filtros-section">
+                    <form th:action="@{/efetivo/agentes}" method="get" class="filtros-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Busca</label>
+                                <input type="text" name="busca" class="form-control"
+                                       th:value="${buscaAtual}" placeholder="Nome ou matrícula">
+                            </div>
 
-                        <div class="form-group">
-                            <label>Situacao</label>
-                            <select name="situacao" class="form-control">
-                                <option value="">Todas</option>
-                                <option th:each="s : ${situacoes}"
-                                        th:value="${s}"
-                                        th:text="${s.descricao}"
-                                        th:selected="${situacaoSelecionada == s}"></option>
-                            </select>
-                        </div>
+                            <div class="form-group">
+                                <label>Situação</label>
+                                <select name="situacao" class="form-control">
+                                    <option value="">Todas</option>
+                                    <option th:each="s : ${situacoes}"
+                                            th:value="${s}"
+                                            th:text="${s.descricao}"
+                                            th:selected="${situacaoSelecionada == s}"></option>
+                                </select>
+                            </div>
 
-                        <div class="form-group">
-                            <label>Posto</label>
-                            <select name="posto" class="form-control">
-                                <option value="">Todos</option>
-                                <option th:each="p : ${postos}"
-                                        th:value="${p}"
-                                        th:text="${p.descricao}"
-                                        th:selected="${postoSelecionado == p}"></option>
-                            </select>
-                        </div>
+                            <div class="form-group">
+                                <label>Posto</label>
+                                <select name="posto" class="form-control">
+                                    <option value="">Todos</option>
+                                    <option th:each="p : ${postos}"
+                                            th:value="${p}"
+                                            th:text="${p.descricao}"
+                                            th:selected="${postoSelecionado == p}"></option>
+                                </select>
+                            </div>
 
-                        <div class="form-group">
-                            <label>Lotacao</label>
-                            <select name="lotacao" class="form-control">
-                                <option value="">Todas</option>
-                                <option th:each="l : ${lotacoes}"
-                                        th:value="${l}"
-                                        th:text="${l}"
-                                        th:selected="${lotacaoSelecionada == l}"></option>
-                            </select>
-                        </div>
+                            <div class="form-group">
+                                <label>Lotação</label>
+                                <select name="lotacao" class="form-control">
+                                    <option value="">Todas</option>
+                                    <option th:each="l : ${lotacoes}"
+                                            th:value="${l}"
+                                            th:text="${l}"
+                                            th:selected="${lotacaoSelecionada == l}"></option>
+                                </select>
+                            </div>
 
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="ativo" class="form-control">
-                                <option value="">Todos</option>
-                                <option value="true" th:selected="${ativoSelecionado == true}">Ativos</option>
-                                <option value="false" th:selected="${ativoSelecionado == false}">Inativos</option>
-                            </select>
-                        </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select name="ativo" class="form-control">
+                                    <option value="">Todos</option>
+                                    <option value="true" th:selected="${ativoSelecionado == true}">Ativos</option>
+                                    <option value="false" th:selected="${ativoSelecionado == false}">Inativos</option>
+                                </select>
+                            </div>
 
-                        <div class="form-group form-group-btns">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-search"></i> Filtrar
-                            </button>
-                            <a th:href="@{/efetivo/agentes}" class="btn btn-outline">Limpar</a>
+                            <div class="form-group form-group-btns">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Filtrar
+                                </button>
+                                <a th:href="@{/efetivo/agentes}" class="btn btn-outline">Limpar</a>
+                            </div>
                         </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
 
             <!-- TABELA -->
             <div class="table-container">
-                <table class="table">
+                <table class="table responsive-table">
                     <thead>
                         <tr>
                             <th style="width: 60px;">Foto</th>
-                            <th>Matricula</th>
+                            <th>Matrícula</th>
                             <th>Nome</th>
                             <th>Posto</th>
-                            <th>Lotacao</th>
-                            <th>Situacao</th>
+                            <th>Lotação</th>
+                            <th>Situação</th>
                             <th>Porte</th>
                             <th>Alertas</th>
-                            <th style="width: 150px;">Acoes</th>
+                            <th style="width: 150px;">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="gcm : ${gcms}" th:classappend="${!gcm.ativo ? 'row-inativo' : ''}">
-                            <td>
+                            <td data-label="Foto">
                                 <div class="avatar-cell">
                                     <img th:if="${gcm.temFoto()}"
                                          th:src="@{/efetivo/agentes/foto/{id}(id=${gcm.id})}"
@@ -193,27 +201,27 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Matrícula">
                                 <span class="matricula-badge" th:text="${gcm.matricula}"></span>
                             </td>
-                            <td>
+                            <td data-label="Nome">
                                 <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}"
                                    class="link-nome" th:text="${gcm.nome}"></a>
                             </td>
-                            <td th:text="${gcm.posto?.descricao ?: '-'}"></td>
-                            <td th:text="${gcm.lotacao ?: '-'}"></td>
-                            <td>
+                            <td data-label="Posto" th:text="${gcm.posto?.descricao ?: '-'}"></td>
+                            <td data-label="Lotação" th:text="${gcm.lotacao ?: '-'}"></td>
+                            <td data-label="Situação">
                                 <span class="badge"
                                       th:classappend="'badge-' + ${gcm.situacao?.badge ?: 'secondary'}"
                                       th:text="${gcm.situacao?.descricao ?: '-'}"></span>
                             </td>
-                            <td>
+                            <td data-label="Porte">
                                 <span th:if="${gcm.possuiPorteArma}" class="badge badge-info">
                                     <i class="fas fa-shield-alt"></i> Sim
                                 </span>
-                                <span th:unless="${gcm.possuiPorteArma}" class="badge badge-secondary">Nao</span>
+                                <span th:unless="${gcm.possuiPorteArma}" class="badge badge-secondary">Não</span>
                             </td>
-                            <td>
+                            <td data-label="Alertas">
                                 <span th:if="${gcm.temAlerta()}"
                                       class="badge badge-warning"
                                       th:title="'Possui ' + ${gcm.contarAlertas()} + ' alerta(s)'">
@@ -224,7 +232,7 @@
                                     <i class="fas fa-check"></i>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Ações">
                                 <div class="btn-group">
                                     <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}"
                                        class="btn btn-sm btn-outline" title="Ver detalhes">
@@ -256,10 +264,10 @@
                 </table>
             </div>
 
-            <!-- PAGINACAO -->
+            <!-- PAGINAÇÃO -->
             <div class="paginacao-container" th:if="${totalPaginas > 1}">
                 <div class="paginacao-info">
-                    Mostrando pagina <strong th:text="${paginaAtual + 1}"></strong> de <strong th:text="${totalPaginas}"></strong>
+                    Mostrando página <strong th:text="${paginaAtual + 1}"></strong> de <strong th:text="${totalPaginas}"></strong>
                     (<span th:text="${totalItens}"></span> registros)
                 </div>
                 <div class="paginacao-controles">
@@ -272,7 +280,7 @@
                         <i class="fas fa-chevron-left"></i> Anterior
                     </span>
 
-                    <!-- Numeros das paginas -->
+                    <!-- Números das páginas -->
                     <th:block th:with="inicio=${paginaAtual > 2 ? paginaAtual - 2 : 0}, fim=${paginaAtual + 2 < totalPaginas ? paginaAtual + 2 : totalPaginas - 1}">
                         <span th:if="${inicio > 0}" class="paginacao-ellipsis">...</span>
                         <th:block th:each="i : ${#numbers.sequence(inicio, fim)}">
@@ -290,21 +298,26 @@
                     <a th:if="${temProxima}"
                        th:href="@{/efetivo/agentes(page=${paginaAtual + 1}, situacao=${situacaoSelecionada}, posto=${postoSelecionado}, lotacao=${lotacaoSelecionada}, ativo=${ativoSelecionado}, busca=${buscaAtual})}"
                        class="btn btn-outline btn-sm">
-                        Proxima <i class="fas fa-chevron-right"></i>
+                        Próxima <i class="fas fa-chevron-right"></i>
                     </a>
                     <span th:unless="${temProxima}" class="btn btn-outline btn-sm disabled">
-                        Proxima <i class="fas fa-chevron-right"></i>
+                        Próxima <i class="fas fa-chevron-right"></i>
                     </span>
                 </div>
             </div>
 
-            <!-- INFO SEM PAGINACAO -->
+            <!-- INFO SEM PAGINAÇÃO -->
             <div class="paginacao-container" th:if="${totalPaginas <= 1 && totalItens > 0}">
                 <div class="paginacao-info">
                     <span th:text="${totalItens}"></span> registro(s) encontrado(s)
                 </div>
             </div>
         </div>
+
+        <!-- FAB Mobile -->
+        <a th:href="@{/efetivo/agentes/novo}" class="fab" title="Novo Agente" aria-label="Cadastrar novo agente">
+            <i class="fas fa-plus"></i>
+        </a>
     </main>
 
     <style>

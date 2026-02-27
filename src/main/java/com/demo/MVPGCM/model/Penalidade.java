@@ -1,5 +1,6 @@
 package com.demo.MVPGCM.model;
 
+import com.demo.MVPGCM.validation.ValidSuspensao;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
@@ -13,10 +14,16 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 @Entity
-@Table(name = "penalidades")
+@Table(name = "penalidades", indexes = {
+    @Index(name = "idx_penalidade_gcm", columnList = "gcm_id"),
+    @Index(name = "idx_penalidade_tipo", columnList = "tipo"),
+    @Index(name = "idx_penalidade_data", columnList = "data_aplicacao")
+})
 @EntityListeners(AuditingEntityListener.class)
+@ValidSuspensao
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -55,6 +62,7 @@ public class Penalidade {
     // === DADOS DA PENALIDADE ===
 
     @NotNull(message = "Data de aplicacao e obrigatoria")
+    @PastOrPresent(message = "Data de aplicacao nao pode ser futura")
     @Column(nullable = false)
     private LocalDate dataAplicacao;
 
@@ -228,5 +236,56 @@ public class Penalidade {
             return tipo.getDescricao() + " (" + diasSuspensao + " dias)";
         }
         return tipo.getDescricao();
+    }
+
+    /**
+     * Retorna dias restantes da suspensao.
+     */
+    public long getDiasRestantesSuspensao() {
+        if (!isSuspensao() || dataFimSuspensao == null) return 0;
+        long dias = ChronoUnit.DAYS.between(LocalDate.now(), dataFimSuspensao);
+        return Math.max(0, dias);
+    }
+
+    /**
+     * Retorna dias cumpridos da suspensao.
+     */
+    public long getDiasCumpridosSuspensao() {
+        if (!isSuspensao() || dataInicioSuspensao == null) return 0;
+        if (LocalDate.now().isBefore(dataInicioSuspensao)) return 0;
+        long dias = ChronoUnit.DAYS.between(dataInicioSuspensao, LocalDate.now());
+        if (diasSuspensao != null && dias > diasSuspensao) {
+            return diasSuspensao;
+        }
+        return dias;
+    }
+
+    /**
+     * Retorna a porcentagem de cumprimento da suspensao.
+     */
+    public int getPercentualCumprimentoSuspensao() {
+        if (!isSuspensao() || diasSuspensao == null || diasSuspensao <= 0) return 0;
+        long cumpridos = getDiasCumpridosSuspensao();
+        return (int) Math.min(100, (cumpridos * 100) / diasSuspensao);
+    }
+
+    /**
+     * Verifica se a suspensao ja terminou.
+     */
+    public boolean isSuspensaoEncerrada() {
+        if (!isSuspensao() || dataFimSuspensao == null) return false;
+        return LocalDate.now().isAfter(dataFimSuspensao);
+    }
+
+    /**
+     * Retorna a classe CSS do tipo de penalidade.
+     */
+    public String getClasseTipo() {
+        return switch (tipo) {
+            case ADVERTENCIA_VERBAL -> "bg-info";
+            case ADVERTENCIA_ESCRITA, REPREENSAO -> "bg-warning";
+            case SUSPENSAO -> "bg-orange";
+            case DEMISSAO, CASSACAO_APOSENTADORIA -> "bg-danger";
+        };
     }
 }

@@ -41,6 +41,14 @@
 @import url('components/_toasts.css');
 @import url('components/_skeleton.css');
 @import url('components/_alerts-sidebar.css');
+@import url('components/_kpi.css');
+@import url('components/_section-headers.css');
+@import url('components/_empty-states.css');
+@import url('components/_timeline.css');
+@import url('components/_accordion.css');
+@import url('components/_pagination.css');
+@import url('components/_profile-card.css');
+@import url('components/_pwa.css');
 @import url('components/_extras.css');
 
 /* ==========================================================================

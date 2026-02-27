@@ -3,7 +3,7 @@ package com.demo.MVPGCM.controller;
 import com.demo.MVPGCM.model.Manutencao;
 import com.demo.MVPGCM.service.ManutencaoService;
 import com.demo.MVPGCM.service.ViaturaService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -21,13 +21,12 @@ import java.math.BigDecimal;
 
 @Controller
 @RequestMapping("/manutencoes")
+@RequiredArgsConstructor
 public class ManutencaoController {
 
-    @Autowired
-    private ManutencaoService manutencaoService;
+    private final ManutencaoService manutencaoService;
 
-    @Autowired
-    private ViaturaService viaturaService;
+    private final ViaturaService viaturaService;
 
     @GetMapping
     public String listar(

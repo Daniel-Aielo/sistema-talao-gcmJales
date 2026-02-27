@@ -4,7 +4,7 @@ import com.demo.MVPGCM.model.Notificacao;
 import com.demo.MVPGCM.model.Usuario;
 import com.demo.MVPGCM.service.NotificacaoService;
 import com.demo.MVPGCM.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,13 +21,12 @@ import java.util.Map;
  */
 @Controller
 @RequestMapping("/notificacoes")
+@RequiredArgsConstructor
 public class NotificacaoController {
 
-    @Autowired
-    private NotificacaoService notificacaoService;
+    private final NotificacaoService notificacaoService;
 
-    @Autowired
-    private UsuarioService usuarioService;
+    private final UsuarioService usuarioService;
 
     /**
      * Pagina de todas as notificacoes do usuario.

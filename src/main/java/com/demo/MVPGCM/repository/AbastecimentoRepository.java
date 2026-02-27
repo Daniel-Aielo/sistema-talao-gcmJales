@@ -77,4 +77,7 @@ public interface AbastecimentoRepository extends JpaRepository<Abastecimento, Lo
            "GROUP BY TO_CHAR(a.data_hora, 'YYYY-MM') " +
            "ORDER BY mes", nativeQuery = true)
     List<Object[]> litrosMensalAfter(@Param("inicio") LocalDateTime inicio);
+
+    // Mobile: buscar abastecimentos do responsavel
+    List<Abastecimento> findByResponsavelIdOrderByDataHoraDesc(Long responsavelId);
 }

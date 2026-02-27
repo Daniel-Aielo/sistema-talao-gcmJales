@@ -41,18 +41,24 @@
     --text-muted: var(--gray-500);
 
     /* Cores de Status */
-    --status-green:     #15803D;
-    --status-green-bg:  #F0FDF4;
-    --status-yellow:    #A16207;
-    --status-yellow-bg: #FEFCE8;
+    --status-green:       #15803D;
+    --status-green-bg:    #F0FDF4;
+    --status-green-light: #BBF7D0;
+    --status-yellow:       #A16207;
+    --status-yellow-bg:    #FEFCE8;
+    --status-yellow-light: #FEF08A;
     --status-red:       #B91C1C;
     --status-red-bg:    #FEF2F2;
-    --status-blue:      #1D4ED8;
-    --status-blue-bg:   #EFF6FF;
-    --status-orange:    #C2410C;
-    --status-orange-bg: #FFF7ED;
-    --status-purple:    #7b1fa2;
-    --status-purple-bg: #F3E5F5;
+    --status-red-light: #FECACA;
+    --status-blue:       #1D4ED8;
+    --status-blue-bg:    #EFF6FF;
+    --status-blue-light: #BFDBFE;
+    --status-orange:       #C2410C;
+    --status-orange-bg:    #FFF7ED;
+    --status-orange-light: #FED7AA;
+    --status-purple:       #7b1fa2;
+    --status-purple-bg:    #F3E5F5;
+    --status-purple-light: #E1BEE7;
 
     /* Aliases para compatibilidade */
     --success-color: var(--status-green);
@@ -88,6 +94,14 @@
     --z-tooltip: 700;
     --z-toast: 800;
     --z-sidebar: 1000;
+    --z-overlay: 9998;
+    --z-top: 9999;
+
+    /* Cores hover para botoes */
+    --success-hover: #116932;
+    --warning-hover: #9a340a;
+    --danger-hover: #991616;
+    --info-hover: #1e40af;
 
     /* Tipografia */
     --font-sans: 'IBM Plex Sans', 'Source Sans Pro', 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -114,6 +128,16 @@
     --space-lg:  24px;
     --space-xl:  32px;
     --space-2xl: 48px;
+
+    /* Breakpoints (referencia para media queries - CSS nao suporta variaveis em media queries) */
+    /* Use estes valores nas media queries para manter consistencia:
+       - xs:  480px   (Mobile pequeno)
+       - sm:  576px   (Mobile landscape)
+       - md:  768px   (Tablet)
+       - lg:  992px   (Desktop small)
+       - xl:  1200px  (Desktop)
+       - xxl: 1400px  (Desktop large)
+    */
 }
 
 /* High contrast mode support */

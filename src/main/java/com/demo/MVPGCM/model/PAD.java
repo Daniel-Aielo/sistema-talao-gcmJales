@@ -1,5 +1,6 @@
 package com.demo.MVPGCM.model;
 
+import com.demo.MVPGCM.validation.ValidPrazo;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
@@ -18,8 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "pads")
+@Table(name = "pads", indexes = {
+    @Index(name = "idx_pad_numero", columnList = "numero"),
+    @Index(name = "idx_pad_status", columnList = "status"),
+    @Index(name = "idx_pad_data_instauracao", columnList = "data_instauracao"),
+    @Index(name = "idx_pad_gcm_acusado", columnList = "gcm_acusado_id")
+})
 @EntityListeners(AuditingEntityListener.class)
+@ValidPrazo(dataInicio = "dataInstauracao", prazo = "prazo", message = "Prazo deve ser posterior a data de instauracao")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -76,6 +83,7 @@ public class PAD {
     // === DATAS E PRAZOS ===
 
     @NotNull(message = "Data de instauracao e obrigatoria")
+    @PastOrPresent(message = "Data de instauracao nao pode ser futura")
     @Column(nullable = false)
     private LocalDate dataInstauracao;
 
@@ -284,5 +292,59 @@ public class PAD {
      */
     public static LocalDate calcularPrazoDefesa(LocalDate dataIndiciamento) {
         return dataIndiciamento.plusDays(10);
+    }
+
+    /**
+     * Retorna a porcentagem de conclusao baseada no prazo.
+     */
+    public int getPercentualPrazo() {
+        if (dataInstauracao == null || prazo == null) return 0;
+        long totalDias = ChronoUnit.DAYS.between(dataInstauracao, prazo);
+        long diasDecorridos = ChronoUnit.DAYS.between(dataInstauracao, LocalDate.now());
+        if (totalDias <= 0) return 100;
+        int percentual = (int) ((diasDecorridos * 100) / totalDias);
+        return Math.min(100, Math.max(0, percentual));
+    }
+
+    /**
+     * Retorna a classe CSS de urgencia baseada no prazo.
+     */
+    public String getClasseUrgencia() {
+        if (isFinalizado()) return "";
+        if (isPrazoVencido()) return "urgency-critical";
+        if (isPrazoProximoVencer()) return "urgency-warning";
+        return "";
+    }
+
+    /**
+     * Retorna o total de dias do prazo.
+     */
+    public long getTotalDiasPrazo() {
+        if (dataInstauracao == null || prazo == null) return 60;
+        return ChronoUnit.DAYS.between(dataInstauracao, prazo);
+    }
+
+    /**
+     * Retorna a fase atual do PAD como texto.
+     */
+    public String getFaseAtual() {
+        return switch (status) {
+            case INSTAURADO -> "Instaurado";
+            case EM_INSTRUCAO -> "Em Instrucao";
+            case INDICIADO -> "Indiciado";
+            case EM_DEFESA -> "Aguardando Defesa";
+            case EM_JULGAMENTO -> "Em Julgamento";
+            case CONDENADO -> "Condenado";
+            case ABSOLVIDO -> "Absolvido";
+            case ARQUIVADO -> "Arquivado";
+            case SUSPENSO -> "Suspenso";
+        };
+    }
+
+    /**
+     * Verifica se o PAD esta em fase critica (aguardando defesa vencida).
+     */
+    public boolean isFaseCritica() {
+        return isPrazoDefesaVencido() || isPrazoVencido();
     }
 }

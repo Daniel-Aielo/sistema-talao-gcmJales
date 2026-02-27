@@ -34,6 +34,9 @@ class DenunciaServiceTest {
     @Mock
     private GcmRepository gcmRepository;
 
+    @Mock
+    private AuditoriaCorregedoriaService auditoriaService;
+
     @InjectMocks
     private DenunciaService denunciaService;
 

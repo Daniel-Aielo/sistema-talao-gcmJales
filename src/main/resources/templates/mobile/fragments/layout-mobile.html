@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+    <!-- SEO e Acessibilidade -->
+    <meta name="description" content="Control GCM - Sistema Mobile">
+    <meta name="author" content="GCM Jales">
+    <meta name="theme-color" content="#0A1628">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- PWA -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Control GCM">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="apple-touch-icon" sizes="180x180" th:href="@{/images/apple-touch-icon.png}">
+
+    <title th:text="${title}">Control GCM Mobile</title>
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS Base + Mobile -->
+    <link rel="stylesheet" th:href="@{/css/style-modular.css}">
+    <link rel="stylesheet" th:href="@{/css/mobile/style-mobile.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10/dist/htmx.min.js"></script>
+
+    <!-- JS Core -->
+    <script th:src="@{/js/core/namespace.js}" defer></script>
+    <script th:src="@{/js/core/utils.js}" defer></script>
+    <script th:src="@{/js/core/toast.js}" defer></script>
+    <script th:src="@{/js/core/htmx-config.js}" defer></script>
+    <script th:src="@{/js/core/pwa.js}" defer></script>
+</head>
+
+<!-- Header Mobile com Hamburger -->
+<header th:fragment="header" class="mobile-header">
+    <div class="header-content">
+        <button type="button" class="header-menu-btn" onclick="toggleMobileSidebar()" aria-label="Abrir menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="header-title">
+            <i class="fas fa-shield-alt"></i>
+            <span>Control GCM</span>
+        </h1>
+        <div class="header-actions">
+            <!-- Notificações -->
+            <a th:href="@{/mobile/notificacoes}" class="header-btn header-notif-btn" aria-label="Notificações">
+                <i class="fas fa-bell"></i>
+                <span id="header-notif-badge" class="notif-badge" style="display: none;">0</span>
+            </a>
+            <!-- Perfil -->
+            <a th:href="@{/mobile/perfil}" class="header-btn" aria-label="Perfil">
+                <i class="fas fa-user-circle"></i>
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- Overlay para fechar sidebar -->
+<div th:fragment="sidebar-overlay" id="sidebar-overlay" class="sidebar-overlay" onclick="toggleMobileSidebar()"></div>
+
+<!-- Sidebar Mobile (Drawer) -->
+<aside th:fragment="sidebar" class="mobile-sidebar" id="mobile-sidebar" role="navigation" aria-label="Menu principal">
+    <div class="sidebar-header">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>Control GCM</span>
+        </div>
+        <button type="button" class="sidebar-close-btn" onclick="toggleMobileSidebar()" aria-label="Fechar menu">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Info do Usuário -->
+    <div class="sidebar-user">
+        <div class="user-avatar">
+            <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="user-info">
+            <span class="user-name" th:text="${usuario != null and usuario.gcm != null ? usuario.gcm.nome : (usuario != null ? usuario.nome : 'Usuário')}">Usuário</span>
+            <span class="user-role">
+                <span th:if="${usuario != null}" th:text="${usuario.perfil.descricao}">Perfil</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Menu de Navegação -->
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <!-- Início - Todos -->
+            <li class="nav-item">
+                <a th:href="@{/mobile}" class="nav-link" th:classappend="${currentPage == 'home' ? 'active' : ''}">
+                    <i class="fas fa-home"></i>
+                    <span>Início</span>
+                </a>
+            </li>
+
+            <!-- Talões - Todos -->
+            <li class="nav-item has-submenu" th:classappend="${currentPage == 'talao' or currentPage == 'historico' ? 'open' : ''}">
+                <a class="nav-link submenu-toggle" onclick="toggleMobileSubmenu(this)">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Talões</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </a>
+                <ul class="submenu">
+                    <li>
+                        <a th:href="@{/mobile/talao}" th:classappend="${currentPage == 'talao' ? 'active' : ''}">
+                            <i class="fas fa-list"></i>
+                            <span>Meus Talões</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/mobile/talao/novo}">
+                            <i class="fas fa-plus"></i>
+                            <span>Novo Talão</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/mobile/historico}" th:classappend="${currentPage == 'historico' ? 'active' : ''}">
+                            <i class="fas fa-history"></i>
+                            <span>Histórico</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Frota - Todos -->
+            <li class="nav-item has-submenu" th:classappend="${currentPage == 'frota' or currentPage == 'checklist' or currentPage == 'abastecimento' ? 'open' : ''}">
+                <a class="nav-link submenu-toggle" onclick="toggleMobileSubmenu(this)">
+                    <i class="fas fa-car"></i>
+                    <span>Frota</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </a>
+                <ul class="submenu">
+                    <li>
+                        <a th:href="@{/mobile/frota}" th:classappend="${currentPage == 'frota' ? 'active' : ''}">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Visão Geral</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/mobile/checklist}" th:classappend="${currentPage == 'checklist' ? 'active' : ''}">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Checklists</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/mobile/abastecimento}" th:classappend="${currentPage == 'abastecimento' ? 'active' : ''}">
+                            <i class="fas fa-gas-pump"></i>
+                            <span>Abastecimentos</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Escala - Todos -->
+            <li class="nav-item">
+                <a th:href="@{/mobile/escala}" class="nav-link" th:classappend="${currentPage == 'escala' ? 'active' : ''}">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Minha Escala</span>
+                </a>
+            </li>
+
+            <!-- Trocas de Plantão - Todos -->
+            <li class="nav-item">
+                <a th:href="@{/mobile/trocas}" class="nav-link" th:classappend="${currentPage == 'trocas' ? 'active' : ''}">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Trocas</span>
+                    <span th:if="${trocasPendentes != null and trocasPendentes > 0}"
+                          th:text="${trocasPendentes}" class="nav-badge">0</span>
+                </a>
+            </li>
+
+            <!-- Notificações -->
+            <li class="nav-item">
+                <a th:href="@{/mobile/notificacoes}" class="nav-link" th:classappend="${currentPage == 'notificacoes' ? 'active' : ''}">
+                    <i class="fas fa-bell"></i>
+                    <span>Notificações</span>
+                    <span id="sidebar-notif-badge" th:if="${notificacoesNaoLidas != null and notificacoesNaoLidas > 0}"
+                          th:text="${notificacoesNaoLidas}" class="nav-badge">0</span>
+                </a>
+            </li>
+
+            <!-- Efetivo - Apenas supervisores+ -->
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'CORREGEDOR')">
+                <a th:href="@{/efetivo/agentes}" class="nav-link" th:classappend="${currentPage == 'efetivo' ? 'active' : ''}">
+                    <i class="fas fa-users"></i>
+                    <span>Efetivo</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Footer da Sidebar -->
+    <div class="sidebar-footer">
+        <a th:href="@{/mobile/perfil}" class="footer-link" th:classappend="${currentPage == 'perfil' ? 'active' : ''}">
+            <i class="fas fa-user-cog"></i>
+            <span>Meu Perfil</span>
+        </a>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit" class="footer-link logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Sair</span>
+            </button>
+        </form>
+        <div class="sidebar-version">
+            <small>Control GCM Mobile v2.6</small>
+        </div>
+    </div>
+</aside>
+
+<!-- Toast Container -->
+<div th:fragment="toasts">
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Indicador Offline -->
+    <div id="offline-indicator" class="offline-indicator" role="alert" aria-live="assertive">
+        <i class="fas fa-wifi-slash"></i>
+        <span>Sem conexão</span>
+    </div>
+
+    <!-- Flash Messages -->
+    <script th:if="${mensagem}" th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Toast !== 'undefined') {
+                Toast.success([[${mensagem}]]);
+            }
+        });
+    </script>
+    <script th:if="${erro}" th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Toast !== 'undefined') {
+                Toast.error([[${erro}]]);
+            }
+        });
+    </script>
+
+    <!-- Script para sidebar mobile -->
+    <script>
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isOpen = sidebar.classList.contains('open');
+
+            if (isOpen) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('visible');
+                document.body.classList.remove('sidebar-open');
+            } else {
+                sidebar.classList.add('open');
+                overlay.classList.add('visible');
+                document.body.classList.add('sidebar-open');
+            }
+        }
+
+        function toggleMobileSubmenu(element) {
+            const parent = element.parentElement;
+            parent.classList.toggle('open');
+        }
+
+        // Fechar sidebar ao clicar em um link
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.mobile-sidebar .nav-link:not(.submenu-toggle), .mobile-sidebar .submenu a');
+            navLinks.forEach(function(link) {
+                link.addEventListener('click', function() {
+                    // Pequeno delay para permitir navegacao
+                    setTimeout(function() {
+                        const sidebar = document.getElementById('mobile-sidebar');
+                        const overlay = document.getElementById('sidebar-overlay');
+                        if (sidebar) sidebar.classList.remove('open');
+                        if (overlay) overlay.classList.remove('visible');
+                        document.body.classList.remove('sidebar-open');
+                    }, 100);
+                });
+            });
+
+            // Atualizar badge de notificacoes
+            atualizarBadgeNotificacoes();
+            setInterval(atualizarBadgeNotificacoes, 60000); // A cada 60 segundos
+        });
+
+        // Atualizar badge de notificacoes
+        function atualizarBadgeNotificacoes() {
+            fetch('/mobile/notificacoes/count')
+                .then(response => response.json())
+                .then(data => {
+                    const count = data.count || 0;
+                    const headerBadge = document.getElementById('header-notif-badge');
+                    const sidebarBadge = document.getElementById('sidebar-notif-badge');
+
+                    if (headerBadge) {
+                        if (count > 0) {
+                            headerBadge.textContent = count > 99 ? '99+' : count;
+                            headerBadge.style.display = 'flex';
+                        } else {
+                            headerBadge.style.display = 'none';
+                        }
+                    }
+
+                    if (sidebarBadge) {
+                        if (count > 0) {
+                            sidebarBadge.textContent = count > 99 ? '99+' : count;
+                            sidebarBadge.style.display = 'inline-flex';
+                        } else {
+                            sidebarBadge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(err => console.log('Erro ao buscar notificacoes:', err));
+        }
+    </script>
+</div>
+
+</html>

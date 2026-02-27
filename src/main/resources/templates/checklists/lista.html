@@ -75,7 +75,7 @@
                 </div>
             </div>
 
-            <table class="table">
+            <table class="table responsive-table">
                 <thead>
                     <tr>
                         <th>Data/Hora</th>
@@ -92,30 +92,30 @@
                     <th:block th:if="${checklists != null and not #lists.isEmpty(checklists)}">
                         <tr th:each="c : ${checklists}"
                             th:classappend="${c.statusGeral == 'PROBLEMA' ? 'alert-row-critical' : (c.statusGeral == 'ATENCAO' ? 'alert-row-warning' : '')}">
-                            <td th:text="${#temporals.format(c.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-                            <td>
+                            <td data-label="Data/Hora" th:text="${#temporals.format(c.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td data-label="Viatura">
                                 <a th:href="@{/cadastros/viaturas/ver/{id}(id=${c.viatura.id})}"
                                    th:text="${c.viatura.prefixo}" class="text-bold"></a>
                             </td>
-                            <td>
+                            <td data-label="Tipo">
                                 <span class="badge"
                                       th:classappend="${c.tipo.name() == 'SAIDA' ? 'badge-info' : (c.tipo.name() == 'RETORNO' ? 'badge-success' : 'badge-warning')}"
                                       th:text="${c.tipo.descricao}"></span>
                             </td>
-                            <td class="data-mono" th:text="${#numbers.formatInteger(c.kmRegistrado, 1, 'COMMA')} + ' km'"></td>
-                            <td th:text="${c.responsavel.nome}"></td>
-                            <td>
+                            <td data-label="KM" class="data-mono" th:text="${#numbers.formatInteger(c.kmRegistrado, 1, 'COMMA')} + ' km'"></td>
+                            <td data-label="Responsavel" th:text="${c.responsavel.nome}"></td>
+                            <td data-label="Status">
                                 <span class="badge" th:classappend="'badge-' + ${c.statusGeralBadge}" th:text="${c.statusGeral}"></span>
                                 <small th:if="${c.contarProblemas() > 0}" class="text-danger"
                                        th:text="'(' + ${c.contarProblemas()} + ' prob.)'"></small>
                             </td>
-                            <td>
+                            <td data-label="Avarias">
                                 <span th:if="${c.possuiAvaria}" class="badge badge-danger">
                                     <i class="fas fa-car-crash"></i> Sim
                                 </span>
                                 <span th:unless="${c.possuiAvaria}" class="text-muted">-</span>
                             </td>
-                            <td class="actions">
+                            <td data-label="Acoes" class="actions">
                                 <a th:href="@{/checklists/ver/{id}(id=${c.id})}" class="btn btn-outline btn-sm" title="Ver detalhes">
                                     <i class="fas fa-eye"></i>
                                 </a>
@@ -139,6 +139,11 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- FAB Mobile -->
+        <a th:href="@{/checklists/novo}" class="fab" title="Novo Checklist" aria-label="Realizar novo checklist">
+            <i class="fas fa-plus"></i>
+        </a>
     </main>
 </body>
 </html>

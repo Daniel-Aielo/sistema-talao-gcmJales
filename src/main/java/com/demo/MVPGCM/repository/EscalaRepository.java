@@ -51,4 +51,21 @@ public interface EscalaRepository extends JpaRepository<Escala, Long> {
     List<Escala> findComFiltros(@Param("ano") Integer ano,
                                  @Param("mes") Integer mes,
                                  @Param("turnoId") Long turnoId);
+
+    /**
+     * Busca escalas publicadas recentes (mes atual e proximo) para solicitar trocas.
+     */
+    @Query("SELECT e FROM Escala e WHERE e.status = 'PUBLICADA' AND " +
+           "((e.ano = :anoAtual AND e.mes >= :mesAtual) OR (e.ano > :anoAtual)) " +
+           "ORDER BY e.ano ASC, e.mes ASC, e.turno.nome")
+    List<Escala> findEscalasPublicadasRecentes(@Param("mesAtual") Integer mesAtual,
+                                                @Param("anoAtual") Integer anoAtual);
+
+    /**
+     * Busca escalas publicadas recentes usando data atual.
+     */
+    default List<Escala> findEscalasPublicadasRecentes() {
+        java.time.LocalDate hoje = java.time.LocalDate.now();
+        return findEscalasPublicadasRecentes(hoje.getMonthValue(), hoje.getYear());
+    }
 }

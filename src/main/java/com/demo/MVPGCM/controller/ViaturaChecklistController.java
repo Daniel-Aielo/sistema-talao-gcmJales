@@ -5,7 +5,7 @@ import com.demo.MVPGCM.service.ViaturaChecklistService;
 import com.demo.MVPGCM.service.ViaturaService;
 import com.demo.MVPGCM.service.UsuarioService;
 import com.demo.MVPGCM.service.RelatorioService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -36,22 +36,19 @@ import java.util.Iterator;
 
 @Controller
 @RequestMapping("/checklists")
+@RequiredArgsConstructor
 public class ViaturaChecklistController {
 
     private static final int MAX_IMAGE_WIDTH = 1024;
     private static final float COMPRESSION_QUALITY = 0.70f;
 
-    @Autowired
-    private ViaturaChecklistService checklistService;
+    private final ViaturaChecklistService checklistService;
 
-    @Autowired
-    private ViaturaService viaturaService;
+    private final ViaturaService viaturaService;
 
-    @Autowired
-    private UsuarioService usuarioService;
+    private final UsuarioService usuarioService;
 
-    @Autowired
-    private RelatorioService relatorioService;
+    private final RelatorioService relatorioService;
 
     @GetMapping
     public String listar(Model model) {

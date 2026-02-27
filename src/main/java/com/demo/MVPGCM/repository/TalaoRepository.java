@@ -84,6 +84,13 @@ public interface TalaoRepository extends JpaRepository<Talao, Long> {
     List<Talao> findByOperadorIdAndDataHoraAberturaBetweenOrderByDataHoraAberturaDesc(
             Long operadorId, LocalDateTime inicio, LocalDateTime fim);
 
+    // Filtro combinado com paginacao (Mobile)
+    Page<Talao> findByOperadorIdAndDataHoraAberturaBetweenOrderByDataHoraAberturaDesc(
+            Long operadorId, LocalDateTime inicio, LocalDateTime fim, Pageable pageable);
+
+    // Contagem por operador e periodo (Mobile)
+    long countByOperadorIdAndDataHoraAberturaBetween(Long operadorId, LocalDateTime inicio, LocalDateTime fim);
+
     List<Talao> findByDataHoraAberturaBetweenOrderByDataHoraAberturaDesc(
             LocalDateTime inicio, LocalDateTime fim);
 
@@ -387,4 +394,37 @@ public interface TalaoRepository extends JpaRepository<Talao, Long> {
             @Param("gcmId") Long gcmId,
             @Param("inicio") LocalDateTime inicio,
             @Param("fim") LocalDateTime fim);
+
+    // === MAPA DE CALOR ===
+
+    // Buscar coordenadas para mapa de calor (apenas talões geolocalizados)
+    @Query("SELECT t.latitude, t.longitude, t.id, t.numero, t.natureza.descricao, t.local, t.dataHoraAbertura " +
+           "FROM Talao t WHERE t.latitude IS NOT NULL AND t.longitude IS NOT NULL " +
+           "AND t.dataHoraAbertura >= :inicio " +
+           "AND (:naturezaId IS NULL OR t.natureza.id = :naturezaId)")
+    List<Object[]> findCoordenadasParaMapa(
+            @Param("inicio") LocalDateTime inicio,
+            @Param("naturezaId") Long naturezaId);
+
+    // Contar talões com coordenadas no período
+    @Query("SELECT COUNT(t) FROM Talao t WHERE t.latitude IS NOT NULL " +
+           "AND t.longitude IS NOT NULL AND t.dataHoraAbertura >= :inicio")
+    long countComCoordenadas(@Param("inicio") LocalDateTime inicio);
+
+    // Buscar talões em um raio aproximado (para clique no mapa)
+    @Query("SELECT t FROM Talao t " +
+           "LEFT JOIN FETCH t.natureza " +
+           "LEFT JOIN FETCH t.viatura " +
+           "LEFT JOIN FETCH t.gcmSolicitante " +
+           "WHERE t.latitude IS NOT NULL AND t.longitude IS NOT NULL " +
+           "AND t.latitude BETWEEN :latMin AND :latMax " +
+           "AND t.longitude BETWEEN :lngMin AND :lngMax " +
+           "AND t.dataHoraAbertura >= :inicio " +
+           "ORDER BY t.dataHoraAbertura DESC")
+    List<Talao> findTaloesNaArea(
+            @Param("latMin") Double latMin,
+            @Param("latMax") Double latMax,
+            @Param("lngMin") Double lngMin,
+            @Param("lngMax") Double lngMax,
+            @Param("inicio") LocalDateTime inicio);
 }

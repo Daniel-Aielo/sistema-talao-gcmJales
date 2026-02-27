@@ -7,11 +7,16 @@ const Loading = {
     overlay: null,
     pageBar: null,
     activeCount: 0,
+    initialized: false,
 
     /**
      * Inicializa o sistema de loading
      */
     init() {
+        // Evitar inicializacao duplicada
+        if (this.initialized) return;
+        this.initialized = true;
+
         // Criar overlay de loading global
         if (!this.overlay) {
             this.overlay = document.createElement('div');
@@ -53,9 +58,9 @@ const Loading = {
      * Esconde o overlay de loading
      */
     hide() {
-        this.activeCount--;
-        if (this.activeCount <= 0) {
-            this.activeCount = 0;
+        // Proteger contra valores negativos
+        this.activeCount = Math.max(0, this.activeCount - 1);
+        if (this.activeCount === 0) {
             this.overlay.classList.remove('show');
         }
     },
@@ -136,15 +141,18 @@ const Loading = {
         }
 
         return el;
-    }
-};
+    },
 
-/**
+    /**
      * Configura auto-loading para formularios
      * Adiciona loading state ao botao submit quando form e enviado
      */
     setupFormAutoLoading() {
         document.querySelectorAll('form:not([data-no-loading])').forEach(form => {
+            // Evitar listeners duplicados
+            if (form.dataset.loadingInitialized) return;
+            form.dataset.loadingInitialized = 'true';
+
             form.addEventListener('submit', (e) => {
                 // Encontrar botao de submit
                 const submitBtn = form.querySelector('button[type="submit"], input[type="submit"], .btn-submit');
@@ -158,11 +166,17 @@ const Loading = {
         });
     },
 
+    htmxIntegrationInitialized: false,
+
     /**
      * Configura integracao com HTMX
      * Adiciona loading states automaticos para requisicoes HTMX
      */
     setupHtmxIntegration() {
+        // Evitar listeners duplicados
+        if (this.htmxIntegrationInitialized) return;
+        this.htmxIntegrationInitialized = true;
+
         // HTMX request started
         document.body.addEventListener('htmx:beforeRequest', (e) => {
             const trigger = e.detail.elt;

@@ -7,7 +7,8 @@ import com.demo.MVPGCM.repository.ViaturaRepository;
 import com.demo.MVPGCM.repository.TalaoRepository;
 import com.demo.MVPGCM.repository.ManutencaoRepository;
 import com.demo.MVPGCM.repository.AbastecimentoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,20 +25,15 @@ import java.time.format.DateTimeFormatter;
 import java.math.BigDecimal;
 
 @Service
-@Transactional
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@Slf4j
 public class ViaturaService {
 
-    @Autowired
-    private ViaturaRepository viaturaRepository;
-
-    @Autowired
-    private TalaoRepository talaoRepository;
-
-    @Autowired
-    private ManutencaoRepository manutencaoRepository;
-
-    @Autowired
-    private AbastecimentoRepository abastecimentoRepository;
+    private final ViaturaRepository viaturaRepository;
+    private final TalaoRepository talaoRepository;
+    private final ManutencaoRepository manutencaoRepository;
+    private final AbastecimentoRepository abastecimentoRepository;
 
     public List<Viatura> listarTodas() {
         return viaturaRepository.findAll();
@@ -59,24 +55,31 @@ public class ViaturaService {
         return viaturaRepository.findById(id);
     }
 
+    @Transactional
     public Viatura salvar(Viatura viatura) {
+        log.info("Salvando viatura: {}", viatura.getPrefixo());
         return viaturaRepository.save(viatura);
     }
 
+    @Transactional
     public void desativar(Long id) {
         viaturaRepository.findById(id).ifPresent(viatura -> {
+            log.info("Desativando viatura: {}", viatura.getPrefixo());
             viatura.setAtivo(false);
             viaturaRepository.save(viatura);
         });
     }
 
+    @Transactional
     public void ativar(Long id) {
         viaturaRepository.findById(id).ifPresent(viatura -> {
+            log.info("Ativando viatura: {}", viatura.getPrefixo());
             viatura.setAtivo(true);
             viaturaRepository.save(viatura);
         });
     }
 
+    @Transactional
     public void alterarStatus(Long id, StatusViatura status) {
         viaturaRepository.findById(id).ifPresent(viatura -> {
             viatura.setStatus(status);

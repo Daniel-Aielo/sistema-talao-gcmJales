@@ -65,19 +65,27 @@
 
             <div class="card-body">
                 <!-- Filtro por GCM -->
-                <div class="filtro-gcm">
-                    <form th:action="@{/efetivo/banco-horas}" method="get" class="filtro-form">
-                        <div class="form-group">
-                            <label for="gcmId">Filtrar por GCM</label>
-                            <select id="gcmId" name="gcmId" class="form-control" onchange="this.form.submit()">
-                                <option value="">Selecione um GCM para ver detalhes...</option>
-                                <option th:each="gcm : ${gcms}"
-                                        th:value="${gcm.id}"
-                                        th:text="${gcm.matricula + ' - ' + gcm.nome}"
-                                        th:selected="${gcmSelecionado != null and gcmSelecionado.id == gcm.id}">GCM</option>
-                            </select>
-                        </div>
-                    </form>
+                <div class="filters-wrapper">
+                    <button type="button" class="filters-toggle" aria-expanded="false">
+                        <i class="fas fa-filter"></i>
+                        <span>Filtrar por GCM</span>
+                        <span class="filters-count" style="display: none;">0</span>
+                        <i class="fas fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="filters-content filtro-gcm">
+                        <form th:action="@{/efetivo/banco-horas}" method="get" class="filtro-form">
+                            <div class="form-group">
+                                <label for="gcmId">Selecione o GCM</label>
+                                <select id="gcmId" name="gcmId" class="form-control" onchange="this.form.submit()">
+                                    <option value="">Selecione um GCM para ver detalhes...</option>
+                                    <option th:each="gcm : ${gcms}"
+                                            th:value="${gcm.id}"
+                                            th:text="${gcm.matricula + ' - ' + gcm.nome}"
+                                            th:selected="${gcmSelecionado != null and gcmSelecionado.id == gcm.id}">GCM</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- Detalhes do GCM Selecionado -->
@@ -152,7 +160,7 @@
                     <div class="secao" th:if="${not #lists.isEmpty(historico)}">
                         <h4><i class="fas fa-history"></i> Historico Completo</h4>
                         <div class="table-container">
-                            <table class="table">
+                            <table class="table responsive-table">
                                 <thead>
                                     <tr>
                                         <th>DATA PLANTAO</th>
@@ -164,8 +172,8 @@
                                 </thead>
                                 <tbody>
                                     <tr th:each="bh : ${historico}">
-                                        <td th:text="${#temporals.format(bh.dataPlantao, 'dd/MM/yyyy')}">01/02/2026</td>
-                                        <td>
+                                        <td data-label="Data Plantao" th:text="${#temporals.format(bh.dataPlantao, 'dd/MM/yyyy')}">01/02/2026</td>
+                                        <td data-label="Tipo">
                                             <span th:if="${bh.devedor.id == gcmSelecionado.id}" class="tipo-debito">
                                                 <i class="fas fa-arrow-up"></i> Debito
                                             </span>
@@ -173,18 +181,18 @@
                                                 <i class="fas fa-arrow-down"></i> Credito
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="GCM">
                                             <span th:if="${bh.devedor.id == gcmSelecionado.id}" th:text="${bh.credor.nome}">Credor</span>
                                             <span th:if="${bh.credor.id == gcmSelecionado.id}" th:text="${bh.devedor.nome}">Devedor</span>
                                         </td>
-                                        <td>
+                                        <td data-label="Origem">
                                             <a th:if="${bh.origemTroca}" th:href="@{/efetivo/trocas/{id}(id=${bh.trocaOrigem.id})}" class="link">
                                                 <span th:text="${bh.origemDescricao}">Troca #1</span>
                                             </a>
                                             <span th:if="${bh.origemOcorrencia}" th:text="${bh.origemDescricao}">Ocorrencia</span>
                                             <span th:if="${!bh.origemTroca and !bh.origemOcorrencia}">-</span>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="badge"
                                                   th:classappend="'badge-' + ${bh.status.badge}"
                                                   th:text="${bh.status.descricao}">Pendente</span>

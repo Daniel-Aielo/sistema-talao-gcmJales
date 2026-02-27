@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Frota')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <h2 class="mobile-page-title">Frota</h2>
+
+    <!-- Menu de Opcoes -->
+    <div class="mobile-menu-grid">
+        <!-- Checklist -->
+        <a th:href="@{/mobile/checklist}" class="mobile-menu-card">
+            <div class="menu-icon" style="background: var(--status-green-light);">
+                <i class="fas fa-clipboard-check" style="color: var(--status-green);"></i>
+            </div>
+            <div class="menu-info">
+                <h3>Checklist</h3>
+                <p>Verificacao de viatura</p>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </a>
+
+        <!-- Abastecimento -->
+        <a th:href="@{/mobile/abastecimento}" class="mobile-menu-card">
+            <div class="menu-icon" style="background: var(--primary-100);">
+                <i class="fas fa-gas-pump" style="color: var(--primary-600);"></i>
+            </div>
+            <div class="menu-info">
+                <h3>Abastecimento</h3>
+                <p>Registro de combustivel</p>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </a>
+    </div>
+
+    <!-- Acoes Rapidas -->
+    <section class="mobile-section mt-3">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Acoes Rapidas</h3>
+        </div>
+        <a th:href="@{/mobile/checklist/novo}" class="mobile-btn mobile-btn-success mb-2">
+            <i class="fas fa-plus"></i> Novo Checklist
+        </a>
+        <a th:href="@{/mobile/abastecimento/novo}" class="mobile-btn mobile-btn-primary">
+            <i class="fas fa-plus"></i> Novo Abastecimento
+        </a>
+    </section>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+.mobile-menu-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.mobile-menu-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: white;
+    padding: 1rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.mobile-menu-card:active {
+    transform: scale(0.98);
+}
+
+.menu-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.menu-icon i {
+    font-size: 1.5rem;
+}
+
+.menu-info {
+    flex: 1;
+}
+
+.menu-info h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem;
+}
+
+.menu-info p {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+    margin: 0;
+}
+
+.menu-arrow {
+    color: var(--gray-400);
+    font-size: 0.875rem;
+}
+
+.mt-3 { margin-top: 1.5rem; }
+</style>
+
+</body>
+</html>

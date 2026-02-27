@@ -91,7 +91,7 @@
             <h3 class="section-title">
                 <i class="fas fa-list"></i> Todos os Equipamentos
             </h3>
-            <table class="table">
+            <table class="table responsive-table">
                 <thead>
                     <tr>
                         <th>Viatura</th>
@@ -105,23 +105,23 @@
                 </thead>
                 <tbody>
                     <tr th:if="${equipamentos != null}" th:each="item : ${equipamentos}">
-                        <td>
+                        <td data-label="Viatura">
                             <a th:href="@{/equipamentos/viatura/{id}(id=${item.viatura.id})}" th:text="${item.viatura.prefixo}" class="text-bold"></a>
                         </td>
-                        <td>
+                        <td data-label="Tipo">
                             <span class="badge badge-info" th:text="${item.tipo.descricao}"></span>
                         </td>
-                        <td th:text="${item.descricao}"></td>
-                        <td class="data-mono" th:text="${item.patrimonio != null ? item.patrimonio : '-'}"></td>
-                        <td>
+                        <td data-label="Descricao" th:text="${item.descricao}"></td>
+                        <td data-label="Patrimonio" class="data-mono" th:text="${item.patrimonio != null ? item.patrimonio : '-'}"></td>
+                        <td data-label="Validade">
                             <span th:if="${item.dataValidade != null}" th:text="${#temporals.format(item.dataValidade, 'dd/MM/yyyy')}" th:classappend="${item.vencido ? 'text-bold text-danger' : (item.proximoVencer ? 'text-bold text-warning' : '')}"></span>
                             <span th:if="${item.dataValidade == null}" class="text-muted">-</span>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span th:if="${item.operacional}" class="badge badge-success">Operacional</span>
                             <span th:unless="${item.operacional}" class="badge badge-danger">Inoperante</span>
                         </td>
-                        <td class="actions">
+                        <td data-label="Acoes" class="actions">
                             <a th:href="@{/equipamentos/editar/{id}(id=${item.id})}" class="btn btn-outline btn-sm" title="Editar">
                                 <i class="fas fa-edit"></i>
                             </a>
@@ -139,6 +139,11 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- FAB Mobile -->
+        <a th:href="@{/equipamentos/novo}" class="fab" title="Novo Equipamento" aria-label="Cadastrar novo equipamento">
+            <i class="fas fa-plus"></i>
+        </a>
     </main>
 </body>
 </html>

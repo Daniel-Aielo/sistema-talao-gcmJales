@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Ocorrencias - Control GCM')}"></head>
+<head th:replace="~{fragments/layout :: head('Ocorrências - Control GCM')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
@@ -23,7 +23,7 @@
             <div class="header-info">
                 <h1>
                     <i class="fas fa-clipboard-list"></i>
-                    Ocorrencias
+                    Ocorrências
                 </h1>
                 <div class="header-badges">
                     <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
@@ -37,60 +37,61 @@
                     <i class="fas fa-arrow-left"></i> Voltar
                 </a>
                 <a th:href="@{/efetivo/escalas/{id}/ocorrencias/nova(id=${escala.id})}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Nova Ocorrencia
+                    <i class="fas fa-plus"></i> Nova Ocorrência
                 </a>
             </div>
         </div>
 
         <!-- KPIs -->
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-yellow);">
+        <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card-v2" th:classappend="${estatisticas.atestados == 0 ? 'kpi-muted' : ''}">
+                <div class="kpi-icon-v2 kpi-icon-warning">
                     <i class="fas fa-file-medical"></i>
                 </div>
                 <div class="kpi-info">
                     <span class="kpi-value" th:text="${estatisticas.atestados}">0</span>
-                    <span class="kpi-label">ATESTADOS</span>
+                    <span class="kpi-label">Atestados</span>
                 </div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-red);">
+            <div class="kpi-card-v2" th:classappend="${estatisticas.faltas == 0 ? 'kpi-muted' : ''}">
+                <div class="kpi-icon-v2 kpi-icon-danger">
                     <i class="fas fa-times-circle"></i>
                 </div>
                 <div class="kpi-info">
                     <span class="kpi-value" th:text="${estatisticas.faltas}">0</span>
-                    <span class="kpi-label">FALTAS</span>
+                    <span class="kpi-label">Faltas</span>
                 </div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-blue);">
+            <div class="kpi-card-v2" th:classappend="${estatisticas.trocas == 0 ? 'kpi-muted' : ''}">
+                <div class="kpi-icon-v2 kpi-icon-info">
                     <i class="fas fa-exchange-alt"></i>
                 </div>
                 <div class="kpi-info">
                     <span class="kpi-value" th:text="${estatisticas.trocas}">0</span>
-                    <span class="kpi-label">TROCAS</span>
+                    <span class="kpi-label">Trocas</span>
                 </div>
             </div>
-            <div class="kpi-card" th:classappend="${estatisticas.ausenciasSemCobertura > 0 ? 'kpi-danger' : ''}">
-                <div class="kpi-icon" th:style="${estatisticas.ausenciasSemCobertura > 0 ? 'background: var(--status-red);' : 'background: var(--status-green);'}">
+            <div class="kpi-card-v2" th:classappend="${estatisticas.ausenciasSemCobertura > 0 ? 'kpi-critical' : 'kpi-muted'}">
+                <div class="kpi-icon-v2" th:classappend="${estatisticas.ausenciasSemCobertura > 0 ? 'kpi-icon-critical' : 'kpi-icon-success'}">
                     <i class="fas fa-exclamation-triangle"></i>
                 </div>
                 <div class="kpi-info">
                     <span class="kpi-value" th:text="${estatisticas.ausenciasSemCobertura}">0</span>
-                    <span class="kpi-label">SEM COBERTURA</span>
+                    <span class="kpi-label">Sem cobertura</span>
                 </div>
             </div>
         </div>
 
         <div class="ocorrencias-layout">
-            <!-- Lista de Ocorrencias -->
-            <div class="card">
+            <!-- Lista de Ocorrências -->
+            <div class="card" id="lista-ocorrencias">
                 <div class="card-header">
-                    <h3><i class="fas fa-list"></i> Ocorrencias Registradas</h3>
+                    <h3><i class="fas fa-list"></i> Ocorrências Registradas</h3>
+                    <span class="badge badge-secondary" th:text="${#lists.size(ocorrencias)}">0</span>
                 </div>
                 <div class="card-body">
                     <div class="table-container" th:if="${not #lists.isEmpty(ocorrencias)}">
-                        <table class="table">
+                        <table class="table responsive-table">
                             <thead>
                                 <tr>
                                     <th>DATA</th>
@@ -104,36 +105,36 @@
                             </thead>
                             <tbody>
                                 <tr th:each="oc : ${ocorrencias}">
-                                    <td>
+                                    <td data-label="Data">
                                         <strong th:text="${#temporals.format(oc.data, 'dd/MM')}">01/02</strong>
                                         <small th:text="${#temporals.dayOfWeekNameShort(oc.data)}">Seg</small>
                                     </td>
-                                    <td>
+                                    <td data-label="Tipo">
                                         <span class="badge" th:classappend="'badge-' + ${oc.tipo.badge}">
                                             <i th:class="'fas ' + ${oc.tipo.icone}"></i>
                                             <span th:text="${oc.tipo.descricao}">Atestado</span>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="GCM">
                                         <span th:text="${oc.gcmOriginal.nome}">GCM Nome</span>
                                     </td>
-                                    <td>
+                                    <td data-label="Substituto">
                                         <span th:if="${oc.gcmSubstituto != null}" th:text="${oc.gcmSubstituto.nome}">Substituto</span>
                                         <span th:if="${oc.gcmSubstituto == null and oc.tipo.ausencia}" class="text-danger">
                                             <i class="fas fa-exclamation-circle"></i> Sem cobertura
                                         </span>
                                         <span th:if="${oc.gcmSubstituto == null and !oc.tipo.ausencia}" class="text-muted">-</span>
                                     </td>
-                                    <td>
+                                    <td data-label="Motivo">
                                         <span th:if="${oc.motivo != null}" th:text="${#strings.abbreviate(oc.motivo, 30)}">Motivo</span>
                                         <span th:if="${oc.motivo == null}" class="text-muted">-</span>
                                         <i th:if="${oc.temAnexo()}" class="fas fa-paperclip" title="Anexo"></i>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span th:if="${oc.resolvida}" class="badge badge-success">Resolvida</span>
                                         <span th:unless="${oc.resolvida}" class="badge badge-warning">Pendente</span>
                                     </td>
-                                    <td>
+                                    <td data-label="Acoes">
                                         <div class="btn-group">
                                             <button th:if="${!oc.resolvida and oc.tipo.ausencia}"
                                                     type="button" class="btn btn-sm btn-outline-success"
@@ -145,10 +146,10 @@
                                             </button>
                                             <form th:action="@{/efetivo/escalas/{escalaId}/ocorrencias/{id}/excluir(escalaId=${escala.id}, id=${oc.id})}"
                                                   method="post" style="display: inline;"
-                                                  onsubmit="return confirm('Excluir esta ocorrencia?')">
+                                                  onsubmit="return confirm('Excluir esta ocorrência?')">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
                                                         title="Excluir"
-                                                        th:aria-label="'Excluir ocorrencia de ' + ${oc.gcmOriginal.nome}">
+                                                        th:aria-label="'Excluir ocorrência de ' + ${oc.gcmOriginal.nome}">
                                                     <i class="fas fa-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>
@@ -159,12 +160,22 @@
                         </table>
                     </div>
 
-                    <div th:if="${#lists.isEmpty(ocorrencias)}" class="empty-state">
-                        <i class="fas fa-clipboard-check"></i>
-                        <h3>Nenhuma ocorrencia registrada</h3>
-                        <p>Registre atestados, trocas e outras ocorrencias da escala.</p>
-                        <a th:href="@{/efetivo/escalas/{id}/ocorrencias/nova(id=${escala.id})}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Registrar Ocorrencia
+                    <div th:if="${#lists.isEmpty(ocorrencias)}" class="empty-state-v2">
+                        <div class="empty-icon">
+                            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="12" y="8" width="40" height="48" rx="4" stroke="#cbd5e1" stroke-width="2" fill="none"/>
+                                <line x1="20" y1="20" x2="44" y2="20" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="20" y1="28" x2="38" y2="28" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="20" y1="36" x2="42" y2="36" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                                <circle cx="48" cy="48" r="12" fill="#3b82f6"/>
+                                <line x1="48" y1="42" x2="48" y2="54" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="42" y1="48" x2="54" y2="48" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h3>Nenhuma ocorrência registrada</h3>
+                        <p>Registre atestados, trocas e outras<br>ocorrências da escala.</p>
+                        <a th:href="@{/efetivo/escalas/{id}/ocorrencias/nova(id=${escala.id})}" class="btn btn-primary-cta">
+                            <i class="fas fa-plus"></i> Registrar Ocorrência
                         </a>
                     </div>
                 </div>
@@ -218,18 +229,29 @@
                     </div>
                 </div>
 
-                <!-- Legenda -->
-                <div class="card">
+                <!-- Filtros por Tipo -->
+                <div class="card card-filters">
                     <div class="card-header">
-                        <h3><i class="fas fa-info-circle"></i> Tipos</h3>
+                        <h3><i class="fas fa-filter"></i> Filtrar por tipo</h3>
+                        <button type="button" class="btn-clear-filter" id="btnClearFilter" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
-                    <div class="card-body">
-                        <div class="legenda-grid">
-                            <div th:each="tipo : ${tipos}" class="legenda-item">
-                                <span class="badge" th:classappend="'badge-' + ${tipo.badge}">
-                                    <i th:class="'fas ' + ${tipo.icone}"></i>
-                                </span>
-                                <span th:text="${tipo.descricao}">Tipo</span>
+                    <div class="card-body p-0">
+                        <div class="filter-list">
+                            <button type="button" class="filter-item filter-all active">
+                                <span class="filter-icon"><i class="fas fa-list"></i></span>
+                                <span class="filter-label">Todos</span>
+                                <span class="filter-count" th:text="${#lists.size(ocorrencias)}">0</span>
+                            </button>
+                            <div th:each="tipo : ${tipos}" class="filter-item-wrapper">
+                                <button type="button" class="filter-item filter-tipo-btn"
+                                        th:data-tipo="${tipo.name()}">
+                                    <span class="filter-icon" th:classappend="'filter-icon-' + ${tipo.badge}">
+                                        <i th:class="'fas ' + ${tipo.icone}"></i>
+                                    </span>
+                                    <span class="filter-label" th:text="${tipo.descricao}">Tipo</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -269,6 +291,7 @@
     </main>
 
     <style>
+        /* === HEADER === */
         .page-header {
             display: flex;
             justify-content: space-between;
@@ -300,14 +323,83 @@
             color: var(--gray-400);
         }
 
-        .kpi-danger {
-            background: var(--status-red-bg);
-            border-color: var(--status-red);
+        /* === KPI CARDS V2 === */
+        .kpi-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 992px) {
+            .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 576px) {
+            .kpi-grid-4 { grid-template-columns: 1fr; }
+        }
+        .kpi-card-v2 {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            transition: all 0.15s ease;
+        }
+        .kpi-card-v2:hover {
+            border-color: var(--gray-300);
+        }
+        .kpi-muted {
+            opacity: 0.6;
+        }
+        .kpi-muted .kpi-value {
+            color: var(--gray-400);
+        }
+        .kpi-critical {
+            background: rgba(239, 68, 68, 0.05);
+            border-left: 3px solid #ef4444;
+            border-color: #fecaca;
+        }
+        .kpi-critical .kpi-value {
+            color: #ef4444;
+            font-weight: 800;
+        }
+        .kpi-icon-v2 {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+        .kpi-icon-warning { background: #fef3c7; color: #d97706; }
+        .kpi-icon-danger { background: #fee2e2; color: #dc2626; }
+        .kpi-icon-info { background: #dbeafe; color: #2563eb; }
+        .kpi-icon-success { background: #dcfce7; color: #16a34a; }
+        .kpi-icon-critical { background: #fee2e2; color: #dc2626; }
+        .kpi-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--gray-900);
+        }
+        .kpi-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--gray-500);
+            margin-top: 4px;
+            text-transform: none;
         }
 
+        /* === LAYOUT === */
         .ocorrencias-layout {
             display: grid;
-            grid-template-columns: 1fr 300px;
+            grid-template-columns: 1fr 280px;
             gap: 1.5rem;
         }
         @media (max-width: 1024px) {
@@ -315,13 +407,147 @@
                 grid-template-columns: 1fr;
             }
         }
-
         .sidebar-ocorrencias {
             display: flex;
             flex-direction: column;
             gap: 1rem;
         }
 
+        /* === EMPTY STATE V2 === */
+        .empty-state-v2 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        .empty-icon {
+            margin-bottom: 1.5rem;
+        }
+        .empty-state-v2 h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin: 0 0 0.5rem 0;
+        }
+        .empty-state-v2 p {
+            font-size: 0.9375rem;
+            color: var(--gray-500);
+            margin: 0 0 1.5rem 0;
+            line-height: 1.5;
+        }
+        .btn-primary-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+        }
+        .btn-primary-cta:hover {
+            background: #2563eb;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* === FILTROS POR TIPO === */
+        .card-filters .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-clear-filter {
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        .btn-clear-filter:hover {
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+        .p-0 { padding: 0 !important; }
+        .filter-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--gray-100);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+        .filter-item:last-child {
+            border-bottom: none;
+        }
+        .filter-item:hover {
+            background: #f8fafc;
+        }
+        .filter-item.active {
+            background: rgba(59, 130, 246, 0.05);
+            border-left: 2px solid #3b82f6;
+        }
+        .filter-item.active .filter-label {
+            font-weight: 600;
+            color: #1e40af;
+        }
+        .filter-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            background: var(--gray-100);
+            color: var(--gray-500);
+        }
+        .filter-icon-warning { background: #fef3c7; color: #d97706; }
+        .filter-icon-danger { background: #fee2e2; color: #dc2626; }
+        .filter-icon-info { background: #dbeafe; color: #2563eb; }
+        .filter-icon-success { background: #dcfce7; color: #16a34a; }
+        .filter-icon-primary { background: #e0e7ff; color: #4f46e5; }
+        .filter-icon-secondary { background: var(--gray-100); color: var(--gray-600); }
+        .filter-label {
+            flex: 1;
+            font-size: 0.8125rem;
+            color: var(--gray-700);
+        }
+        .filter-count {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-400);
+            background: var(--gray-100);
+            padding: 2px 8px;
+            border-radius: 10px;
+            min-width: 24px;
+            text-align: center;
+        }
+        .filter-item.active .filter-count {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        /* === PENDENTES E SALDOS === */
         .pendente-lista {
             display: flex;
             flex-direction: column;
@@ -350,7 +576,6 @@
             font-size: 0.75rem;
             color: var(--gray-500);
         }
-
         .saldo-lista {
             display: flex;
             flex-direction: column;
@@ -386,29 +611,12 @@
             color: var(--gray-500);
         }
 
-        .legenda-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .legenda-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.8125rem;
-        }
+        /* === UTILITARIOS === */
+        .text-danger { color: var(--status-red); }
+        .text-warning { color: var(--status-yellow); }
+        .text-muted { color: var(--gray-400); }
 
-        .text-danger {
-            color: var(--status-red);
-        }
-        .text-warning {
-            color: var(--status-yellow);
-        }
-        .text-muted {
-            color: var(--gray-400);
-        }
-
-        /* Modal */
+        /* === MODAL === */
         .modal {
             display: none;
             position: fixed;
@@ -426,10 +634,10 @@
         }
         .modal-content {
             background: white;
-            border-radius: 8px;
+            border-radius: 12px;
             width: 100%;
             max-width: 400px;
-            box-shadow: var(--shadow-lg);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
         }
         .modal-header {
             display: flex;
@@ -461,9 +669,10 @@
         }
 
         /* === ACESSIBILIDADE === */
-        .btn:focus,
-        .btn:focus-visible {
-            outline: 2px solid var(--primary-600);
+        .btn:focus, .btn:focus-visible,
+        .btn-primary-cta:focus,
+        .filter-item:focus {
+            outline: 2px solid #3b82f6;
             outline-offset: 2px;
         }
         .form-control:focus {
@@ -493,6 +702,66 @@
 
         document.getElementById('modalSubstituto').addEventListener('click', function(e) {
             if (e.target === this) fecharModal();
+        });
+
+        // === FILTROS POR TIPO ===
+        let filtroAtual = null;
+
+        function filtrarPorTipo(tipo, btn) {
+            // Atualiza estado visual dos botões
+            document.querySelectorAll('.filter-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            btn.classList.add('active');
+
+            // Mostra/esconde botão limpar
+            const btnClear = document.getElementById('btnClearFilter');
+            btnClear.style.display = tipo ? 'block' : 'none';
+
+            // Filtra linhas da tabela
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                if (!tipo) {
+                    row.style.display = '';
+                } else {
+                    // Verifica se a linha contém o tipo
+                    row.style.display = row.innerHTML.includes(tipo) ? '' : 'none';
+                }
+            });
+
+            filtroAtual = tipo;
+        }
+
+        function limparFiltro() {
+            const btnTodos = document.querySelector('.filter-all');
+            if (btnTodos) {
+                filtrarPorTipo(null, btnTodos);
+            }
+        }
+
+        // Event delegation para botões de filtro
+        document.addEventListener('DOMContentLoaded', function() {
+            // Botões de tipo
+            document.querySelectorAll('.filter-tipo-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tipo = this.dataset.tipo;
+                    filtrarPorTipo(tipo, this);
+                });
+            });
+
+            // Botão "Todos"
+            const btnTodos = document.querySelector('.filter-all');
+            if (btnTodos) {
+                btnTodos.addEventListener('click', function() {
+                    filtrarPorTipo(null, this);
+                });
+            }
+
+            // Botão limpar filtro
+            const btnClear = document.getElementById('btnClearFilter');
+            if (btnClear) {
+                btnClear.addEventListener('click', limparFiltro);
+            }
         });
     </script>
 </body>

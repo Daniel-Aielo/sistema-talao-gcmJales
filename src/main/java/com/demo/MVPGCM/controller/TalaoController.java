@@ -22,6 +22,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -1438,5 +1440,101 @@ public class TalaoController {
         cell.addElement(p);
 
         table.addCell(cell);
+    }
+
+    // ========== MAPA DE CALOR ==========
+
+    /**
+     * Página do mapa de calor de talões
+     */
+    @GetMapping("/mapa")
+    public String mapaCalor(
+            @RequestParam(name = "periodo", defaultValue = "30") int periodo,
+            @RequestParam(name = "naturezaId", required = false) Long naturezaId,
+            @RequestHeader(value = "HX-Request", required = false) String hxRequest,
+            Model model) {
+
+        if (periodo < 7) periodo = 7;
+        if (periodo > 90) periodo = 90;
+
+        model.addAttribute("currentPage", "talao-mapa");
+        model.addAttribute("periodoSelecionado", periodo);
+        model.addAttribute("naturezaId", naturezaId);
+        model.addAttribute("naturezas", naturezaService.listarAtivas());
+        model.addAttribute("statsMapaCalor", talaoService.getEstatisticasMapaCalor(periodo));
+
+        // Coordenadas centrais de Jales-SP
+        model.addAttribute("centerLat", -20.2686);
+        model.addAttribute("centerLng", -50.5461);
+        model.addAttribute("defaultZoom", 14);
+
+        // Se for requisição HTMX, retornar apenas o conteúdo
+        if ("true".equals(hxRequest)) {
+            return "talao/mapa :: mapa-content";
+        }
+
+        return "talao/mapa";
+    }
+
+    /**
+     * Endpoint REST para dados do mapa de calor (JSON)
+     */
+    @GetMapping("/mapa/dados")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getDadosMapaCalor(
+            @RequestParam(name = "periodo", defaultValue = "30") int periodo,
+            @RequestParam(name = "naturezaId", required = false) Long naturezaId) {
+
+        if (periodo < 7) periodo = 7;
+        if (periodo > 90) periodo = 90;
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("pontos", talaoService.getDadosMapaCalor(periodo, naturezaId));
+        response.put("stats", talaoService.getEstatisticasMapaCalor(periodo));
+        response.put("periodo", periodo);
+
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Endpoint REST para buscar talões em uma área específica (clique no mapa)
+     */
+    @GetMapping("/mapa/area")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getTaloesNaArea(
+            @RequestParam Double lat,
+            @RequestParam Double lng,
+            @RequestParam(defaultValue = "0.5") Double raio,
+            @RequestParam(name = "periodo", defaultValue = "30") int periodo) {
+
+        if (periodo < 7) periodo = 7;
+        if (periodo > 90) periodo = 90;
+
+        List<Talao> taloes = talaoService.buscarTaloesNaArea(lat, lng, raio, periodo);
+
+        List<Map<String, Object>> taloesSimplificados = new java.util.ArrayList<>();
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        for (Talao t : taloes) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", t.getId());
+            item.put("numero", t.getNumero());
+            item.put("natureza", t.getNatureza() != null ? t.getNatureza().getDescricao() : "-");
+            item.put("local", t.getLocal());
+            item.put("data", t.getDataHoraAbertura().format(fmt));
+            item.put("status", t.getStatus().name());
+            item.put("statusDescricao", t.getStatus() == StatusTalao.ABERTO ? "Aberto" : "Fechado");
+            item.put("viatura", t.getViatura() != null ? t.getViatura().getPrefixo() : "-");
+            taloesSimplificados.add(item);
+        }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("taloes", taloesSimplificados);
+        response.put("total", taloes.size());
+        response.put("lat", lat);
+        response.put("lng", lng);
+        response.put("raio", raio);
+
+        return ResponseEntity.ok(response);
     }
 }

@@ -132,11 +132,15 @@ const Toast = {
     },
 
     /**
-     * Escapa HTML para prevenir XSS
+     * Escapa HTML para prevenir XSS - delega para Utils.escapeHtml
      * @param {string} text - Texto a ser escapado
      * @returns {string} - Texto escapado
      */
     escapeHtml(text) {
+        if (typeof Utils !== 'undefined' && Utils.escapeHtml) {
+            return Utils.escapeHtml(text);
+        }
+        // Fallback caso Utils nao esteja disponivel
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;

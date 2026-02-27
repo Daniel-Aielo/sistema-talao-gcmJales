@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Monitoramento Meteorologico - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main id="main-content" class="main clima-main" tabindex="-1">
+        <!-- Header compacto -->
+        <div class="clima-topbar">
+            <div class="clima-title">
+                <h1><i class="fas fa-cloud-sun"></i> Monitoramento Meteorologico</h1>
+                <span class="clima-subtitle" th:text="${cidade} + '/' + ${estado}">Jales/SP</span>
+            </div>
+            <div class="clima-actions">
+                <span id="ultima-atualizacao" class="text-muted"></span>
+                <button type="button" id="btn-atualizar" class="btn btn-primary btn-sm">
+                    <i class="fas fa-sync-alt"></i> Atualizar
+                </button>
+            </div>
+        </div>
+
+        <!-- Card de clima atual com gradiente contextual -->
+        <div id="clima-atual-card" class="clima-atual-card clima-nublado">
+            <div class="clima-principal">
+                <i id="clima-icone" class="fas fa-sun clima-icone-grande"></i>
+                <div class="clima-temp-info">
+                    <span class="temp-display"><span id="temperatura">--</span><span class="temp-unit">°C</span></span>
+                    <span id="clima-descricao" class="clima-desc">Carregando...</span>
+                </div>
+            </div>
+
+            <div class="clima-metricas-pills">
+                <span class="metrica-pill">
+                    <i class="fas fa-tint"></i>
+                    <span id="umidade">--%</span>
+                </span>
+                <span class="metrica-pill">
+                    <i class="fas fa-wind"></i>
+                    <span id="vento">-- km/h</span>
+                </span>
+                <span class="metrica-pill">
+                    <span id="direcao-vento-seta" class="vento-seta">--</span>
+                </span>
+                <span class="metrica-pill">
+                    <i class="fas fa-cloud-rain"></i>
+                    <span id="precipitacao">-- mm</span>
+                </span>
+                <span class="metrica-pill sensacao-pill">
+                    <i class="fas fa-thermometer-half"></i>
+                    Sensacao <span id="sensacao">--</span>°C
+                </span>
+            </div>
+
+            <!-- Alerta se houver -->
+            <div id="clima-alerta" class="clima-alerta" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="alerta-texto"></span>
+            </div>
+        </div>
+
+        <!-- Mapa Windy com overlay de localizacao -->
+        <div class="radar-container">
+            <iframe
+                id="windy-iframe"
+                class="windy-embed"
+                src="https://embed.windy.com/embed2.html?lat=-20.27&lon=-50.55&detailLat=-20.27&detailLon=-50.55&width=650&height=450&zoom=9&level=surface&overlay=rain&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+                frameborder="0"
+                loading="lazy">
+            </iframe>
+
+            <!-- Mini card de localizacao -->
+            <div id="mapa-location-card" class="mapa-location-card">
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span class="location-nome">Jales/SP</span>
+                </div>
+                <div class="location-clima">
+                    <i id="mapa-clima-icone" class="fas fa-sun"></i>
+                    <span id="mapa-temp">--°C</span>
+                </div>
+            </div>
+
+            <div class="windy-overlay-info">
+                <span><i class="fas fa-info-circle"></i> Mapa interativo - use os controles do Windy</span>
+            </div>
+        </div>
+
+        <!-- Previsoes com visual refinado -->
+        <div class="previsoes-container">
+            <div class="previsoes-grid">
+                <div class="previsao-card">
+                    <h3 class="previsao-titulo">
+                        <i class="fas fa-clock"></i>
+                        <span>Proximas Horas</span>
+                    </h3>
+                    <div id="previsao-horaria" class="previsao-horaria">
+                        <div class="previsao-loading">
+                            <i class="fas fa-spinner fa-spin"></i> Carregando...
+                        </div>
+                    </div>
+                </div>
+                <div class="previsao-card">
+                    <h3 class="previsao-titulo">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Proximos 7 Dias</span>
+                    </h3>
+                    <div id="previsao-diaria" class="previsao-diaria">
+                        <div class="previsao-loading">
+                            <i class="fas fa-spinner fa-spin"></i> Carregando...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <style>
+        .clima-main {
+            padding: 0.75rem;
+            background: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 60px);
+            gap: 0.75rem;
+        }
+
+        /* Header compacto */
+        .clima-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .clima-title h1 {
+            font-size: 1.1rem;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .clima-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .clima-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* === CARD DE CLIMA ATUAL COM GRADIENTE === */
+        .clima-atual-card {
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            transition: background 0.5s ease;
+        }
+
+        /* Gradientes contextuais */
+        .clima-limpo { background: linear-gradient(135deg, #fef9c3, #fef3c7); }
+        .clima-nublado { background: linear-gradient(135deg, #e2e8f0, #f1f5f9); }
+        .clima-chuva { background: linear-gradient(135deg, #dbeafe, #e0f2fe); }
+        .clima-tempestade { background: linear-gradient(135deg, #fecaca, #fee2e2); }
+        .clima-noite { background: linear-gradient(135deg, #1e293b, #334155); }
+        .clima-noite .temp-display,
+        .clima-noite .clima-desc,
+        .clima-noite .metrica-pill { color: #f1f5f9; }
+        .clima-noite .metrica-pill { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2); }
+
+        .clima-principal {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .clima-icone-grande {
+            font-size: 36px;
+        }
+
+        /* Cores dos icones por tipo de clima */
+        .clima-icone-grande.icone-sol { color: #f59e0b; }
+        .clima-icone-grande.icone-nublado { color: #64748b; }
+        .clima-icone-grande.icone-chuva { color: #3b82f6; }
+        .clima-icone-grande.icone-tempestade { color: #f97316; }
+        .clima-icone-grande.icone-neve { color: #06b6d4; }
+        .clima-icone-grande.icone-nevoeiro { color: #94a3b8; }
+
+        .clima-temp-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .temp-display {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .temp-unit {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .clima-desc {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Pills das metricas */
+        .clima-metricas-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .metrica-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .metrica-pill i {
+            font-size: 0.9rem;
+        }
+
+        .metrica-pill .fa-tint { color: #3b82f6; }
+        .metrica-pill .fa-wind { color: #64748b; }
+        .metrica-pill .fa-cloud-rain { color: #0ea5e9; }
+        .metrica-pill .fa-thermometer-half { color: #f97316; }
+
+        .vento-seta {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .sensacao-pill {
+            margin-left: auto;
+        }
+
+        /* Alerta */
+        .clima-alerta {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            color: #92400e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .clima-alerta i {
+            color: #f59e0b;
+            font-size: 1rem;
+        }
+
+        /* === MAPA WINDY === */
+        .radar-container {
+            flex: 1;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            min-height: max(50vh, 400px);
+        }
+
+        .windy-embed {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            border: none;
+        }
+
+        /* Mini card de localizacao no mapa */
+        .mapa-location-card {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #f1f5f9;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .location-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .location-info i {
+            color: #ef4444;
+            font-size: 1rem;
+        }
+
+        .location-nome {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .location-clima {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-left: 12px;
+            border-left: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .location-clima i {
+            font-size: 1.1rem;
+        }
+
+        #mapa-temp {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .windy-overlay-info {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .windy-overlay-info i {
+            color: var(--primary);
+        }
+
+        /* === PREVISOES === */
+        .previsoes-container {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .previsoes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .previsoes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .previsao-card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .previsao-titulo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 12px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .previsao-titulo i {
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        /* Previsao horaria */
+        .previsao-horaria {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .previsao-hora {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--bg-main);
+            border-radius: 10px;
+            min-width: 68px;
+            position: relative;
+        }
+
+        .previsao-hora.hora-noite {
+            background: linear-gradient(180deg, #e2e8f0, #f1f5f9);
+        }
+
+        .previsao-hora .hora {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .previsao-hora .clima-icone-prev {
+            font-size: 1.4rem;
+            margin: 6px 0;
+        }
+
+        .previsao-hora .temp {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .previsao-hora .chuva-prob {
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .previsao-hora .chuva-prob i {
+            font-size: 0.6rem;
+        }
+
+        /* Cores por probabilidade de chuva */
+        .chuva-prob.prob-zero { color: #94a3b8; }
+        .chuva-prob.prob-baixa { color: #60a5fa; }
+        .chuva-prob.prob-media { color: #3b82f6; }
+        .chuva-prob.prob-alta { color: #f59e0b; font-weight: 700; }
+        .chuva-prob.prob-max { color: #ef4444; font-weight: 800; }
+
+        /* Barra de intensidade */
+        .chuva-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 0 0 10px 10px;
+            background: transparent;
+        }
+
+        .chuva-bar-fill {
+            height: 100%;
+            border-radius: 0 0 10px 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* Previsao diaria */
+        .previsao-diaria {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+
+        .previsao-dia {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--bg-main);
+            border-radius: 10px;
+            min-width: 72px;
+        }
+
+        .previsao-dia.dia-hoje {
+            background: rgba(59, 130, 246, 0.08);
+            border-left: 3px solid #3b82f6;
+        }
+
+        .previsao-dia .dia-nome {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .previsao-dia.dia-hoje .dia-nome {
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        .previsao-dia .clima-icone-prev {
+            font-size: 1.5rem;
+            margin: 6px 0;
+        }
+
+        .previsao-dia .temp-range {
+            font-size: 0.85rem;
+            display: flex;
+            gap: 2px;
+        }
+
+        .previsao-dia .temp-max {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .previsao-dia .temp-min {
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .previsao-dia .chuva-prob {
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .previsao-dia .chuva-prob i {
+            font-size: 0.6rem;
+        }
+
+        /* Cores dos icones de previsao */
+        .clima-icone-prev.icone-sol { color: #fbbf24; }
+        .clima-icone-prev.icone-parcial { color: #f59e0b; }
+        .clima-icone-prev.icone-nublado { color: #94a3b8; }
+        .clima-icone-prev.icone-chuva { color: #3b82f6; }
+        .clima-icone-prev.icone-chuva-forte { color: #1d4ed8; }
+        .clima-icone-prev.icone-tempestade { color: #f59e0b; }
+        .clima-icone-prev.icone-neve { color: #06b6d4; }
+        .clima-icone-prev.icone-nevoeiro { color: #94a3b8; }
+
+        .previsao-loading {
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsivo */
+        @media (max-width: 576px) {
+            .clima-atual-card {
+                padding: 12px 16px;
+            }
+            .temp-display {
+                font-size: 28px;
+            }
+            .clima-icone-grande {
+                font-size: 28px;
+            }
+            .metrica-pill {
+                padding: 4px 8px;
+                font-size: 0.8rem;
+            }
+            .sensacao-pill {
+                margin-left: 0;
+            }
+            .mapa-location-card {
+                padding: 8px 10px;
+                gap: 10px;
+            }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        const LATITUDE = /*[[${latitude}]]*/ -20.2686;
+        const LONGITUDE = /*[[${longitude}]]*/ -50.5461;
+
+        // Mapeamento de codigos WMO para icones, cores e classes
+        const weatherCodes = {
+            0:  { icon: 'fa-sun', desc: 'Ceu limpo', tipo: 'sol', classe: 'icone-sol', bg: 'clima-limpo' },
+            1:  { icon: 'fa-sun', desc: 'Predominantemente limpo', tipo: 'sol', classe: 'icone-sol', bg: 'clima-limpo' },
+            2:  { icon: 'fa-cloud-sun', desc: 'Parcialmente nublado', tipo: 'parcial', classe: 'icone-parcial', bg: 'clima-nublado' },
+            3:  { icon: 'fa-cloud', desc: 'Nublado', tipo: 'nublado', classe: 'icone-nublado', bg: 'clima-nublado' },
+            45: { icon: 'fa-smog', desc: 'Nevoeiro', tipo: 'nevoeiro', classe: 'icone-nevoeiro', bg: 'clima-nublado' },
+            48: { icon: 'fa-smog', desc: 'Nevoeiro com geada', tipo: 'nevoeiro', classe: 'icone-nevoeiro', bg: 'clima-nublado' },
+            51: { icon: 'fa-cloud-rain', desc: 'Chuvisco leve', tipo: 'chuva', classe: 'icone-chuva', bg: 'clima-chuva' },
+            53: { icon: 'fa-cloud-rain', desc: 'Chuvisco moderado', tipo: 'chuva', classe: 'icone-chuva', bg: 'clima-chuva' },
+            55: { icon: 'fa-cloud-showers-heavy', desc: 'Chuvisco denso', tipo: 'chuva-forte', classe: 'icone-chuva-forte', bg: 'clima-chuva' },
+            61: { icon: 'fa-cloud-rain', desc: 'Chuva leve', tipo: 'chuva', classe: 'icone-chuva', bg: 'clima-chuva' },
+            63: { icon: 'fa-cloud-showers-heavy', desc: 'Chuva moderada', tipo: 'chuva-forte', classe: 'icone-chuva-forte', bg: 'clima-chuva' },
+            65: { icon: 'fa-cloud-showers-heavy', desc: 'Chuva forte', tipo: 'chuva-forte', classe: 'icone-chuva-forte', bg: 'clima-chuva' },
+            66: { icon: 'fa-cloud-rain', desc: 'Chuva congelante leve', tipo: 'chuva', classe: 'icone-chuva', bg: 'clima-chuva' },
+            67: { icon: 'fa-cloud-rain', desc: 'Chuva congelante forte', tipo: 'chuva-forte', classe: 'icone-chuva-forte', bg: 'clima-chuva' },
+            71: { icon: 'fa-snowflake', desc: 'Neve leve', tipo: 'neve', classe: 'icone-neve', bg: 'clima-nublado' },
+            73: { icon: 'fa-snowflake', desc: 'Neve moderada', tipo: 'neve', classe: 'icone-neve', bg: 'clima-nublado' },
+            75: { icon: 'fa-snowflake', desc: 'Neve forte', tipo: 'neve', classe: 'icone-neve', bg: 'clima-nublado' },
+            80: { icon: 'fa-cloud-rain', desc: 'Pancadas leves', tipo: 'chuva', classe: 'icone-chuva', bg: 'clima-chuva' },
+            81: { icon: 'fa-cloud-showers-heavy', desc: 'Pancadas moderadas', tipo: 'chuva-forte', classe: 'icone-chuva-forte', bg: 'clima-chuva' },
+            82: { icon: 'fa-cloud-showers-heavy', desc: 'Pancadas violentas', tipo: 'chuva-forte', classe: 'icone-chuva-forte', bg: 'clima-chuva' },
+            95: { icon: 'fa-bolt', desc: 'Tempestade', tipo: 'tempestade', classe: 'icone-tempestade', bg: 'clima-tempestade' },
+            96: { icon: 'fa-bolt', desc: 'Tempestade com granizo leve', tipo: 'tempestade', classe: 'icone-tempestade', bg: 'clima-tempestade' },
+            99: { icon: 'fa-bolt', desc: 'Tempestade com granizo forte', tipo: 'tempestade', classe: 'icone-tempestade', bg: 'clima-tempestade' }
+        };
+
+        // Direcao do vento com setas
+        function getWindDirection(degrees) {
+            const directions = [
+                { label: 'N', arrow: '↓' },
+                { label: 'NE', arrow: '↙' },
+                { label: 'L', arrow: '←' },
+                { label: 'SE', arrow: '↖' },
+                { label: 'S', arrow: '↑' },
+                { label: 'SO', arrow: '↗' },
+                { label: 'O', arrow: '→' },
+                { label: 'NO', arrow: '↘' }
+            ];
+            const index = Math.round(degrees / 45) % 8;
+            return directions[index];
+        }
+
+        // Cor da probabilidade de chuva
+        function getChuvaProbClass(prob, isMax = false) {
+            if (isMax) return 'prob-max';
+            if (prob === 0) return 'prob-zero';
+            if (prob <= 15) return 'prob-zero';
+            if (prob <= 40) return 'prob-baixa';
+            if (prob <= 60) return 'prob-media';
+            return 'prob-alta';
+        }
+
+        // Cor da barra de chuva
+        function getChuvaBarColor(prob) {
+            if (prob === 0) return 'transparent';
+            if (prob <= 15) return '#94a3b8';
+            if (prob <= 40) return '#60a5fa';
+            if (prob <= 60) return '#3b82f6';
+            return '#f59e0b';
+        }
+
+        // Verificar se e noite
+        function isNoite(hora) {
+            const h = hora.getHours();
+            return h >= 19 || h < 6;
+        }
+
+        // Dias da semana
+        const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'];
+
+        // Carregar previsao do Open-Meteo
+        async function carregarPrevisao() {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?` +
+                    `latitude=${LATITUDE}&longitude=${LONGITUDE}` +
+                    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,precipitation,is_day` +
+                    `&hourly=temperature_2m,weather_code,precipitation_probability,is_day` +
+                    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+                    `&timezone=America/Sao_Paulo&forecast_days=7`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                atualizarClimaAtual(data.current);
+                atualizarPrevisaoHoraria(data.hourly);
+                atualizarPrevisaoDiaria(data.daily);
+
+                document.getElementById('ultima-atualizacao').textContent =
+                    'Atualizado: ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            } catch (error) {
+                console.error('Erro ao carregar previsao:', error);
+            }
+        }
+
+        function atualizarClimaAtual(current) {
+            const weather = weatherCodes[current.weather_code] || {
+                icon: 'fa-cloud', desc: 'Indisponivel', classe: 'icone-nublado', bg: 'clima-nublado'
+            };
+            const isDay = current.is_day === 1;
+
+            // Icone com cor
+            const iconeEl = document.getElementById('clima-icone');
+            iconeEl.className = `fas ${weather.icon} clima-icone-grande ${weather.classe}`;
+
+            // Temperatura
+            const temp = Math.round(current.temperature_2m);
+            document.getElementById('temperatura').textContent = temp;
+            document.getElementById('clima-descricao').textContent = weather.desc;
+            document.getElementById('sensacao').textContent = Math.round(current.apparent_temperature);
+            document.getElementById('umidade').textContent = current.relative_humidity_2m + '%';
+            document.getElementById('vento').textContent = Math.round(current.wind_speed_10m) + ' km/h';
+
+            // Direcao do vento com seta
+            const wind = getWindDirection(current.wind_direction_10m);
+            document.getElementById('direcao-vento-seta').textContent = wind.arrow + ' ' + wind.label;
+
+            document.getElementById('precipitacao').textContent = (current.precipitation || 0).toFixed(1) + ' mm';
+
+            // Background contextual
+            const card = document.getElementById('clima-atual-card');
+            card.className = 'clima-atual-card ' + (isDay ? weather.bg : 'clima-noite');
+
+            // Mini card no mapa
+            document.getElementById('mapa-clima-icone').className = `fas ${weather.icon}`;
+            document.getElementById('mapa-temp').textContent = temp + '°C';
+
+            verificarAlertas(current);
+        }
+
+        function verificarAlertas(current) {
+            const alertas = [];
+
+            if (current.temperature_2m >= 35) {
+                alertas.push('Temperatura muito alta! Evite exposicao prolongada ao sol.');
+            }
+            if (current.temperature_2m <= 10) {
+                alertas.push('Temperatura baixa. Agasalhe-se adequadamente.');
+            }
+            if (current.wind_speed_10m >= 50) {
+                alertas.push('Ventos fortes. Cuidado com objetos soltos.');
+            }
+            if (current.weather_code >= 95) {
+                alertas.push('Tempestade prevista. Busque abrigo seguro.');
+            }
+
+            const alertaDiv = document.getElementById('clima-alerta');
+            if (alertas.length > 0) {
+                document.getElementById('alerta-texto').textContent = alertas.join(' ');
+                alertaDiv.style.display = 'flex';
+            } else {
+                alertaDiv.style.display = 'none';
+            }
+        }
+
+        function atualizarPrevisaoHoraria(hourly) {
+            const container = document.getElementById('previsao-horaria');
+            const agora = new Date();
+
+            // Encontrar max probabilidade para destaque
+            let maxProb = 0;
+            let dados = [];
+
+            for (let i = 0; i < hourly.time.length; i++) {
+                const hora = new Date(hourly.time[i]);
+                if (hora <= agora) continue;
+                if (dados.length >= 12) break;
+
+                const chuva = hourly.precipitation_probability[i] || 0;
+                if (chuva > maxProb) maxProb = chuva;
+
+                dados.push({
+                    hora: hora,
+                    temp: Math.round(hourly.temperature_2m[i]),
+                    weather: weatherCodes[hourly.weather_code[i]] || { icon: 'fa-cloud', classe: 'icone-nublado' },
+                    chuva: chuva,
+                    isNoite: isNoite(hora)
+                });
+            }
+
+            let html = '';
+            for (const d of dados) {
+                const isMax = d.chuva === maxProb && maxProb > 40;
+                const probClass = getChuvaProbClass(d.chuva, isMax);
+                const barColor = getChuvaBarColor(d.chuva);
+                const barWidth = Math.max(d.chuva, 0);
+
+                html += `
+                    <div class="previsao-hora ${d.isNoite ? 'hora-noite' : ''}">
+                        <span class="hora">${d.hora.getHours()}:00</span>
+                        <i class="fas ${d.weather.icon} clima-icone-prev ${d.weather.classe}"></i>
+                        <span class="temp">${d.temp}°</span>
+                        <span class="chuva-prob ${probClass}">
+                            <i class="fas fa-tint"></i> ${d.chuva}%
+                        </span>
+                        <div class="chuva-bar">
+                            <div class="chuva-bar-fill" style="width: ${barWidth}%; background: ${barColor};"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html || '<div class="previsao-loading">Sem dados disponiveis</div>';
+        }
+
+        function atualizarPrevisaoDiaria(daily) {
+            const container = document.getElementById('previsao-diaria');
+
+            // Encontrar max probabilidade
+            let maxProb = 0;
+            let maxProbIdx = -1;
+            for (let i = 0; i < daily.precipitation_probability_max.length; i++) {
+                const p = daily.precipitation_probability_max[i] || 0;
+                if (p > maxProb) {
+                    maxProb = p;
+                    maxProbIdx = i;
+                }
+            }
+
+            let html = '';
+
+            for (let i = 0; i < daily.time.length; i++) {
+                const data = new Date(daily.time[i] + 'T12:00:00');
+                const diaSemana = i === 0 ? 'Hoje' : diasSemana[data.getDay()];
+                const weather = weatherCodes[daily.weather_code[i]] || { icon: 'fa-cloud', classe: 'icone-nublado' };
+                const max = Math.round(daily.temperature_2m_max[i]);
+                const min = Math.round(daily.temperature_2m_min[i]);
+                const chuva = daily.precipitation_probability_max[i] || 0;
+
+                const isHoje = i === 0;
+                const isMaxChuva = i === maxProbIdx && maxProb > 40;
+                const probClass = getChuvaProbClass(chuva, isMaxChuva);
+
+                html += `
+                    <div class="previsao-dia ${isHoje ? 'dia-hoje' : ''}">
+                        <span class="dia-nome">${diaSemana}</span>
+                        <i class="fas ${weather.icon} clima-icone-prev ${weather.classe}"></i>
+                        <span class="temp-range">
+                            <span class="temp-max">${max}°</span>
+                            <span class="temp-min">/${min}°</span>
+                        </span>
+                        <span class="chuva-prob ${probClass}">
+                            <i class="fas fa-tint"></i> ${chuva}%
+                        </span>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html || '<div class="previsao-loading">Sem dados disponiveis</div>';
+        }
+
+        // Atualizar dados e recarregar iframe do Windy
+        document.getElementById('btn-atualizar').addEventListener('click', function() {
+            carregarPrevisao();
+            const iframe = document.getElementById('windy-iframe');
+            iframe.src = iframe.src;
+        });
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarPrevisao();
+        });
+    </script>
+</body>
+</html>

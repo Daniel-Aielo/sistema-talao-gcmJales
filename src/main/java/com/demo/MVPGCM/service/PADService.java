@@ -37,6 +37,9 @@ public class PADService {
     @Autowired
     private GcmRepository gcmRepository;
 
+    @Autowired
+    private AuditoriaCorregedoriaService auditoriaService;
+
     // === LISTAGENS ===
 
     public List<PAD> listarTodos() {
@@ -91,6 +94,11 @@ public class PADService {
 
     @Transactional
     public PAD instaurar(PAD pad) {
+        return instaurar(pad, null);
+    }
+
+    @Transactional
+    public PAD instaurar(PAD pad, Usuario usuarioLogado) {
         // Gerar numero
         int ano = LocalDate.now().getYear();
         long sequencial = padRepository.countByAno(ano) + 1;
@@ -118,6 +126,9 @@ public class PADService {
             denuncia.setStatus(StatusDenuncia.PAD_INSTAURADO);
             denunciaRepository.save(denuncia);
         }
+
+        // Registrar auditoria
+        auditoriaService.registrarInstauracaoPAD(salvo, usuarioLogado);
 
         return salvo;
     }
@@ -167,6 +178,11 @@ public class PADService {
 
     @Transactional
     public PAD iniciarInstrucao(Long id) {
+        return iniciarInstrucao(id, null);
+    }
+
+    @Transactional
+    public PAD iniciarInstrucao(Long id, Usuario usuarioLogado) {
         PAD pad = padRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
 
@@ -174,12 +190,24 @@ public class PADService {
             throw new RuntimeException("PAD ja esta em instrucao ou finalizado");
         }
 
+        String statusAnterior = pad.getStatus().name();
         pad.setStatus(StatusPAD.EM_INSTRUCAO);
-        return padRepository.save(pad);
+        PAD salvo = padRepository.save(pad);
+
+        // Registrar auditoria
+        auditoriaService.registrarMudancaStatusPAD(salvo, statusAnterior,
+                TipoAcaoAuditoria.INICIAR_INSTRUCAO, "Instrucao iniciada", usuarioLogado);
+
+        return salvo;
     }
 
     @Transactional
     public PAD indiciar(Long id, String transgressao) {
+        return indiciar(id, transgressao, null);
+    }
+
+    @Transactional
+    public PAD indiciar(Long id, String transgressao, Usuario usuarioLogado) {
         PAD pad = padRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
 
@@ -187,16 +215,28 @@ public class PADService {
             throw new RuntimeException("PAD nao pode ser indiciado neste status");
         }
 
+        String statusAnterior = pad.getStatus().name();
         pad.setTransgressao(transgressao);
         pad.setDataIndiciamento(LocalDate.now());
         pad.setPrazoDefesa(PAD.calcularPrazoDefesa(LocalDate.now()));
         pad.setStatus(StatusPAD.INDICIADO);
 
-        return padRepository.save(pad);
+        PAD salvo = padRepository.save(pad);
+
+        // Registrar auditoria
+        auditoriaService.registrarMudancaStatusPAD(salvo, statusAnterior,
+                TipoAcaoAuditoria.INDICIAR, "Transgressao: " + transgressao, usuarioLogado);
+
+        return salvo;
     }
 
     @Transactional
     public PAD registrarDefesa(Long id, String defesa) {
+        return registrarDefesa(id, defesa, null);
+    }
+
+    @Transactional
+    public PAD registrarDefesa(Long id, String defesa, Usuario usuarioLogado) {
         PAD pad = padRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
 
@@ -204,15 +244,27 @@ public class PADService {
             throw new RuntimeException("PAD nao esta em fase de defesa");
         }
 
+        String statusAnterior = pad.getStatus().name();
         pad.setDefesaEscrita(defesa);
         pad.setDataDefesa(LocalDate.now());
         pad.setStatus(StatusPAD.EM_DEFESA);
 
-        return padRepository.save(pad);
+        PAD salvo = padRepository.save(pad);
+
+        // Registrar auditoria
+        auditoriaService.registrarMudancaStatusPAD(salvo, statusAnterior,
+                TipoAcaoAuditoria.REGISTRAR_DEFESA, "Defesa registrada", usuarioLogado);
+
+        return salvo;
     }
 
     @Transactional
     public PAD enviarParaJulgamento(Long id, String relatorio) {
+        return enviarParaJulgamento(id, relatorio, null);
+    }
+
+    @Transactional
+    public PAD enviarParaJulgamento(Long id, String relatorio, Usuario usuarioLogado) {
         PAD pad = padRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
 
@@ -220,14 +272,26 @@ public class PADService {
             throw new RuntimeException("PAD nao pode ir para julgamento neste status");
         }
 
+        String statusAnterior = pad.getStatus().name();
         pad.setRelatorioFinal(relatorio);
         pad.setStatus(StatusPAD.EM_JULGAMENTO);
 
-        return padRepository.save(pad);
+        PAD salvo = padRepository.save(pad);
+
+        // Registrar auditoria
+        auditoriaService.registrarMudancaStatusPAD(salvo, statusAnterior,
+                TipoAcaoAuditoria.ENVIAR_JULGAMENTO, "Enviado para julgamento", usuarioLogado);
+
+        return salvo;
     }
 
     @Transactional
     public PAD prorrogar(Long id, String motivo) {
+        return prorrogar(id, motivo, null);
+    }
+
+    @Transactional
+    public PAD prorrogar(Long id, String motivo, Usuario usuarioLogado) {
         PAD pad = padRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
 
@@ -235,36 +299,65 @@ public class PADService {
             throw new RuntimeException("PAD nao pode ser prorrogado");
         }
 
+        String statusAnterior = pad.getStatus().name();
         pad.setProrrogado(true);
         pad.setDataProrrogacao(LocalDate.now());
         pad.setMotivoProrrogacao(motivo);
         pad.setPrazo(pad.getPrazo().plusDays(60));
 
-        return padRepository.save(pad);
+        PAD salvo = padRepository.save(pad);
+
+        // Registrar auditoria
+        auditoriaService.registrarMudancaStatusPAD(salvo, statusAnterior,
+                TipoAcaoAuditoria.PRORROGAR_PAD,
+                "Motivo: " + motivo + ", Novo prazo: " + pad.getPrazo(), usuarioLogado);
+
+        return salvo;
     }
 
     @Transactional
     public PAD julgar(Long id, String fundamentacao, String decisao, StatusPAD resultado) {
+        return julgar(id, fundamentacao, decisao, resultado, null);
+    }
+
+    @Transactional
+    public PAD julgar(Long id, String fundamentacao, String decisao, StatusPAD resultado, Usuario usuarioLogado) {
         PAD pad = padRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("PAD nao encontrado"));
 
+        String statusAnterior = pad.getStatus().name();
         pad.setFundamentacao(fundamentacao);
         pad.setDecisao(decisao);
         pad.setDataJulgamento(LocalDate.now());
         pad.setDataConclusao(LocalDate.now());
         pad.setStatus(resultado);
 
-        return padRepository.save(pad);
+        PAD salvo = padRepository.save(pad);
+
+        // Registrar auditoria
+        auditoriaService.registrarJulgamentoPAD(salvo, statusAnterior, usuarioLogado);
+
+        return salvo;
     }
 
     @Transactional
     public PAD absolver(Long id, String fundamentacao) {
-        return julgar(id, fundamentacao, "Absolvido", StatusPAD.ABSOLVIDO);
+        return absolver(id, fundamentacao, null);
+    }
+
+    @Transactional
+    public PAD absolver(Long id, String fundamentacao, Usuario usuarioLogado) {
+        return julgar(id, fundamentacao, "Absolvido", StatusPAD.ABSOLVIDO, usuarioLogado);
     }
 
     @Transactional
     public PAD arquivar(Long id, String fundamentacao) {
-        return julgar(id, fundamentacao, "Arquivado", StatusPAD.ARQUIVADO);
+        return arquivar(id, fundamentacao, null);
+    }
+
+    @Transactional
+    public PAD arquivar(Long id, String fundamentacao, Usuario usuarioLogado) {
+        return julgar(id, fundamentacao, "Arquivado", StatusPAD.ARQUIVADO, usuarioLogado);
     }
 
     @Transactional

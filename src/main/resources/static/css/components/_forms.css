@@ -12,11 +12,12 @@
 .form-label {
     display: block;
     margin-bottom: 0.5rem;
-    font-weight: 600;
-    font-size: var(--text-sm);
+    font-weight: 500;
+    font-size: 0.875rem; /* 14px - minimo para legibilidade */
     color: var(--gray-700);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    /* Sentence case - mais legivel que ALL CAPS */
+    text-transform: none;
+    letter-spacing: normal;
 }
 
 .form-control {
@@ -24,11 +25,11 @@
     padding: 0.875rem 1rem;
     border: 1px solid var(--gray-300);
     border-radius: var(--radius-md);
-    font-size: var(--text-base);  /* 16px - OBRIGATORIO */
+    font-size: var(--text-base);  /* 16px - OBRIGATORIO (evita zoom iOS) */
     color: var(--gray-900);
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
     background: white;
-    min-height: 42px;
+    min-height: 44px;  /* WCAG 2.1 - Touch target minimo */
 }
 
 .form-control:focus {

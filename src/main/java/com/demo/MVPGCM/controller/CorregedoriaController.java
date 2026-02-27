@@ -2,7 +2,7 @@ package com.demo.MVPGCM.controller;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -24,25 +24,16 @@ import java.util.Optional;
 
 @Controller
 @RequestMapping("/corregedoria")
+@RequiredArgsConstructor
 public class CorregedoriaController {
 
-    @Autowired
-    private DenunciaService denunciaService;
-
-    @Autowired
-    private SindicanciaService sindicanciaService;
-
-    @Autowired
-    private PADService padService;
-
-    @Autowired
-    private PenalidadeService penalidadeService;
-
-    @Autowired
-    private GcmService gcmService;
-
-    @Autowired
-    private UsuarioService usuarioService;
+    private final DenunciaService denunciaService;
+    private final SindicanciaService sindicanciaService;
+    private final PADService padService;
+    private final PenalidadeService penalidadeService;
+    private final GcmService gcmService;
+    private final UsuarioService usuarioService;
+    private final AuditoriaCorregedoriaService auditoriaService;
 
     // ===== VERIFICACAO DE ACESSO =====
 
@@ -943,5 +934,130 @@ public class CorregedoriaController {
 
         model.addAttribute("currentPage", "corregedoria");
         return "corregedoria/gcm-historico";
+    }
+
+    // ===== AUDITORIA =====
+
+    @GetMapping("/auditoria")
+    public String listarAuditoria(@AuthenticationPrincipal UserDetails userDetails,
+                                  @RequestParam(required = false) TipoEntidadeAuditoria tipoEntidade,
+                                  @RequestParam(required = false) TipoAcaoAuditoria tipoAcao,
+                                  @RequestParam(required = false) Long usuarioId,
+                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
+                                  @RequestParam(defaultValue = "0") int page,
+                                  Model model, RedirectAttributes redirectAttributes) {
+        if (verificarAcessoCorregedoria(userDetails, redirectAttributes)) {
+            return "redirect:/";
+        }
+
+        LocalDateTime inicio = dataInicio != null ? dataInicio.atStartOfDay() : null;
+        LocalDateTime fim = dataFim != null ? dataFim.atTime(23, 59, 59) : null;
+
+        model.addAttribute("auditorias", auditoriaService.listarComFiltros(
+                tipoEntidade, tipoAcao, usuarioId, inicio, fim, page, 50));
+
+        model.addAttribute("tiposEntidade", TipoEntidadeAuditoria.values());
+        model.addAttribute("tiposAcao", TipoAcaoAuditoria.values());
+        model.addAttribute("usuarios", usuarioService.listarTodos());
+
+        // Estatisticas
+        LocalDateTime ultimoMes = LocalDateTime.now().minusMonths(1);
+        model.addAttribute("totalRegistros", auditoriaService.contarTotal());
+        model.addAttribute("registrosHoje", auditoriaService.contarHoje());
+        model.addAttribute("estatisticasPorTipo", auditoriaService.estatisticasPorTipoEntidade(ultimoMes));
+        model.addAttribute("ultimasAcoesCriticas", auditoriaService.listarUltimasAcoesCriticas(5));
+
+        // Filtros selecionados
+        model.addAttribute("tipoEntidadeFiltro", tipoEntidade);
+        model.addAttribute("tipoAcaoFiltro", tipoAcao);
+        model.addAttribute("usuarioIdFiltro", usuarioId);
+        model.addAttribute("dataInicioFiltro", dataInicio);
+        model.addAttribute("dataFimFiltro", dataFim);
+
+        model.addAttribute("currentPage", "auditoria");
+        return "corregedoria/auditoria/lista";
+    }
+
+    @GetMapping("/auditoria/entidade/{tipo}/{id}")
+    public String auditoriaEntidade(@AuthenticationPrincipal UserDetails userDetails,
+                                    @PathVariable TipoEntidadeAuditoria tipo,
+                                    @PathVariable Long id,
+                                    @RequestParam(defaultValue = "0") int page,
+                                    Model model, RedirectAttributes redirectAttributes) {
+        if (verificarAcessoCorregedoria(userDetails, redirectAttributes)) {
+            return "redirect:/";
+        }
+
+        model.addAttribute("auditorias", auditoriaService.listarPorEntidadePaginado(tipo, id, page, 20));
+        model.addAttribute("tipoEntidade", tipo);
+        model.addAttribute("entidadeId", id);
+
+        // Buscar identificador da entidade
+        String identificador = obterIdentificadorEntidade(tipo, id);
+        model.addAttribute("entidadeIdentificador", identificador);
+
+        model.addAttribute("currentPage", "auditoria");
+        return "corregedoria/auditoria/entidade";
+    }
+
+    @GetMapping("/auditoria/gcm/{gcmId}")
+    public String auditoriaGcm(@AuthenticationPrincipal UserDetails userDetails,
+                               @PathVariable Long gcmId,
+                               Model model, RedirectAttributes redirectAttributes) {
+        if (verificarAcessoCorregedoria(userDetails, redirectAttributes)) {
+            return "redirect:/";
+        }
+
+        Optional<Gcm> gcmOpt = gcmService.buscarPorId(gcmId);
+        if (gcmOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("erro", "GCM nao encontrado");
+            return "redirect:/corregedoria/auditoria";
+        }
+
+        model.addAttribute("gcm", gcmOpt.get());
+        model.addAttribute("auditorias", auditoriaService.listarPorGcm(gcmId));
+
+        model.addAttribute("currentPage", "auditoria");
+        return "corregedoria/auditoria/gcm";
+    }
+
+    @GetMapping("/api/auditoria")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> apiAuditoria(
+            @RequestParam(required = false) TipoEntidadeAuditoria tipoEntidade,
+            @RequestParam(required = false) TipoAcaoAuditoria tipoAcao,
+            @RequestParam(required = false) Long usuarioId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        LocalDateTime inicio = dataInicio != null ? dataInicio.atStartOfDay() : null;
+        LocalDateTime fim = dataFim != null ? dataFim.atTime(23, 59, 59) : null;
+
+        var auditorias = auditoriaService.listarComFiltros(tipoEntidade, tipoAcao, usuarioId, inicio, fim, page, size);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", auditorias.getContent());
+        response.put("totalElements", auditorias.getTotalElements());
+        response.put("totalPages", auditorias.getTotalPages());
+        response.put("currentPage", auditorias.getNumber());
+
+        return ResponseEntity.ok(response);
+    }
+
+    private String obterIdentificadorEntidade(TipoEntidadeAuditoria tipo, Long id) {
+        return switch (tipo) {
+            case DENUNCIA -> denunciaService.buscarPorId(id)
+                    .map(Denuncia::getProtocolo).orElse("Denuncia #" + id);
+            case SINDICANCIA -> sindicanciaService.buscarPorId(id)
+                    .map(Sindicancia::getNumero).orElse("Sindicancia #" + id);
+            case PAD -> padService.buscarPorId(id)
+                    .map(PAD::getNumero).orElse("PAD #" + id);
+            case PENALIDADE -> penalidadeService.buscarPorId(id)
+                    .map(p -> p.getTipo().getDescricao()).orElse("Penalidade #" + id);
+            default -> tipo.getDescricao() + " #" + id;
+        };
     }
 }

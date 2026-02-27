@@ -20,7 +20,7 @@
     background: white;
     color: var(--gray-700);
     position: relative;
-    min-height: 40px;
+    min-height: 44px;  /* WCAG 2.1 - Touch target minimo */
 }
 
 .btn:hover {
@@ -57,8 +57,8 @@
 }
 
 .btn-success:hover {
-    background-color: #116932;
-    border-color: #116932;
+    background-color: var(--success-hover);
+    border-color: var(--success-hover);
 }
 
 /* Warning */
@@ -69,8 +69,8 @@
 }
 
 .btn-warning:hover {
-    background-color: #9a340a;
-    border-color: #9a340a;
+    background-color: var(--warning-hover);
+    border-color: var(--warning-hover);
 }
 
 /* Danger */
@@ -81,8 +81,8 @@
 }
 
 .btn-danger:hover {
-    background-color: #991616;
-    border-color: #991616;
+    background-color: var(--danger-hover);
+    border-color: var(--danger-hover);
 }
 
 /* Secondary */
@@ -105,8 +105,8 @@
 }
 
 .btn-info:hover {
-    background-color: #1e40af;
-    border-color: #1e40af;
+    background-color: var(--info-hover);
+    border-color: var(--info-hover);
 }
 
 /* Outline variants */
@@ -182,7 +182,15 @@
 .btn-sm {
     padding: 0.625rem 1rem;
     font-size: var(--text-sm);  /* 14px - MINIMO */
-    min-height: 34px;
+    min-height: 36px;
+}
+
+/* Touch-friendly em mobile */
+@media (max-width: 992px) {
+    .btn-sm {
+        min-height: 44px;  /* WCAG 2.1 - Touch target minimo */
+        padding: 0.75rem 1rem;
+    }
 }
 
 .btn-lg {
@@ -193,14 +201,25 @@
 
 /* Icon only button */
 .btn-icon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     padding: 0;
+    min-width: 44px;  /* Garante touch target */
 }
 
 .btn-icon.btn-sm {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+}
+
+/* Touch-friendly icon buttons em mobile */
+@media (max-width: 992px) {
+    .btn-icon,
+    .btn-icon.btn-sm {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+    }
 }
 
 /* Button group */
@@ -297,6 +316,19 @@
 @media (max-width: 480px) {
     .btn-sm {
         padding: 0.5rem 0.75rem;
-        font-size: 0.85rem;
+        font-size: 0.875rem; /* Mínimo 14px para botões */
     }
+}
+
+/* Ghost button (transparente) */
+.btn-ghost {
+    background: transparent;
+    border: none;
+    color: var(--gray-600);
+    padding: 0.5rem;
+}
+
+.btn-ghost:hover {
+    background: var(--gray-100);
+    color: var(--gray-800);
 }

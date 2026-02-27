@@ -1,5 +1,7 @@
 package com.demo.MVPGCM.model;
 
+import com.demo.MVPGCM.validation.CPF;
+import com.demo.MVPGCM.validation.ValidDenunciante;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
@@ -13,12 +15,19 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "denuncias")
+@Table(name = "denuncias", indexes = {
+    @Index(name = "idx_denuncia_protocolo", columnList = "protocolo"),
+    @Index(name = "idx_denuncia_status", columnList = "status"),
+    @Index(name = "idx_denuncia_tipo", columnList = "tipo"),
+    @Index(name = "idx_denuncia_data", columnList = "data_recebimento")
+})
 @EntityListeners(AuditingEntityListener.class)
+@ValidDenunciante
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -38,6 +47,7 @@ public class Denuncia {
     private TipoDenuncia tipo;
 
     @NotNull(message = "Data de recebimento e obrigatoria")
+    @PastOrPresent(message = "Data de recebimento nao pode ser futura")
     @Column(nullable = false)
     private LocalDateTime dataRecebimento;
 
@@ -53,6 +63,7 @@ public class Denuncia {
     @Column(length = 100)
     private String denuncianteNome;
 
+    @CPF(message = "CPF do denunciante invalido")
     @Size(max = 14, message = "CPF do denunciante deve ter no maximo 14 caracteres")
     @Column(length = 14)
     private String denuncianteCpf;
@@ -78,6 +89,7 @@ public class Denuncia {
     private String descricao;
 
     // Data em que os fatos ocorreram
+    @PastOrPresent(message = "Data dos fatos nao pode ser futura")
     private LocalDate dataFatos;
 
     @Size(max = 300, message = "Local dos fatos deve ter no maximo 300 caracteres")
@@ -201,5 +213,36 @@ public class Denuncia {
         return String.format("DEN-%s-%03d",
             java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd")),
             sequencial);
+    }
+
+    /**
+     * Calcula dias desde o recebimento da denuncia.
+     */
+    public long getDiasDesdeRecebimento() {
+        if (dataRecebimento == null) return 0;
+        return ChronoUnit.DAYS.between(dataRecebimento.toLocalDate(), LocalDate.now());
+    }
+
+    /**
+     * Verifica se a denuncia esta atrasada (mais de 7 dias sem analise).
+     */
+    public boolean isAtrasada() {
+        return status == StatusDenuncia.RECEBIDA && getDiasDesdeRecebimento() > 7;
+    }
+
+    /**
+     * Verifica se a denuncia esta criticamente atrasada (mais de 14 dias sem analise).
+     */
+    public boolean isCritica() {
+        return status == StatusDenuncia.RECEBIDA && getDiasDesdeRecebimento() > 14;
+    }
+
+    /**
+     * Retorna a classe CSS de urgencia baseada nos dias.
+     */
+    public String getClasseUrgencia() {
+        if (isCritica()) return "urgency-critical";
+        if (isAtrasada()) return "urgency-warning";
+        return "";
     }
 }

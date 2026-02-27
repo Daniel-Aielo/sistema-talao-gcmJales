@@ -4,7 +4,8 @@ import com.demo.MVPGCM.model.Gcm;
 import com.demo.MVPGCM.model.Usuario;
 import com.demo.MVPGCM.repository.GcmRepository;
 import com.demo.MVPGCM.repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,17 +13,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@Transactional
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@Slf4j
 public class UsuarioService {
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    @Autowired
-    private GcmRepository gcmRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final UsuarioRepository usuarioRepository;
+    private final GcmRepository gcmRepository;
+    private final PasswordEncoder passwordEncoder;
 
     private static final int SENHA_MINIMO_CARACTERES = 8;
 
@@ -65,26 +63,32 @@ public class UsuarioService {
         return usuarioRepository.findByLogin(login);
     }
 
+    @Transactional
     public Usuario salvar(Usuario usuario) {
         if (usuario.getId() == null) {
             // Novo usuario - validar forca da senha
             validarForcaSenha(usuario.getSenha());
             usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
+            log.info("Criando novo usuario: {}", usuario.getLogin());
         }
         return usuarioRepository.save(usuario);
     }
 
+    @Transactional
     public Usuario atualizar(Usuario usuario, String novaSenha) {
         if (novaSenha != null && !novaSenha.isEmpty()) {
             // Alteracao de senha - validar forca
             validarForcaSenha(novaSenha);
             usuario.setSenha(passwordEncoder.encode(novaSenha));
+            log.info("Senha alterada para usuario: {}", usuario.getLogin());
         }
         return usuarioRepository.save(usuario);
     }
 
+    @Transactional
     public void desativar(Long id) {
         usuarioRepository.findById(id).ifPresent(usuario -> {
+            log.info("Desativando usuario: {}", usuario.getLogin());
             usuario.setAtivo(false);
             usuarioRepository.save(usuario);
         });
@@ -99,9 +103,11 @@ public class UsuarioService {
     /**
      * Vincula um GCM a um usuario
      */
+    @Transactional
     public void vincularGcm(Long usuarioId, Long gcmId) {
         usuarioRepository.findById(usuarioId).ifPresent(usuario -> {
             gcmRepository.findById(gcmId).ifPresent(gcm -> {
+                log.info("Vinculando GCM {} ao usuario {}", gcm.getNome(), usuario.getLogin());
                 usuario.setGcm(gcm);
                 usuarioRepository.save(usuario);
             });
@@ -111,8 +117,10 @@ public class UsuarioService {
     /**
      * Remove o vinculo entre um usuario e um GCM
      */
+    @Transactional
     public void desvincularGcm(Long usuarioId) {
         usuarioRepository.findById(usuarioId).ifPresent(usuario -> {
+            log.info("Desvinculando GCM do usuario {}", usuario.getLogin());
             usuario.setGcm(null);
             usuarioRepository.save(usuario);
         });
@@ -180,5 +188,27 @@ public class UsuarioService {
         return gcmRepository.findByAtivoTrueOrderByNomeAsc().stream()
                 .filter(gcm -> !gcmJaVinculado(gcm.getId()) || gcm.getId().equals(gcmAtualId))
                 .toList();
+    }
+
+    /**
+     * Altera a senha do usuario apos verificar a senha atual
+     */
+    @Transactional
+    public void alterarSenha(Long usuarioId, String senhaAtual, String novaSenha) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario nao encontrado"));
+
+        // Verificar se senha atual esta correta
+        if (!passwordEncoder.matches(senhaAtual, usuario.getSenha())) {
+            throw new RuntimeException("Senha atual incorreta");
+        }
+
+        // Validar forca da nova senha
+        validarForcaSenha(novaSenha);
+
+        // Atualizar senha
+        usuario.setSenha(passwordEncoder.encode(novaSenha));
+        usuarioRepository.save(usuario);
+        log.info("Senha alterada para usuario: {}", usuario.getLogin());
     }
 }

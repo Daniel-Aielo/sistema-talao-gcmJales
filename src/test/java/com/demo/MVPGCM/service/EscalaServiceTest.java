@@ -36,6 +36,9 @@ class EscalaServiceTest {
     @Mock
     private GcmService gcmService;
 
+    @Mock
+    private EscalaHistoricoService historicoService;
+
     @InjectMocks
     private EscalaService escalaService;
 

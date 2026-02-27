@@ -169,4 +169,119 @@
     </div>
 </div>
 
+<!-- ==========================================================================
+     HTMX INDICATORS - Fragmentos de loading para uso com HTMX
+     Use estes fragmentos como htmx-indicator para feedback visual durante requisições
+     ========================================================================== -->
+
+<!-- Spinner inline para botões -->
+<span th:fragment="spinner-inline" class="htmx-indicator">
+    <span class="spinner spinner-sm"></span>
+</span>
+
+<!-- Spinner com texto para botões -->
+<span th:fragment="spinner-text(text)" class="htmx-indicator">
+    <span class="spinner spinner-sm"></span>
+    <span th:text="${text}">Carregando...</span>
+</span>
+
+<!-- Loading overlay para containers -->
+<div th:fragment="loading-overlay" class="htmx-indicator loading-overlay">
+    <div class="loading-content">
+        <div class="spinner spinner-lg"></div>
+        <p class="loading-text">Carregando...</p>
+    </div>
+</div>
+
+<!-- Loading overlay com mensagem customizada -->
+<div th:fragment="loading-overlay-msg(msg)" class="htmx-indicator loading-overlay">
+    <div class="loading-content">
+        <div class="spinner spinner-lg"></div>
+        <p class="loading-text" th:text="${msg}">Processando...</p>
+    </div>
+</div>
+
+<!-- Skeleton indicator para tabelas (substitui conteúdo durante load) -->
+<div th:fragment="htmx-table-skeleton(cols, rows)" class="htmx-indicator skeleton-htmx">
+    <table class="table responsive-table">
+        <tbody>
+            <tr th:each="i : ${#numbers.sequence(1, rows ?: 5)}" class="stagger-item">
+                <td th:each="j : ${#numbers.sequence(1, cols ?: 5)}">
+                    <div class="skeleton skeleton-text"
+                         th:classappend="${j == 1} ? 'short' : 'medium'"></div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Skeleton indicator para cards (substitui conteúdo durante load) -->
+<div th:fragment="htmx-cards-skeleton(count)" class="htmx-indicator skeleton-htmx">
+    <div class="card-list-skeleton">
+        <div th:each="i : ${#numbers.sequence(1, count ?: 3)}" class="card mb-3 stagger-item">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="skeleton skeleton-avatar"></div>
+                    <div style="flex: 1;">
+                        <div class="skeleton skeleton-text medium"></div>
+                        <div class="skeleton skeleton-text short"></div>
+                    </div>
+                </div>
+                <div class="skeleton skeleton-text long"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skeleton indicator para KPIs -->
+<div th:fragment="htmx-kpis-skeleton(count)" class="htmx-indicator skeleton-htmx kpi-grid">
+    <div th:each="i : ${#numbers.sequence(1, count ?: 4)}" class="skeleton-kpi kpi-card stagger-item">
+        <div class="skeleton skeleton-kpi-icon"></div>
+        <div class="skeleton-kpi-content">
+            <div class="skeleton skeleton-kpi-value"></div>
+            <div class="skeleton skeleton-kpi-label"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Dots loader (para pequenos elementos) -->
+<span th:fragment="dots-loader" class="htmx-indicator dots-loader">
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+</span>
+
+<!-- Pulse loader para ícones -->
+<span th:fragment="pulse-loader" class="htmx-indicator pulse-loader">
+    <span class="pulse-dot"></span>
+</span>
+
+<!-- Estado de erro para HTMX (pode ser usado como fallback) -->
+<div th:fragment="error-state(message, retryUrl)" class="error-retry">
+    <div class="error-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <p class="error-message" th:text="${message}">Ocorreu um erro ao carregar os dados.</p>
+    <button type="button" class="btn-retry"
+            th:if="${retryUrl}"
+            th:hx-get="${retryUrl}"
+            hx-swap="outerHTML">
+        <i class="fas fa-redo"></i>
+        Tentar novamente
+    </button>
+</div>
+
+<!-- Estado vazio para HTMX -->
+<div th:fragment="empty-state-htmx(icon, title, message, actionUrl, actionText)" class="empty-state-native">
+    <div class="empty-icon">
+        <i th:class="${icon} ?: 'fas fa-inbox'"></i>
+    </div>
+    <h3 class="empty-title" th:text="${title}">Nada encontrado</h3>
+    <p class="empty-text" th:text="${message}">Não há dados para exibir no momento.</p>
+    <a th:if="${actionUrl}" th:href="${actionUrl}" class="empty-action">
+        <i class="fas fa-plus"></i>
+        <span th:text="${actionText}">Adicionar</span>
+    </a>
+</div>
+
 </html>

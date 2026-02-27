@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Minha Escala')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <h2 class="mobile-page-title">Minha Escala</h2>
+
+    <!-- Sem vinculo com GCM -->
+    <div th:if="${semVinculo}" class="mobile-card">
+        <div class="mobile-empty">
+            <i class="fas fa-user-slash"></i>
+            <p>Seu usuario nao esta vinculado a um agente GCM.</p>
+            <p class="text-muted">Entre em contato com o administrador.</p>
+        </div>
+    </div>
+
+    <!-- Com GCM vinculado -->
+    <div th:unless="${semVinculo}">
+        <!-- Info do GCM -->
+        <div class="mobile-card mb-3">
+            <div class="card-body">
+                <div class="card-info">
+                    <i class="fas fa-id-badge"></i>
+                    <span>
+                        <strong th:text="${gcm.matricula}">001</strong> -
+                        <span th:text="${gcm.nome}">Nome do Agente</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navegacao de Mes -->
+        <div class="mobile-card mb-3">
+            <div class="mobile-calendar-header">
+                <button type="button" onclick="navegarMes(-1)" class="mobile-calendar-nav-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span class="mobile-calendar-title"
+                      th:text="${T(java.time.Month).of(mesAtual).getDisplayName(T(java.time.format.TextStyle).FULL, T(java.util.Locale).forLanguageTag('pt-BR')).substring(0,1).toUpperCase() + T(java.time.Month).of(mesAtual).getDisplayName(T(java.time.format.TextStyle).FULL, T(java.util.Locale).forLanguageTag('pt-BR')).substring(1) + ' ' + anoAtual}">
+                    Fevereiro 2024
+                </span>
+                <button type="button" onclick="navegarMes(1)" class="mobile-calendar-nav-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Lista de Servicos do Mes -->
+        <section class="mobile-section">
+            <div class="mobile-section-header">
+                <h3 class="mobile-section-title">Meus Servicos</h3>
+            </div>
+
+            <div th:if="${meusServicos == null or meusServicos.isEmpty()}" class="mobile-card">
+                <div class="mobile-empty">
+                    <i class="fas fa-calendar-times"></i>
+                    <p>Nenhum servico encontrado para este mes</p>
+                </div>
+            </div>
+
+            <div th:each="item : ${meusServicos}" class="mobile-card">
+                <div class="card-body">
+                    <div class="card-info">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>
+                            <strong th:text="${#temporals.format(item.data, 'dd/MM (EEEE)')}">15/02 (Sabado)</strong>
+                        </span>
+                    </div>
+                    <div class="card-info" th:if="${item.escala != null and item.escala.turno != null}">
+                        <i class="fas fa-clock"></i>
+                        <span th:text="${item.escala.turno.nome + ' (' + item.escala.turno.horarioInicio + ' - ' + item.escala.turno.horarioFim + ')'}">
+                            Alfa (06:00 - 18:00)
+                        </span>
+                    </div>
+                    <div class="card-info" th:if="${item.tipo != null}">
+                        <i class="fas fa-info-circle"></i>
+                        <span th:text="${item.tipo.descricao}">Servico</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<script th:inline="javascript">
+    var mesAtual = [[${mesAtual}]];
+    var anoAtual = [[${anoAtual}]];
+
+    function navegarMes(delta) {
+        var novoMes = mesAtual + delta;
+        var novoAno = anoAtual;
+
+        if (novoMes < 1) {
+            novoMes = 12;
+            novoAno--;
+        } else if (novoMes > 12) {
+            novoMes = 1;
+            novoAno++;
+        }
+
+        window.location.href = '/mobile/escala?mes=' + novoMes + '&ano=' + novoAno;
+    }
+</script>
+
+<style>
+.mobile-calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: var(--primary-900);
+    color: white;
+}
+
+.mobile-calendar-nav-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-calendar-nav-btn:active {
+    background: rgba(255, 255, 255, 0.2);
+}
+</style>
+
+</body>
+</html>

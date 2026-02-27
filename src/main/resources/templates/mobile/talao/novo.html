@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Novo Talao')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/talao}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Novo Talao</h2>
+    </div>
+
+    <form th:action="@{/mobile/talao/novo}" method="post" class="mobile-form" id="formTalao">
+        <!-- Grupo -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="grupoSelect">Grupo *</label>
+            <select id="grupoSelect" class="mobile-form-select" required>
+                <option value="">Selecione o grupo</option>
+                <option th:each="g : ${grupos}" th:value="${g.id}"
+                        th:text="${g.codigo + ' - ' + g.nome}">G01 - Grupo</option>
+            </select>
+        </div>
+
+        <!-- Natureza (depende do grupo) -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="naturezaId">Natureza *</label>
+            <select id="naturezaId" name="naturezaId" class="mobile-form-select" required disabled>
+                <option value="">Selecione o grupo primeiro</option>
+                <option th:each="nat : ${naturezas}" th:value="${nat.id}"
+                        th:data-grupo="${nat.grupo != null ? nat.grupo.id : ''}"
+                        th:text="${nat.codigo + ' - ' + nat.nome}"
+                        style="display: none;">A100 - Acidente</option>
+            </select>
+        </div>
+
+        <!-- Local com Geolocalizacao -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="local">Local / Endereco *</label>
+            <div class="local-input-wrapper">
+                <input type="text" id="local" name="local" class="mobile-form-input"
+                       placeholder="Ex: Rua das Flores, 123 - Centro"
+                       required maxlength="500">
+                <button type="button" id="btnGeo" class="btn-geo" onclick="capturarGeolocalizacao()">
+                    <i class="fas fa-crosshairs"></i>
+                </button>
+            </div>
+            <div id="geoStatus" class="geo-status"></div>
+            <input type="hidden" id="latitude" name="latitude">
+            <input type="hidden" id="longitude" name="longitude">
+        </div>
+
+        <!-- Viatura -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="viaturaId">Viatura *</label>
+            <select id="viaturaId" name="viaturaId" class="mobile-form-select" required>
+                <option value="">Selecione a viatura</option>
+                <option th:each="vtr : ${viaturas}" th:value="${vtr.id}"
+                        th:data-km="${vtr.kmAtual}"
+                        th:text="${vtr.prefixo + ' - ' + vtr.placa}">
+                    VTR-01 - ABC1234
+                </option>
+            </select>
+            <div id="viaturaKmInfo" class="km-info" style="display: none;">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>KM Atual: <strong id="viaturaKmValor">-</strong></span>
+            </div>
+        </div>
+
+        <!-- GCM Solicitante (pre-selecionado com usuario logado) -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="gcmSolicitanteId">GCM Solicitante *</label>
+            <select id="gcmSolicitanteId" name="gcmSolicitanteId" class="mobile-form-select" required>
+                <option value="">Selecione o GCM</option>
+                <option th:each="gcm : ${gcms}" th:value="${gcm.id}"
+                        th:selected="${gcmLogado != null and gcmLogado.id == gcm.id}"
+                        th:text="${gcm.matricula + ' - ' + gcm.nome}">
+                    001 - Fulano de Tal
+                </option>
+            </select>
+            <div th:if="${gcmLogado != null}" class="gcm-info">
+                <i class="fas fa-user-check"></i>
+                <span>Voce: <strong th:text="${gcmLogado.nome}">Nome</strong></span>
+            </div>
+            <div th:if="${gcmLogado == null}" class="gcm-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Seu usuario nao possui GCM vinculado. Selecione manualmente.</span>
+            </div>
+        </div>
+
+        <!-- KM Inicial -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="kmInicial">KM Inicial *</label>
+            <input type="number" id="kmInicial" name="kmInicial" class="mobile-form-input"
+                   placeholder="Ex: 45000" min="0" required>
+        </div>
+
+        <!-- Campos Opcionais (Accordion) -->
+        <div class="mobile-accordion">
+            <button type="button" class="accordion-toggle" onclick="toggleOpcionais()">
+                <span><i class="fas fa-plus-circle"></i> Campos opcionais</span>
+                <i class="fas fa-chevron-down accordion-icon" id="iconOpcionais"></i>
+            </button>
+            <div id="camposOpcionais" class="accordion-content" style="display: none;">
+                <div class="mobile-form-group">
+                    <label class="mobile-form-label" for="narrativa">Narrativa / Relato</label>
+                    <textarea id="narrativa" name="narrativa" class="mobile-form-textarea"
+                              rows="4" placeholder="Descricao detalhada dos fatos..."></textarea>
+                </div>
+                <div class="mobile-form-group">
+                    <label class="mobile-form-label" for="encaminhamento">Encaminhamento</label>
+                    <input type="text" id="encaminhamento" name="encaminhamento" class="mobile-form-input"
+                           placeholder="Ex: Delegacia, Hospital, Conselho Tutelar">
+                </div>
+            </div>
+        </div>
+
+        <!-- Botoes -->
+        <div class="mobile-form-actions">
+            <button type="submit" class="mobile-btn mobile-btn-success">
+                <i class="fas fa-check"></i> Abrir Talao
+            </button>
+            <a th:href="@{/mobile/talao}" class="mobile-btn mobile-btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+/* Local input com botao geo */
+.local-input-wrapper {
+    display: flex;
+    gap: 0.5rem;
+}
+.local-input-wrapper .mobile-form-input {
+    flex: 1;
+}
+.btn-geo {
+    width: 48px;
+    height: 48px;
+    background: #E5E7EB;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    color: #6B7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-geo:active {
+    transform: scale(0.95);
+}
+.btn-geo.loading {
+    background: #FEF3C7;
+    border-color: #F59E0B;
+    color: #D97706;
+}
+.btn-geo.success {
+    background: #D1FAE5;
+    border-color: #10B981;
+    color: #059669;
+}
+.btn-geo.error {
+    background: #FEE2E2;
+    border-color: #EF4444;
+    color: #DC2626;
+}
+
+/* Geo status */
+.geo-status {
+    font-size: 0.8125rem;
+    margin-top: 0.375rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+.geo-status.success { color: #059669; }
+.geo-status.error { color: #DC2626; }
+.geo-status a { color: #2563EB; }
+
+/* KM Info */
+.km-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    background: #DBEAFE;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: #1D4ED8;
+}
+.km-info i { font-size: 1rem; }
+.km-info strong { font-family: monospace; }
+
+/* GCM Info */
+.gcm-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    background: #D1FAE5;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: #059669;
+}
+.gcm-info i { font-size: 1rem; }
+
+/* GCM Warning */
+.gcm-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    background: #FEF3C7;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #92400E;
+}
+.gcm-warning i { font-size: 1rem; color: #F59E0B; }
+
+/* Accordion */
+.mobile-accordion {
+    margin-top: 1rem;
+    border-top: 1px dashed #D1D5DB;
+    padding-top: 1rem;
+}
+.accordion-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0.75rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9375rem;
+    color: #6B7280;
+    cursor: pointer;
+}
+.accordion-toggle span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.accordion-icon {
+    transition: transform 0.2s;
+}
+.accordion-toggle.active .accordion-icon {
+    transform: rotate(180deg);
+}
+.accordion-content {
+    padding-top: 0.5rem;
+}
+
+/* Textarea */
+.mobile-form-textarea {
+    width: 100%;
+    padding: 0.875rem;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+}
+.mobile-form-textarea:focus {
+    outline: none;
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Form actions */
+.mobile-form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #E5E7EB;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cascata Grupo -> Natureza
+    const grupoSelect = document.getElementById('grupoSelect');
+    const naturezaSelect = document.getElementById('naturezaId');
+
+    grupoSelect.addEventListener('change', function() {
+        const grupoId = this.value;
+        const options = naturezaSelect.querySelectorAll('option[data-grupo]');
+
+        options.forEach(opt => {
+            if (opt.dataset.grupo === grupoId) {
+                opt.style.display = '';
+            } else {
+                opt.style.display = 'none';
+                opt.selected = false;
+            }
+        });
+
+        const placeholder = naturezaSelect.querySelector('option[value=""]');
+        if (grupoId) {
+            placeholder.textContent = 'Selecione a natureza';
+            naturezaSelect.disabled = false;
+        } else {
+            placeholder.textContent = 'Selecione o grupo primeiro';
+            naturezaSelect.disabled = true;
+            naturezaSelect.value = '';
+        }
+    });
+
+    // Mostrar KM da viatura selecionada
+    const viaturaSelect = document.getElementById('viaturaId');
+    const kmInfo = document.getElementById('viaturaKmInfo');
+    const kmValor = document.getElementById('viaturaKmValor');
+    const kmInicial = document.getElementById('kmInicial');
+
+    viaturaSelect.addEventListener('change', function() {
+        const option = this.options[this.selectedIndex];
+        const km = option.dataset.km;
+
+        if (km && km !== 'null') {
+            kmValor.textContent = parseInt(km).toLocaleString('pt-BR') + ' km';
+            kmInfo.style.display = 'flex';
+            if (!kmInicial.value || parseInt(kmInicial.value) < parseInt(km)) {
+                kmInicial.value = km;
+            }
+        } else {
+            kmInfo.style.display = 'none';
+        }
+    });
+
+    // Tentar capturar geolocalizacao automaticamente
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                document.getElementById('latitude').value = position.coords.latitude.toFixed(6);
+                document.getElementById('longitude').value = position.coords.longitude.toFixed(6);
+            },
+            function(error) {
+                console.log('Geolocalizacao automatica nao disponivel:', error.message);
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+});
+
+// Capturar geolocalizacao manualmente
+function capturarGeolocalizacao() {
+    const btn = document.getElementById('btnGeo');
+    const status = document.getElementById('geoStatus');
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
+    const localInput = document.getElementById('local');
+
+    if (!navigator.geolocation) {
+        status.className = 'geo-status error';
+        status.innerHTML = '<i class="fas fa-times-circle"></i> Nao suportado';
+        btn.className = 'btn-geo error';
+        return;
+    }
+
+    btn.className = 'btn-geo loading';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    status.className = 'geo-status';
+    status.innerHTML = 'Obtendo localizacao...';
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            latInput.value = lat.toFixed(6);
+            lngInput.value = lng.toFixed(6);
+
+            btn.className = 'btn-geo success';
+            btn.innerHTML = '<i class="fas fa-check"></i>';
+
+            // Buscar endereco pelo Nominatim
+            status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando endereco...';
+
+            fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lng, {
+                headers: { 'Accept-Language': 'pt-BR' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.address) {
+                    const addr = data.address;
+                    let endereco = '';
+                    if (addr.road) endereco += addr.road;
+                    if (addr.house_number) endereco += ', ' + addr.house_number;
+                    if (addr.suburb) endereco += ' - ' + addr.suburb;
+                    else if (addr.neighbourhood) endereco += ' - ' + addr.neighbourhood;
+
+                    if (endereco) {
+                        localInput.value = endereco;
+                    }
+                }
+                status.className = 'geo-status success';
+                status.innerHTML = '<i class="fas fa-check-circle"></i> Localizado - <a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank">Ver mapa</a>';
+            })
+            .catch(() => {
+                status.className = 'geo-status success';
+                status.innerHTML = '<i class="fas fa-check-circle"></i> Coordenadas capturadas';
+            });
+        },
+        function(error) {
+            btn.className = 'btn-geo error';
+            btn.innerHTML = '<i class="fas fa-crosshairs"></i>';
+            status.className = 'geo-status error';
+
+            let msg = 'Erro ao obter localizacao';
+            if (error.code === error.PERMISSION_DENIED) {
+                msg = 'Permissao negada. Habilite no navegador.';
+            }
+            status.innerHTML = '<i class="fas fa-times-circle"></i> ' + msg;
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+}
+
+// Toggle campos opcionais
+function toggleOpcionais() {
+    const content = document.getElementById('camposOpcionais');
+    const btn = document.querySelector('.accordion-toggle');
+    if (content.style.display === 'none') {
+        content.style.display = 'block';
+        btn.classList.add('active');
+    } else {
+        content.style.display = 'none';
+        btn.classList.remove('active');
+    }
+}
+</script>
+
+</body>
+</html>

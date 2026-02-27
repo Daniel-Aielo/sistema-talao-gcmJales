@@ -5,7 +5,7 @@ import com.demo.MVPGCM.service.OcorrenciaService;
 import com.demo.MVPGCM.service.EscalaService;
 import com.demo.MVPGCM.service.GcmService;
 import com.demo.MVPGCM.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,19 +19,16 @@ import java.time.LocalDate;
 
 @Controller
 @RequestMapping("/efetivo/escalas/{escalaId}/ocorrencias")
+@RequiredArgsConstructor
 public class OcorrenciaController {
 
-    @Autowired
-    private OcorrenciaService ocorrenciaService;
+    private final OcorrenciaService ocorrenciaService;
 
-    @Autowired
-    private EscalaService escalaService;
+    private final EscalaService escalaService;
 
-    @Autowired
-    private GcmService gcmService;
+    private final GcmService gcmService;
 
-    @Autowired
-    private UsuarioService usuarioService;
+    private final UsuarioService usuarioService;
 
     // === LISTAGEM ===
 

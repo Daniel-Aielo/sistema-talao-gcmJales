@@ -14,9 +14,16 @@ import java.util.List;
 import java.util.Locale;
 
 @Entity
-@Table(name = "escalas", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"mes", "ano", "turno_id"})
-})
+@Table(name = "escalas",
+    uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"mes", "ano", "turno_id"})
+    },
+    indexes = {
+        @Index(name = "idx_escala_status", columnList = "status"),
+        @Index(name = "idx_escala_mes_ano", columnList = "mes, ano"),
+        @Index(name = "idx_escala_turno", columnList = "turno_id")
+    }
+)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

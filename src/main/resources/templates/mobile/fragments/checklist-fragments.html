@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+
+<!-- Fragment para item de checklist -->
+<div th:fragment="checklistItem(name, label, section)" class="checklist-item" th:data-section="${section}">
+    <span class="checklist-label" th:text="${label}">Item</span>
+    <div class="checklist-options">
+        <label class="check-option" title="OK">
+            <input type="radio" th:name="${name}" value="OK" onchange="updateProgress(this)">
+            <span class="check-btn check-ok">
+                <i class="fas fa-check"></i>
+            </span>
+        </label>
+        <label class="check-option" title="Atencao">
+            <input type="radio" th:name="${name}" value="ATENCAO" onchange="updateProgress(this)">
+            <span class="check-btn check-atencao">
+                <i class="fas fa-exclamation"></i>
+            </span>
+        </label>
+        <label class="check-option" title="Problema">
+            <input type="radio" th:name="${name}" value="PROBLEMA" onchange="updateProgress(this)">
+            <span class="check-btn check-problema">
+                <i class="fas fa-times"></i>
+            </span>
+        </label>
+        <label class="check-option" title="Nao verificado">
+            <input type="radio" th:name="${name}" value="NAO_VERIFICADO" checked onchange="updateProgress(this)">
+            <span class="check-btn check-nv">NV</span>
+        </label>
+    </div>
+</div>
+
+</html>

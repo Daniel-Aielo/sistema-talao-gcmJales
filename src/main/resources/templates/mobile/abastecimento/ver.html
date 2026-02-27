@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Abastecimento')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/abastecimento}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Detalhes do Abastecimento</h2>
+    </div>
+
+    <!-- Info Basica -->
+    <div class="mobile-card mb-3">
+        <div class="card-header">
+            <span class="card-numero" th:text="${abastecimento.viatura.prefixo}">VTR-01</span>
+            <span class="card-status status-combustivel"
+                  th:text="${abastecimento.tipoCombustivel.descricao}">Gasolina</span>
+        </div>
+        <div class="card-body">
+            <div class="card-info">
+                <i class="fas fa-car"></i>
+                <span th:text="${abastecimento.viatura.placa}">ABC-1234</span>
+            </div>
+            <div class="card-info">
+                <i class="fas fa-tachometer-alt"></i>
+                <span th:text="'KM: ' + ${abastecimento.kmAtual}">KM: 45000</span>
+            </div>
+            <div class="card-info">
+                <i class="fas fa-user"></i>
+                <span th:text="${abastecimento.responsavel.gcm != null ? abastecimento.responsavel.gcm.nome : abastecimento.responsavel.login}">Responsavel</span>
+            </div>
+            <div class="card-meta">
+                <span th:text="${#temporals.format(abastecimento.dataHora, 'dd/MM/yyyy HH:mm')}">15/02/2024 14:30</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Valores -->
+    <section class="mobile-section">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Dados do Abastecimento</h3>
+        </div>
+
+        <div class="mobile-card">
+            <div class="card-body dados-abastecimento">
+                <div class="dado-row">
+                    <span class="dado-label">Litros</span>
+                    <span class="dado-valor" th:text="${abastecimento.litrosFormatado}">50.00 L</span>
+                </div>
+                <div class="dado-row" th:if="${abastecimento.valorTotal != null}">
+                    <span class="dado-label">Valor Total</span>
+                    <span class="dado-valor" th:text="${abastecimento.valorFormatado}">R$ 250.00</span>
+                </div>
+                <div class="dado-row" th:if="${abastecimento.precoLitro != null}">
+                    <span class="dado-label">Preco por Litro</span>
+                    <span class="dado-valor" th:text="${abastecimento.precoLitroFormatado}">R$ 5.000</span>
+                </div>
+                <div class="dado-row" th:if="${abastecimento.posto != null and !abastecimento.posto.isEmpty()}">
+                    <span class="dado-label">Posto</span>
+                    <span class="dado-valor" th:text="${abastecimento.posto}">Posto Shell</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comprovante -->
+    <section class="mobile-section" th:if="${abastecimento.temFoto()}">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Comprovante</h3>
+        </div>
+
+        <div class="mobile-card">
+            <div class="card-body">
+                <img th:src="@{/abastecimentos/foto/{id}(id=${abastecimento.id})}"
+                     alt="Foto do comprovante" class="comprovante-foto">
+            </div>
+        </div>
+    </section>
+
+    <!-- Observacao -->
+    <section class="mobile-section" th:if="${abastecimento.observacao != null and !abastecimento.observacao.isEmpty()}">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Observacao</h3>
+        </div>
+        <div class="mobile-card">
+            <div class="card-body">
+                <p th:text="${abastecimento.observacao}">Observacao</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Botao Voltar -->
+    <div class="mb-3">
+        <a th:href="@{/mobile/abastecimento}" class="mobile-btn mobile-btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+.status-combustivel {
+    background: var(--primary-100);
+    color: var(--primary-700);
+}
+
+.dados-abastecimento {
+    padding: 0.5rem 0;
+}
+
+.dado-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.dado-row:last-child {
+    border-bottom: none;
+}
+
+.dado-label {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+.dado-valor {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.comprovante-foto {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+}
+</style>
+
+</body>
+</html>

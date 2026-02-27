@@ -43,22 +43,27 @@ O **Control GCM** e um sistema web completo de gestao desenvolvido para a Guarda
 ```
 src/main/java/com/demo/MVPGCM/
 ├── MvpgcmApplication.java          # Classe principal
-├── config/                         # Configuracoes (8 classes)
+├── config/                         # Configuracoes (9 classes)
 │   ├── AuditConfig.java           # Auditoria JPA
 │   ├── CacheConfig.java           # Cache Caffeine
+│   ├── CustomAuthenticationHandler.java # Handler de autenticacao
 │   ├── DatabaseMigration.java     # Migracoes
 │   ├── DataInitializer.java       # Dados iniciais
 │   ├── GlobalExceptionHandler.java # Tratamento de excecoes
 │   ├── NaturezaDataInitializer.java # Naturezas iniciais
 │   ├── SecurityConfig.java        # Spring Security
 │   ├── SwaggerConfig.java         # OpenAPI
+│   ├── TimezoneConfig.java        # Configuracao de timezone
 │   └── WebConfig.java             # Configuracao Web
-├── controller/                     # Controllers MVC (25 classes)
+├── controller/                     # Controllers MVC (30 classes)
 ├── dto/                           # Data Transfer Objects (9 classes)
 ├── exception/                     # Excecoes customizadas (4 classes)
-├── model/                         # Entidades JPA (43 classes)
-├── repository/                    # Repositorios JPA (23 interfaces)
-└── service/                       # Logica de negocio (24 classes)
+├── model/                         # Entidades JPA (69 classes)
+├── repository/                    # Repositorios JPA (27 interfaces)
+├── service/                       # Logica de negocio (33 classes)
+├── util/                          # Classes utilitarias (1 classe)
+│   └── DiaUtilUtil.java          # Calculos de dias uteis
+└── validation/                    # Validadores customizados
 
 src/main/resources/
 ├── application.properties         # Configuracoes
@@ -66,9 +71,32 @@ src/main/resources/
 ├── data.sql                       # SQL de inicializacao
 ├── db/                           # Scripts de migracao
 ├── static/
-│   ├── css/style.css             # Estilos globais
+│   ├── css/                      # Estilos (15+ arquivos)
+│   │   ├── style.css            # Estilos globais
+│   │   ├── components/          # Componentes CSS
+│   │   ├── layout/              # Layout CSS
+│   │   └── pages/               # Paginas especificas
+│   ├── js/                      # JavaScript
+│   │   ├── app.js               # Entry point
+│   │   └── core/                # Modulos core
 │   └── manifest.json             # PWA Manifest
-└── templates/                     # Templates Thymeleaf (65+ HTML)
+└── templates/                     # Templates Thymeleaf (95+ HTML)
+    ├── corregedoria/             # Modulo corregedoria
+    │   ├── auditoria/           # Auditoria
+    │   ├── denuncias/           # Denuncias
+    │   ├── pads/                # PADs
+    │   ├── penalidades/         # Penalidades
+    │   └── sindicancias/        # Sindicancias
+    ├── efetivo/                  # Modulo efetivo
+    │   ├── agentes/             # GCMs
+    │   ├── banco-horas/         # Banco de horas
+    │   ├── escalas/             # Escalas (+ ocorrencias, historico)
+    │   ├── trocas/              # Trocas de plantao
+    │   └── turnos/              # Turnos
+    ├── monitoramento/            # Monitoramento
+    │   └── clima.html           # Painel de clima
+    ├── notificacoes/             # Notificacoes
+    └── talao/                    # Taloes (+ mapa de calor)
 ```
 
 ---
@@ -540,14 +568,135 @@ Sistema para solicitacao e aprovacao de trocas entre GCMs.
 - `isAprovada()`, `isRejeitada()`, `isCancelada()`
 - `isPodeAceitar()`, `isPodeAprovar()`, `isPodeCancelar()`
 
-#### 9.4 Troca com Multiplas Datas
+#### 9.4 Regras de Negocio e Prazos
+
+O sistema implementa regras de prazo para garantir organizacao nas trocas:
+
+| Regra | Descricao |
+|-------|-----------|
+| **Antecedencia minima** | Solicitacoes devem ser feitas com pelo menos **3 dias uteis** de antecedencia |
+| **Prazo do supervisor** | Apos aceite do substituto, supervisor tem **2 dias uteis** para aprovar/rejeitar |
+| **Dias uteis** | Segunda a Sexta (exclui sabados e domingos) |
+
+**Antecedencia Minima (3 dias uteis)**
+- Solicitacoes devem ser feitas com pelo menos 3 dias uteis antes da data da troca
+- Dias uteis = Segunda a Sexta (exclui sabados e domingos)
+- Solicitacoes com antecedencia insuficiente sao rejeitadas automaticamente
+- Mensagem de erro informa a antecedencia atual
+
+**Prazo do Supervisor (2 dias uteis)**
+- Apos o substituto aceitar, o supervisor tem 2 dias uteis para avaliar
+- O campo `dataLimiteSupervisor` e calculado automaticamente
+- Indicadores visuais alertam quando o prazo esta proximo ou expirado
+
+**Campos adicionais no modelo:**
+- `dataLimiteSupervisor` - Prazo limite para aprovacao (LocalDate)
+
+**Metodos de verificacao de prazo:**
+- `isPrazoSupervisorExpirado()` - true se prazo passou
+- `isPrazoSupervisorProximo()` - true se <=1 dia util restante
+- `getDiasRestantesSupervisor()` - quantidade de dias uteis restantes
+
+**Classe utilitaria:** `DiaUtilUtil` em `util/DiaUtilUtil.java`
+- Centraliza calculos de dias uteis
+- Considera apenas dias da semana (seg-sex)
+- Pode ser expandida para incluir feriados futuramente
+
+#### 9.5 Indicadores Visuais de Prazo
+
+Nas telas de listagem de trocas aguardando aprovacao:
+
+| Indicador | Condicao | Aparencia |
+|-----------|----------|-----------|
+| Prazo proximo | <=1 dia util restante | Badge amarelo com icone de relogio |
+| Prazo expirado | Prazo passou | Badge vermelho com "Atrasado" |
+| Prazo normal | >1 dia util | Sem indicador adicional |
+
+Estes indicadores aparecem tanto na versao desktop quanto mobile, auxiliando supervisores a priorizar avaliacoes urgentes.
+
+#### 9.6 Troca com Multiplas Datas
 - Permite solicitar troca para varios dias de uma vez
 - Cada dia tem status individual (TrocaPlantaoItem)
 - Status por item: PENDENTE, EFETIVADO, FALHOU
 
 ---
 
-### 9.5 Banco de Horas
+### 9.7 Ocorrencias de Escala
+
+Sistema para registro de ocorrencias diarias durante o turno (faltas, atestados, trocas, etc.).
+
+**Acesso:** Menu Efetivo > Escalas > Ver Escala > Aba Ocorrencias
+
+#### Tipos de Ocorrencia (TipoOcorrencia)
+
+| Tipo | Descricao | Badge | Exige Substituto | Gera Debito B.H. |
+|------|-----------|-------|------------------|------------------|
+| ATESTADO | Atestado Medico | warning | Sim | Nao |
+| FALTA | Falta | danger | Nao | Sim |
+| TROCA | Troca de Plantao | info | Sim | Sim |
+| DISPENSA | Dispensa | secondary | Nao | Nao |
+| COBERTURA | Cobertura Extra | success | Sim | Nao |
+| LICENCA | Licenca | primary | Nao | Nao |
+| FERIAS | Ferias | primary | Nao | Nao |
+| ATRASO | Atraso | warning | Nao | Nao |
+
+#### Dados da Ocorrencia (EscalaOcorrencia)
+- Escala associada (FK)
+- Data da ocorrencia
+- Tipo de ocorrencia
+- GCM original (quem faltou/trocou)
+- GCM substituto (quem cobriu, quando aplicavel)
+- Motivo
+- Anexo (atestado, documento)
+- Status resolvida (sim/nao)
+- Usuario que criou/atualizou
+- Data/hora de criacao/atualizacao
+
+#### Funcionalidades
+- Registro de faltas e ausencias
+- Atribuicao de substitutos
+- Upload de anexos (atestados)
+- Integracao com banco de horas
+- Historico completo por escala
+
+---
+
+### 9.6 Historico de Escalas
+
+Sistema de auditoria para rastreamento de todas as alteracoes feitas em escalas.
+
+**Acesso:** Menu Efetivo > Escalas > Ver Escala > Aba Historico
+
+#### Tipos de Alteracao (TipoAlteracaoEscala)
+
+| Tipo | Descricao | Badge |
+|------|-----------|-------|
+| ESCALA_CRIADA | Escala criada | success |
+| ESCALA_PUBLICADA | Escala publicada | primary |
+| ESCALA_ENCERRADA | Escala encerrada | secondary |
+| ESCALA_DUPLICADA | Escala duplicada | info |
+| ITEM_ADICIONADO | GCM adicionado | success |
+| ITEM_REMOVIDO | GCM removido | danger |
+| ITEM_ALTERADO | Item alterado | warning |
+| GERACAO_AUTOMATICA | Geracao automatica | info |
+| ESCALA_LIMPA | Escala limpa | warning |
+| OCORRENCIA_REGISTRADA | Ocorrencia registrada | warning |
+| SUBSTITUTO_ATRIBUIDO | Substituto atribuido | success |
+
+#### Dados do Historico (EscalaHistorico)
+- Escala associada (FK)
+- Tipo de alteracao
+- Descricao legivel da alteracao
+- GCM afetado (quando aplicavel)
+- Data afetada (quando aplicavel)
+- Usuario que fez a alteracao (FK)
+- Data/hora da criacao
+- Dados anteriores (JSON)
+- Dados novos (JSON)
+
+---
+
+### 9.7 Banco de Horas
 
 Sistema de controle de debitos e creditos entre GCMs gerados por trocas de plantao.
 
@@ -584,6 +733,56 @@ Sistema de controle de debitos e creditos entre GCMs gerados por trocas de plant
 - Compensacao manual pelo supervisor
 - Dashboard com rankings de credores/devedores
 - Historico completo por GCM
+
+---
+
+### 9.8 Sistema de Notificacoes
+
+Sistema de notificacoes internas para comunicacao automatica com usuarios.
+
+**Acesso:** Icone de sino no header do sistema ou `/notificacoes`
+
+#### Tipos de Notificacao (TipoNotificacao)
+
+| Tipo | Titulo | Badge | Descricao |
+|------|--------|-------|-----------|
+| **Escalas** ||||
+| ESCALA_PUBLICADA | Escala Publicada | info | Uma nova escala foi publicada |
+| ESCALA_ALTERADA | Alteracao na Escala | warning | Houve alteracao na sua escala |
+| ESCALADO_SERVICO | Escalado para Servico | success | Voce foi escalado para servico |
+| REMOVIDO_ESCALA | Removido da Escala | danger | Voce foi removido da escala |
+| **Trocas de Plantao** ||||
+| TROCA_SOLICITADA | Solicitacao de Troca | info | Voce recebeu uma solicitacao de troca |
+| TROCA_APROVADA | Troca Aprovada | success | Sua troca foi aprovada |
+| TROCA_RECUSADA | Troca Recusada | danger | Sua troca foi recusada |
+| **Banco de Horas** ||||
+| HORAS_CREDITADAS | Horas Creditadas | success | Horas foram creditadas no seu banco |
+| HORAS_DEBITADAS | Horas Debitadas | warning | Horas foram debitadas do seu banco |
+| **Alertas** ||||
+| ALERTA_DOCUMENTO | Alerta de Documento | warning | Documento proximo do vencimento |
+| ALERTA_FERIAS | Alerta de Ferias | info | Suas ferias estao proximas |
+| **Sistema** ||||
+| AVISO_SISTEMA | Aviso do Sistema | info | Aviso importante do sistema |
+| LEMBRETE | Lembrete | secondary | Lembrete do sistema |
+
+#### Dados da Notificacao
+- Tipo de notificacao
+- Titulo e mensagem
+- Usuario destinatario (FK)
+- GCM relacionado (FK, opcional)
+- Link para navegacao
+- Status lida/nao lida
+- Data/hora de criacao e leitura
+- Referencia (tipo e ID da entidade relacionada)
+
+#### Funcionalidades
+- Dropdown de notificacoes no header
+- Contador de nao lidas
+- Marcar como lida individualmente
+- Marcar todas como lidas
+- Pagina completa de notificacoes
+- Tempo decorrido em formato legivel ("5 min atras", "2h atras")
+- Geracao automatica em eventos do sistema
 
 ---
 
@@ -762,7 +961,194 @@ Controle de equipamentos vinculados a cada viatura.
 
 ---
 
-### 14. Central de Alertas
+### 14. Modulo Corregedoria
+
+Sistema completo de gestao disciplinar com auditoria de todas as acoes.
+
+**Acesso:** Menu Corregedoria (`/corregedoria`) - restrito a perfil CORREGEDOR e ADMIN
+
+#### 14.1 Denuncias
+
+Registro e acompanhamento de denuncias contra GCMs.
+
+**Status de Denuncia (StatusDenuncia):**
+- RECEBIDA: Denuncia registrada
+- EM_ANALISE: Em analise pela corregedoria
+- PROCEDENTE: Denuncia considerada procedente
+- IMPROCEDENTE: Denuncia considerada improcedente
+- ARQUIVADA: Denuncia arquivada
+
+**Tipos de Denuncia (TipoDenuncia):**
+- INTERNA: Oriunda de outro GCM
+- EXTERNA: Oriunda de cidadao ou orgao externo
+
+**Endpoints:**
+- `GET /corregedoria/denuncias` - Lista de denuncias
+- `POST /corregedoria/denuncias/salvar` - Registrar denuncia
+- `POST /corregedoria/denuncias/{id}/iniciar-analise` - Iniciar analise
+- `POST /corregedoria/denuncias/{id}/parecer` - Emitir parecer
+
+#### 14.2 Sindicancias
+
+Processos de investigacao para apuracao de fatos.
+
+**Status de Sindicancia (StatusSindicancia):**
+- EM_ANDAMENTO: Sindicancia em curso
+- SUSPENSA: Temporariamente suspensa
+- CONCLUIDA_PROCEDENTE: Concluida com procedencia
+- CONCLUIDA_IMPROCEDENTE: Concluida sem procedencia
+- ARQUIVADA: Arquivada
+- CONVERTIDA_PAD: Convertida em PAD
+
+**Funcionalidades:**
+- Instauracao de sindicancia
+- Prorrogacao de prazo
+- Registro de depoimentos
+- Anexacao de documentos
+- Conclusao com parecer
+
+#### 14.3 PAD (Processo Administrativo Disciplinar)
+
+Processo formal para apuracao de irregularidades graves.
+
+**Status do PAD (StatusPAD):**
+- INSTAURADO: PAD instaurado
+- EM_INSTRUCAO: Fase de instrucao
+- INDICIADO: Acusado foi indiciado
+- DEFESA_APRESENTADA: Defesa foi apresentada
+- EM_JULGAMENTO: Em fase de julgamento
+- ABSOLVIDO: Acusado absolvido
+- CONDENADO: Acusado condenado
+- ARQUIVADO: PAD arquivado
+
+**Funcionalidades:**
+- Instauracao de PAD
+- Inicio de instrucao
+- Indiciamento do acusado
+- Registro de defesa
+- Julgamento final
+- Aplicacao de penalidade
+
+#### 14.4 Penalidades
+
+Registro e controle de penalidades aplicadas.
+
+**Tipos de Penalidade (TipoPenalidade):**
+- ADVERTENCIA_VERBAL
+- ADVERTENCIA_ESCRITA
+- REPREENSAO
+- SUSPENSAO
+- DEMISSAO
+
+**Funcionalidades:**
+- Registro de penalidade
+- Definicao de datas de suspensao
+- Marcacao como cumprida
+- Registro de recursos
+- Julgamento de recursos
+
+#### 14.5 Auditoria da Corregedoria
+
+Sistema de rastreamento de todas as acoes no modulo.
+
+**Acesso:** `/corregedoria/auditoria`
+
+**Entidades Auditadas (TipoEntidadeAuditoria):**
+- DENUNCIA
+- SINDICANCIA
+- PAD
+- PENALIDADE
+- DEPOIMENTO
+- ANEXO
+
+**Tipos de Acao (TipoAcaoAuditoria):**
+
+| Categoria | Acoes |
+|-----------|-------|
+| **Gerais** | Criar, Atualizar, Excluir, Visualizar |
+| **Denuncia** | Registrar, Iniciar Analise, Emitir Parecer, Arquivar |
+| **Sindicancia** | Instaurar, Prorrogar, Concluir, Suspender |
+| **PAD** | Instaurar, Iniciar Instrucao, Indiciar, Registrar Defesa, Julgar, Prorrogar |
+| **Penalidade** | Aplicar, Definir Suspensao, Marcar Cumprida, Registrar Recurso, Julgar Recurso |
+| **Depoimento** | Adicionar, Remover |
+| **Anexo** | Adicionar, Remover |
+
+**Dados Registrados:**
+- Tipo de entidade e ID
+- Identificador legivel (protocolo, numero)
+- Tipo de acao realizada
+- Descricao e detalhes
+- Valores anteriores e novos (JSON)
+- Campos alterados
+- Status anterior e novo
+- Usuario (ID, nome, login)
+- Data/hora
+- IP, User-Agent, Session ID
+- GCM relacionado (quando aplicavel)
+
+**Funcionalidades:**
+- Timeline de acoes por entidade
+- Filtros por tipo, periodo, usuario
+- Historico completo por GCM
+- Identificacao de acoes criticas
+- Exportacao de logs
+
+---
+
+### 15. Monitoramento Operacional
+
+#### 14.1 Mapa de Calor de Ocorrencias
+
+Visualizacao geografica da distribuicao de ocorrencias.
+
+**Acesso:** Menu Operacional > Mapa de Calor (`/talao/mapa`)
+
+**Funcionalidades:**
+- Mapa interativo com Leaflet + OpenStreetMap
+- Heatmap de concentracao de ocorrencias
+- Filtros por periodo, natureza, turno
+- Clusterizacao de marcadores
+- Popup com detalhes da ocorrencia
+- Centrado em Jales-SP por padrao
+
+#### 14.2 Monitoramento de Clima
+
+Painel de condicoes meteorologicas em tempo real para planejamento operacional.
+
+**Acesso:** Menu Operacional > Clima (`/monitoramento/clima`)
+
+**Integracao com:**
+- **Windy.com**: Mapa interativo com radar, vento, temperatura
+- **Open-Meteo API**: Previsao horaria e 7 dias
+
+**Informacoes exibidas:**
+- Temperatura atual e sensacao termica
+- Umidade relativa do ar
+- Velocidade e direcao do vento
+- Probabilidade de precipitacao
+- Previsao por hora (proximas 24h)
+- Previsao para os proximos 7 dias
+- Condicoes meteorologicas (ensolarado, nublado, chuva, etc.)
+
+**Recursos visuais:**
+- Gradientes contextuais baseados no clima
+- Icones coloridos por tipo de condicao
+- Indicadores de probabilidade de chuva
+- Destaque para "Hoje" na previsao
+- Mapa Windy embarcado (sem limite de uso)
+
+**Codigos WMO de condicoes:**
+- 0: Ceu limpo
+- 1-3: Parcialmente nublado
+- 45-48: Neblina
+- 51-67: Chuva
+- 71-77: Neve
+- 80-82: Pancadas de chuva
+- 95-99: Tempestade
+
+---
+
+### 15. Central de Alertas
 
 Sistema centralizado de alertas do sistema.
 
@@ -948,6 +1334,18 @@ Metodos estaticos:
 - `POST /efetivo/trocas/{id}/cancelar` - Cancelar solicitacao
 - Workflow: aceitar, rejeitar, aprovar, cancelar
 
+### Trocas de Plantao (Mobile)
+- `GET /mobile/trocas` - Lista de trocas do usuario
+- `GET /mobile/trocas/nova` - Form nova solicitacao
+- `POST /mobile/trocas/solicitar` - Criar solicitacao
+- `GET /mobile/trocas/{id}` - Detalhes de uma troca
+- `POST /mobile/trocas/{id}/aceitar` - Aceitar troca (substituto)
+- `POST /mobile/trocas/{id}/recusar` - Recusar troca (substituto)
+- `POST /mobile/trocas/{id}/aprovar` - Aprovar (supervisor)
+- `POST /mobile/trocas/{id}/rejeitar` - Rejeitar (supervisor)
+- `POST /mobile/trocas/{id}/cancelar` - Cancelar solicitacao
+- `GET /mobile/trocas/dias-servico` - AJAX dias de servico para calendario
+
 ### Banco de Horas
 - `GET /efetivo/banco-horas` - Dashboard e rankings
 - `GET /efetivo/banco-horas?gcmId={id}` - Filtrar por GCM
@@ -971,6 +1369,46 @@ Metodos estaticos:
 
 ### Alertas
 - `/alertas` - Central de alertas
+
+### Corregedoria
+- `GET /corregedoria` - Dashboard da corregedoria
+- `GET /corregedoria/denuncias` - Lista de denuncias
+- `POST /corregedoria/denuncias/salvar` - Registrar denuncia
+- `GET /corregedoria/denuncias/{id}` - Ver denuncia
+- `POST /corregedoria/denuncias/{id}/iniciar-analise` - Iniciar analise
+- `POST /corregedoria/denuncias/{id}/parecer` - Emitir parecer
+- `GET /corregedoria/sindicancias` - Lista de sindicancias
+- `POST /corregedoria/sindicancias/salvar` - Instaurar sindicancia
+- `POST /corregedoria/sindicancias/{id}/prorrogar` - Prorrogar prazo
+- `POST /corregedoria/sindicancias/{id}/concluir` - Concluir sindicancia
+- `GET /corregedoria/pads` - Lista de PADs
+- `POST /corregedoria/pads/salvar` - Instaurar PAD
+- `POST /corregedoria/pads/{id}/iniciar-instrucao` - Iniciar instrucao
+- `POST /corregedoria/pads/{id}/indiciar` - Indiciar acusado
+- `POST /corregedoria/pads/{id}/defesa` - Registrar defesa
+- `POST /corregedoria/pads/{id}/julgar` - Julgar PAD
+- `GET /corregedoria/penalidades` - Lista de penalidades
+- `POST /corregedoria/penalidades/aplicar` - Aplicar penalidade
+- `POST /corregedoria/penalidades/{id}/cumprida` - Marcar como cumprida
+- `GET /corregedoria/auditoria` - Timeline de auditoria
+- `GET /corregedoria/gcm/{id}/historico` - Historico de GCM
+
+### Notificacoes
+- `GET /notificacoes` - Lista de notificacoes
+- `GET /notificacoes/dropdown` - Fragment para dropdown (HTMX)
+- `POST /notificacoes/{id}/ler` - Marcar como lida
+- `POST /notificacoes/ler-todas` - Marcar todas como lidas
+- `GET /notificacoes/nao-lidas/count` - Contador de nao lidas
+
+### Monitoramento
+- `GET /monitoramento/clima` - Painel de clima
+- `GET /talao/mapa` - Mapa de calor de ocorrencias
+
+### Ocorrencias de Escala
+- `GET /efetivo/escalas/{id}/ocorrencias` - Lista de ocorrencias
+- `GET /efetivo/escalas/{id}/ocorrencias/nova` - Form nova ocorrencia
+- `POST /efetivo/escalas/{id}/ocorrencias/salvar` - Salvar ocorrencia
+- `POST /efetivo/escalas/ocorrencias/{id}/resolver` - Marcar como resolvida
 
 ### Documentacao API
 - `/swagger-ui.html` - Interface Swagger
@@ -1183,14 +1621,15 @@ Senhas devem atender aos seguintes requisitos:
 
 ## Estatisticas do Projeto
 
-- **Total de Modelos (Entidades):** 43
-- **Total de Controllers:** 25
-- **Total de Services:** 24
-- **Total de Repositories:** 23
+- **Total de Modelos (Entidades):** 69
+- **Total de Controllers:** 30
+- **Total de Services:** 33
+- **Total de Repositories:** 27
 - **Total de DTOs:** 9
 - **Total de Excecoes:** 4
-- **Total de Templates HTML:** 65+
-- **Total de Configuracoes:** 8
+- **Total de Templates HTML:** 95+
+- **Total de Configuracoes:** 9
+- **Total de Testes:** 900+
 
 ---
 
@@ -1266,14 +1705,42 @@ src/main/resources/
 - **Feedback de Login:** Mostra tentativas restantes e tempo de bloqueio
 
 ### Estatisticas de Testes
-- **Total de testes:** 796
+- **Total de testes:** 900+
 - **Taxa de sucesso:** 100%
+- **Testes pulados:** 1
+
+#### Cobertura de Testes por Camada
+
+| Camada | Arquivos de Teste | Testes |
+|--------|-------------------|--------|
+| **Services** | 31 | ~750 |
+| **Controllers** | 8 | ~100 |
+| **Repositories** | 8 | ~50 |
+| **Util** | 1 | 26 |
+
+#### Testes de Utilitarios
+
+| Classe | Testes | Cobertura |
+|--------|--------|-----------|
+| **DiaUtilUtilTest** | 26 | isDiaUtil, diasUteisEntre, adicionarDiasUteis, proximoDiaUtil, temAntecedenciaSuficiente |
+
+#### Testes de Controller (Alta Prioridade)
+
+| Controller | Testes | Cobertura |
+|------------|--------|-----------|
+| **TalaoControllerTest** | 15 | CRUD, busca, fechamento, IDOR |
+| **GcmControllerTest** | 10 | CRUD, foto, alertas |
+| **CorregedoriaControllerTest** | 24 | Denuncias, Sindicancias, PADs, Penalidades |
+| **ManutencaoControllerTest** | 8 | CRUD, filtros |
+| **LoginControllerTest** | 4 | Acesso, parametros |
+| **UsuarioControllerTest** | 12 | CRUD, vinculo GCM |
+| **EscalaControllerTest** | 13 | CRUD, itens, publicacao, geracao |
 
 ---
 
 ## Versao
 
-**Versao:** 2.2
+**Versao:** 2.5
 **Data:** Fevereiro/2026
 **Sistema:** Control GCM - Sistema de Gestao da Guarda Civil Municipal
 **Desenvolvido para:** GCM Jales - SP
@@ -1281,13 +1748,44 @@ src/main/resources/
 **Java:** 17
 **Frontend:** HTMX 3.5.1, Chart.js 4.4.1, Bootstrap 5
 
+### Changelog v2.5
+- **Regras de Negocio - Trocas de Plantao:**
+  - Antecedencia minima de 3 dias uteis para solicitar trocas
+  - Prazo de 2 dias uteis para supervisor aprovar/rejeitar
+  - Indicadores visuais de prazo proximo/expirado (badges)
+  - Campo `dataLimiteSupervisor` calculado automaticamente
+- **Classe utilitaria DiaUtilUtil:** Calculos de dias uteis (seg-sex)
+- **Novos testes:** DiaUtilUtilTest (26 testes), TrocaPlantaoServiceTest ampliado
+- **900+ testes passando**
+
+### Changelog v2.4
+- **Modulo Corregedoria completo:** Denuncias, Sindicancias, PADs, Penalidades
+- **Auditoria da Corregedoria:** Rastreamento de todas as acoes com historico completo
+- **Sistema de Notificacoes:** Notificacoes internas automaticas para eventos
+- **Monitoramento de Clima:** Integracao com Windy.com e Open-Meteo API
+- **Mapa de Calor:** Visualizacao geografica de ocorrencias
+- **Ocorrencias de Escala:** Registro de faltas, atestados, trocas durante turno
+- **Historico de Escalas:** Auditoria de todas as alteracoes em escalas
+- **Sidebar Operacional:** Reorganizacao do menu lateral
+- **900+ testes passando**
+- **Novos models:** AuditoriaCorregedoria, Notificacao, EscalaHistorico, EscalaOcorrencia
+- **Novos enums:** TipoNotificacao, TipoOcorrencia, TipoAlteracaoEscala, TipoEntidadeAuditoria, TipoAcaoAuditoria
+
+### Changelog v2.3
+- **Novos testes de controller:** LoginController, UsuarioController, EscalaController
+- **Refatoracao backend:** @RequiredArgsConstructor em todos os controllers/services
+- **@Transactional(readOnly=true):** Adicionado em queries de leitura
+- **@Index em entidades:** Talao, Escala, Gcm, Denuncia, PAD, Sindicancia
+- **Logging estruturado:** Substituido System.out por @Slf4j
+- **FetchType.LAZY:** Corrigido em Natureza.java
+- **852 testes passando**
+
 ### Changelog v2.2
 - Rate limiting para login (5 tentativas, bloqueio 15min)
 - Validacao de forca de senha (8 chars, maiuscula, minuscula, numero)
 - Exportacao de checklist individual com foto
 - Correcoes criticas de race condition e transacoes
 - Hierarquia de excecoes especificas
-- 796 testes passando
 
 ---
 

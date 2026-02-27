@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Notificações')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header da página -->
+    <div class="page-header-mobile">
+        <h2 class="mobile-page-title">
+            Notificações
+            <span th:if="${naoLidas > 0}" class="title-badge" th:text="${naoLidas}">0</span>
+        </h2>
+        <button th:if="${naoLidas > 0}" type="button" class="btn-ler-todas" onclick="marcarTodasComoLidas()">
+            <i class="fas fa-check-double"></i>
+            <span>Ler todas</span>
+        </button>
+    </div>
+
+    <!-- Lista de notificações -->
+    <div class="notificacoes-lista">
+        <!-- Empty state -->
+        <div th:if="${#lists.isEmpty(notificacoes)}" class="mobile-empty">
+            <i class="fas fa-bell-slash"></i>
+            <p>Nenhuma notificação</p>
+            <span class="text-muted">Você será notificado sobre alterações na escala, trocas e outros eventos.</span>
+        </div>
+
+        <!-- Cards de notificações -->
+        <div th:each="notif : ${notificacoes}"
+             th:id="'notif-' + ${notif.id}"
+             class="notificacao-card"
+             th:classappend="${!notif.lida ? 'nao-lida' : ''}">
+
+            <div class="notif-icon" th:classappend="'notif-' + ${notif.tipo.badge}">
+                <i th:class="'fas ' + ${notif.tipo.icone}"></i>
+            </div>
+
+            <div class="notif-content">
+                <div class="notif-header">
+                    <span class="notif-titulo" th:text="${notif.titulo ?: notif.tipo.titulo}">Título</span>
+                    <span class="notif-tempo" th:text="${notif.tempoDecorrido}">2h atrás</span>
+                </div>
+                <p class="notif-mensagem" th:text="${notif.mensagem}">Mensagem da notificação</p>
+
+                <div class="notif-actions">
+                    <a th:if="${notif.link != null}"
+                       th:href="${notif.link}"
+                       class="notif-link"
+                       th:onclick="'marcarComoLida(' + ${notif.id} + ')'">
+                        <i class="fas fa-external-link-alt"></i>
+                        Ver detalhes
+                    </a>
+                    <button th:if="${!notif.lida}"
+                            type="button"
+                            class="notif-btn-ler"
+                            th:onclick="'marcarComoLida(' + ${notif.id} + ')'">
+                        <i class="fas fa-check"></i>
+                        Marcar como lida
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+/* Page Header */
+.page-header-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    gap: 1rem;
+}
+
+.mobile-page-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1F2937;
+    margin: 0;
+}
+
+.title-badge {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    background: #DC2626;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-ler-todas {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    background: transparent;
+    color: #2563EB;
+    border: 1px solid #2563EB;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-ler-todas:active {
+    background: #EFF6FF;
+}
+
+/* Empty state */
+.mobile-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: white;
+    border-radius: 12px;
+}
+
+.mobile-empty i {
+    font-size: 3rem;
+    color: #D1D5DB;
+    margin-bottom: 1rem;
+}
+
+.mobile-empty p {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #6B7280;
+    margin: 0 0 0.5rem;
+}
+
+.mobile-empty .text-muted {
+    font-size: 0.875rem;
+    color: #9CA3AF;
+}
+
+/* Notificacao Card */
+.notificacao-card {
+    display: flex;
+    gap: 0.875rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+}
+
+.notificacao-card.nao-lida {
+    background: #F0F9FF;
+    border-left: 3px solid #2563EB;
+}
+
+/* Icon */
+.notif-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notif-icon i {
+    font-size: 1rem;
+}
+
+/* Icon colors by type */
+.notif-icon.notif-info {
+    background: #DBEAFE;
+    color: #2563EB;
+}
+
+.notif-icon.notif-success {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+
+.notif-icon.notif-warning {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+.notif-icon.notif-danger {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+.notif-icon.notif-secondary {
+    background: #F1F5F9;
+    color: #64748B;
+}
+
+/* Content */
+.notif-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.notif-titulo {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1F2937;
+}
+
+.notif-tempo {
+    font-size: 0.75rem;
+    color: #9CA3AF;
+    white-space: nowrap;
+}
+
+.notif-mensagem {
+    font-size: 0.8125rem;
+    color: #6B7280;
+    margin: 0 0 0.75rem;
+    line-height: 1.4;
+}
+
+/* Actions */
+.notif-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.notif-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #2563EB;
+    text-decoration: none;
+}
+
+.notif-link:active {
+    color: #1D4ED8;
+}
+
+.notif-btn-ler {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #6B7280;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.notif-btn-ler:active {
+    color: #374151;
+}
+
+/* Lida animation */
+.notificacao-card.marcada {
+    opacity: 0.6;
+    transform: translateX(10px);
+}
+</style>
+
+<script>
+function marcarComoLida(id) {
+    fetch('/mobile/notificacoes/' + id + '/ler', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const card = document.getElementById('notif-' + id);
+            if (card) {
+                card.classList.remove('nao-lida');
+                card.classList.add('marcada');
+                // Remover botao de marcar como lida
+                const btn = card.querySelector('.notif-btn-ler');
+                if (btn) btn.remove();
+            }
+            // Atualizar badge
+            atualizarBadgeNotificacoes();
+        }
+    })
+    .catch(err => console.error('Erro:', err));
+}
+
+function marcarTodasComoLidas() {
+    fetch('/mobile/notificacoes/ler-todas', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Recarregar pagina para atualizar lista
+            window.location.reload();
+        }
+    })
+    .catch(err => console.error('Erro:', err));
+}
+</script>
+
+</body>
+</html>

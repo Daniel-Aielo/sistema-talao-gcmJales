@@ -32,6 +32,9 @@ public class DenunciaService {
     @Autowired
     private GcmRepository gcmRepository;
 
+    @Autowired
+    private AuditoriaCorregedoriaService auditoriaService;
+
     // === LISTAGENS ===
 
     public List<Denuncia> listarTodas() {
@@ -86,12 +89,22 @@ public class DenunciaService {
 
     @Transactional
     public Denuncia registrar(Denuncia denuncia) {
+        return registrar(denuncia, null);
+    }
+
+    @Transactional
+    public Denuncia registrar(Denuncia denuncia, Usuario usuarioLogado) {
         // Gerar protocolo
         denuncia.setProtocolo(gerarProtocolo());
         denuncia.setDataRecebimento(LocalDateTime.now());
         denuncia.setStatus(StatusDenuncia.RECEBIDA);
 
-        return denunciaRepository.save(denuncia);
+        Denuncia salva = denunciaRepository.save(denuncia);
+
+        // Registrar auditoria
+        auditoriaService.registrarCriacaoDenuncia(salva, usuarioLogado);
+
+        return salva;
     }
 
     @Transactional
@@ -127,7 +140,12 @@ public class DenunciaService {
         }
 
         denuncia.setStatus(StatusDenuncia.EM_ANALISE);
-        return denunciaRepository.save(denuncia);
+        Denuncia salva = denunciaRepository.save(denuncia);
+
+        // Registrar auditoria
+        auditoriaService.registrarInicioAnaliseDenuncia(salva, usuario);
+
+        return salva;
     }
 
     @Transactional
@@ -139,6 +157,8 @@ public class DenunciaService {
             throw new RuntimeException("Apenas denuncias em analise podem receber parecer");
         }
 
+        String statusAnterior = denuncia.getStatus().name();
+
         denuncia.setParecerAdmissibilidade(parecer);
         denuncia.setDataParecer(LocalDateTime.now());
         denuncia.setUsuarioParecer(usuario);
@@ -149,7 +169,12 @@ public class DenunciaService {
             denuncia.setDataArquivamento(LocalDateTime.now());
         }
 
-        return denunciaRepository.save(denuncia);
+        Denuncia salva = denunciaRepository.save(denuncia);
+
+        // Registrar auditoria
+        auditoriaService.registrarParecerDenuncia(salva, statusAnterior, usuario);
+
+        return salva;
     }
 
     @Transactional

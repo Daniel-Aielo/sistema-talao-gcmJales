@@ -1,5 +1,6 @@
 package com.demo.MVPGCM.model;
 
+import com.demo.MVPGCM.validation.CPF;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
@@ -11,7 +12,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "depoimentos")
+@Table(name = "depoimentos", indexes = {
+    @Index(name = "idx_depoimento_sindicancia", columnList = "sindicancia_id"),
+    @Index(name = "idx_depoimento_pad", columnList = "pad_id"),
+    @Index(name = "idx_depoimento_data", columnList = "data_hora")
+})
 @EntityListeners(AuditingEntityListener.class)
 @Data
 @NoArgsConstructor
@@ -38,6 +43,7 @@ public class Depoimento {
     @Column(nullable = false, length = 100)
     private String nomeDepoente;
 
+    @CPF(message = "CPF do depoente invalido")
     @Size(max = 14, message = "CPF deve ter no maximo 14 caracteres")
     @Column(length = 14)
     private String cpfDepoente;
@@ -58,6 +64,7 @@ public class Depoimento {
     // === DADOS DO DEPOIMENTO ===
 
     @NotNull(message = "Data/hora do depoimento e obrigatoria")
+    @PastOrPresent(message = "Data/hora do depoimento nao pode ser futura")
     @Column(nullable = false)
     private LocalDateTime dataHora;
 

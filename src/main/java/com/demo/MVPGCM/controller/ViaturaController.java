@@ -6,7 +6,7 @@ import com.demo.MVPGCM.service.ViaturaService;
 import com.demo.MVPGCM.service.AbastecimentoService;
 import com.demo.MVPGCM.service.ManutencaoService;
 import com.demo.MVPGCM.service.ViaturaEquipamentoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,19 +16,13 @@ import java.time.LocalDate;
 
 @Controller
 @RequestMapping("/cadastros/viaturas")
+@RequiredArgsConstructor
 public class ViaturaController {
 
-    @Autowired
-    private ViaturaService viaturaService;
-
-    @Autowired
-    private AbastecimentoService abastecimentoService;
-
-    @Autowired
-    private ManutencaoService manutencaoService;
-
-    @Autowired
-    private ViaturaEquipamentoService equipamentoService;
+    private final ViaturaService viaturaService;
+    private final AbastecimentoService abastecimentoService;
+    private final ManutencaoService manutencaoService;
+    private final ViaturaEquipamentoService equipamentoService;
 
     @GetMapping
     public String listar(

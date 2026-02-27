@@ -50,7 +50,7 @@
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 20px;
     text-align: center;
@@ -66,7 +66,7 @@
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 20px;
     text-align: center;
@@ -98,7 +98,7 @@
     background: white;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    z-index: 1100;
+    z-index: calc(var(--z-sidebar) + 100);
     display: none;
     overflow: hidden;
 }
@@ -164,7 +164,7 @@
     justify-content: center;
     background: var(--gray-100);
     border-radius: 50%;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--gray-500);
     flex-shrink: 0;
 }
@@ -199,7 +199,7 @@
 }
 
 .popup-item-desc {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--gray-500);
     white-space: nowrap;
     overflow: hidden;
@@ -313,7 +313,7 @@
 }
 
 .alert-item-meta {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--gray-400);
     margin-top: 0.25rem;
 }

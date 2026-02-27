@@ -150,6 +150,31 @@ public class ViaturaChecklist {
         return fotoAvaria != null && fotoAvaria.length > 0;
     }
 
+    public int contarOk() {
+        int count = 0;
+        if (pneus == StatusItem.OK) count++;
+        if (farois == StatusItem.OK) count++;
+        if (lanternas == StatusItem.OK) count++;
+        if (retrovisores == StatusItem.OK) count++;
+        if (lataria == StatusItem.OK) count++;
+        if (vidros == StatusItem.OK) count++;
+        if (giroflex == StatusItem.OK) count++;
+        if (sirene == StatusItem.OK) count++;
+        if (estepe == StatusItem.OK) count++;
+        if (macaco == StatusItem.OK) count++;
+        if (triangulo == StatusItem.OK) count++;
+        if (extintor == StatusItem.OK) count++;
+        if (documentos == StatusItem.OK) count++;
+        if (limpezaInterna == StatusItem.OK) count++;
+        if (limpezaExterna == StatusItem.OK) count++;
+        if (arCondicionado == StatusItem.OK) count++;
+        if (radio == StatusItem.OK) count++;
+        if (nivelCombustivel == StatusItem.OK) count++;
+        if (nivelOleo == StatusItem.OK) count++;
+        if (nivelAgua == StatusItem.OK) count++;
+        return count;
+    }
+
     public int contarProblemas() {
         int count = 0;
         if (pneus == StatusItem.PROBLEMA) count++;

@@ -6,7 +6,7 @@ import com.demo.MVPGCM.model.Usuario;
 import com.demo.MVPGCM.service.AbastecimentoService;
 import com.demo.MVPGCM.service.ViaturaService;
 import com.demo.MVPGCM.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -30,19 +30,15 @@ import java.util.Iterator;
 
 @Controller
 @RequestMapping("/abastecimentos")
+@RequiredArgsConstructor
 public class AbastecimentoController {
 
     private static final int MAX_IMAGE_WIDTH = 800;
     private static final float COMPRESSION_QUALITY = 0.65f;
 
-    @Autowired
-    private AbastecimentoService abastecimentoService;
-
-    @Autowired
-    private ViaturaService viaturaService;
-
-    @Autowired
-    private UsuarioService usuarioService;
+    private final AbastecimentoService abastecimentoService;
+    private final ViaturaService viaturaService;
+    private final UsuarioService usuarioService;
 
     @GetMapping
     public String listar(Model model) {

@@ -49,6 +49,9 @@ class CorregedoriaControllerTest {
     @MockBean
     private LoginRateLimitingService loginRateLimitingService;
 
+    @MockBean
+    private AuditoriaCorregedoriaService auditoriaService;
+
     private Usuario usuarioCorregedor;
     private Usuario usuarioOperador;
     private Gcm gcm;

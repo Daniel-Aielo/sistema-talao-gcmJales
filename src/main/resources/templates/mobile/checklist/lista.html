@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Meus Checklists')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/frota}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Meus Checklists</h2>
+    </div>
+
+    <!-- Lista de Checklists -->
+    <section class="mobile-section">
+        <div th:if="${checklists == null or checklists.isEmpty()}" class="mobile-card">
+            <div class="mobile-empty">
+                <i class="fas fa-clipboard-check"></i>
+                <p>Nenhum checklist registrado</p>
+            </div>
+        </div>
+
+        <div th:each="check : ${checklists}" class="mobile-card">
+            <div class="card-header">
+                <span class="card-numero" th:text="${check.viatura.prefixo}">VTR-01</span>
+                <span class="card-status"
+                      th:classappend="${check.tipo.name() == 'SAIDA' ? 'status-saida' : 'status-retorno'}"
+                      th:text="${check.tipo.descricao}">Saida</span>
+            </div>
+            <div class="card-body">
+                <div class="card-info">
+                    <i class="fas fa-car"></i>
+                    <span th:text="${check.viatura.placa}">ABC-1234</span>
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span th:text="'KM: ' + ${check.kmRegistrado}">KM: 45000</span>
+                </div>
+                <div class="card-info" th:if="${check.possuiAvaria}">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--status-red);"></i>
+                    <span style="color: var(--status-red);">Possui avaria</span>
+                </div>
+                <div class="card-meta">
+                    <span th:text="${#temporals.format(check.dataHora, 'dd/MM/yyyy HH:mm')}">15/02/2024 14:30</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/mobile/checklist/{id}(id=${check.id})}" class="btn-action btn-secondary">
+                    <i class="fas fa-eye"></i> Ver Detalhes
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- FAB para Novo Checklist -->
+<a th:href="@{/mobile/checklist/novo}" class="mobile-fab" aria-label="Novo Checklist">
+    <i class="fas fa-plus"></i>
+</a>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+.status-saida {
+    background: var(--status-green-light);
+    color: var(--status-green);
+}
+.status-retorno {
+    background: var(--primary-100);
+    color: var(--primary-700);
+}
+</style>
+
+</body>
+</html>

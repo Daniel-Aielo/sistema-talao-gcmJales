@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Meus Abastecimentos')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/frota}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Meus Abastecimentos</h2>
+    </div>
+
+    <!-- Lista de Abastecimentos -->
+    <section class="mobile-section">
+        <div th:if="${abastecimentos == null or abastecimentos.isEmpty()}" class="mobile-card">
+            <div class="mobile-empty">
+                <i class="fas fa-gas-pump"></i>
+                <p>Nenhum abastecimento registrado</p>
+            </div>
+        </div>
+
+        <div th:each="abast : ${abastecimentos}" class="mobile-card">
+            <div class="card-header">
+                <span class="card-numero" th:text="${abast.viatura.prefixo}">VTR-01</span>
+                <span class="card-status status-combustivel"
+                      th:text="${abast.tipoCombustivel.descricao}">Gasolina</span>
+            </div>
+            <div class="card-body">
+                <div class="card-info">
+                    <i class="fas fa-car"></i>
+                    <span th:text="${abast.viatura.placa}">ABC-1234</span>
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span th:text="'KM: ' + ${abast.kmAtual}">KM: 45000</span>
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-oil-can"></i>
+                    <span th:text="${abast.litrosFormatado}">50.00 L</span>
+                </div>
+                <div class="card-info" th:if="${abast.valorTotal != null}">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span th:text="${abast.valorFormatado}">R$ 250.00</span>
+                </div>
+                <div class="card-info" th:if="${abast.posto != null and !abast.posto.isEmpty()}">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span th:text="${abast.posto}">Posto Shell</span>
+                </div>
+                <div class="card-info" th:if="${abast.temFoto()}">
+                    <i class="fas fa-camera" style="color: var(--status-green);"></i>
+                    <span style="color: var(--status-green);">Comprovante anexado</span>
+                </div>
+                <div class="card-meta">
+                    <span th:text="${#temporals.format(abast.dataHora, 'dd/MM/yyyy HH:mm')}">15/02/2024 14:30</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/mobile/abastecimento/{id}(id=${abast.id})}" class="btn-action btn-secondary">
+                    <i class="fas fa-eye"></i> Ver Detalhes
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- FAB para Novo Abastecimento -->
+<a th:href="@{/mobile/abastecimento/novo}" class="mobile-fab" aria-label="Novo Abastecimento">
+    <i class="fas fa-plus"></i>
+</a>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+.status-combustivel {
+    background: var(--primary-100);
+    color: var(--primary-700);
+}
+</style>
+
+</body>
+</html>

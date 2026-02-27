@@ -49,7 +49,7 @@
                 <strong>Consumo Medio:</strong> <span th:text="${#numbers.formatDecimal(consumoMedio, 1, 'COMMA', 2, 'POINT')} + ' km/L'">0 km/L</span>
             </div>
 
-            <table class="table">
+            <table class="table responsive-table">
                 <thead>
                     <tr>
                         <th>Data/Hora</th>
@@ -65,19 +65,19 @@
                 </thead>
                 <tbody>
                     <tr th:each="ab : ${abastecimentos}">
-                        <td th:text="${#temporals.format(ab.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-                        <td>
+                        <td data-label="Data/Hora" th:text="${#temporals.format(ab.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td data-label="Viatura">
                             <a th:href="@{/cadastros/viaturas/ver/{id}(id=${ab.viatura.id})}"
                                th:text="${ab.viatura.prefixo}" class="text-bold"></a>
                         </td>
-                        <td>
+                        <td data-label="Combustivel">
                             <span class="badge badge-primary" th:text="${ab.tipoCombustivel.descricao}"></span>
                         </td>
-                        <td class="data-mono text-bold" style="color: var(--status-blue);" th:text="${ab.litrosFormatado}"></td>
-                        <td class="data-mono text-bold" style="color: var(--status-green);" th:text="${ab.valorFormatado}"></td>
-                        <td class="data-mono" th:text="${#numbers.formatInteger(ab.kmAtual, 1, 'COMMA')} + ' km'"></td>
-                        <td th:text="${ab.posto ?: '-'}"></td>
-                        <td>
+                        <td data-label="Litros" class="data-mono text-bold" style="color: var(--status-blue);" th:text="${ab.litrosFormatado}"></td>
+                        <td data-label="Valor" class="data-mono text-bold" style="color: var(--status-green);" th:text="${ab.valorFormatado}"></td>
+                        <td data-label="KM" class="data-mono" th:text="${#numbers.formatInteger(ab.kmAtual, 1, 'COMMA')} + ' km'"></td>
+                        <td data-label="Posto" th:text="${ab.posto ?: '-'}"></td>
+                        <td data-label="Foto">
                             <a th:if="${ab.temFoto()}"
                                th:href="@{/api/imagens/abastecimento/{id}(id=${ab.id})}"
                                target="_blank" class="btn btn-outline btn-sm" title="Ver comprovante">
@@ -85,7 +85,7 @@
                             </a>
                             <span th:unless="${ab.temFoto()}" class="text-muted">-</span>
                         </td>
-                        <td class="actions">
+                        <td data-label="Acoes" class="actions">
                             <a th:href="@{/abastecimentos/editar/{id}(id=${ab.id})}" class="btn btn-outline btn-sm" title="Editar">
                                 <i class="fas fa-edit"></i>
                             </a>
@@ -105,6 +105,11 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- FAB Mobile -->
+        <a th:href="@{/abastecimentos/novo}" class="fab" title="Novo Abastecimento" aria-label="Registrar novo abastecimento">
+            <i class="fas fa-plus"></i>
+        </a>
     </main>
 </body>
 </html>

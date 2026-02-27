@@ -2,7 +2,7 @@ package com.demo.MVPGCM.controller;
 
 import com.demo.MVPGCM.service.GcmService;
 import com.demo.MVPGCM.service.TurnoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,13 +19,12 @@ import java.util.Map;
  */
 @Controller
 @RequestMapping("/efetivo")
+@RequiredArgsConstructor
 public class EfetivoController {
 
-    @Autowired
-    private GcmService gcmService;
+    private final GcmService gcmService;
 
-    @Autowired
-    private TurnoService turnoService;
+    private final TurnoService turnoService;
 
     // === DASHBOARD EFETIVO HOJE ===
 

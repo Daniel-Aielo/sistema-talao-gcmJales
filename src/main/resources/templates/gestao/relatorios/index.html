@@ -623,7 +623,7 @@
     </style>
 
     <script th:inline="javascript">
-        const contextPath = /*[[@{/}]]*/ '/';
+        // contextPath já definido no layout.html
 
         function showTab(tabName) {
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');

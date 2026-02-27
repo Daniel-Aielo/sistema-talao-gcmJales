@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Taloes')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <h2 class="mobile-page-title">Meus Taloes</h2>
+
+    <!-- Taloes em Aberto -->
+    <section class="mobile-section" th:if="${!taloesAbertos.isEmpty()}">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Em Andamento</h3>
+        </div>
+
+        <div th:each="talao : ${taloesAbertos}" class="mobile-card">
+            <div class="card-header">
+                <span class="card-numero" th:text="${talao.numero}">2024-001234</span>
+                <span class="card-status status-aberto">Aberto</span>
+            </div>
+            <div class="card-body">
+                <div class="card-info">
+                    <i class="fas fa-tag"></i>
+                    <span th:text="${talao.natureza != null ? talao.natureza.nome : 'Sem natureza'}">Natureza</span>
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span th:text="${#strings.abbreviate(talao.local, 40)}">Local</span>
+                </div>
+                <div class="card-info" th:if="${talao.viatura != null}">
+                    <i class="fas fa-car"></i>
+                    <span th:text="${talao.viatura.prefixo + ' - ' + talao.viatura.placa}">VTR 01</span>
+                </div>
+                <div class="card-meta">
+                    <i class="fas fa-clock"></i>
+                    Aberto <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}">15/02 14:30</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/mobile/talao/{id}(id=${talao.id})}" class="btn-action btn-primary">
+                    <i class="fas fa-edit"></i> Continuar
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Historico Recente -->
+    <section class="mobile-section">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Ultimos 7 dias</h3>
+            <a th:href="@{/mobile/historico}" class="mobile-section-link">Ver todos</a>
+        </div>
+
+        <div th:if="${taloesRecentes.isEmpty()}" class="mobile-card">
+            <div class="mobile-empty">
+                <i class="fas fa-inbox"></i>
+                <p>Nenhum talao nos ultimos 7 dias</p>
+            </div>
+        </div>
+
+        <div th:each="talao : ${taloesRecentes.content}" class="mobile-card">
+            <div class="card-header">
+                <span class="card-numero" th:text="${talao.numero}">2024-001234</span>
+                <span class="card-status status-fechado" th:if="${talao.status.name() == 'FECHADO'}">Fechado</span>
+                <span class="card-status status-aberto" th:if="${talao.status.name() == 'ABERTO'}">Aberto</span>
+            </div>
+            <div class="card-body">
+                <div class="card-info">
+                    <i class="fas fa-tag"></i>
+                    <span th:text="${talao.natureza != null ? talao.natureza.nome : 'Sem natureza'}">Natureza</span>
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span th:text="${#strings.abbreviate(talao.local, 40)}">Local</span>
+                </div>
+                <div class="card-meta">
+                    <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}">15/02/2024 14:30</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/mobile/talao/{id}(id=${talao.id})}" class="btn-action btn-secondary">
+                    <i class="fas fa-eye"></i> Ver
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- FAB para Novo Talao -->
+<a th:href="@{/mobile/talao/novo}" class="mobile-fab" aria-label="Novo Talao">
+    <i class="fas fa-plus"></i>
+</a>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+</body>
+</html>

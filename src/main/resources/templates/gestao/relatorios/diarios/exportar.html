@@ -228,7 +228,7 @@
 
     <script th:inline="javascript">
         const dataParam = /*[[${data}]]*/ '';
-        const contextPath = /*[[@{/}]]*/ '';
+        // contextPath já definido no layout.html
 
         function atualizarPreview() {
             const taloes = document.getElementById('taloes').checked;

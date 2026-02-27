@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Checklist')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/checklist}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Detalhes do Checklist</h2>
+    </div>
+
+    <!-- Info Basica -->
+    <div class="mobile-card mb-3">
+        <div class="card-header">
+            <span class="card-numero" th:text="${checklist.viatura.prefixo}">VTR-01</span>
+            <span class="card-status"
+                  th:classappend="${checklist.tipo.name() == 'SAIDA' ? 'status-saida' : 'status-retorno'}"
+                  th:text="${checklist.tipo.descricao}">Saida</span>
+        </div>
+        <div class="card-body">
+            <div class="card-info">
+                <i class="fas fa-car"></i>
+                <span th:text="${checklist.viatura.placa}">ABC-1234</span>
+            </div>
+            <div class="card-info">
+                <i class="fas fa-tachometer-alt"></i>
+                <span th:text="'KM: ' + ${checklist.kmRegistrado}">KM: 45000</span>
+            </div>
+            <div class="card-info">
+                <i class="fas fa-user"></i>
+                <span th:text="${checklist.responsavel.gcm != null ? checklist.responsavel.gcm.nome : checklist.responsavel.login}">Responsavel</span>
+            </div>
+            <div class="card-meta">
+                <span th:text="${#temporals.format(checklist.dataHora, 'dd/MM/yyyy HH:mm')}">15/02/2024 14:30</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumo de Status -->
+    <div class="mobile-kpis mb-3">
+        <div class="mobile-kpi kpi-success">
+            <div class="kpi-value" th:text="${checklist.contarOk()}">0</div>
+            <div class="kpi-label">OK</div>
+        </div>
+        <div class="mobile-kpi" style="--kpi-color: var(--status-yellow);">
+            <div class="kpi-value" th:text="${checklist.contarAtencao()}">0</div>
+            <div class="kpi-label">Atencao</div>
+        </div>
+        <div class="mobile-kpi" style="--kpi-color: var(--status-red);">
+            <div class="kpi-value" th:text="${checklist.contarProblemas()}">0</div>
+            <div class="kpi-label">Problemas</div>
+        </div>
+    </div>
+
+    <!-- Itens do Checklist -->
+    <section class="mobile-section">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Itens Verificados</h3>
+        </div>
+
+        <div class="mobile-card">
+            <div class="card-body checklist-details">
+                <div class="checklist-row">
+                    <span>Pneus</span>
+                    <span th:replace="~{:: statusBadge(${checklist.pneus})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Farois</span>
+                    <span th:replace="~{:: statusBadge(${checklist.farois})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Lanternas</span>
+                    <span th:replace="~{:: statusBadge(${checklist.lanternas})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Retrovisores</span>
+                    <span th:replace="~{:: statusBadge(${checklist.retrovisores})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Lataria</span>
+                    <span th:replace="~{:: statusBadge(${checklist.lataria})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Vidros</span>
+                    <span th:replace="~{:: statusBadge(${checklist.vidros})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Giroflex</span>
+                    <span th:replace="~{:: statusBadge(${checklist.giroflex})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Sirene</span>
+                    <span th:replace="~{:: statusBadge(${checklist.sirene})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Estepe</span>
+                    <span th:replace="~{:: statusBadge(${checklist.estepe})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Macaco</span>
+                    <span th:replace="~{:: statusBadge(${checklist.macaco})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Triangulo</span>
+                    <span th:replace="~{:: statusBadge(${checklist.triangulo})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Extintor</span>
+                    <span th:replace="~{:: statusBadge(${checklist.extintor})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Documentos</span>
+                    <span th:replace="~{:: statusBadge(${checklist.documentos})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Limpeza Interna</span>
+                    <span th:replace="~{:: statusBadge(${checklist.limpezaInterna})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Limpeza Externa</span>
+                    <span th:replace="~{:: statusBadge(${checklist.limpezaExterna})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Ar Condicionado</span>
+                    <span th:replace="~{:: statusBadge(${checklist.arCondicionado})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Radio</span>
+                    <span th:replace="~{:: statusBadge(${checklist.radio})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Nivel Combustivel</span>
+                    <span th:replace="~{:: statusBadge(${checklist.nivelCombustivel})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Nivel Oleo</span>
+                    <span th:replace="~{:: statusBadge(${checklist.nivelOleo})}"></span>
+                </div>
+                <div class="checklist-row">
+                    <span>Nivel Agua</span>
+                    <span th:replace="~{:: statusBadge(${checklist.nivelAgua})}"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Avaria -->
+    <section class="mobile-section" th:if="${checklist.possuiAvaria}">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title" style="color: var(--status-red);">
+                <i class="fas fa-exclamation-triangle"></i> Avaria Registrada
+            </h3>
+        </div>
+
+        <div class="mobile-card">
+            <div class="card-body">
+                <p th:if="${checklist.descricaoAvaria}" th:text="${checklist.descricaoAvaria}">Descricao da avaria</p>
+                <img th:if="${checklist.temFoto()}"
+                     th:src="@{/checklists/foto/{id}(id=${checklist.id})}"
+                     alt="Foto da avaria" class="avaria-foto">
+            </div>
+        </div>
+    </section>
+
+    <!-- Observacoes -->
+    <section class="mobile-section" th:if="${checklist.observacoes != null and !checklist.observacoes.isEmpty()}">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Observacoes</h3>
+        </div>
+        <div class="mobile-card">
+            <div class="card-body">
+                <p th:text="${checklist.observacoes}">Observacoes</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Botao Voltar -->
+    <div class="mb-3">
+        <a th:href="@{/mobile/checklist}" class="mobile-btn mobile-btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</main>
+
+<!-- Fragment para badge de status -->
+<th:block th:fragment="statusBadge(status)">
+    <span class="status-badge"
+          th:classappend="${status.name() == 'OK' ? 'badge-ok' :
+                           (status.name() == 'ATENCAO' ? 'badge-atencao' :
+                           (status.name() == 'PROBLEMA' ? 'badge-problema' : 'badge-nv'))}"
+          th:text="${status.descricao}">OK</span>
+</th:block>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+.status-saida {
+    background: var(--status-green-light);
+    color: var(--status-green);
+}
+.status-retorno {
+    background: var(--primary-100);
+    color: var(--primary-700);
+}
+
+.checklist-details {
+    padding: 0.5rem 0;
+}
+
+.checklist-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.checklist-row:last-child {
+    border-bottom: none;
+}
+
+.checklist-row span:first-child {
+    font-size: 0.875rem;
+    color: var(--gray-700);
+}
+
+.status-badge {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+}
+
+.badge-ok {
+    background: var(--status-green-light);
+    color: var(--status-green);
+}
+
+.badge-atencao {
+    background: var(--status-yellow-light);
+    color: var(--status-yellow);
+}
+
+.badge-problema {
+    background: var(--status-red-light);
+    color: var(--status-red);
+}
+
+.badge-nv {
+    background: var(--gray-100);
+    color: var(--gray-500);
+}
+
+.avaria-foto {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    margin-top: 0.75rem;
+}
+
+.mobile-kpi .kpi-value {
+    color: var(--kpi-color, var(--primary-700));
+}
+</style>
+
+</body>
+</html>

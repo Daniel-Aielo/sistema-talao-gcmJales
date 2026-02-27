@@ -4,7 +4,7 @@ import com.demo.MVPGCM.model.Gcm;
 import com.demo.MVPGCM.model.SituacaoGcm;
 import com.demo.MVPGCM.model.PostoGcm;
 import com.demo.MVPGCM.service.GcmService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
@@ -19,10 +19,10 @@ import java.time.LocalDate;
 
 @Controller
 @RequestMapping("/efetivo/agentes")
+@RequiredArgsConstructor
 public class GcmController {
 
-    @Autowired
-    private GcmService gcmService;
+    private final GcmService gcmService;
 
     @GetMapping
     public String listar(

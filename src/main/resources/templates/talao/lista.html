@@ -24,8 +24,8 @@
             </a>
         </div>
 
-        <!-- KPIs Cards -->
-        <div class="kpis-container">
+        <!-- KPIs Cards - Apenas para gestores (não agentes) -->
+        <div sec:authorize="hasAnyRole('ADMIN','COMANDANTE','SUBCOMANDANTE','CORREGEDOR','INSPETOR')" class="kpis-container">
             <div class="kpi-card">
                 <div class="kpi-icon">
                     <i class="fas fa-calendar-alt"></i>
@@ -128,7 +128,7 @@
                            placeholder="Buscar nº talão..."
                            aria-label="Buscar por número do talão"
                            th:value="${busca}"
-                           hx-get="/talao"
+                           th:hx-get="@{/talao}"
                            hx-trigger="input changed delay:300ms, search"
                            hx-target="#talao-table-container"
                            hx-swap="outerHTML"
@@ -143,7 +143,7 @@
                     <a th:if="${busca}"
                        th:href="@{/talao}"
                        class="btn btn-sm btn-limpar"
-                       hx-get="/talao"
+                       th:hx-get="@{/talao}"
                        hx-target="#talao-table-container"
                        hx-swap="outerHTML"
                        hx-push-url="true">
@@ -153,98 +153,106 @@
             </div>
 
             <!-- Filtros Avançados com HTMX -->
-            <div class="filtros-container">
-                <form th:action="@{/talao}"
-                      method="get"
-                      class="filtros-form"
-                      id="filtrosForm"
-                      hx-get="/talao"
-                      hx-trigger="change from:select, change from:input[type='date']"
-                      hx-target="#talao-table-container"
-                      hx-swap="outerHTML"
-                      hx-include="#busca-input"
-                      hx-indicator="#filter-indicator"
-                      hx-push-url="true">
-                    <div class="filtros-row">
-                        <div class="filtro-group">
-                            <label>Período</label>
-                            <select id="periodoRapido" class="form-control" onchange="aplicarPeriodo(this.value)">
-                                <option value="">Personalizado</option>
-                                <option value="hoje">Hoje</option>
-                                <option value="7dias">Últimos 7 dias</option>
-                                <option value="15dias">Últimos 15 dias</option>
-                                <option value="mes">Este mês</option>
-                                <option value="mesPassado">Mês passado</option>
-                                <option value="3meses">Últimos 3 meses</option>
-                                <option value="ano">Este ano</option>
-                            </select>
-                        </div>
+            <div class="filters-wrapper">
+                <button type="button" class="filters-toggle" aria-expanded="false" aria-controls="filtros-content">
+                    <i class="fas fa-filter"></i>
+                    <span>Filtros</span>
+                    <span class="filters-count" style="display: none;">0</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="filters-content filtros-container" id="filtros-content">
+                    <form th:action="@{/talao}"
+                          method="get"
+                          class="filtros-form"
+                          id="filtrosForm"
+                          th:hx-get="@{/talao}"
+                          hx-trigger="change from:select, change from:input[type='date']"
+                          hx-target="#talao-table-container"
+                          hx-swap="outerHTML"
+                          hx-include="#busca-input"
+                          hx-indicator="#filter-indicator"
+                          hx-push-url="true">
+                        <div class="filtros-row">
+                            <div class="filtro-group">
+                                <label>Período</label>
+                                <select id="periodoRapido" class="form-control" onchange="aplicarPeriodo(this.value)">
+                                    <option value="">Personalizado</option>
+                                    <option value="hoje">Hoje</option>
+                                    <option value="7dias">Últimos 7 dias</option>
+                                    <option value="15dias">Últimos 15 dias</option>
+                                    <option value="mes">Este mês</option>
+                                    <option value="mesPassado">Mês passado</option>
+                                    <option value="3meses">Últimos 3 meses</option>
+                                    <option value="ano">Este ano</option>
+                                </select>
+                            </div>
 
-                        <div class="filtro-group">
-                            <label>De / Até</label>
-                            <div class="date-range">
-                                <input type="date" name="dataInicio" id="dataInicio" class="form-control"
-                                       th:value="${dataInicio}" onchange="limparPeriodoRapido()">
-                                <span>a</span>
-                                <input type="date" name="dataFim" id="dataFim" class="form-control"
-                                       th:value="${dataFim}" onchange="limparPeriodoRapido()">
+                            <div class="filtro-group">
+                                <label>De / Até</label>
+                                <div class="date-range">
+                                    <input type="date" name="dataInicio" id="dataInicio" class="form-control"
+                                           th:value="${dataInicio}" onchange="limparPeriodoRapido()">
+                                    <span>a</span>
+                                    <input type="date" name="dataFim" id="dataFim" class="form-control"
+                                           th:value="${dataFim}" onchange="limparPeriodoRapido()">
+                                </div>
+                            </div>
+
+                            <div class="filtro-group">
+                                <label>Natureza</label>
+                                <select name="naturezaId" class="form-control">
+                                    <option value="">Todas</option>
+                                    <option th:each="nat : ${naturezas}"
+                                            th:value="${nat.id}"
+                                            th:selected="${naturezaId == nat.id}"
+                                            th:text="${nat.descricao}"></option>
+                                </select>
+                            </div>
+
+                            <div class="filtro-group">
+                                <label>Viatura</label>
+                                <select name="viaturaId" class="form-control">
+                                    <option value="">Todas</option>
+                                    <option th:each="viat : ${viaturas}"
+                                            th:value="${viat.id}"
+                                            th:selected="${viaturaId == viat.id}"
+                                            th:text="${viat.prefixo}"></option>
+                                </select>
+                            </div>
+
+                            <div sec:authorize="hasRole('ADMIN')" class="filtro-group">
+                                <label>Operador</label>
+                                <select name="operadorId" class="form-control">
+                                    <option value="">Todos</option>
+                                    <option th:each="op : ${operadores}"
+                                            th:value="${op.id}"
+                                            th:selected="${operadorId == op.id}"
+                                            th:text="${op.nome}"></option>
+                                </select>
+                            </div>
+
+                            <div class="filtro-actions">
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-filter"></i> Filtrar
+                                </button>
+                                <a th:href="@{/talao}"
+                                   class="btn btn-sm"
+                                   th:hx-get="@{/talao}"
+                                   hx-target="#talao-table-container"
+                                   hx-swap="outerHTML"
+                                   hx-push-url="true">Limpar</a>
+                                <span id="filter-indicator" class="htmx-indicator" role="status" aria-live="polite">
+                                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Filtrando...</span>
+                                </span>
                             </div>
                         </div>
-
-                        <div class="filtro-group">
-                            <label>Natureza</label>
-                            <select name="naturezaId" class="form-control">
-                                <option value="">Todas</option>
-                                <option th:each="nat : ${naturezas}"
-                                        th:value="${nat.id}"
-                                        th:selected="${naturezaId == nat.id}"
-                                        th:text="${nat.descricao}"></option>
-                            </select>
-                        </div>
-
-                        <div class="filtro-group">
-                            <label>Viatura</label>
-                            <select name="viaturaId" class="form-control">
-                                <option value="">Todas</option>
-                                <option th:each="viat : ${viaturas}"
-                                        th:value="${viat.id}"
-                                        th:selected="${viaturaId == viat.id}"
-                                        th:text="${viat.prefixo}"></option>
-                            </select>
-                        </div>
-
-                        <div sec:authorize="hasRole('ADMIN')" class="filtro-group">
-                            <label>Operador</label>
-                            <select name="operadorId" class="form-control">
-                                <option value="">Todos</option>
-                                <option th:each="op : ${operadores}"
-                                        th:value="${op.id}"
-                                        th:selected="${operadorId == op.id}"
-                                        th:text="${op.nome}"></option>
-                            </select>
-                        </div>
-
-                        <div class="filtro-actions">
-                            <button type="submit" class="btn btn-primary btn-sm">
-                                <i class="fas fa-filter"></i> Filtrar
-                            </button>
-                            <a th:href="@{/talao}"
-                               class="btn btn-sm"
-                               hx-get="/talao"
-                               hx-target="#talao-table-container"
-                               hx-swap="outerHTML"
-                               hx-push-url="true">Limpar</a>
-                            <span id="filter-indicator" class="htmx-indicator" role="status" aria-live="polite">
-                                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                                <span>Filtrando...</span>
-                            </span>
-                        </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
 
-            <!-- Botões de exportação -->
-            <div class="export-buttons">
+            <!-- Botões de exportação - Apenas para gestores -->
+            <div sec:authorize="hasAnyRole('ADMIN','COMANDANTE','SUBCOMANDANTE','CORREGEDOR','INSPETOR')" class="export-buttons">
                 <a th:href="@{/talao/exportar/excel(operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim})}"
                    class="btn btn-export btn-excel">
                     <i class="fas fa-file-excel"></i> Excel

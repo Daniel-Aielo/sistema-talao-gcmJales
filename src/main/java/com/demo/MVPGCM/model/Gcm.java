@@ -16,7 +16,13 @@ import java.time.LocalDateTime;
 import java.time.Period;
 
 @Entity
-@Table(name = "gcms")
+@Table(name = "gcms", indexes = {
+    @Index(name = "idx_gcm_matricula", columnList = "matricula"),
+    @Index(name = "idx_gcm_situacao", columnList = "situacao"),
+    @Index(name = "idx_gcm_ativo", columnList = "ativo"),
+    @Index(name = "idx_gcm_posto", columnList = "posto"),
+    @Index(name = "idx_gcm_nome", columnList = "nome")
+})
 @EntityListeners(AuditingEntityListener.class)
 @Data
 @NoArgsConstructor

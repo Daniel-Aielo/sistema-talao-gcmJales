@@ -150,4 +150,38 @@ public interface EscalaItemRepository extends JpaRepository<EscalaItem, Long> {
         @Param("dataAnterior") LocalDate dataAnterior,
         @Param("dataPosterior") LocalDate dataPosterior,
         @Param("escalaAtualId") Long escalaAtualId);
+
+    // === QUERIES MOBILE ===
+
+    /**
+     * Busca proximos servicos de um GCM a partir de uma data (para dashboard mobile).
+     */
+    @Query("SELECT ei FROM EscalaItem ei " +
+           "JOIN FETCH ei.escala e " +
+           "JOIN FETCH e.turno t " +
+           "WHERE ei.gcm.id = :gcmId " +
+           "AND ei.data >= :dataInicio " +
+           "AND ei.tipo = :tipo " +
+           "AND e.status = 'PUBLICADA' " +
+           "ORDER BY ei.data ASC")
+    List<EscalaItem> findProximosServicosPorGcm(
+        @Param("gcmId") Long gcmId,
+        @Param("dataInicio") LocalDate dataInicio,
+        @Param("tipo") TipoEscalaItem tipo);
+
+    /**
+     * Busca servicos de um GCM em um mes/ano especifico (para escala mobile).
+     */
+    @Query("SELECT ei FROM EscalaItem ei " +
+           "JOIN FETCH ei.escala e " +
+           "JOIN FETCH e.turno t " +
+           "WHERE ei.gcm.id = :gcmId " +
+           "AND e.mes = :mes " +
+           "AND e.ano = :ano " +
+           "AND e.status = 'PUBLICADA' " +
+           "ORDER BY ei.data ASC")
+    List<EscalaItem> findByGcmIdAndMesAno(
+        @Param("gcmId") Long gcmId,
+        @Param("mes") int mes,
+        @Param("ano") int ano);
 }

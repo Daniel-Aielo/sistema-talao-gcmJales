@@ -63,6 +63,18 @@ img, picture, video, canvas, svg {
     max-width: 100%;
 }
 
+/* ==========================================================================
+   Excecoes para Leaflet Maps
+   Remove restricoes do reset global que interferem com o Leaflet
+   ========================================================================== */
+
+.leaflet-container img,
+.leaflet-container canvas,
+.leaflet-container svg {
+    max-width: none;
+    max-height: none;
+}
+
 /* Table defaults */
 table {
     border-collapse: collapse;

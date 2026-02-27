@@ -31,40 +31,50 @@
         </div>
 
         <!-- Filtros Profissionais -->
-        <form th:action="@{/corregedoria/sindicancias}" method="get" class="filter-bar-pro">
-            <div class="filter-group">
-                <label>Status</label>
-                <select name="status" class="form-select">
-                    <option value="">Todos os status</option>
-                    <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
-                            th:selected="${statusFiltro != null and statusFiltro == s}">Status</option>
-                </select>
+        <div class="filters-wrapper">
+            <button type="button" class="filters-toggle" aria-expanded="false">
+                <i class="fas fa-filter"></i>
+                <span>Filtros</span>
+                <span class="filters-count" style="display: none;">0</span>
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="filters-content">
+                <form th:action="@{/corregedoria/sindicancias}" method="get" class="filter-bar-pro">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">Todos os status</option>
+                            <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
+                                    th:selected="${statusFiltro != null and statusFiltro == s}">Status</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>GCM Sindicado</label>
+                        <select name="gcmId" class="form-select">
+                            <option value="">Todos os GCMs</option>
+                            <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
+                                    th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Ano</label>
+                        <select name="ano" class="form-select">
+                            <option value="">Todos os anos</option>
+                            <option th:each="a : ${anos}" th:value="${a}" th:text="${a}"
+                                    th:selected="${anoFiltro != null and anoFiltro == a}">2024</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Filtrar
+                        </button>
+                        <a th:href="@{/corregedoria/sindicancias}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Limpar
+                        </a>
+                    </div>
+                </form>
             </div>
-            <div class="filter-group">
-                <label>GCM Sindicado</label>
-                <select name="gcmId" class="form-select">
-                    <option value="">Todos os GCMs</option>
-                    <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
-                            th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label>Ano</label>
-                <select name="ano" class="form-select">
-                    <option value="">Todos os anos</option>
-                    <option th:each="a : ${anos}" th:value="${a}" th:text="${a}"
-                            th:selected="${anoFiltro != null and anoFiltro == a}">2024</option>
-                </select>
-            </div>
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-filter"></i> Filtrar
-                </button>
-                <a th:href="@{/corregedoria/sindicancias}" class="btn btn-secondary">
-                    <i class="fas fa-times"></i> Limpar
-                </a>
-            </div>
-        </form>
+        </div>
 
         <!-- Summary Bar -->
         <div class="summary-bar" th:if="${not #lists.isEmpty(sindicancias)}">
@@ -99,7 +109,7 @@
                 </div>
 
                 <div th:if="${not #lists.isEmpty(sindicancias)}" class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover responsive-table">
                         <thead>
                             <tr>
                                 <th>Numero</th>
@@ -114,23 +124,23 @@
                         <tbody>
                             <tr th:each="sin : ${sindicancias}"
                                 th:classappend="${sin.isEmAndamento() and sin.diasRestantes < 0 ? 'urgency-critical' : (sin.isEmAndamento() and sin.diasRestantes <= 5 ? 'urgency-warning' : '')}">
-                                <td>
+                                <td data-label="Numero">
                                     <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" th:text="${sin.numero}" style="font-weight: 600;">SIN-2024-001</a>
                                 </td>
-                                <td th:text="${#temporals.format(sin.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</td>
-                                <td>
+                                <td data-label="Data" th:text="${#temporals.format(sin.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <td data-label="Status">
                                     <span class="badge badge-icon" th:classappend="'bg-' + ${sin.status.cor}">
                                         <i th:classappend="${sin.status.name() == 'EM_ANDAMENTO' ? 'fas fa-spinner' : (sin.status.name() == 'CONCLUIDA' ? 'fas fa-check' : 'fas fa-folder')}"></i>
                                         <span th:text="${sin.status.descricao}">Status</span>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="GCM Sindicado">
                                     <div style="display: flex; flex-direction: column;">
                                         <span th:text="${sin.gcmSindicado.nome}">Nome do GCM</span>
                                         <small class="text-muted" th:text="'Mat: ' + ${sin.gcmSindicado.matricula}">Mat: 001</small>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Prazo">
                                     <span th:if="${sin.isEmAndamento()}" class="badge badge-icon"
                                           th:classappend="${sin.diasRestantes < 0 ? 'bg-danger' : (sin.diasRestantes <= 5 ? 'bg-warning text-dark' : 'bg-success')}">
                                         <i class="fas fa-clock"></i>
@@ -138,8 +148,8 @@
                                     </span>
                                     <span th:if="${!sin.isEmAndamento()}" class="text-muted">-</span>
                                 </td>
-                                <td th:text="${sin.sindicante?.nome ?: '-'}">Sindicante</td>
-                                <td>
+                                <td data-label="Sindicante" th:text="${sin.sindicante?.nome ?: '-'}">Sindicante</td>
+                                <td data-label="Acoes">
                                     <div class="btn-group btn-group-sm">
                                         <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" class="btn btn-outline-primary" title="Ver detalhes">
                                             <i class="fas fa-eye"></i>
@@ -172,6 +182,11 @@
                 </div>
             </div>
         </div>
+
+        <!-- FAB Mobile -->
+        <a th:href="@{/corregedoria/sindicancias/nova}" class="fab" title="Nova Sindicancia" aria-label="Instaurar nova sindicancia">
+            <i class="fas fa-plus"></i>
+        </a>
     </main>
 
     <div th:replace="~{fragments/layout :: footer}"></div>

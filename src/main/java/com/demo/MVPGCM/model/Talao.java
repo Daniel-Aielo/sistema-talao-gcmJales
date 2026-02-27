@@ -8,7 +8,13 @@ import lombok.AllArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "taloes")
+@Table(name = "taloes", indexes = {
+    @Index(name = "idx_talao_numero", columnList = "numero"),
+    @Index(name = "idx_talao_status", columnList = "status"),
+    @Index(name = "idx_talao_data_abertura", columnList = "data_hora_abertura"),
+    @Index(name = "idx_talao_natureza", columnList = "natureza_id"),
+    @Index(name = "idx_talao_viatura", columnList = "viatura_id")
+})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

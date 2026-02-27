@@ -1004,6 +1004,9 @@
     </style>
 
     <script th:inline="javascript">
+        // contextPath já definido no layout.html
+        const basePath = contextPath.endsWith('/') ? contextPath.slice(0, -1) : contextPath;
+
         // Timer de tempo decorrido
         function atualizarTimer() {
             const container = document.getElementById('timerContainer');
@@ -1203,7 +1206,7 @@
             if (rg) params.append('rg', rg);
             params.append('talaoId', talaoId);
 
-            fetch('/talao/envolvido/reincidencia?' + params.toString())
+            fetch(basePath + '/talao/envolvido/reincidencia?' + params.toString())
                 .then(response => response.json())
                 .then(data => {
                     if (data.encontrado && data.ocorrencias && data.ocorrencias.length > 0) {

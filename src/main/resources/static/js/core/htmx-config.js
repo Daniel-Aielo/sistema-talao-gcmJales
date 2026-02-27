@@ -53,15 +53,27 @@ const HTMXConfig = {
 
         // Re-inicializar componentes apos swap
         document.body.addEventListener('htmx:afterSwap', (evt) => {
+            // Destruir tooltips no target antes de reinicializar
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                evt.detail.target.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+                    const existing = bootstrap.Tooltip.getInstance(el);
+                    if (existing) existing.dispose();
+                });
+            }
             this.reinitializeComponents(evt.detail.target);
         });
 
         // Re-inicializar apos settle (transicoes CSS completas)
         document.body.addEventListener('htmx:afterSettle', (evt) => {
             // Reinicializar tooltips Bootstrap se disponivel
-            if (typeof bootstrap !== 'undefined') {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
                 const tooltips = evt.detail.target.querySelectorAll('[data-bs-toggle="tooltip"]');
-                tooltips.forEach(el => new bootstrap.Tooltip(el));
+                tooltips.forEach(el => {
+                    // Destruir existente antes de criar nova
+                    const existing = bootstrap.Tooltip.getInstance(el);
+                    if (existing) existing.dispose();
+                    new bootstrap.Tooltip(el);
+                });
             }
         });
 
@@ -133,6 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             if (typeof htmx !== 'undefined') {
                 HTMXConfig.init();
+            } else {
+                console.error('HTMXConfig: HTMX nao foi carregado. Funcionalidades dinamicas podem nao funcionar corretamente.');
             }
         }, 100);
     }

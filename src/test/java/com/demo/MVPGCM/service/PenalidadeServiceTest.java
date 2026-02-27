@@ -35,6 +35,9 @@ class PenalidadeServiceTest {
     @Mock
     private GcmRepository gcmRepository;
 
+    @Mock
+    private AuditoriaCorregedoriaService auditoriaService;
+
     @InjectMocks
     private PenalidadeService penalidadeService;
 

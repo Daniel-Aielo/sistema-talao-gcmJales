@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Inicio')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Saudacao -->
+    <div class="mb-3">
+        <h2 class="mobile-page-title" th:text="'Ola, ' + (${gcm != null ? gcm.nome.split(' ')[0] : usuario.login}) + '!'">Ola, Usuario!</h2>
+    </div>
+
+    <!-- KPIs -->
+    <div class="mobile-kpis">
+        <div class="mobile-kpi" th:classappend="${totalAbertos > 0 ? 'kpi-warning' : ''}">
+            <div class="kpi-value" th:text="${totalAbertos}">0</div>
+            <div class="kpi-label">Taloes Abertos</div>
+        </div>
+        <div class="mobile-kpi kpi-success">
+            <div class="kpi-value" th:text="${totalTaloesMes}">0</div>
+            <div class="kpi-label">Taloes no Mes</div>
+        </div>
+    </div>
+
+    <!-- Taloes em Aberto -->
+    <section class="mobile-section" th:if="${totalAbertos > 0}">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Em Andamento</h3>
+            <a th:href="@{/mobile/talao}" class="mobile-section-link">Ver todos</a>
+        </div>
+
+        <div th:each="talao : ${taloesAbertos}" class="mobile-card">
+            <div class="card-header">
+                <span class="card-numero" th:text="${talao.numero}">2024-001234</span>
+                <span class="card-status status-aberto">Aberto</span>
+            </div>
+            <div class="card-body">
+                <div class="card-info">
+                    <i class="fas fa-tag"></i>
+                    <span th:text="${talao.natureza != null ? talao.natureza.nome : 'Sem natureza'}">Natureza</span>
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span th:text="${#strings.abbreviate(talao.local, 40)}">Local</span>
+                </div>
+                <div class="card-meta">
+                    <i class="fas fa-clock"></i>
+                    Aberto <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}">15/02 14:30</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/mobile/talao/{id}(id=${talao.id})}" class="btn-action btn-primary">
+                    <i class="fas fa-edit"></i> Continuar
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proximos Servicos -->
+    <section class="mobile-section" th:if="${proximosServicos != null and !proximosServicos.isEmpty()}">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Proximos Servicos</h3>
+            <a th:href="@{/mobile/escala}" class="mobile-section-link">Ver escala</a>
+        </div>
+
+        <div class="mobile-card">
+            <div class="card-body">
+                <div th:each="servico : ${proximosServicos}" class="card-info">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>
+                        <strong th:text="${#temporals.format(servico.data, 'dd/MM (EEE)')}">15/02 (Sab)</strong>
+                        <span th:text="' - ' + ${servico.escala.turno.nome}" th:if="${servico.escala != null and servico.escala.turno != null}"> - Alfa</span>
+                    </span>
+                </div>
+                <div th:if="${proximosServicos.isEmpty()}" class="text-muted text-center">
+                    Nenhum servico agendado
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Empty State se nao houver taloes -->
+    <section class="mobile-section" th:if="${totalAbertos == 0}">
+        <div class="mobile-card">
+            <div class="mobile-empty">
+                <i class="fas fa-clipboard-check"></i>
+                <p>Nenhum talao em andamento</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Acoes Rapidas -->
+    <section class="mobile-section">
+        <div class="mobile-section-header">
+            <h3 class="mobile-section-title">Acoes Rapidas</h3>
+        </div>
+        <a th:href="@{/mobile/talao/novo}" class="mobile-btn mobile-btn-success mb-2">
+            <i class="fas fa-plus"></i> Abrir Novo Talao
+        </a>
+        <a th:href="@{/mobile/escala}" class="mobile-btn mobile-btn-secondary">
+            <i class="fas fa-calendar-alt"></i> Ver Minha Escala
+        </a>
+    </section>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+</body>
+</html>

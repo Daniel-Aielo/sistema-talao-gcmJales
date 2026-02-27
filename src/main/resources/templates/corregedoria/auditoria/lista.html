@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Auditoria - Corregedoria')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-history"></i> Auditoria</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item active">Auditoria</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Cards de Estatisticas -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="stats-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="ms-3">
+                                <h6 class="mb-0 text-muted">Total Registros</h6>
+                                <h3 class="mb-0" th:text="${totalRegistros}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="stats-icon bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="ms-3">
+                                <h6 class="mb-0 text-muted">Hoje</h6>
+                                <h3 class="mb-0" th:text="${registrosHoje}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header py-2">
+                        <h6 class="mb-0"><i class="fas fa-exclamation-triangle text-warning"></i> Acoes Criticas Recentes</h6>
+                    </div>
+                    <div class="card-body py-2">
+                        <div th:if="${#lists.isEmpty(ultimasAcoesCriticas)}" class="text-muted small">
+                            Nenhuma acao critica recente
+                        </div>
+                        <ul th:if="${not #lists.isEmpty(ultimasAcoesCriticas)}" class="list-unstyled mb-0 small">
+                            <li th:each="acao : ${ultimasAcoesCriticas}" class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                <span>
+                                    <i th:class="${acao.tipoAcao.icone}" th:classappend="' text-' + ${acao.tipoAcao.cor}"></i>
+                                    <span th:text="${acao.descricao}">Acao</span>
+                                </span>
+                                <small class="text-muted" th:text="${#temporals.format(acao.dataHora, 'dd/MM HH:mm')}">01/01 10:00</small>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <form th:action="@{/corregedoria/auditoria}" method="get" class="filter-bar-pro">
+            <div class="filter-group">
+                <label>Tipo Entidade</label>
+                <select name="tipoEntidade" class="form-select">
+                    <option value="">Todas as entidades</option>
+                    <option th:each="t : ${tiposEntidade}" th:value="${t}" th:text="${t.descricao}"
+                            th:selected="${tipoEntidadeFiltro != null and tipoEntidadeFiltro == t}">Tipo</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Tipo Acao</label>
+                <select name="tipoAcao" class="form-select">
+                    <option value="">Todas as acoes</option>
+                    <option th:each="a : ${tiposAcao}" th:value="${a}" th:text="${a.descricao}"
+                            th:selected="${tipoAcaoFiltro != null and tipoAcaoFiltro == a}">Acao</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Usuario</label>
+                <select name="usuarioId" class="form-select">
+                    <option value="">Todos os usuarios</option>
+                    <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nome}"
+                            th:selected="${usuarioIdFiltro != null and usuarioIdFiltro == u.id}">Usuario</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Data Inicio</label>
+                <input type="date" name="dataInicio" class="form-control" th:value="${dataInicioFiltro}">
+            </div>
+            <div class="filter-group">
+                <label>Data Fim</label>
+                <input type="date" name="dataFim" class="form-control" th:value="${dataFimFiltro}">
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <a th:href="@{/corregedoria/auditoria}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpar
+                </a>
+            </div>
+        </form>
+
+        <!-- Lista -->
+        <div class="card">
+            <div class="card-body">
+                <div th:if="${auditorias.isEmpty()}" class="empty-state">
+                    <i class="fas fa-history fa-4x"></i>
+                    <p>Nenhum registro de auditoria encontrado</p>
+                </div>
+
+                <div th:if="${not auditorias.isEmpty()}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Acao</th>
+                                <th>Entidade</th>
+                                <th>Identificador</th>
+                                <th>Usuario</th>
+                                <th>Detalhes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="aud : ${auditorias}"
+                                th:classappend="${aud.tipoAcao.critica ? 'table-warning' : ''}">
+                                <td>
+                                    <div style="white-space: nowrap;">
+                                        <span th:text="${#temporals.format(aud.dataHora, 'dd/MM/yyyy')}">01/01/2024</span>
+                                        <br>
+                                        <small class="text-muted" th:text="${#temporals.format(aud.dataHora, 'HH:mm:ss')}">10:00:00</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${aud.tipoAcao.cor}">
+                                        <i th:class="${aud.tipoAcao.icone}"></i>
+                                        <span th:text="${aud.tipoAcao.descricao}">Acao</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${aud.tipoEntidade.descricao}">Entidade</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/corregedoria/auditoria/entidade/{tipo}/{id}(tipo=${aud.tipoEntidade}, id=${aud.entidadeId})}"
+                                       th:text="${aud.entidadeIdentificador}" style="font-weight: 600;">
+                                        ID-001
+                                    </a>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span th:text="${aud.usuarioNome ?: 'Sistema'}">Usuario</span>
+                                        <small class="text-muted" th:if="${aud.usuarioLogin}" th:text="${aud.usuarioLogin}">login</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="max-width: 300px;">
+                                        <small th:text="${#strings.abbreviate(aud.descricao, 80)}">Descricao da acao</small>
+                                        <div th:if="${aud.statusAnterior != null or aud.statusNovo != null}" class="mt-1">
+                                            <span th:if="${aud.statusAnterior != null}" class="badge bg-secondary small" th:text="${aud.statusAnterior}">Anterior</span>
+                                            <i th:if="${aud.statusAnterior != null and aud.statusNovo != null}" class="fas fa-arrow-right text-muted mx-1"></i>
+                                            <span th:if="${aud.statusNovo != null}" class="badge bg-primary small" th:text="${aud.statusNovo}">Novo</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginacao -->
+                <div th:if="${not auditorias.isEmpty() and auditorias.totalPages > 1}" class="pagination-bar">
+                    <span class="pagination-info">
+                        Pagina <span th:text="${auditorias.number + 1}">1</span> de <span th:text="${auditorias.totalPages}">10</span>
+                        (<span th:text="${auditorias.totalElements}">100</span> registros)
+                    </span>
+                    <div class="pagination-controls">
+                        <a th:href="@{/corregedoria/auditoria(page=${auditorias.number - 1}, tipoEntidade=${tipoEntidadeFiltro}, tipoAcao=${tipoAcaoFiltro}, usuarioId=${usuarioIdFiltro}, dataInicio=${dataInicioFiltro}, dataFim=${dataFimFiltro})}"
+                           th:class="${auditorias.first ? 'page-btn disabled' : 'page-btn'}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        <th:block th:each="i : ${#numbers.sequence(0, auditorias.totalPages - 1)}">
+                            <a th:if="${i >= auditorias.number - 2 and i <= auditorias.number + 2}"
+                               th:href="@{/corregedoria/auditoria(page=${i}, tipoEntidade=${tipoEntidadeFiltro}, tipoAcao=${tipoAcaoFiltro}, usuarioId=${usuarioIdFiltro}, dataInicio=${dataInicioFiltro}, dataFim=${dataFimFiltro})}"
+                               th:class="${i == auditorias.number ? 'page-btn active' : 'page-btn'}"
+                               th:text="${i + 1}">1</a>
+                        </th:block>
+                        <a th:href="@{/corregedoria/auditoria(page=${auditorias.number + 1}, tipoEntidade=${tipoEntidadeFiltro}, tipoAcao=${tipoAcaoFiltro}, usuarioId=${usuarioIdFiltro}, dataInicio=${dataInicioFiltro}, dataFim=${dataFimFiltro})}"
+                           th:class="${auditorias.last ? 'page-btn disabled' : 'page-btn'}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

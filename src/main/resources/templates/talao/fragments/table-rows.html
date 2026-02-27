@@ -12,7 +12,7 @@
 
     <!-- Tabela com aria-label para acessibilidade -->
     <div th:if="${!historico.isEmpty()}" class="table-responsive" role="region" aria-label="Histórico de talões">
-        <table class="table table-striped" aria-label="Lista de talões de atendimento">
+        <table class="table table-striped responsive-table" aria-label="Lista de talões de atendimento">
             <caption class="sr-only">Lista de talões com número, status, data, natureza, local, viatura e ações</caption>
             <thead>
                 <tr>
@@ -33,8 +33,8 @@
                     th:id="'row-' + ${talao.id}"
                     class="row-clickable"
                     th:onclick="'window.location.href=\'/talao/' + ${talao.id} + '\''">
-                    <td><strong th:text="${talao.numero}"></strong></td>
-                    <td>
+                    <td data-label="Número"><strong th:text="${talao.numero}"></strong></td>
+                    <td data-label="Status">
                         <span th:if="${talao.status.name() == 'ABERTO'}" class="status-badge status-aberto">
                             <i class="fas fa-clock"></i> Aberto
                         </span>
@@ -42,21 +42,21 @@
                             <i class="fas fa-check"></i> Fechado
                         </span>
                     </td>
-                    <td th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
-                    <td th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
-                    <td>
+                    <td data-label="Abertura" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
+                    <td data-label="Fechamento" th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
+                    <td data-label="Natureza">
                         <span class="natureza-badge" th:data-natureza="${talao.natureza.descricao}"
                               th:text="${talao.natureza.descricao}"></span>
                     </td>
-                    <td th:text="${#strings.abbreviate(talao.local, 25)}"></td>
-                    <td><span class="tag" th:text="${talao.viatura.prefixo}"></span></td>
-                    <td>
+                    <td data-label="Local" th:text="${#strings.abbreviate(talao.local, 25)}"></td>
+                    <td data-label="Viatura"><span class="tag" th:text="${talao.viatura.prefixo}"></span></td>
+                    <td data-label="KM">
                         <span th:if="${talao.kmFinal != null && talao.kmInicial != null}"
                               class="km-info" th:text="${talao.kmFinal - talao.kmInicial} + ' km'"></span>
                         <span th:if="${talao.kmFinal == null}">-</span>
                     </td>
-                    <td sec:authorize="hasRole('ADMIN')" th:text="${talao.operador.nome}"></td>
-                    <td class="actions" onclick="event.stopPropagation();">
+                    <td data-label="Operador" sec:authorize="hasRole('ADMIN')" th:text="${talao.operador.nome}"></td>
+                    <td data-label="Ações" class="actions" onclick="event.stopPropagation();">
                         <a th:href="@{/talao/{id}(id=${talao.id})}"
                            class="btn-action"
                            title="Ver detalhes"
@@ -104,7 +104,6 @@
             <a th:if="${paginaAtual > 0}"
                th:href="@{/talao(page=${paginaAtual - 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
                class="page-link"
-               hx-get=""
                th:hx-get="@{/talao(page=${paginaAtual - 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
                hx-target="#talao-table-container"
                hx-swap="outerHTML"
@@ -119,7 +118,6 @@
                    th:aria-current="${i == paginaAtual} ? 'page' : null"
                    th:aria-label="'Página ' + ${i + 1}"
                    class="page-link"
-                   hx-get=""
                    th:hx-get="@{/talao(page=${i},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
                    hx-target="#talao-table-container"
                    hx-swap="outerHTML"
@@ -129,7 +127,6 @@
             <a th:if="${paginaAtual < totalPaginas - 1}"
                th:href="@{/talao(page=${paginaAtual + 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
                class="page-link"
-               hx-get=""
                th:hx-get="@{/talao(page=${paginaAtual + 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
                hx-target="#talao-table-container"
                hx-swap="outerHTML"
@@ -153,13 +150,13 @@
 </div>
 
 <!-- Fragment apenas do tbody (para updates parciais) -->
-<tbody th:fragment="rows" id="talao-table-body">
+<tbody th:fragment="rows" id="talao-rows-fragment">
     <tr th:each="talao : ${historico}"
         th:id="'row-' + ${talao.id}"
         class="row-clickable"
         th:onclick="'window.location.href=\'/talao/' + ${talao.id} + '\''">
-        <td><strong th:text="${talao.numero}"></strong></td>
-        <td>
+        <td data-label="Número"><strong th:text="${talao.numero}"></strong></td>
+        <td data-label="Status">
             <span th:if="${talao.status.name() == 'ABERTO'}" class="status-badge status-aberto">
                 <i class="fas fa-clock"></i> Aberto
             </span>
@@ -167,21 +164,21 @@
                 <i class="fas fa-check"></i> Fechado
             </span>
         </td>
-        <td th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
-        <td th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
-        <td>
+        <td data-label="Abertura" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
+        <td data-label="Fechamento" th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
+        <td data-label="Natureza">
             <span class="natureza-badge" th:data-natureza="${talao.natureza.descricao}"
                   th:text="${talao.natureza.descricao}"></span>
         </td>
-        <td th:text="${#strings.abbreviate(talao.local, 25)}"></td>
-        <td><span class="tag" th:text="${talao.viatura.prefixo}"></span></td>
-        <td>
+        <td data-label="Local" th:text="${#strings.abbreviate(talao.local, 25)}"></td>
+        <td data-label="Viatura"><span class="tag" th:text="${talao.viatura.prefixo}"></span></td>
+        <td data-label="KM">
             <span th:if="${talao.kmFinal != null && talao.kmInicial != null}"
                   class="km-info" th:text="${talao.kmFinal - talao.kmInicial} + ' km'"></span>
             <span th:if="${talao.kmFinal == null}">-</span>
         </td>
-        <td sec:authorize="hasRole('ADMIN')" th:text="${talao.operador.nome}"></td>
-        <td class="actions" onclick="event.stopPropagation();">
+        <td data-label="Operador" sec:authorize="hasRole('ADMIN')" th:text="${talao.operador.nome}"></td>
+        <td data-label="Ações" class="actions" onclick="event.stopPropagation();">
             <a th:href="@{/talao/{id}(id=${talao.id})}" class="btn-action" title="Ver detalhes">
                 <i class="fas fa-eye"></i>
             </a>

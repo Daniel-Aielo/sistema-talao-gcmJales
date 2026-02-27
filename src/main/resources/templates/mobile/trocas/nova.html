@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Nova Troca')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/trocas}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Nova Troca</h2>
+    </div>
+
+    <!-- Sem vínculo com GCM -->
+    <div th:if="${semVinculo}" class="mobile-card">
+        <div class="mobile-empty">
+            <i class="fas fa-user-slash"></i>
+            <p>Seu usuário não está vinculado a um agente GCM.</p>
+            <p class="text-muted">Entre em contato com o administrador.</p>
+        </div>
+    </div>
+
+    <!-- Wizard de nova troca -->
+    <div th:unless="${semVinculo}">
+        <!-- Progress bar -->
+        <div class="wizard-progress">
+            <div class="progress-step active" data-step="1">
+                <span class="step-number">1</span>
+                <span class="step-label">Escala</span>
+            </div>
+            <div class="progress-step" data-step="2">
+                <span class="step-number">2</span>
+                <span class="step-label">Substituto</span>
+            </div>
+            <div class="progress-step" data-step="3">
+                <span class="step-number">3</span>
+                <span class="step-label">Datas</span>
+            </div>
+            <div class="progress-step" data-step="4">
+                <span class="step-number">4</span>
+                <span class="step-label">Confirmar</span>
+            </div>
+        </div>
+
+        <form id="form-troca" th:action="@{/mobile/trocas/solicitar}" method="post">
+            <!-- Step 1: Selecionar Escala -->
+            <div class="wizard-step active" id="step-1">
+                <div class="mobile-card">
+                    <div class="card-body">
+                        <h3 class="step-title">
+                            <i class="fas fa-calendar-alt"></i>
+                            Selecione a Escala
+                        </h3>
+                        <p class="step-desc">Escolha a escala em que deseja trocar um plantão</p>
+
+                        <div th:if="${#lists.isEmpty(escalas)}" class="empty-msg">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>Nenhuma escala publicada disponível</p>
+                        </div>
+
+                        <div class="escala-options">
+                            <label th:each="escala : ${escalas}" class="escala-option">
+                                <input type="radio" name="escalaId" th:value="${escala.id}"
+                                       th:data-turno="${escala.turno.nome}"
+                                       th:data-mes-ano="${escala.mesAnoFormatado}"
+                                       required>
+                                <div class="option-content">
+                                    <span class="option-title" th:text="${escala.turno.nome}">Turno</span>
+                                    <span class="option-subtitle" th:text="${escala.mesAnoFormatado}">Mes/Ano</span>
+                                </div>
+                                <i class="fas fa-check option-check"></i>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wizard-actions">
+                    <a th:href="@{/mobile/trocas}" class="btn-wizard btn-cancel">Cancelar</a>
+                    <button type="button" class="btn-wizard btn-next" onclick="nextStep(1)" disabled>
+                        Próximo <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Selecionar Substituto -->
+            <div class="wizard-step" id="step-2">
+                <div class="mobile-card">
+                    <div class="card-body">
+                        <h3 class="step-title">
+                            <i class="fas fa-user-friends"></i>
+                            Selecione o Substituto
+                        </h3>
+                        <p class="step-desc">Escolha quem irá substituir você no plantão</p>
+
+                        <!-- Filtro de busca -->
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="filtro-gcm" placeholder="Buscar por nome ou matrícula..."
+                                   oninput="filtrarGcms(this.value)">
+                        </div>
+
+                        <div class="gcm-options" id="gcm-list">
+                            <label th:each="g : ${gcms}" class="gcm-option" th:data-nome="${g.nome.toLowerCase()}"
+                                   th:data-matricula="${g.matricula}">
+                                <input type="radio" name="substitutoId" th:value="${g.id}" required>
+                                <div class="option-content">
+                                    <span class="option-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </span>
+                                    <div class="option-info">
+                                        <span class="option-title" th:text="${g.nome}">Nome</span>
+                                        <span class="option-subtitle" th:text="${g.matricula}">Matrícula</span>
+                                    </div>
+                                </div>
+                                <i class="fas fa-check option-check"></i>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wizard-actions">
+                    <button type="button" class="btn-wizard btn-back" onclick="prevStep(2)">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </button>
+                    <button type="button" class="btn-wizard btn-next" onclick="nextStep(2)" disabled>
+                        Próximo <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Selecionar Datas -->
+            <div class="wizard-step" id="step-3">
+                <div class="mobile-card">
+                    <div class="card-body">
+                        <h3 class="step-title">
+                            <i class="fas fa-calendar-check"></i>
+                            Selecione as Datas
+                        </h3>
+                        <p class="step-desc">Marque os dias de serviço que deseja trocar</p>
+
+                        <!-- Aviso sobre antecedencia minima -->
+                        <div class="info-box">
+                            <i class="fas fa-info-circle"></i>
+                            <span>As solicitações devem ser feitas com pelo menos <strong>3 dias úteis</strong> de antecedência.</span>
+                        </div>
+
+                        <div id="loading-datas" class="loading-msg" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Carregando seus dias de serviço...</span>
+                        </div>
+
+                        <div id="datas-container" class="datas-options">
+                            <!-- Preenchido via JavaScript -->
+                        </div>
+
+                        <div id="no-datas" class="empty-msg" style="display: none;">
+                            <i class="fas fa-calendar-times"></i>
+                            <p>Você não tem dias de serviço disponíveis nesta escala</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wizard-actions">
+                    <button type="button" class="btn-wizard btn-back" onclick="prevStep(3)">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </button>
+                    <button type="button" class="btn-wizard btn-next" onclick="nextStep(3)" disabled>
+                        Próximo <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Motivo e Confirmação -->
+            <div class="wizard-step" id="step-4">
+                <div class="mobile-card">
+                    <div class="card-body">
+                        <h3 class="step-title">
+                            <i class="fas fa-check-circle"></i>
+                            Confirmar Solicitação
+                        </h3>
+
+                        <!-- Resumo -->
+                        <div class="resumo-troca">
+                            <div class="resumo-item">
+                                <span class="resumo-label">Escala</span>
+                                <span class="resumo-value" id="resumo-escala">-</span>
+                            </div>
+                            <div class="resumo-item">
+                                <span class="resumo-label">Substituto</span>
+                                <span class="resumo-value" id="resumo-substituto">-</span>
+                            </div>
+                            <div class="resumo-item">
+                                <span class="resumo-label">Datas</span>
+                                <span class="resumo-value" id="resumo-datas">-</span>
+                            </div>
+                        </div>
+
+                        <div class="mobile-form-group mt-3">
+                            <label class="mobile-form-label">Motivo (opcional)</label>
+                            <textarea name="motivo" class="mobile-form-textarea"
+                                      placeholder="Informe o motivo da troca..." rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wizard-actions">
+                    <button type="button" class="btn-wizard btn-back" onclick="prevStep(4)">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </button>
+                    <button type="submit" class="btn-wizard btn-submit">
+                        <i class="fas fa-paper-plane"></i> Enviar Solicitação
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+/* Page Header */
+.page-header-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.btn-voltar-header {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border-radius: 10px;
+    color: #374151;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.mobile-page-title {
+    flex: 1;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1F2937;
+    margin: 0;
+}
+
+/* Progress bar */
+.wizard-progress {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.wizard-progress::before {
+    content: '';
+    position: absolute;
+    top: calc(1rem + 14px);
+    left: 15%;
+    right: 15%;
+    height: 2px;
+    background: #E5E7EB;
+}
+
+.progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    z-index: 1;
+}
+
+.step-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #E5E7EB;
+    color: #6B7280;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.step-label {
+    font-size: 0.6875rem;
+    color: #9CA3AF;
+    font-weight: 500;
+}
+
+.progress-step.active .step-number {
+    background: #2563EB;
+    color: white;
+}
+
+.progress-step.active .step-label {
+    color: #2563EB;
+}
+
+.progress-step.completed .step-number {
+    background: #16A34A;
+    color: white;
+}
+
+/* Cards */
+.mobile-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.mobile-card .card-body {
+    padding: 1rem;
+}
+
+/* Step content */
+.wizard-step {
+    display: none;
+}
+
+.wizard-step.active {
+    display: block;
+}
+
+.step-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1F2937;
+    margin: 0 0 0.25rem;
+}
+
+.step-title i {
+    color: #2563EB;
+}
+
+.step-desc {
+    font-size: 0.8125rem;
+    color: #6B7280;
+    margin: 0 0 1rem;
+}
+
+/* Options */
+.escala-options,
+.gcm-options,
+.datas-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.escala-option,
+.gcm-option,
+.data-option {
+    display: flex;
+    align-items: center;
+    padding: 0.875rem;
+    background: #F9FAFB;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.escala-option:has(input:checked),
+.gcm-option:has(input:checked),
+.data-option:has(input:checked) {
+    background: #EFF6FF;
+    border-color: #2563EB;
+}
+
+.escala-option input,
+.gcm-option input,
+.data-option input {
+    display: none;
+}
+
+.option-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.gcm-option .option-content {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.option-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6B7280;
+}
+
+.option-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.option-title {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: #1F2937;
+}
+
+.option-subtitle {
+    font-size: 0.75rem;
+    color: #6B7280;
+}
+
+.option-check {
+    color: #D1D5DB;
+    font-size: 1rem;
+}
+
+.escala-option:has(input:checked) .option-check,
+.gcm-option:has(input:checked) .option-check,
+.data-option:has(input:checked) .option-check {
+    color: #2563EB;
+}
+
+/* Search box */
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #F3F4F6;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+.search-box i {
+    color: #9CA3AF;
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 0.9375rem;
+    outline: none;
+}
+
+/* GCM list scrollable */
+.gcm-options {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Data options */
+.datas-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.data-option {
+    flex: 0 0 calc(50% - 0.25rem);
+    padding: 0.75rem;
+}
+
+.data-option .option-content {
+    align-items: center;
+}
+
+.data-option .option-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.data-option .option-subtitle {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+}
+
+.data-option .option-check {
+    display: none;
+}
+
+.data-option:has(input:checked) .option-check {
+    display: block;
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
+.data-option {
+    position: relative;
+}
+
+/* Empty/Loading messages */
+.empty-msg,
+.loading-msg {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #6B7280;
+}
+
+.empty-msg i,
+.loading-msg i {
+    font-size: 2rem;
+    color: #D1D5DB;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.loading-msg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.loading-msg i {
+    font-size: 1.25rem;
+    margin-bottom: 0;
+}
+
+/* Resumo */
+.resumo-troca {
+    background: #F9FAFB;
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.resumo-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.resumo-item:last-child {
+    border-bottom: none;
+}
+
+.resumo-label {
+    font-size: 0.8125rem;
+    color: #6B7280;
+}
+
+.resumo-value {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #1F2937;
+    text-align: right;
+}
+
+/* Form */
+.mobile-form-group {
+    margin-bottom: 0;
+}
+
+.mt-3 { margin-top: 1rem; }
+
+.mobile-form-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.375rem;
+}
+
+.mobile-form-textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    resize: vertical;
+}
+
+/* Actions */
+.wizard-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.btn-wizard {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-cancel {
+    background: #F3F4F6;
+    color: #6B7280;
+}
+
+.btn-back {
+    background: #F3F4F6;
+    color: #374151;
+}
+
+.btn-next {
+    background: #2563EB;
+    color: white;
+}
+
+.btn-next:disabled {
+    background: #93C5FD;
+    cursor: not-allowed;
+}
+
+.btn-submit {
+    background: #16A34A;
+    color: white;
+}
+
+.btn-wizard:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* Empty state */
+.mobile-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+}
+
+.mobile-empty i {
+    font-size: 3rem;
+    color: #D1D5DB;
+    margin-bottom: 1rem;
+}
+
+.mobile-empty p {
+    font-size: 1rem;
+    color: #6B7280;
+    margin: 0 0 0.5rem;
+}
+
+.mobile-empty .text-muted {
+    font-size: 0.875rem;
+    color: #9CA3AF;
+}
+
+/* Info box */
+.info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.8125rem;
+    color: #1E40AF;
+}
+
+.info-box i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.info-box strong {
+    font-weight: 600;
+}
+</style>
+
+<script th:inline="javascript">
+    const gcmLogadoId = /*[[${gcm?.id}]]*/ null;
+    let dadosEscala = {};
+    let datasDisponiveis = [];
+
+    // Navegacao entre steps
+    function nextStep(currentStep) {
+        // Validar step atual
+        if (!validateStep(currentStep)) return;
+
+        // Marcar como completed
+        document.querySelector(`.progress-step[data-step="${currentStep}"]`).classList.add('completed');
+
+        // Ir para proximo
+        showStep(currentStep + 1);
+
+        // Se indo para step 3, carregar datas
+        if (currentStep === 2) {
+            carregarDatasServico();
+        }
+
+        // Se indo para step 4, atualizar resumo
+        if (currentStep === 3) {
+            atualizarResumo();
+        }
+    }
+
+    function prevStep(currentStep) {
+        // Remover completed do step atual
+        document.querySelector(`.progress-step[data-step="${currentStep}"]`).classList.remove('completed');
+        showStep(currentStep - 1);
+    }
+
+    function showStep(step) {
+        // Esconder todos
+        document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.progress-step').forEach(s => s.classList.remove('active'));
+
+        // Mostrar step atual
+        document.getElementById('step-' + step).classList.add('active');
+        document.querySelector(`.progress-step[data-step="${step}"]`).classList.add('active');
+    }
+
+    function validateStep(step) {
+        if (step === 1) {
+            const escala = document.querySelector('input[name="escalaId"]:checked');
+            return escala !== null;
+        }
+        if (step === 2) {
+            const substituto = document.querySelector('input[name="substitutoId"]:checked');
+            return substituto !== null;
+        }
+        if (step === 3) {
+            const datas = document.querySelectorAll('input[name="datas"]:checked');
+            return datas.length > 0;
+        }
+        return true;
+    }
+
+    // Habilitar/desabilitar botao Next baseado na selecao
+    function updateNextButton(step) {
+        const btn = document.querySelector(`#step-${step} .btn-next`);
+        if (btn) {
+            btn.disabled = !validateStep(step);
+        }
+    }
+
+    // Event listeners para opcoes
+    document.querySelectorAll('input[name="escalaId"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            dadosEscala = {
+                id: this.value,
+                turno: this.dataset.turno,
+                mesAno: this.dataset.mesAno
+            };
+            updateNextButton(1);
+        });
+    });
+
+    document.querySelectorAll('input[name="substitutoId"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            updateNextButton(2);
+        });
+    });
+
+    // Filtrar GCMs
+    function filtrarGcms(busca) {
+        const termo = busca.toLowerCase();
+        document.querySelectorAll('.gcm-option').forEach(option => {
+            const nome = option.dataset.nome || '';
+            const matricula = option.dataset.matricula || '';
+            const match = nome.includes(termo) || matricula.includes(termo);
+            option.style.display = match ? 'flex' : 'none';
+        });
+    }
+
+    // Carregar datas de servico via AJAX
+    function carregarDatasServico() {
+        const escalaId = document.querySelector('input[name="escalaId"]:checked').value;
+        const container = document.getElementById('datas-container');
+        const loading = document.getElementById('loading-datas');
+        const noDatas = document.getElementById('no-datas');
+
+        loading.style.display = 'flex';
+        container.innerHTML = '';
+        noDatas.style.display = 'none';
+
+        fetch(`/mobile/trocas/dias-servico?escalaId=${escalaId}&gcmId=${gcmLogadoId}`)
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+
+                if (!data.success || data.dias.length === 0) {
+                    noDatas.style.display = 'block';
+                    return;
+                }
+
+                datasDisponiveis = data.dias;
+
+                data.dias.forEach(dia => {
+                    const label = document.createElement('label');
+                    label.className = 'data-option';
+                    label.innerHTML = `
+                        <input type="checkbox" name="datas" value="${dia.data}">
+                        <div class="option-content">
+                            <span class="option-title">${dia.diaFormatado}</span>
+                            <span class="option-subtitle">${dia.diaSemana}</span>
+                        </div>
+                        <i class="fas fa-check option-check"></i>
+                    `;
+                    container.appendChild(label);
+
+                    // Event listener para atualizar botao
+                    label.querySelector('input').addEventListener('change', () => updateNextButton(3));
+                });
+            })
+            .catch(err => {
+                loading.style.display = 'none';
+                noDatas.style.display = 'block';
+                console.error('Erro:', err);
+            });
+    }
+
+    // Atualizar resumo
+    function atualizarResumo() {
+        // Escala
+        document.getElementById('resumo-escala').textContent =
+            `${dadosEscala.turno} - ${dadosEscala.mesAno}`;
+
+        // Substituto
+        const substituto = document.querySelector('input[name="substitutoId"]:checked');
+        if (substituto) {
+            const label = substituto.closest('.gcm-option');
+            const nome = label.querySelector('.option-title').textContent;
+            document.getElementById('resumo-substituto').textContent = nome;
+        }
+
+        // Datas
+        const datas = document.querySelectorAll('input[name="datas"]:checked');
+        const datasTexto = Array.from(datas).map(d => {
+            const label = d.closest('.data-option');
+            return label.querySelector('.option-title').textContent;
+        }).join(', ');
+        document.getElementById('resumo-datas').textContent = datasTexto || '-';
+    }
+</script>
+
+</body>
+</html>

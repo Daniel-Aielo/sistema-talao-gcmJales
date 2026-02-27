@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Novo Abastecimento')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <!-- Header com voltar -->
+    <div class="page-header-mobile">
+        <a th:href="@{/mobile/abastecimento}" class="btn-voltar-header">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mobile-page-title">Novo Abastecimento</h2>
+    </div>
+
+    <form th:action="@{/mobile/abastecimento/salvar}" method="post" enctype="multipart/form-data" class="mobile-form">
+        <!-- Viatura -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="viaturaId">Viatura *</label>
+            <select id="viaturaId" name="viaturaId" class="mobile-form-select" required>
+                <option value="">Selecione a viatura</option>
+                <option th:each="vtr : ${viaturas}" th:value="${vtr.id}"
+                        th:text="${vtr.prefixo + ' - ' + vtr.placa + ' (KM: ' + vtr.kmAtual + ')'}">
+                    VTR-01 - ABC1234
+                </option>
+            </select>
+        </div>
+
+        <!-- KM Atual -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="kmAtual">KM Atual *</label>
+            <input type="number" id="kmAtual" name="kmAtual" class="mobile-form-input"
+                   placeholder="Ex: 45000" required min="0">
+        </div>
+
+        <!-- Tipo Combustivel -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="tipoCombustivel">Tipo de Combustivel *</label>
+            <div class="mobile-radio-group">
+                <label class="mobile-radio" th:each="tipo : ${tiposCombustivel}">
+                    <input type="radio" name="tipoCombustivel" th:value="${tipo.name()}"
+                           th:checked="${tipo.name() == 'GASOLINA'}">
+                    <span class="radio-label" th:text="${tipo.descricao}">Gasolina</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Litros -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="litros">Litros *</label>
+            <input type="number" id="litros" name="litros" class="mobile-form-input"
+                   placeholder="Ex: 50.00" required min="0.01" step="0.01">
+        </div>
+
+        <!-- Valor Total -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="valorTotal">Valor Total (R$)</label>
+            <input type="number" id="valorTotal" name="valorTotal" class="mobile-form-input"
+                   placeholder="Ex: 250.00" min="0" step="0.01">
+        </div>
+
+        <!-- Posto -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="posto">Posto / Local</label>
+            <input type="text" id="posto" name="posto" class="mobile-form-input"
+                   placeholder="Nome do posto" maxlength="100">
+        </div>
+
+        <!-- Foto do Comprovante -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="fotoFile">Foto do Comprovante</label>
+            <input type="file" id="fotoFile" name="fotoFile" accept="image/*" capture="environment"
+                   class="mobile-form-input">
+            <small class="form-hint">Tire uma foto da nota fiscal ou cupom</small>
+        </div>
+
+        <!-- Observacao -->
+        <div class="mobile-form-group">
+            <label class="mobile-form-label" for="observacao">Observacao</label>
+            <textarea id="observacao" name="observacao" class="mobile-form-textarea"
+                      placeholder="Observacoes adicionais..." maxlength="500"></textarea>
+        </div>
+
+        <!-- Botoes -->
+        <div class="mobile-form-group">
+            <button type="submit" class="mobile-btn mobile-btn-success">
+                <i class="fas fa-check"></i> Registrar Abastecimento
+            </button>
+        </div>
+    </form>
+
+    <div style="padding: 0 1rem;">
+        <a th:href="@{/mobile/frota}" class="mobile-btn mobile-btn-secondary">
+            <i class="fas fa-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+/* Radio Group */
+.mobile-radio-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.mobile-radio {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.mobile-radio input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary-600);
+}
+
+.radio-label {
+    font-size: 0.9375rem;
+    color: var(--gray-700);
+}
+
+.form-hint {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-top: 0.25rem;
+}
+</style>
+
+<script>
+// Atualiza KM quando viatura eh selecionada
+document.getElementById('viaturaId').addEventListener('change', function() {
+    var option = this.options[this.selectedIndex];
+    if (option.value) {
+        // Extrai o KM do texto da opcao (formato: "PREFIXO - PLACA (KM: XXXXX)")
+        var match = option.text.match(/KM:\s*(\d+)/);
+        if (match) {
+            document.getElementById('kmAtual').value = match[1];
+        }
+    }
+});
+</script>
+
+</body>
+</html>

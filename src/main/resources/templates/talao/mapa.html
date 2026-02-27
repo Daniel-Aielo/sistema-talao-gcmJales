@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Mapa de Calor - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main id="main-content" class="main mapa-main" tabindex="-1">
+        <!-- Linha 1: Header compacto -->
+        <div class="mapa-topbar">
+            <div class="mapa-title">
+                <h1><i class="fas fa-fire"></i> Mapa de Calor</h1>
+                <span class="mapa-subtitle">Concentração geográfica de ocorrências</span>
+            </div>
+            <div class="mapa-actions">
+                <a th:href="@{/talao}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-list"></i> Lista
+                </a>
+                <a th:href="@{/talao/novo}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Novo
+                </a>
+            </div>
+        </div>
+
+        <!-- Linha 2: Filtros + KPIs em uma única faixa -->
+        <div class="mapa-controls">
+            <div class="mapa-filters">
+                <!-- Toggle de visualização -->
+                <div class="view-toggle">
+                    <button type="button" id="btn-view-heat" class="toggle-btn active" title="Mapa de Calor">
+                        <i class="fas fa-fire"></i> Calor
+                    </button>
+                    <button type="button" id="btn-view-markers" class="toggle-btn" title="Marcadores individuais">
+                        <i class="fas fa-map-marker-alt"></i> Marcadores
+                    </button>
+                </div>
+                <div class="filter-divider"></div>
+                <div class="filter-item">
+                    <label for="periodo">Período</label>
+                    <select name="periodo" id="periodo" class="filter-select">
+                        <option value="7" th:selected="${periodoSelecionado == 7}">7 dias</option>
+                        <option value="15" th:selected="${periodoSelecionado == 15}">15 dias</option>
+                        <option value="30" th:selected="${periodoSelecionado == 30}">30 dias</option>
+                        <option value="60" th:selected="${periodoSelecionado == 60}">60 dias</option>
+                        <option value="90" th:selected="${periodoSelecionado == 90}">90 dias</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="naturezaId">Natureza</label>
+                    <select name="naturezaId" id="naturezaId" class="filter-select">
+                        <option value="">Todas</option>
+                        <option th:each="n : ${naturezas}"
+                                th:value="${n.id}"
+                                th:text="${n.descricao}"
+                                th:selected="${naturezaId == n.id}">Natureza</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-atualizar" class="btn btn-primary btn-sm">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            <div class="mapa-kpis">
+                <div class="kpi-mini">
+                    <i class="fas fa-map-marker-alt kpi-icon-blue"></i>
+                    <span class="kpi-num" id="stat-geolocalizados" th:text="${statsMapaCalor['comCoordenadas']}">0</span>
+                    <span class="kpi-lbl">Geolocalizados</span>
+                </div>
+                <div class="kpi-mini">
+                    <i class="fas fa-question-circle kpi-icon-orange"></i>
+                    <span class="kpi-num" id="stat-sem-coords" th:text="${statsMapaCalor['semCoordenadas']}">0</span>
+                    <span class="kpi-lbl">Sem Coords</span>
+                </div>
+                <div class="kpi-mini">
+                    <i class="fas fa-percentage kpi-icon-green"></i>
+                    <span class="kpi-num"><span id="stat-percentual" th:text="${statsMapaCalor['percentualGeolocalizado']}">0</span>%</span>
+                    <span class="kpi-lbl">Cobertura</span>
+                </div>
+                <div class="kpi-mini">
+                    <i class="fas fa-clipboard-list kpi-icon-purple"></i>
+                    <span class="kpi-num" id="stat-total" th:text="${statsMapaCalor['totalPeriodo']}">0</span>
+                    <span class="kpi-lbl">Total</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mapa ENORME -->
+        <div class="mapa-container">
+            <div id="heatmap" class="mapa-canvas"></div>
+
+            <!-- Loading overlay -->
+            <div id="map-loading" class="mapa-loading" style="display: none;">
+                <i class="fas fa-spinner fa-spin"></i> Carregando...
+            </div>
+
+            <!-- Legenda dentro do mapa -->
+            <div class="mapa-legend-overlay">
+                <span class="leg-item"><span class="leg-dot leg-low"></span>Baixa</span>
+                <span class="leg-item"><span class="leg-dot leg-med"></span>Média</span>
+                <span class="leg-item"><span class="leg-dot leg-high"></span>Alta</span>
+            </div>
+
+            <!-- Dica dentro do mapa (desaparece) -->
+            <div id="mapa-hint" class="mapa-hint-overlay">
+                <i class="fas fa-hand-pointer"></i> Clique em uma área para ver os talões
+            </div>
+        </div>
+
+        <!-- Modal de Talões da Área -->
+        <div id="modal-taloes" class="modal" style="display: none;">
+            <div class="modal-overlay" onclick="fecharModalTaloes()"></div>
+            <div class="modal-content modal-lg">
+                <div class="modal-header">
+                    <h3><i class="fas fa-list"></i> Talões na Área Selecionada</h3>
+                    <button type="button" class="btn-close" onclick="fecharModalTaloes()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="taloes-area-loading" style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <p>Carregando talões...</p>
+                    </div>
+                    <div id="taloes-area-content" style="display: none;">
+                        <p class="area-info">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="area-total">0</span> talões encontrados nesta área
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Número</th>
+                                        <th>Data/Hora</th>
+                                        <th>Natureza</th>
+                                        <th>Local</th>
+                                        <th>Viatura</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taloes-area-tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="taloes-area-empty" style="display: none; text-align: center; padding: 2rem;">
+                        <i class="fas fa-inbox fa-3x" style="color: var(--gray-400);"></i>
+                        <p style="color: var(--gray-500); margin-top: 1rem;">Nenhum talão encontrado nesta área</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        /* ===== LAYOUT MAPA DE CALOR - MAXIMIZAR ESPAÇO ===== */
+        .mapa-main {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 60px); /* viewport menos header do sistema */
+            padding: 12px 16px 8px;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        /* Linha 1: Header compacto */
+        .mapa-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .mapa-title {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+        .mapa-title h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--gray-800);
+            font-weight: 700;
+        }
+        .mapa-title h1 i {
+            color: #EA580C;
+        }
+        .mapa-subtitle {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+        .mapa-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Linha 2: Filtros + KPIs */
+        .mapa-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            padding: 10px 16px;
+            flex-shrink: 0;
+            gap: 16px;
+        }
+        .mapa-filters {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-item label {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .filter-select {
+            padding: 6px 10px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            background: white;
+            min-width: 100px;
+        }
+        .filter-select:focus {
+            border-color: var(--primary-500);
+            outline: none;
+        }
+
+        /* Toggle de visualização */
+        .view-toggle {
+            display: flex;
+            background: var(--gray-100);
+            border-radius: 6px;
+            padding: 2px;
+        }
+        .toggle-btn {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--gray-600);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .toggle-btn:hover {
+            color: var(--gray-800);
+        }
+        .toggle-btn.active {
+            background: white;
+            color: var(--primary-600);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .toggle-btn i {
+            font-size: 0.8rem;
+        }
+        .filter-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--gray-300);
+            margin: 0 8px;
+        }
+
+        /* KPIs inline */
+        .mapa-kpis {
+            display: flex;
+            gap: 16px;
+        }
+        .kpi-mini {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+        }
+        .kpi-mini i {
+            font-size: 1rem;
+        }
+        .kpi-icon-blue { color: var(--primary-600); }
+        .kpi-icon-orange { color: #EA580C; }
+        .kpi-icon-green { color: #059669; }
+        .kpi-icon-purple { color: #7C3AED; }
+        .kpi-num {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        .kpi-lbl {
+            font-size: 0.65rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Mapa container - OCUPA TODO O RESTO */
+        .mapa-container {
+            flex: 1;
+            position: relative;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 0; /* importante para flex shrink */
+        }
+        .mapa-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Loading overlay */
+        .mapa-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        /* Legenda dentro do mapa */
+        .mapa-legend-overlay {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 8px;
+            padding: 8px 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: flex;
+            gap: 12px;
+            font-size: 0.7rem;
+            color: var(--gray-600);
+        }
+        .leg-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .leg-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .leg-low { background: #00e5ff; }
+        .leg-med { background: #ffee58; }
+        .leg-high { background: #d50000; }
+
+        /* Custom markers */
+        .custom-marker {
+            background: transparent !important;
+            border: none !important;
+        }
+        .leaflet-popup-content {
+            margin: 13px 20px;
+        }
+        .leaflet-popup-content p {
+            margin: 6px 0;
+        }
+
+        /* Dica dentro do mapa */
+        .mapa-hint-overlay {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        .mapa-hint-overlay i {
+            margin-right: 6px;
+            color: #60A5FA;
+        }
+        .mapa-hint-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .modal-content {
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .modal-lg {
+            width: 90%;
+            max-width: 900px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--gray-800);
+        }
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            color: var(--gray-500);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+        .btn-close:hover {
+            color: var(--gray-700);
+        }
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            max-height: calc(80vh - 60px);
+        }
+        .area-info {
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            background: var(--primary-50);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--primary-700);
+        }
+        .area-info i {
+            margin-right: 0.5rem;
+        }
+
+        /* ===== TABLE ===== */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .table th {
+            background: var(--gray-50);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-600);
+            border-bottom: 2px solid var(--gray-200);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--gray-100);
+            vertical-align: middle;
+        }
+        .table-hover tbody tr:hover {
+            background: var(--gray-50);
+        }
+        .table .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        /* Status badges */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-aberto {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .badge-fechado {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .mapa-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .mapa-kpis {
+                justify-content: space-between;
+            }
+        }
+        @media (max-width: 768px) {
+            .mapa-main {
+                padding: 8px 12px;
+            }
+            .mapa-topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .mapa-title {
+                flex-direction: column;
+                gap: 2px;
+            }
+            .mapa-filters {
+                flex-wrap: wrap;
+            }
+            .mapa-kpis {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .kpi-mini {
+                padding: 6px 10px;
+            }
+            .kpi-lbl {
+                display: none;
+            }
+            .mapa-legend-overlay {
+                bottom: 50px;
+                font-size: 0.65rem;
+            }
+            .modal-lg {
+                width: 95%;
+            }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        // Configuração inicial (variáveis do Thymeleaf)
+        const mapConfig = {
+            centerLat: /*[[${centerLat}]]*/ -20.2686,
+            centerLng: /*[[${centerLng}]]*/ -50.5461,
+            defaultZoom: /*[[${defaultZoom}]]*/ 14,
+            apiUrl: /*[[@{/talao/mapa/dados}]]*/ '/talao/mapa/dados',
+            areaUrl: /*[[@{/talao/mapa/area}]]*/ '/talao/mapa/area',
+            verTalaoUrl: /*[[@{/talao/}]]*/ '/talao/'
+        };
+    </script>
+    <script th:inline="none">
+        var map = null;
+        var heatLayer = null;
+        var markersLayer = null;
+        var clickMarker = null;
+        var currentPontos = [];
+        var viewMode = 'heat'; // 'heat' ou 'markers'
+
+        // Patch para performance do canvas
+        (function() {
+            var originalGetContext = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+                if (type === '2d') {
+                    attrs = Object.assign({}, attrs, { willReadFrequently: true });
+                }
+                return originalGetContext.call(this, type, attrs);
+            };
+        })();
+
+        // Inicializar quando DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            loadHeatmapData();
+
+            // Eventos dos filtros
+            document.getElementById('btn-atualizar').addEventListener('click', loadHeatmapData);
+            document.getElementById('periodo').addEventListener('change', loadHeatmapData);
+            document.getElementById('naturezaId').addEventListener('change', loadHeatmapData);
+
+            // Eventos dos toggles de visualização
+            document.getElementById('btn-view-heat').addEventListener('click', function() {
+                setViewMode('heat');
+            });
+            document.getElementById('btn-view-markers').addEventListener('click', function() {
+                setViewMode('markers');
+            });
+
+            // Esconder dica após 5 segundos
+            setTimeout(function() {
+                var hint = document.getElementById('mapa-hint');
+                if (hint) hint.classList.add('hidden');
+            }, 5000);
+        });
+
+        function initMap() {
+            map = L.map('heatmap').setView([mapConfig.centerLat, mapConfig.centerLng], mapConfig.defaultZoom);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Layer group para marcadores
+            markersLayer = L.layerGroup().addTo(map);
+
+            map.on('click', function(e) {
+                // Esconder dica ao clicar
+                var hint = document.getElementById('mapa-hint');
+                if (hint) hint.classList.add('hidden');
+                // Só busca talões na área se estiver no modo calor
+                if (viewMode === 'heat') {
+                    buscarTaloesNaArea(e.latlng.lat, e.latlng.lng);
+                }
+            });
+
+            // Invalidar tamanho após layout estabilizar
+            setTimeout(function() { map.invalidateSize(); }, 100);
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+
+            // Atualizar botões
+            document.getElementById('btn-view-heat').classList.toggle('active', mode === 'heat');
+            document.getElementById('btn-view-markers').classList.toggle('active', mode === 'markers');
+
+            // Atualizar legenda
+            var legend = document.querySelector('.mapa-legend-overlay');
+            if (legend) {
+                legend.style.display = mode === 'heat' ? 'flex' : 'none';
+            }
+
+            // Renderizar visualização
+            renderView();
+        }
+
+        function renderView() {
+            if (viewMode === 'heat') {
+                // Mostrar heatmap, esconder marcadores
+                if (markersLayer) markersLayer.clearLayers();
+                updateHeatmap(currentPontos);
+            } else {
+                // Mostrar marcadores, esconder heatmap
+                if (heatLayer) {
+                    map.removeLayer(heatLayer);
+                    heatLayer = null;
+                }
+                updateMarkers(currentPontos);
+            }
+        }
+
+        function loadHeatmapData() {
+            var periodo = document.getElementById('periodo').value;
+            var naturezaId = document.getElementById('naturezaId').value;
+            var loading = document.getElementById('map-loading');
+
+            loading.style.display = 'block';
+
+            var url = mapConfig.apiUrl + '?periodo=' + periodo;
+            if (naturezaId) {
+                url += '&naturezaId=' + naturezaId;
+            }
+
+            fetch(url)
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    updateStats(data.stats);
+                    currentPontos = data.pontos;
+                    renderView();
+                    loading.style.display = 'none';
+                })
+                .catch(function(error) {
+                    console.error('Erro ao carregar dados:', error);
+                    loading.style.display = 'none';
+                    if (typeof showToast === 'function') {
+                        showToast('Erro ao carregar dados do mapa', 'error');
+                    }
+                });
+        }
+
+        function updateStats(stats) {
+            document.getElementById('stat-geolocalizados').textContent = stats.comCoordenadas;
+            document.getElementById('stat-sem-coords').textContent = stats.semCoordenadas;
+            document.getElementById('stat-percentual').textContent = stats.percentualGeolocalizado;
+            document.getElementById('stat-total').textContent = stats.totalPeriodo;
+        }
+
+        function updateHeatmap(pontos) {
+            if (heatLayer) {
+                map.removeLayer(heatLayer);
+            }
+
+            // Intensidade baixa para pontos individuais
+            // Sobreposição de pontos próximos cria áreas mais intensas
+            var heatData = pontos.map(function(p) {
+                return [p.lat, p.lng, p.intensity || 0.4];
+            });
+
+            heatLayer = L.heatLayer(heatData, {
+                radius: 25,
+                blur: 22,
+                maxZoom: 16,
+                max: 1.0,
+                minOpacity: 0.0,
+                gradient: {
+                    0.0: 'rgba(0, 0, 0, 0)',
+                    0.1: '#00e5ff',
+                    0.2: '#00e676',
+                    0.35: '#c6ff00',
+                    0.5: '#ffee58',
+                    0.65: '#ffab00',
+                    0.8: '#ff3d00',
+                    1.0: '#d50000'
+                }
+            }).addTo(map);
+
+            if (heatData.length > 0) {
+                var pts = heatData.map(function(p) { return [p[0], p[1]]; });
+                var bounds = L.latLngBounds(pts);
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+            }
+        }
+
+        function updateMarkers(pontos) {
+            markersLayer.clearLayers();
+
+            // Agrupar por coordenadas para detectar duplicados
+            var coordMap = {};
+            pontos.forEach(function(p) {
+                var key = p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+                if (!coordMap[key]) {
+                    coordMap[key] = [];
+                }
+                coordMap[key].push(p);
+            });
+
+            // Criar marcadores
+            pontos.forEach(function(p) {
+                var key = p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+                var isDuplicate = coordMap[key].length > 1;
+
+                // Ícone diferente para duplicados
+                var iconColor = isDuplicate ? '#EF4444' : '#3B82F6';
+                var iconHtml = '<div style="background:' + iconColor + '; width:24px; height:24px; border-radius:50%; border:2px solid white; box-shadow:0 2px 4px rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; color:white; font-size:10px; font-weight:bold;">' +
+                    (isDuplicate ? coordMap[key].length : '') + '</div>';
+
+                var customIcon = L.divIcon({
+                    html: iconHtml,
+                    className: 'custom-marker',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+
+                // Popup com detalhes
+                var popupContent = '<div style="min-width:250px; font-size:13px;">' +
+                    '<div style="background:#1E3A5F; color:white; padding:8px 12px; margin:-13px -20px 10px; border-radius:4px 4px 0 0;">' +
+                    '<strong><i class="fas fa-file-alt"></i> Talão ' + p.numero + '</strong></div>' +
+                    '<p style="margin:6px 0;"><i class="fas fa-tag" style="color:#6B7280; width:16px;"></i> <strong>' + p.natureza + '</strong></p>' +
+                    '<p style="margin:6px 0;"><i class="fas fa-map-marker-alt" style="color:#EF4444; width:16px;"></i> ' + p.local + '</p>' +
+                    '<p style="margin:6px 0;"><i class="fas fa-calendar" style="color:#6B7280; width:16px;"></i> ' + p.data + '</p>' +
+                    '<p style="margin:6px 0; font-size:11px; color:#9CA3AF;"><i class="fas fa-crosshairs" style="width:16px;"></i> ' + p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) + '</p>';
+
+                // Se tem duplicados, listar todos
+                if (isDuplicate) {
+                    popupContent += '<hr style="margin:10px 0; border:none; border-top:1px solid #E5E7EB;">' +
+                        '<p style="color:#EF4444; font-weight:600; margin-bottom:6px;"><i class="fas fa-exclamation-triangle"></i> ' + coordMap[key].length + ' talões nesta coordenada:</p>' +
+                        '<ul style="margin:0; padding-left:20px; font-size:12px;">';
+                    coordMap[key].forEach(function(dup) {
+                        popupContent += '<li><a href="' + mapConfig.verTalaoUrl + dup.id + '" target="_blank">' + dup.numero + '</a> - ' + dup.natureza.substring(0, 20) + '</li>';
+                    });
+                    popupContent += '</ul>';
+                }
+
+                popupContent += '<div style="margin-top:10px; text-align:right;">' +
+                    '<a href="' + mapConfig.verTalaoUrl + p.id + '" class="btn btn-sm btn-primary" style="font-size:11px;" target="_blank">' +
+                    '<i class="fas fa-external-link-alt"></i> Abrir Talão</a></div></div>';
+
+                var marker = L.marker([p.lat, p.lng], { icon: customIcon })
+                    .bindPopup(popupContent, { maxWidth: 350 });
+
+                markersLayer.addLayer(marker);
+            });
+
+            // Ajustar zoom
+            if (pontos.length > 0) {
+                var pts = pontos.map(function(p) { return [p.lat, p.lng]; });
+                var bounds = L.latLngBounds(pts);
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+            }
+
+            // Mostrar resumo de problemas
+            var duplicateCount = 0;
+            for (var k in coordMap) {
+                if (coordMap[k].length > 1) duplicateCount++;
+            }
+            if (duplicateCount > 0) {
+                if (typeof showToast === 'function') {
+                    showToast(duplicateCount + ' coordenadas com múltiplos talões (marcadores vermelhos)', 'warning');
+                }
+            }
+        }
+
+        function buscarTaloesNaArea(lat, lng) {
+            var periodo = document.getElementById('periodo').value;
+            var raio = 0.5;
+
+            if (clickMarker) {
+                map.removeLayer(clickMarker);
+            }
+            clickMarker = L.circleMarker([lat, lng], {
+                radius: 10,
+                color: '#1B2A4A',
+                fillColor: '#3B82F6',
+                fillOpacity: 0.5
+            }).addTo(map);
+
+            abrirModalTaloes();
+
+            var url = mapConfig.areaUrl + '?lat=' + lat + '&lng=' + lng + '&raio=' + raio + '&periodo=' + periodo;
+
+            fetch(url)
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    exibirTaloesNaArea(data);
+                })
+                .catch(function(error) {
+                    console.error('Erro ao buscar taloes:', error);
+                    document.getElementById('taloes-area-loading').style.display = 'none';
+                    document.getElementById('taloes-area-empty').style.display = 'block';
+                });
+        }
+
+        function abrirModalTaloes() {
+            document.getElementById('modal-taloes').style.display = 'flex';
+            document.getElementById('taloes-area-loading').style.display = 'block';
+            document.getElementById('taloes-area-content').style.display = 'none';
+            document.getElementById('taloes-area-empty').style.display = 'none';
+        }
+
+        function fecharModalTaloes() {
+            document.getElementById('modal-taloes').style.display = 'none';
+            if (clickMarker) {
+                map.removeLayer(clickMarker);
+                clickMarker = null;
+            }
+        }
+
+        function exibirTaloesNaArea(data) {
+            document.getElementById('taloes-area-loading').style.display = 'none';
+
+            if (data.taloes.length === 0) {
+                document.getElementById('taloes-area-empty').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('area-total').textContent = data.total;
+            document.getElementById('taloes-area-content').style.display = 'block';
+
+            var tbody = document.getElementById('taloes-area-tbody');
+            tbody.innerHTML = '';
+
+            data.taloes.forEach(function(t) {
+                var statusClass = t.status === 'ABERTO' ? 'badge-aberto' : 'badge-fechado';
+                var tr = document.createElement('tr');
+                var localTrunc = t.local.length > 30 ? t.local.substring(0, 30) + '...' : t.local;
+                tr.innerHTML = '<td><a href="' + mapConfig.verTalaoUrl + t.id + '" class="link-primary">' + t.numero + '</a></td>' +
+                    '<td>' + t.data + '</td>' +
+                    '<td>' + t.natureza + '</td>' +
+                    '<td title="' + t.local + '">' + localTrunc + '</td>' +
+                    '<td>' + t.viatura + '</td>' +
+                    '<td><span class="badge-status ' + statusClass + '">' + t.statusDescricao + '</span></td>' +
+                    '<td><a href="' + mapConfig.verTalaoUrl + t.id + '" class="btn btn-sm btn-secondary" title="Ver Talão"><i class="fas fa-eye"></i></a></td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Fechar modal com ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                fecharModalTaloes();
+            }
+        });
+
+        // Redimensionar mapa quando janela mudar de tamanho
+        window.addEventListener('resize', function() {
+            if (map) map.invalidateSize();
+        });
+    </script>
+</body>
+</html>

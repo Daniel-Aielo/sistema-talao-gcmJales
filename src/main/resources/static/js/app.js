@@ -63,14 +63,14 @@
          * Inicializa componentes globais
          */
         initGlobalComponents() {
-            // Sidebar
-            if (typeof Sidebar !== 'undefined' && Sidebar.init) {
-                Sidebar.init();
-            }
+            // Sidebar ja auto-inicializa via DOMContentLoaded em sidebar.js
 
             // Inicializar tooltips Bootstrap se disponivel
             if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
                 document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+                    // Destruir tooltip existente antes de criar nova (evita vazamento de memoria)
+                    const existing = bootstrap.Tooltip.getInstance(el);
+                    if (existing) existing.dispose();
                     new bootstrap.Tooltip(el);
                 });
             }
@@ -78,6 +78,9 @@
             // Inicializar popovers Bootstrap
             if (typeof bootstrap !== 'undefined' && bootstrap.Popover) {
                 document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => {
+                    // Destruir popover existente antes de criar novo
+                    const existing = bootstrap.Popover.getInstance(el);
+                    if (existing) existing.dispose();
                     new bootstrap.Popover(el);
                 });
             }
@@ -189,24 +192,20 @@
         /**
          * Reinicializa componentes em um container especifico
          * Util apos HTMX swaps ou conteudo dinamico
+         * Delega para HTMXConfig.reinitializeComponents() para evitar duplicacao
          * @param {HTMLElement} container - Container
          */
         reinitialize(container = document) {
-            // Input masks
-            if (typeof InputMasks !== 'undefined') {
-                InputMasks.init(container);
+            // Delegar para HTMXConfig que tem a implementacao canonica
+            if (typeof HTMXConfig !== 'undefined' && HTMXConfig.reinitializeComponents) {
+                HTMXConfig.reinitializeComponents(container);
             }
 
-            // Tooltips
-            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
-                container.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
-                    new bootstrap.Tooltip(el);
-                });
-            }
-
-            // Popovers
+            // Popovers (nao coberto pelo HTMXConfig)
             if (typeof bootstrap !== 'undefined' && bootstrap.Popover) {
                 container.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => {
+                    const existing = bootstrap.Popover.getInstance(el);
+                    if (existing) existing.dispose();
                     new bootstrap.Popover(el);
                 });
             }

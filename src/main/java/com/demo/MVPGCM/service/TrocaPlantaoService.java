@@ -21,8 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.demo.MVPGCM.util.DiaUtilUtil;
+
 @Service
 public class TrocaPlantaoService {
+
+    // Regras de negocio - prazos em dias uteis
+    private static final int DIAS_UTEIS_ANTECEDENCIA_MINIMA = 3;
+    private static final int DIAS_UTEIS_PRAZO_SUPERVISOR = 2;
 
     @Autowired
     private TrocaPlantaoRepository trocaRepository;
@@ -96,6 +102,15 @@ public class TrocaPlantaoService {
             throw new RuntimeException("Solicitante e substituto devem ser diferentes");
         }
 
+        // Validar antecedencia minima de 3 dias uteis
+        int diasUteisAntecedencia = DiaUtilUtil.diasUteisEntre(LocalDate.now(), data);
+        if (diasUteisAntecedencia < DIAS_UTEIS_ANTECEDENCIA_MINIMA) {
+            throw new RuntimeException(
+                "Solicitacao deve ser feita com pelo menos " + DIAS_UTEIS_ANTECEDENCIA_MINIMA +
+                " dias uteis de antecedencia. Antecedencia atual: " + diasUteisAntecedencia + " dia(s) util(is)"
+            );
+        }
+
         // Verificar se a data esta dentro do periodo da escala
         if (data.isBefore(escala.getPrimeiroDia()) || data.isAfter(escala.getUltimoDia())) {
             throw new RuntimeException("Data fora do periodo da escala");
@@ -160,6 +175,14 @@ public class TrocaPlantaoService {
         List<LocalDate> datasValidas = new ArrayList<>();
 
         for (LocalDate data : datas) {
+            // Verificar antecedencia minima de 3 dias uteis
+            int diasUteisAntecedencia = DiaUtilUtil.diasUteisEntre(LocalDate.now(), data);
+            if (diasUteisAntecedencia < DIAS_UTEIS_ANTECEDENCIA_MINIMA) {
+                erros.add(data.getDayOfMonth() + "/" + data.getMonthValue() +
+                    " - antecedencia insuficiente (" + diasUteisAntecedencia + " dias uteis)");
+                continue;
+            }
+
             // Verificar se a data esta dentro do periodo da escala
             if (data.isBefore(escala.getPrimeiroDia()) || data.isAfter(escala.getUltimoDia())) {
                 erros.add(data.getDayOfMonth() + "/" + data.getMonthValue() + " - fora do periodo da escala");
@@ -235,6 +258,10 @@ public class TrocaPlantaoService {
         troca.setStatus(StatusTroca.ACEITA_SUBSTITUTO);
         troca.setDataRespostaSubstituto(LocalDateTime.now());
         troca.setObservacaoSubstituto(observacao);
+
+        // Calcular e registrar prazo para aprovacao do supervisor (2 dias uteis)
+        LocalDate prazoSupervisor = DiaUtilUtil.adicionarDiasUteis(LocalDate.now(), DIAS_UTEIS_PRAZO_SUPERVISOR);
+        troca.setDataLimiteSupervisor(prazoSupervisor);
 
         return trocaRepository.save(troca);
     }

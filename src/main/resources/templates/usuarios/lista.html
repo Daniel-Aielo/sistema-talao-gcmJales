@@ -15,7 +15,7 @@
                 <a th:href="@{/usuarios/novo}" class="btn btn-primary">Novo Usuário</a>
             </div>
 
-            <table class="table">
+            <table class="table responsive-table">
                 <thead>
                     <tr>
                         <th>Login</th>
@@ -28,10 +28,10 @@
                 </thead>
                 <tbody>
                     <tr th:each="usuario : ${usuarios}">
-                        <td th:text="${usuario.login}"></td>
-                        <td th:text="${usuario.nome}"></td>
-                        <td th:text="${usuario.perfil}"></td>
-                        <td>
+                        <td data-label="Login" th:text="${usuario.login}"></td>
+                        <td data-label="Nome" th:text="${usuario.nome}"></td>
+                        <td data-label="Perfil" th:text="${usuario.perfil}"></td>
+                        <td data-label="GCM Vinculado">
                             <span th:if="${usuario.vinculadoGcm}" class="gcm-vinculo">
                                 <i class="fas fa-user-shield"></i>
                                 <span th:text="${usuario.gcm.matricula}"></span>
@@ -41,11 +41,11 @@
                                 -
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span th:if="${usuario.ativo}" class="badge badge-ativo">Ativo</span>
                             <span th:unless="${usuario.ativo}" class="badge badge-inativo">Inativo</span>
                         </td>
-                        <td class="actions">
+                        <td data-label="Acoes" class="actions">
                             <a th:href="@{/usuarios/editar/{id}(id=${usuario.id})}"
                                class="btn btn-outline btn-sm">
                                <i class="fas fa-edit"></i> Editar

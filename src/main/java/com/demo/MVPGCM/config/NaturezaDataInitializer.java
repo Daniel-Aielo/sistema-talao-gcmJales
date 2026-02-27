@@ -4,6 +4,7 @@ import com.demo.MVPGCM.model.GrupoNatureza;
 import com.demo.MVPGCM.model.Natureza;
 import com.demo.MVPGCM.repository.GrupoNaturezaRepository;
 import com.demo.MVPGCM.repository.NaturezaRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -11,6 +12,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Component
 @Order(1) // Executa primeiro para criar naturezas antes dos taloes
 public class NaturezaDataInitializer implements CommandLineRunner {
@@ -30,20 +32,20 @@ public class NaturezaDataInitializer implements CommandLineRunner {
         long countGrupos = grupoRepository.count();
         long countNaturezas = naturezaRepository.count();
 
-        System.out.println("[0/7] Verificando naturezas...");
-        System.out.println("    > Grupos existentes: " + countGrupos);
-        System.out.println("    > Naturezas existentes: " + countNaturezas);
+        log.info("[0/7] Verificando naturezas...");
+        log.info("    > Grupos existentes: {}", countGrupos);
+        log.info("    > Naturezas existentes: {}", countNaturezas);
 
         if (countGrupos == 0 || forcarDadosDemo) {
             if (countGrupos > 0 && forcarDadosDemo) {
-                System.out.println("    > Modo demo ativo, mas naturezas ja existem. Mantendo...");
+                log.info("    > Modo demo ativo, mas naturezas ja existem. Mantendo...");
                 return;
             }
-            System.out.println("    > Criando grupos e naturezas de ocorrencia...");
+            log.info("    > Criando grupos e naturezas de ocorrencia...");
             criarGruposENaturezas();
-            System.out.println("    > Grupos e naturezas criados com sucesso!");
+            log.info("    > Grupos e naturezas criados com sucesso!");
         } else {
-            System.out.println("    > Naturezas ja existem, pulando...");
+            log.info("    > Naturezas ja existem, pulando...");
         }
     }
 

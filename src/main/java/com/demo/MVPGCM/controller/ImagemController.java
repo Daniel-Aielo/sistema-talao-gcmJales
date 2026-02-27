@@ -2,7 +2,7 @@ package com.demo.MVPGCM.controller;
 
 import com.demo.MVPGCM.model.Abastecimento;
 import com.demo.MVPGCM.service.AbastecimentoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/imagens")
+@RequiredArgsConstructor
 public class ImagemController {
 
-    @Autowired
-    private AbastecimentoService abastecimentoService;
+    private final AbastecimentoService abastecimentoService;
 
     @GetMapping("/abastecimento/{id}")
     public ResponseEntity<byte[]> getImagemAbastecimento(@PathVariable Long id) {

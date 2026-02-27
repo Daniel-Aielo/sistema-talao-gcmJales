@@ -2,7 +2,7 @@
   "name": "Control GCM - Sistema de Controle da Guarda Civil Municipal",
   "short_name": "Control GCM",
   "description": "Sistema de Controle de Taloes e Gestao Operacional da GCM Jales",
-  "start_url": "/dashboard",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#0d1b2a",
   "theme_color": "#1e3a5f",
@@ -72,7 +72,7 @@
       "name": "Dashboard",
       "short_name": "Dashboard",
       "description": "Ver dashboard operacional",
-      "url": "/dashboard",
+      "url": "/gestao/taloes",
       "icons": [{ "src": "/images/icon-96x96.png", "sizes": "96x96" }]
     }
   ]

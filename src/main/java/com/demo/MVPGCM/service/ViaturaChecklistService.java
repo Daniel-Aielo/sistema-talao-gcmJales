@@ -5,7 +5,8 @@ import com.demo.MVPGCM.model.TipoChecklist;
 import com.demo.MVPGCM.model.Viatura;
 import com.demo.MVPGCM.repository.ViaturaChecklistRepository;
 import com.demo.MVPGCM.repository.ViaturaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -16,13 +17,13 @@ import java.time.LocalDateTime;
 import java.time.LocalDate;
 
 @Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@Slf4j
 public class ViaturaChecklistService {
 
-    @Autowired
-    private ViaturaChecklistRepository checklistRepository;
-
-    @Autowired
-    private ViaturaRepository viaturaRepository;
+    private final ViaturaChecklistRepository checklistRepository;
+    private final ViaturaRepository viaturaRepository;
 
     public List<ViaturaChecklist> listarTodos() {
         return checklistRepository.findAllByOrderByDataHoraDesc();

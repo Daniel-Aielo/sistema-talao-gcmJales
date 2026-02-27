@@ -12,9 +12,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+
+import com.demo.MVPGCM.util.DiaUtilUtil;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -292,6 +295,232 @@ class TrocaPlantaoServiceTest {
             List<TrocaPlantao> resultado = trocaService.listarRecentes();
 
             assertEquals(1, resultado.size());
+        }
+    }
+
+    // ========== TESTES DE REGRAS DE NEGOCIO ==========
+
+    @Nested
+    @DisplayName("Regra: Antecedencia minima de 3 dias uteis")
+    class AntecedenciaMinimaTests {
+
+        private LocalDate proximoDiaUtil(int diasUteis) {
+            return DiaUtilUtil.adicionarDiasUteis(LocalDate.now(), diasUteis);
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar solicitacao com menos de 3 dias uteis de antecedencia")
+        void deveRejeitarComAntecedenciaInsuficiente() {
+            // Data com apenas 2 dias uteis de antecedencia
+            LocalDate dataComAntecedenciaInsuficiente = proximoDiaUtil(2);
+
+            // Configurar escala para o mes/ano correto
+            escala.setMes(dataComAntecedenciaInsuficiente.getMonthValue());
+            escala.setAno(dataComAntecedenciaInsuficiente.getYear());
+
+            itemSolicitante.setData(dataComAntecedenciaInsuficiente);
+
+            when(escalaService.buscarPorId(1L)).thenReturn(Optional.of(escala));
+            when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(solicitante));
+            when(gcmService.buscarPorId(2L)).thenReturn(Optional.of(substituto));
+
+            RuntimeException exception = assertThrows(RuntimeException.class, () ->
+                trocaService.solicitar(1L, 1L, 2L, dataComAntecedenciaInsuficiente, "motivo", usuario)
+            );
+
+            assertTrue(exception.getMessage().contains("dias uteis de antecedencia"));
+        }
+
+        @Test
+        @DisplayName("Deve aceitar solicitacao com exatamente 3 dias uteis de antecedencia")
+        void deveAceitarComAntecedenciaExata() {
+            // Data com exatamente 3 dias uteis de antecedencia
+            LocalDate dataValida = proximoDiaUtil(3);
+
+            // Configurar escala para o mes/ano correto
+            escala.setMes(dataValida.getMonthValue());
+            escala.setAno(dataValida.getYear());
+
+            itemSolicitante.setData(dataValida);
+
+            when(escalaService.buscarPorId(1L)).thenReturn(Optional.of(escala));
+            when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(solicitante));
+            when(gcmService.buscarPorId(2L)).thenReturn(Optional.of(substituto));
+            when(escalaItemRepository.findByEscalaAndGcmAndData(escala, solicitante, dataValida))
+                .thenReturn(Optional.of(itemSolicitante));
+            when(trocaRepository.existsTrocaAtivaParaGcmNaData(solicitante, dataValida))
+                .thenReturn(false);
+            when(trocaRepository.save(any(TrocaPlantao.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            TrocaPlantao resultado = trocaService.solicitar(1L, 1L, 2L, dataValida, "motivo", usuario);
+
+            assertNotNull(resultado);
+            assertEquals(StatusTroca.PENDENTE, resultado.getStatus());
+        }
+
+        @Test
+        @DisplayName("Deve aceitar solicitacao com mais de 3 dias uteis de antecedencia")
+        void deveAceitarComAntecedenciaSuficiente() {
+            // Data com 5 dias uteis de antecedencia
+            LocalDate dataValida = proximoDiaUtil(5);
+
+            // Configurar escala para o mes/ano correto
+            escala.setMes(dataValida.getMonthValue());
+            escala.setAno(dataValida.getYear());
+
+            itemSolicitante.setData(dataValida);
+
+            when(escalaService.buscarPorId(1L)).thenReturn(Optional.of(escala));
+            when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(solicitante));
+            when(gcmService.buscarPorId(2L)).thenReturn(Optional.of(substituto));
+            when(escalaItemRepository.findByEscalaAndGcmAndData(escala, solicitante, dataValida))
+                .thenReturn(Optional.of(itemSolicitante));
+            when(trocaRepository.existsTrocaAtivaParaGcmNaData(solicitante, dataValida))
+                .thenReturn(false);
+            when(trocaRepository.save(any(TrocaPlantao.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            TrocaPlantao resultado = trocaService.solicitar(1L, 1L, 2L, dataValida, "motivo", usuario);
+
+            assertNotNull(resultado);
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar multiplas datas com antecedencia insuficiente")
+        void deveRejeitarMultiplasDatasComAntecedenciaInsuficiente() {
+            // Todas as datas com antecedencia insuficiente
+            LocalDate data1 = proximoDiaUtil(1);
+            LocalDate data2 = proximoDiaUtil(2);
+            List<LocalDate> datasInvalidas = Arrays.asList(data1, data2);
+
+            // Configurar escala para o mes/ano correto
+            escala.setMes(data1.getMonthValue());
+            escala.setAno(data1.getYear());
+
+            when(escalaService.buscarPorId(1L)).thenReturn(Optional.of(escala));
+            when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(solicitante));
+            when(gcmService.buscarPorId(2L)).thenReturn(Optional.of(substituto));
+
+            RuntimeException exception = assertThrows(RuntimeException.class, () ->
+                trocaService.solicitarMultiplasDatas(1L, 1L, 2L, datasInvalidas, "motivo", usuario)
+            );
+
+            assertTrue(exception.getMessage().contains("Nenhuma data valida"));
+        }
+    }
+
+    @Nested
+    @DisplayName("Regra: Prazo de 2 dias uteis para supervisor")
+    class PrazoSupervisorTests {
+
+        @Test
+        @DisplayName("Deve definir dataLimiteSupervisor ao aceitar troca")
+        void deveDefinirDataLimiteAoAceitar() {
+            when(trocaRepository.findById(1L)).thenReturn(Optional.of(troca));
+            when(trocaRepository.save(any(TrocaPlantao.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            TrocaPlantao resultado = trocaService.aceitar(1L, "Aceito");
+
+            assertNotNull(resultado.getDataLimiteSupervisor());
+            // O prazo deve ser 2 dias uteis a partir de hoje
+            LocalDate prazoEsperado = DiaUtilUtil.adicionarDiasUteis(LocalDate.now(), 2);
+            assertEquals(prazoEsperado, resultado.getDataLimiteSupervisor());
+        }
+
+        @Test
+        @DisplayName("Prazo supervisor deve considerar fim de semana")
+        void prazoDeveConsiderarFimDeSemana() {
+            when(trocaRepository.findById(1L)).thenReturn(Optional.of(troca));
+            when(trocaRepository.save(any(TrocaPlantao.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            TrocaPlantao resultado = trocaService.aceitar(1L, "Aceito");
+
+            // O prazo nao pode cair em sabado ou domingo
+            DayOfWeek diaSemana = resultado.getDataLimiteSupervisor().getDayOfWeek();
+            assertNotEquals(DayOfWeek.SATURDAY, diaSemana);
+            assertNotEquals(DayOfWeek.SUNDAY, diaSemana);
+        }
+    }
+
+    @Nested
+    @DisplayName("Modelo TrocaPlantao: Metodos de prazo")
+    class TrocaPlantaoModelTests {
+
+        @Test
+        @DisplayName("isPrazoSupervisorExpirado deve retornar false se nao aguardando aprovacao")
+        void prazoNaoExpiradoSeNaoAguardando() {
+            troca.setStatus(StatusTroca.PENDENTE);
+            troca.setDataLimiteSupervisor(LocalDate.now().minusDays(5));
+
+            assertFalse(troca.isPrazoSupervisorExpirado());
+        }
+
+        @Test
+        @DisplayName("isPrazoSupervisorExpirado deve retornar false se prazo nao definido")
+        void prazoNaoExpiradoSeSemPrazo() {
+            troca.setStatus(StatusTroca.ACEITA_SUBSTITUTO);
+            troca.setDataLimiteSupervisor(null);
+
+            assertFalse(troca.isPrazoSupervisorExpirado());
+        }
+
+        @Test
+        @DisplayName("isPrazoSupervisorExpirado deve retornar true se prazo passou")
+        void prazoExpiradoSePrazoPassou() {
+            troca.setStatus(StatusTroca.ACEITA_SUBSTITUTO);
+            troca.setDataLimiteSupervisor(LocalDate.now().minusDays(1));
+
+            assertTrue(troca.isPrazoSupervisorExpirado());
+        }
+
+        @Test
+        @DisplayName("isPrazoSupervisorExpirado deve retornar false se prazo e hoje ou futuro")
+        void prazoNaoExpiradoSeHojeOuFuturo() {
+            troca.setStatus(StatusTroca.ACEITA_SUBSTITUTO);
+            troca.setDataLimiteSupervisor(LocalDate.now());
+
+            assertFalse(troca.isPrazoSupervisorExpirado());
+
+            troca.setDataLimiteSupervisor(LocalDate.now().plusDays(1));
+            assertFalse(troca.isPrazoSupervisorExpirado());
+        }
+
+        @Test
+        @DisplayName("getDiasRestantesSupervisor retorna -1 se prazo nao definido")
+        void diasRestantesRetornaMenosUmSeSemPrazo() {
+            troca.setDataLimiteSupervisor(null);
+
+            assertEquals(-1, troca.getDiasRestantesSupervisor());
+        }
+
+        @Test
+        @DisplayName("getDiasRestantesSupervisor retorna 0 se prazo e hoje")
+        void diasRestantesRetornaZeroSeHoje() {
+            troca.setDataLimiteSupervisor(LocalDate.now());
+
+            assertEquals(0, troca.getDiasRestantesSupervisor());
+        }
+
+        @Test
+        @DisplayName("isPrazoSupervisorProximo deve retornar true se 0 ou 1 dia restante")
+        void prazoProximoSeUmDiaOuMenos() {
+            troca.setStatus(StatusTroca.ACEITA_SUBSTITUTO);
+            troca.setDataLimiteSupervisor(LocalDate.now());
+
+            assertTrue(troca.isPrazoSupervisorProximo());
+
+            // Proximo dia util
+            troca.setDataLimiteSupervisor(DiaUtilUtil.adicionarDiasUteis(LocalDate.now(), 1));
+            assertTrue(troca.isPrazoSupervisorProximo());
+        }
+
+        @Test
+        @DisplayName("isPrazoSupervisorProximo deve retornar false se mais de 1 dia restante")
+        void prazoNaoProximoSeMaisDeUmDia() {
+            troca.setStatus(StatusTroca.ACEITA_SUBSTITUTO);
+            // Prazo em 3 dias uteis
+            troca.setDataLimiteSupervisor(DiaUtilUtil.adicionarDiasUteis(LocalDate.now(), 3));
+
+            assertFalse(troca.isPrazoSupervisorProximo());
         }
     }
 }

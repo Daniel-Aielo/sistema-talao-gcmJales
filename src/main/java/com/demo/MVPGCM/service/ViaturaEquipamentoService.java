@@ -3,8 +3,10 @@ package com.demo.MVPGCM.service;
 import com.demo.MVPGCM.model.ViaturaEquipamento;
 import com.demo.MVPGCM.model.TipoEquipamento;
 import com.demo.MVPGCM.repository.ViaturaEquipamentoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map;
@@ -12,10 +14,12 @@ import java.util.HashMap;
 import java.time.LocalDate;
 
 @Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@Slf4j
 public class ViaturaEquipamentoService {
 
-    @Autowired
-    private ViaturaEquipamentoRepository equipamentoRepository;
+    private final ViaturaEquipamentoRepository equipamentoRepository;
 
     public List<ViaturaEquipamento> listarTodos() {
         return equipamentoRepository.findAll();
@@ -33,16 +37,22 @@ public class ViaturaEquipamentoService {
         return equipamentoRepository.findById(id);
     }
 
+    @Transactional
     public ViaturaEquipamento salvar(ViaturaEquipamento equipamento) {
+        log.info("Salvando equipamento: {}", equipamento.getTipo());
         return equipamentoRepository.save(equipamento);
     }
 
+    @Transactional
     public void excluir(Long id) {
+        log.info("Excluindo equipamento ID: {}", id);
         equipamentoRepository.deleteById(id);
     }
 
+    @Transactional
     public void marcarOperacional(Long id, boolean operacional) {
         equipamentoRepository.findById(id).ifPresent(e -> {
+            log.info("Alterando status operacional do equipamento {}: {}", e.getTipo(), operacional);
             e.setOperacional(operacional);
             equipamentoRepository.save(e);
         });

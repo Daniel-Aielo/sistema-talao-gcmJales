@@ -3,7 +3,7 @@ package com.demo.MVPGCM.controller;
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.BancoHorasService;
 import com.demo.MVPGCM.service.GcmService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -13,13 +13,12 @@ import java.util.*;
 
 @Controller
 @RequestMapping("/efetivo/banco-horas")
+@RequiredArgsConstructor
 public class BancoHorasController {
 
-    @Autowired
-    private BancoHorasService bancoHorasService;
+    private final BancoHorasService bancoHorasService;
 
-    @Autowired
-    private GcmService gcmService;
+    private final GcmService gcmService;
 
     @GetMapping
     public String listar(@RequestParam(required = false) Long gcmId, Model model) {

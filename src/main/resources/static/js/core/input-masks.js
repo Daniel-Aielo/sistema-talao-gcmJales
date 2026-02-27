@@ -65,6 +65,10 @@ const InputMasks = {
      * @param {Function} maskFn - Funcao de mascara
      */
     applyMask(input, maskFn) {
+        // Verificar se mascara ja foi aplicada para evitar listeners duplicados
+        if (input.dataset.maskInitialized) return;
+        input.dataset.maskInitialized = 'true';
+
         input.addEventListener('input', (e) => {
             e.target.value = maskFn(e.target.value);
         });
@@ -196,12 +200,26 @@ const InputMasks = {
      * @param {HTMLInputElement} cepInput - Input de CEP
      */
     setupCepAutofill(cepInput) {
+        // Evitar listeners duplicados
+        if (cepInput.dataset.cepAutofillInitialized) return;
+        cepInput.dataset.cepAutofillInitialized = 'true';
+
         cepInput.addEventListener('blur', async () => {
             const cep = cepInput.value.replace(/\D/g, '');
             if (cep.length !== 8) return;
 
             try {
                 const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+
+                // Verificar se a requisicao foi bem sucedida
+                if (!response.ok) {
+                    console.error('Erro ao buscar CEP: HTTP ' + response.status);
+                    if (typeof Toast !== 'undefined') {
+                        Toast.error('Erro ao buscar CEP. Tente novamente.');
+                    }
+                    return;
+                }
+
                 const data = await response.json();
 
                 if (data.erro) {
@@ -245,63 +263,23 @@ const InputMasks = {
     },
 
     /**
-     * Valida CPF
+     * Valida CPF - delega para Validation.validarCPF
+     * NOTA: validation.js deve ser carregado antes de input-masks.js
      * @param {string} cpf - CPF (com ou sem mascara)
      * @returns {boolean} - Valido
      */
     validarCPF(cpf) {
-        cpf = cpf.replace(/\D/g, '');
-        if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
-
-        let soma = 0;
-        for (let i = 0; i < 9; i++) soma += parseInt(cpf[i]) * (10 - i);
-        let resto = (soma * 10) % 11;
-        if (resto === 10 || resto === 11) resto = 0;
-        if (resto !== parseInt(cpf[9])) return false;
-
-        soma = 0;
-        for (let i = 0; i < 10; i++) soma += parseInt(cpf[i]) * (11 - i);
-        resto = (soma * 10) % 11;
-        if (resto === 10 || resto === 11) resto = 0;
-
-        return resto === parseInt(cpf[10]);
+        return Validation.validarCPF(cpf);
     },
 
     /**
-     * Valida CNPJ
+     * Valida CNPJ - delega para Validation.validarCNPJ
+     * NOTA: validation.js deve ser carregado antes de input-masks.js
      * @param {string} cnpj - CNPJ (com ou sem mascara)
      * @returns {boolean} - Valido
      */
     validarCNPJ(cnpj) {
-        cnpj = cnpj.replace(/\D/g, '');
-        if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
-
-        let tamanho = cnpj.length - 2;
-        let numeros = cnpj.substring(0, tamanho);
-        let digitos = cnpj.substring(tamanho);
-        let soma = 0;
-        let pos = tamanho - 7;
-
-        for (let i = tamanho; i >= 1; i--) {
-            soma += numeros.charAt(tamanho - i) * pos--;
-            if (pos < 2) pos = 9;
-        }
-
-        let resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
-        if (resultado !== parseInt(digitos.charAt(0))) return false;
-
-        tamanho = tamanho + 1;
-        numeros = cnpj.substring(0, tamanho);
-        soma = 0;
-        pos = tamanho - 7;
-
-        for (let i = tamanho; i >= 1; i--) {
-            soma += numeros.charAt(tamanho - i) * pos--;
-            if (pos < 2) pos = 9;
-        }
-
-        resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
-        return resultado === parseInt(digitos.charAt(1));
+        return Validation.validarCNPJ(cnpj);
     }
 };
 

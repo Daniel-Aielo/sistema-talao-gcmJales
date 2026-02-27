@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Auditoria GCM - ' + ${gcm.nome})}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-user-shield"></i> Auditoria de GCM</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/auditoria}">Auditoria</a></li>
+                        <li class="breadcrumb-item active" th:text="${gcm.nome}">GCM</li>
+                    </ol>
+                </nav>
+            </div>
+            <div>
+                <a th:href="@{/corregedoria/gcm/{id}/historico(id=${gcm.id})}" class="btn btn-primary">
+                    <i class="fas fa-history"></i> Historico Disciplinar
+                </a>
+                <a th:href="@{/corregedoria/auditoria}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- Info do GCM -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon bg-primary bg-opacity-10 text-primary me-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-user-tie fa-2x"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-1" th:text="${gcm.nome}">Nome do GCM</h4>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-secondary" th:text="'Mat: ' + ${gcm.matricula}">Mat: 001</span>
+                            <span class="badge" th:classappend="${gcm.situacao.name() == 'ATIVO' ? 'bg-success' : 'bg-danger'}" th:text="${gcm.situacao.descricao}">Situacao</span>
+                            <span th:if="${gcm.graduacao != null}" class="badge bg-info" th:text="${gcm.graduacao.descricao}">Graduacao</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Acoes -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Todas as Acoes Relacionadas</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(auditorias)}" class="empty-state">
+                    <i class="fas fa-history fa-4x"></i>
+                    <p>Nenhum registro de auditoria relacionado a este GCM</p>
+                </div>
+
+                <div th:if="${not #lists.isEmpty(auditorias)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Acao</th>
+                                <th>Entidade</th>
+                                <th>Identificador</th>
+                                <th>Descricao</th>
+                                <th>Usuario</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="aud : ${auditorias}" th:classappend="${aud.tipoAcao.critica ? 'table-warning' : ''}">
+                                <td>
+                                    <div style="white-space: nowrap;">
+                                        <span th:text="${#temporals.format(aud.dataHora, 'dd/MM/yyyy')}">01/01/2024</span>
+                                        <br>
+                                        <small class="text-muted" th:text="${#temporals.format(aud.dataHora, 'HH:mm:ss')}">10:00:00</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-icon" th:classappend="'bg-' + ${aud.tipoAcao.cor}">
+                                        <i th:class="${aud.tipoAcao.icone}"></i>
+                                        <span th:text="${aud.tipoAcao.descricao}">Acao</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${aud.tipoEntidade.descricao}">Entidade</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/corregedoria/auditoria/entidade/{tipo}/{id}(tipo=${aud.tipoEntidade}, id=${aud.entidadeId})}"
+                                       th:text="${aud.entidadeIdentificador}" style="font-weight: 600;">
+                                        ID-001
+                                    </a>
+                                </td>
+                                <td>
+                                    <small th:text="${#strings.abbreviate(aud.descricao, 60)}">Descricao</small>
+                                </td>
+                                <td>
+                                    <span th:text="${aud.usuarioNome ?: 'Sistema'}">Usuario</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

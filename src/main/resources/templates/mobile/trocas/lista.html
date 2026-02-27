@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Control GCM - Trocas de Plantão')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <h2 class="mobile-page-title">Trocas de Plantão</h2>
+
+    <!-- Sem vínculo com GCM -->
+    <div th:if="${semVinculo}" class="mobile-card">
+        <div class="mobile-empty">
+            <i class="fas fa-user-slash"></i>
+            <p>Seu usuário não está vinculado a um agente GCM.</p>
+            <p class="text-muted">Entre em contato com o administrador.</p>
+        </div>
+    </div>
+
+    <!-- Com GCM vinculado -->
+    <div th:unless="${semVinculo}">
+        <!-- Abas -->
+        <div class="tabs-container">
+            <a th:href="@{/mobile/trocas(aba='minhas')}"
+               class="tab-btn"
+               th:classappend="${abaAtiva == 'minhas' ? 'active' : ''}">
+                Minhas
+                <span th:if="${#lists.size(minhasSolicitacoes) > 0}"
+                      class="tab-badge" th:text="${#lists.size(minhasSolicitacoes)}">0</span>
+            </a>
+            <a th:href="@{/mobile/trocas(aba='responder')}"
+               class="tab-btn"
+               th:classappend="${abaAtiva == 'responder' ? 'active' : ''}">
+                Responder
+                <span th:if="${trocasPendentes > 0}"
+                      class="tab-badge urgente" th:text="${trocasPendentes}">0</span>
+            </a>
+            <a th:if="${podeAprovar}"
+               th:href="@{/mobile/trocas(aba='aprovar')}"
+               class="tab-btn"
+               th:classappend="${abaAtiva == 'aprovar' ? 'active' : ''}">
+                Aprovar
+                <span th:if="${#lists.size(aguardandoAprovacao) > 0}"
+                      class="tab-badge warning" th:text="${#lists.size(aguardandoAprovacao)}">0</span>
+            </a>
+        </div>
+
+        <!-- Conteúdo da aba: Minhas Solicitações -->
+        <div th:if="${abaAtiva == 'minhas'}" class="tab-content">
+            <div th:if="${#lists.isEmpty(minhasSolicitacoes)}" class="mobile-empty-small">
+                <i class="fas fa-exchange-alt"></i>
+                <p>Nenhuma solicitação de troca</p>
+            </div>
+
+            <div th:each="troca : ${minhasSolicitacoes}" class="troca-card">
+                <a th:href="@{/mobile/trocas/{id}(id=${troca.id})}" class="troca-card-link">
+                    <div class="troca-header">
+                        <span class="troca-data">
+                            <i class="fas fa-calendar-day"></i>
+                            <span th:if="${troca.multiplasDatas}"
+                                  th:text="${troca.totalDias + ' dias'}">X dias</span>
+                            <span th:unless="${troca.multiplasDatas}"
+                                  th:text="${#temporals.format(troca.data, 'dd/MM')}">01/01</span>
+                        </span>
+                        <span class="troca-status"
+                              th:classappend="'status-' + ${troca.status.name().toLowerCase()}"
+                              th:text="${troca.statusDescricao}">Pendente</span>
+                    </div>
+                    <div class="troca-info">
+                        <span class="troca-label">Substituto:</span>
+                        <span class="troca-nome" th:text="${troca.substituto.nome}">Nome</span>
+                    </div>
+                    <div class="troca-footer">
+                        <span class="troca-turno" th:if="${troca.escala != null and troca.escala.turno != null}">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${troca.escala.turno.nome}">Turno</span>
+                        </span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Conteúdo da aba: Para Responder -->
+        <div th:if="${abaAtiva == 'responder'}" class="tab-content">
+            <div th:if="${#lists.isEmpty(paraResponder)}" class="mobile-empty-small">
+                <i class="fas fa-inbox"></i>
+                <p>Nenhuma troca para responder</p>
+            </div>
+
+            <div th:each="troca : ${paraResponder}" class="troca-card urgente">
+                <a th:href="@{/mobile/trocas/{id}(id=${troca.id})}" class="troca-card-link">
+                    <div class="troca-header">
+                        <span class="troca-data">
+                            <i class="fas fa-calendar-day"></i>
+                            <span th:if="${troca.multiplasDatas}"
+                                  th:text="${troca.totalDias + ' dias'}">X dias</span>
+                            <span th:unless="${troca.multiplasDatas}"
+                                  th:text="${#temporals.format(troca.data, 'dd/MM')}">01/01</span>
+                        </span>
+                        <span class="troca-badge-urgente">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Aguardando resposta
+                        </span>
+                    </div>
+                    <div class="troca-info">
+                        <span class="troca-label">Solicitante:</span>
+                        <span class="troca-nome" th:text="${troca.solicitante.nome}">Nome</span>
+                    </div>
+                    <div th:if="${troca.motivo != null}" class="troca-motivo">
+                        <i class="fas fa-comment"></i>
+                        <span th:text="${#strings.abbreviate(troca.motivo, 50)}">Motivo</span>
+                    </div>
+                    <div class="troca-footer">
+                        <span class="troca-turno" th:if="${troca.escala != null and troca.escala.turno != null}">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${troca.escala.turno.nome}">Turno</span>
+                        </span>
+                        <span class="troca-cta">Responder <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Conteúdo da aba: Para Aprovar (Supervisores) -->
+        <div th:if="${abaAtiva == 'aprovar' and podeAprovar}" class="tab-content">
+            <div th:if="${#lists.isEmpty(aguardandoAprovacao)}" class="mobile-empty-small">
+                <i class="fas fa-clipboard-check"></i>
+                <p>Nenhuma troca aguardando aprovação</p>
+            </div>
+
+            <div th:each="troca : ${aguardandoAprovacao}"
+                 class="troca-card"
+                 th:classappend="${troca.prazoSupervisorExpirado ? 'atrasado' : 'warning'}">
+                <a th:href="@{/mobile/trocas/{id}(id=${troca.id})}" class="troca-card-link">
+                    <div class="troca-header">
+                        <span class="troca-data">
+                            <i class="fas fa-calendar-day"></i>
+                            <span th:if="${troca.multiplasDatas}"
+                                  th:text="${troca.totalDias + ' dias'}">X dias</span>
+                            <span th:unless="${troca.multiplasDatas}"
+                                  th:text="${#temporals.format(troca.data, 'dd/MM')}">01/01</span>
+                        </span>
+                        <!-- Prazo expirado -->
+                        <span th:if="${troca.prazoSupervisorExpirado}" class="troca-badge-danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Prazo expirado
+                        </span>
+                        <!-- Prazo proximo -->
+                        <span th:if="${troca.prazoSupervisorProximo and !troca.prazoSupervisorExpirado}" class="troca-badge-warning-urgent">
+                            <i class="fas fa-clock"></i>
+                            Prazo: <span th:text="${troca.diasRestantesSupervisor}">0</span>d
+                        </span>
+                        <!-- Prazo normal -->
+                        <span th:if="${!troca.prazoSupervisorProximo and !troca.prazoSupervisorExpirado}" class="troca-badge-warning">
+                            <i class="fas fa-hourglass-half"></i>
+                            Aguardando aprovação
+                        </span>
+                    </div>
+                    <div class="troca-pessoas">
+                        <div class="troca-pessoa">
+                            <span class="pessoa-label">De:</span>
+                            <span class="pessoa-nome" th:text="${troca.solicitante.nome}">Solicitante</span>
+                        </div>
+                        <i class="fas fa-arrow-right troca-seta"></i>
+                        <div class="troca-pessoa">
+                            <span class="pessoa-label">Para:</span>
+                            <span class="pessoa-nome" th:text="${troca.substituto.nome}">Substituto</span>
+                        </div>
+                    </div>
+                    <div class="troca-footer">
+                        <span class="troca-turno" th:if="${troca.escala != null and troca.escala.turno != null}">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${troca.escala.turno.nome}">Turno</span>
+                        </span>
+                        <span class="troca-cta">Avaliar <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB para nova troca -->
+    <a th:unless="${semVinculo}" th:href="@{/mobile/trocas/nova}" class="mobile-fab" title="Nova troca">
+        <i class="fas fa-plus"></i>
+    </a>
+</main>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+/* Tabs */
+.tabs-container {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+}
+
+.tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    background: white;
+    color: #6B7280;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.tab-btn.active {
+    background: #0A1628;
+    color: white;
+    border-color: #0A1628;
+}
+
+.tab-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background: #E5E7EB;
+    color: #374151;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tab-btn.active .tab-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.tab-badge.urgente {
+    background: #DC2626;
+    color: white;
+}
+
+.tab-badge.warning {
+    background: #D97706;
+    color: white;
+}
+
+/* Empty states */
+.mobile-empty-small {
+    text-align: center;
+    padding: 2rem 1rem;
+    background: white;
+    border-radius: 12px;
+}
+
+.mobile-empty-small i {
+    font-size: 2rem;
+    color: #D1D5DB;
+    margin-bottom: 0.75rem;
+}
+
+.mobile-empty-small p {
+    font-size: 0.875rem;
+    color: #6B7280;
+    margin: 0;
+}
+
+/* Troca Card */
+.troca-card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.troca-card.urgente {
+    border-left: 3px solid #DC2626;
+}
+
+.troca-card.warning {
+    border-left: 3px solid #D97706;
+}
+
+.troca-card.atrasado {
+    border-left: 3px solid #DC2626;
+    background: #FEF2F2;
+}
+
+.troca-card-link {
+    display: block;
+    padding: 1rem;
+    text-decoration: none;
+    color: inherit;
+}
+
+.troca-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.troca-data {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #1F2937;
+}
+
+.troca-data i {
+    color: #6B7280;
+}
+
+.troca-status {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.troca-status.status-pendente {
+    background: #DBEAFE;
+    color: #2563EB;
+}
+
+.troca-status.status-aceita_substituto {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+.troca-status.status-aprovada {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+
+.troca-status.status-rejeitada_substituto,
+.troca-status.status-rejeitada_supervisor {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+.troca-status.status-cancelada {
+    background: #F1F5F9;
+    color: #64748B;
+}
+
+.troca-badge-urgente {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #DC2626;
+}
+
+.troca-badge-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #D97706;
+}
+
+.troca-badge-warning-urgent {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #EA580C;
+    background: #FFF7ED;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.troca-badge-danger {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #DC2626;
+    background: #FEF2F2;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.troca-info {
+    display: flex;
+    gap: 0.375rem;
+    margin-bottom: 0.5rem;
+}
+
+.troca-label {
+    font-size: 0.8125rem;
+    color: #6B7280;
+}
+
+.troca-nome {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #1F2937;
+}
+
+.troca-motivo {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: #F9FAFB;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.troca-motivo i {
+    color: #9CA3AF;
+    font-size: 0.75rem;
+    margin-top: 2px;
+}
+
+.troca-motivo span {
+    font-size: 0.75rem;
+    color: #6B7280;
+    font-style: italic;
+}
+
+.troca-pessoas {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.troca-pessoa {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.pessoa-label {
+    font-size: 0.6875rem;
+    color: #9CA3AF;
+    text-transform: uppercase;
+}
+
+.pessoa-nome {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #1F2937;
+}
+
+.troca-seta {
+    color: #D1D5DB;
+    font-size: 0.75rem;
+}
+
+.troca-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.5rem;
+    border-top: 1px solid #F3F4F6;
+}
+
+.troca-turno {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    color: #6B7280;
+}
+
+.troca-footer > i {
+    color: #D1D5DB;
+}
+
+.troca-cta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #2563EB;
+}
+</style>
+
+</body>
+</html>

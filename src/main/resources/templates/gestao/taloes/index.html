@@ -17,7 +17,7 @@
                 <div class="filter-form">
                     <label for="periodo" class="filter-label"><i class="fas fa-calendar-alt"></i> Período</label>
                     <select name="periodo" id="periodo" class="filter-select"
-                            hx-get="/gestao/taloes/charts"
+                            th:hx-get="@{/gestao/taloes/charts}"
                             hx-target="#charts-section"
                             hx-swap="outerHTML"
                             hx-indicator="#chart-loading"
@@ -71,7 +71,7 @@
             </div>
             <!-- KPIs com auto-refresh via HTMX -->
             <div id="kpis-situacao"
-                 hx-get="/gestao/taloes/kpis/situacao"
+                 th:hx-get="@{/gestao/taloes/kpis/situacao}"
                  hx-trigger="every 30s"
                  hx-swap="innerHTML">
                 <div class="kpi-grid kpi-grid-4">
@@ -120,7 +120,7 @@
             </div>
             <!-- KPIs de eficiência - atualizam junto com os gráficos -->
             <div id="kpis-eficiencia"
-                 hx-get="/gestao/taloes/kpis/eficiencia"
+                 th:hx-get="@{/gestao/taloes/kpis/eficiencia}"
                  hx-trigger="htmx:afterSwap from:#charts-section"
                  hx-swap="innerHTML"
                  hx-include="#periodo">

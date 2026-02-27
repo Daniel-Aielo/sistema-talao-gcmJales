@@ -11,9 +11,8 @@ import com.demo.MVPGCM.repository.TalaoHistoricoRepository;
 import com.demo.MVPGCM.repository.NaturezaRepository;
 import com.demo.MVPGCM.repository.ViaturaRepository;
 import com.demo.MVPGCM.repository.GcmRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -32,27 +31,23 @@ import java.util.ArrayList;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
+@Slf4j
 public class TalaoService {
 
-    private static final Logger log = LoggerFactory.getLogger(TalaoService.class);
-
-    @Autowired
-    private TalaoRepository talaoRepository;
-
-    @Autowired
-    private TalaoHistoricoRepository historicoRepository;
-
-    @Autowired
-    private NaturezaRepository naturezaRepository;
-
-    @Autowired
-    private ViaturaRepository viaturaRepository;
-
-    @Autowired
-    private GcmRepository gcmRepository;
+    private final TalaoRepository talaoRepository;
+    private final TalaoHistoricoRepository historicoRepository;
+    private final NaturezaRepository naturezaRepository;
+    private final ViaturaRepository viaturaRepository;
+    private final GcmRepository gcmRepository;
 
     public List<Talao> listarTodos() {
         return talaoRepository.findAllByOrderByDataHoraAberturaDesc();
+    }
+
+    @Transactional
+    public Talao salvar(Talao talao) {
+        return talaoRepository.save(talao);
     }
 
     public List<Talao> listarAbertos() {
@@ -1142,5 +1137,104 @@ public class TalaoService {
             resultado.add(item);
         }
         return resultado;
+    }
+
+    // ========== MAPA DE CALOR ==========
+
+    /**
+     * Retorna dados para o mapa de calor de talões
+     * @param periodoDias Número de dias para análise
+     * @param naturezaId Filtro opcional por natureza (null = todas)
+     * @return Lista de pontos com coordenadas e dados do talão
+     */
+    public List<Map<String, Object>> getDadosMapaCalor(int periodoDias, Long naturezaId) {
+        LocalDateTime inicio = LocalDate.now().minusDays(periodoDias).atStartOfDay();
+        List<Object[]> coordenadas = talaoRepository.findCoordenadasParaMapa(inicio, naturezaId);
+
+        List<Map<String, Object>> pontos = new ArrayList<>();
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        for (Object[] coord : coordenadas) {
+            Map<String, Object> ponto = new LinkedHashMap<>();
+            ponto.put("lat", coord[0]);
+            ponto.put("lng", coord[1]);
+            ponto.put("id", coord[2]);
+            ponto.put("numero", coord[3]);
+            ponto.put("natureza", coord[4]);
+            ponto.put("local", coord[5]);
+            ponto.put("data", ((LocalDateTime) coord[6]).format(fmt));
+            ponto.put("intensity", 1.0);
+            pontos.add(ponto);
+        }
+        return pontos;
+    }
+
+    /**
+     * Retorna estatísticas do mapa de calor
+     * @param periodoDias Número de dias para análise
+     */
+    public Map<String, Object> getEstatisticasMapaCalor(int periodoDias) {
+        LocalDateTime inicio = LocalDate.now().minusDays(periodoDias).atStartOfDay();
+        Map<String, Object> stats = new LinkedHashMap<>();
+
+        long totalPeriodo = talaoRepository.countByDataHoraAberturaAfter(inicio);
+        long comCoordenadas = talaoRepository.countComCoordenadas(inicio);
+
+        stats.put("totalPeriodo", totalPeriodo);
+        stats.put("comCoordenadas", comCoordenadas);
+        stats.put("semCoordenadas", totalPeriodo - comCoordenadas);
+        stats.put("percentualGeolocalizado", totalPeriodo > 0
+            ? Math.round((comCoordenadas * 100.0) / totalPeriodo) : 0);
+
+        return stats;
+    }
+
+    /**
+     * Busca talões em uma área geográfica (para clique no mapa)
+     * @param lat Latitude central
+     * @param lng Longitude central
+     * @param raioKm Raio em quilômetros
+     * @param periodoDias Número de dias para análise
+     */
+    public List<Talao> buscarTaloesNaArea(Double lat, Double lng, Double raioKm, int periodoDias) {
+        LocalDateTime inicio = LocalDate.now().minusDays(periodoDias).atStartOfDay();
+
+        // Conversão aproximada: 1 grau ≈ 111km
+        double deltaLat = raioKm / 111.0;
+        double deltaLng = raioKm / (111.0 * Math.cos(Math.toRadians(lat)));
+
+        return talaoRepository.findTaloesNaArea(
+            lat - deltaLat, lat + deltaLat,
+            lng - deltaLng, lng + deltaLng,
+            inicio
+        );
+    }
+
+    // ==================== METODOS MOBILE ====================
+
+    /**
+     * Lista taloes em aberto de um operador especifico
+     */
+    public List<Talao> listarAbertosDoOperador(Long operadorId) {
+        return talaoRepository.findByOperadorIdAndStatusOrderByDataHoraAberturaDesc(operadorId, StatusTalao.ABERTO);
+    }
+
+    /**
+     * Conta taloes do operador no mes atual
+     */
+    public long contarPorOperadorNoMes(Long operadorId) {
+        LocalDateTime inicioMes = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+        LocalDateTime fimMes = LocalDate.now().plusMonths(1).withDayOfMonth(1).atStartOfDay();
+        return talaoRepository.countByOperadorIdAndDataHoraAberturaBetween(operadorId, inicioMes, fimMes);
+    }
+
+    /**
+     * Busca taloes do operador em um periodo com paginacao
+     */
+    public Page<Talao> buscarPorOperadorEPeriodo(Long operadorId, LocalDate dataInicio, LocalDate dataFim, Pageable pageable) {
+        LocalDateTime inicio = dataInicio.atStartOfDay();
+        LocalDateTime fim = dataFim.plusDays(1).atStartOfDay();
+        return talaoRepository.findByOperadorIdAndDataHoraAberturaBetweenOrderByDataHoraAberturaDesc(
+            operadorId, inicio, fim, pageable);
     }
 }

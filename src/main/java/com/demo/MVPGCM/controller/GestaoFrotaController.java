@@ -5,7 +5,7 @@ import com.demo.MVPGCM.service.AbastecimentoService;
 import com.demo.MVPGCM.service.ManutencaoService;
 import com.demo.MVPGCM.service.AlertaService;
 import com.demo.MVPGCM.model.Alerta;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,19 +22,16 @@ import java.util.stream.Collectors;
  */
 @Controller
 @RequestMapping("/gestao/frota")
+@RequiredArgsConstructor
 public class GestaoFrotaController {
 
-    @Autowired
-    private ViaturaService viaturaService;
+    private final ViaturaService viaturaService;
 
-    @Autowired
-    private AbastecimentoService abastecimentoService;
+    private final AbastecimentoService abastecimentoService;
 
-    @Autowired
-    private ManutencaoService manutencaoService;
+    private final ManutencaoService manutencaoService;
 
-    @Autowired
-    private AlertaService alertaService;
+    private final AlertaService alertaService;
 
     @GetMapping
     public String index(

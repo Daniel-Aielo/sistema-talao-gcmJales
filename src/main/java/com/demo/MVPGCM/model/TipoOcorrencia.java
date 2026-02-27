@@ -2,13 +2,13 @@ package com.demo.MVPGCM.model;
 
 public enum TipoOcorrencia {
     // tipo(descricao, badge, icone, exigeSubstituto, geraDebitoBancoHoras)
-    ATESTADO("Atestado Medico", "warning", "fa-file-medical", true, false),
+    ATESTADO("Atestado Médico", "warning", "fa-file-medical", true, false),
     FALTA("Falta", "danger", "fa-times-circle", false, true),
-    TROCA("Troca de Plantao", "info", "fa-exchange-alt", true, true),
+    TROCA("Troca de Plantão", "info", "fa-exchange-alt", true, true),
     DISPENSA("Dispensa", "secondary", "fa-user-minus", false, false),
     COBERTURA("Cobertura Extra", "success", "fa-user-plus", true, false),
-    LICENCA("Licenca", "primary", "fa-calendar-minus", false, false),
-    FERIAS("Ferias", "primary", "fa-umbrella-beach", false, false),
+    LICENCA("Licença", "primary", "fa-calendar-minus", false, false),
+    FERIAS("Férias", "primary", "fa-umbrella-beach", false, false),
     ATRASO("Atraso", "warning", "fa-clock", false, false);
 
     private final String descricao;

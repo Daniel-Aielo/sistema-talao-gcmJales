@@ -66,21 +66,21 @@
     opacity: 1;
 }
 
-/* Alert panel (warning box) */
-.alert-panel {
+/* Warning box (caixa de avisos com lista) */
+.warning-box {
     background: var(--status-yellow-bg);
-    border: 1px solid #FDE68A;
+    border: 1px solid var(--status-yellow-light);
     border-radius: var(--radius-md);
     padding: 1rem 1.25rem;
     margin-bottom: 1rem;
 }
 
-.alert-panel.alert-panel-danger {
+.warning-box.warning-box-danger {
     background: var(--status-red-bg);
-    border-color: #FECACA;
+    border-color: var(--status-red-light);
 }
 
-.alert-panel-title {
+.warning-box-title {
     font-weight: 600;
     color: var(--status-yellow);
     margin-bottom: 0.5rem;
@@ -89,17 +89,17 @@
     gap: 0.5rem;
 }
 
-.alert-panel-danger .alert-panel-title {
+.warning-box-danger .warning-box-title {
     color: var(--status-red);
 }
 
-.alert-panel ul {
+.warning-box ul {
     margin: 0;
     padding-left: 1.25rem;
     color: var(--gray-700);
 }
 
-.alert-panel li {
+.warning-box li {
     margin: 0.25rem 0;
 }
 

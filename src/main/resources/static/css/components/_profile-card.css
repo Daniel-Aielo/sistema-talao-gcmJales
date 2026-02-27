@@ -1,0 +1,210 @@
+/* ==========================================================================
+   MVPGCM - Profile Card Component
+   Cards de perfil para usuarios/agentes
+   ========================================================================== */
+
+/* ========== GCM PROFILE CARD ========== */
+.gcm-profile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem;
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 2rem;
+}
+
+/* ========== PROFILE MAIN ========== */
+.profile-main {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-800));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-info h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 0.5rem 0;
+}
+
+/* ========== PROFILE DETAILS ========== */
+.profile-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.profile-detail {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--gray-600);
+}
+
+.profile-detail i {
+    font-size: 0.85rem;
+    color: var(--gray-400);
+}
+
+/* ========== PROFILE STATS ========== */
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.profile-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.profile-stat .stat-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.profile-stat .stat-label {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+    margin-top: 0.25rem;
+}
+
+.profile-stat.has-records {
+    background: var(--status-yellow-bg);
+    border: 1px solid rgba(161, 98, 7, 0.2);
+}
+
+.profile-stat.has-records .stat-number {
+    color: var(--status-yellow);
+}
+
+/* ========== GCM AVATAR (Large) ========== */
+.gcm-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: var(--radius-lg);
+    background: var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--gray-400);
+    flex-shrink: 0;
+}
+
+/* ========== GCM INFO ========== */
+.gcm-info {
+    flex: 1;
+}
+
+.gcm-info h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem 0;
+}
+
+.gcm-info .gcm-matricula {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+    font-family: var(--font-mono);
+    margin-bottom: 1rem;
+}
+
+.gcm-info .gcm-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.gcm-details .detail-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.gcm-details .detail-label {
+    font-size: 0.8125rem;
+    color: var(--gray-400);
+    text-transform: uppercase;
+}
+
+.gcm-details .detail-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+/* ========== GCM STATUS ========== */
+.gcm-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.gcm-status .status-badge-lg {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+}
+
+/* ========== PROFILE RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .profile-main {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-details {
+        justify-content: center;
+    }
+
+    .profile-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .gcm-profile-card {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .gcm-info .gcm-details {
+        justify-content: center;
+    }
+
+    .gcm-status {
+        align-items: center;
+        flex-direction: row;
+    }
+}
