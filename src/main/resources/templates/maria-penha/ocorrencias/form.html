@@ -1,0 +1,1085 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${ocorrencia.id != null} ? 'Editar Ocorr&#234;ncia - Maria da Penha' : 'Nova Ocorr&#234;ncia - Maria da Penha'">Ocorr&#234;ncia - Maria da Penha</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        .mp-form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            padding-bottom: 100px;
+        }
+        .mp-form-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #1e293b;
+        }
+        .mp-form-header h1 {
+            font-size: 1.5rem;
+            color: #1e293b;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mp-header-icon {
+            width: 28px;
+            height: 28px;
+            color: #dc2626;
+            flex-shrink: 0;
+        }
+        .mp-btn-voltar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #fff;
+            color: #1e293b;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        .mp-btn-voltar:hover {
+            background: #f8fafc;
+            border-color: #1e293b;
+        }
+        .mp-form-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+        .mp-form-main {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .mp-form-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .mp-form-section {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .mp-form-section-header {
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #1e293b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mp-form-section-header svg {
+            width: 18px;
+            height: 18px;
+            color: #64748b;
+        }
+        .mp-form-section-body {
+            padding: 20px;
+        }
+        .mp-form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .mp-form-row:last-child {
+            margin-bottom: 0;
+        }
+        .mp-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mp-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .mp-form-group label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        .mp-form-group label .required {
+            color: #dc2626;
+        }
+        .mp-form-group input,
+        .mp-form-group select,
+        .mp-form-group textarea {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: #111827;
+            background: #fff;
+            min-height: 44px;
+            transition: all 0.2s;
+        }
+        .mp-form-group input:focus,
+        .mp-form-group select:focus,
+        .mp-form-group textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .mp-form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .mp-form-group input.error,
+        .mp-form-group select.error,
+        .mp-form-group textarea.error {
+            border-color: #dc2626;
+            background: rgba(220, 38, 38, 0.03);
+        }
+        .mp-error-msg {
+            font-size: 0.75rem;
+            color: #dc2626;
+            display: none;
+        }
+        .mp-error-msg.visible {
+            display: block;
+        }
+        /* Gravidade Selection */
+        .mp-gravidade-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .mp-gravidade-option {
+            position: relative;
+        }
+        .mp-gravidade-option input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .mp-gravidade-option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .mp-gravidade-option label .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-bottom: 6px;
+        }
+        .mp-gravidade-option label .level {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .mp-gravidade-option.leve label .dot { background: #059669; }
+        .mp-gravidade-option.leve label .level { color: #059669; }
+        .mp-gravidade-option.leve input:checked + label {
+            border-color: #059669;
+            background: rgba(5, 150, 105, 0.05);
+        }
+        .mp-gravidade-option.moderada label .dot { background: #d97706; }
+        .mp-gravidade-option.moderada label .level { color: #d97706; }
+        .mp-gravidade-option.moderada input:checked + label {
+            border-color: #d97706;
+            background: rgba(217, 119, 6, 0.05);
+        }
+        .mp-gravidade-option.grave label .dot { background: #dc2626; }
+        .mp-gravidade-option.grave label .level { color: #dc2626; }
+        .mp-gravidade-option.grave input:checked + label {
+            border-color: #dc2626;
+            background: rgba(220, 38, 38, 0.05);
+        }
+        .mp-gravidade-option.gravissima label .dot { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2); }
+        .mp-gravidade-option.gravissima label .level { color: #dc2626; }
+        .mp-gravidade-option.gravissima input:checked + label {
+            border-color: #dc2626;
+            background: #dc2626;
+        }
+        .mp-gravidade-option.gravissima input:checked + label .dot { background: #fff; box-shadow: none; }
+        .mp-gravidade-option.gravissima input:checked + label .level { color: #fff; }
+
+        /* GPS Section */
+        .mp-map-container {
+            height: 200px;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            background: #f3f4f6;
+        }
+        .mp-gps-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .mp-gps-coord {
+            padding: 8px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            color: #374151;
+        }
+        .mp-gps-coord span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.65rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .mp-btn-gps {
+            width: 100%;
+            padding: 10px;
+            background: #1e293b;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .mp-btn-gps:hover {
+            background: #334155;
+        }
+        .mp-btn-gps:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .mp-btn-gps svg {
+            width: 16px;
+            height: 16px;
+        }
+        /* Evidencias */
+        .mp-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 6px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+        .mp-upload-area:hover {
+            border-color: #1e293b;
+            background: #f8fafc;
+        }
+        .mp-upload-area.dragover {
+            border-color: #2563eb;
+            background: rgba(37, 99, 235, 0.05);
+        }
+        .mp-upload-icon {
+            width: 32px;
+            height: 32px;
+            color: #9ca3af;
+            margin: 0 auto 8px;
+        }
+        .mp-upload-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        .mp-upload-text strong {
+            color: #1e293b;
+        }
+        .mp-upload-hint {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+        .mp-preview-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .mp-preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .mp-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .mp-preview-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Vitima Info Card */
+        .mp-vitima-card {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 16px;
+        }
+        .mp-vitima-card.visible {
+            display: block;
+        }
+        .mp-vitima-card h4 {
+            font-size: 0.875rem;
+            color: #1e293b;
+            margin: 0 0 12px 0;
+            font-weight: 600;
+        }
+        .mp-vitima-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.8125rem;
+        }
+        .mp-vitima-info-row:last-child {
+            border-bottom: none;
+        }
+        .mp-vitima-info-row span:first-child {
+            color: #6b7280;
+        }
+        .mp-vitima-info-row span:last-child {
+            color: #111827;
+            font-weight: 500;
+        }
+        /* Descumprimento Alert */
+        .mp-alert-section {
+            border-left: 3px solid #dc2626;
+        }
+        .mp-alert-section .mp-form-section-header {
+            background: rgba(220, 38, 38, 0.05);
+        }
+        .mp-alert-section .mp-form-section-header svg {
+            color: #dc2626;
+        }
+        .mp-checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(220, 38, 38, 0.03);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mp-checkbox-group:hover {
+            border-color: #dc2626;
+        }
+        .mp-checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #dc2626;
+            flex-shrink: 0;
+        }
+        .mp-checkbox-group .checkbox-content {
+            flex: 1;
+        }
+        .mp-checkbox-group .checkbox-label {
+            font-weight: 500;
+            color: #dc2626;
+            font-size: 0.875rem;
+        }
+        .mp-checkbox-group .checkbox-desc {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        /* Encaminhamentos */
+        .mp-encaminhamentos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .mp-encam-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mp-encam-item:hover {
+            border-color: #1e293b;
+        }
+        .mp-encam-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #1e293b;
+        }
+        .mp-encam-item label {
+            font-size: 0.8125rem;
+            color: #374151;
+            cursor: pointer;
+            margin: 0;
+        }
+        .mp-encam-item.warning {
+            background: rgba(220, 38, 38, 0.03);
+            border-color: rgba(220, 38, 38, 0.2);
+        }
+        .mp-encam-item.warning:hover {
+            border-color: #dc2626;
+        }
+        .mp-encam-item.warning label {
+            color: #dc2626;
+            font-weight: 500;
+        }
+        .mp-encam-item.warning input[type="checkbox"] {
+            accent-color: #dc2626;
+        }
+        /* Sticky Footer */
+        .mp-form-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            z-index: 100;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .mp-btn-submit {
+            padding: 12px 32px;
+            background: #1e293b;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .mp-btn-submit:hover {
+            background: #334155;
+        }
+        .mp-btn-submit svg {
+            width: 16px;
+            height: 16px;
+        }
+        .mp-btn-cancel {
+            padding: 12px 24px;
+            background: #fff;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        .mp-btn-cancel:hover {
+            background: #f8fafc;
+            color: #374151;
+        }
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .mp-form-layout {
+                grid-template-columns: 1fr;
+            }
+            .mp-gravidade-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 640px) {
+            .mp-form-container {
+                padding: 16px;
+                padding-bottom: 100px;
+            }
+            .mp-form-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .mp-form-row {
+                grid-template-columns: 1fr;
+            }
+            .mp-gravidade-options {
+                grid-template-columns: 1fr 1fr;
+            }
+            .mp-encaminhamentos {
+                grid-template-columns: 1fr;
+            }
+            .mp-preview-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .mp-form-footer {
+                flex-direction: column;
+            }
+            .mp-btn-submit,
+            .mp-btn-cancel {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="mp-form-container">
+        <div class="mp-form-header">
+            <h1>
+                <svg class="mp-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span th:text="${ocorrencia.id != null} ? 'Editar Ocorr&#234;ncia' : 'Registrar Nova Ocorr&#234;ncia'">Registrar Nova Ocorr&#234;ncia</span>
+            </h1>
+            <a th:if="${ocorrencia.id != null}" th:href="@{/maria-penha/ocorrencias/{id}(id=${ocorrencia.id})}" class="mp-btn-voltar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Voltar
+            </a>
+            <a th:if="${ocorrencia.id == null}" th:href="@{/maria-penha/ocorrencias}" class="mp-btn-voltar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Voltar
+            </a>
+        </div>
+
+        <form th:action="@{/maria-penha/ocorrencias/salvar}" th:object="${ocorrencia}" method="post" enctype="multipart/form-data" id="formOcorrencia">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="mp-form-layout">
+                <div class="mp-form-main">
+                    <!-- Dados Principais -->
+                    <div class="mp-form-section">
+                        <div class="mp-form-section-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            </svg>
+                            Dados da Ocorr&#234;ncia
+                        </div>
+                        <div class="mp-form-section-body">
+                            <div class="mp-form-row">
+                                <div class="mp-form-group">
+                                    <label>V&#237;tima <span class="required">*</span></label>
+                                    <select th:field="*{vitima.id}" id="selectVitima" required>
+                                        <option value="">Selecione a v&#237;tima</option>
+                                        <option th:each="v : ${vitimas}" th:value="${v.id}"
+                                                th:text="${v.nome}"
+                                                th:data-cpf="${v.cpf}"
+                                                th:data-telefone="${v.telefone}"
+                                                th:data-endereco="${v.endereco}">V&#237;tima</option>
+                                    </select>
+                                    <span class="mp-error-msg">Selecione uma v&#237;tima</span>
+                                </div>
+                                <div class="mp-form-group">
+                                    <label>Tipo de Ocorr&#234;ncia <span class="required">*</span></label>
+                                    <select th:field="*{tipo}" required>
+                                        <option value="">Selecione o tipo</option>
+                                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.descricao}">Tipo</option>
+                                    </select>
+                                    <span class="mp-error-msg">Selecione o tipo</span>
+                                </div>
+                            </div>
+
+                            <div class="mp-form-row">
+                                <div class="mp-form-group">
+                                    <label>Data e Hora da Ocorr&#234;ncia <span class="required">*</span></label>
+                                    <input type="datetime-local" th:field="*{dataHora}" required>
+                                    <span class="mp-error-msg">Informe a data e hora</span>
+                                </div>
+                                <div class="mp-form-group">
+                                    <label>GCM Respons&#225;vel <span class="required">*</span></label>
+                                    <select th:field="*{gcm.id}" required>
+                                        <option value="">Selecione</option>
+                                        <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.nome}">GCM</option>
+                                    </select>
+                                    <span class="mp-error-msg">Selecione o GCM</span>
+                                </div>
+                            </div>
+
+                            <div class="mp-form-row">
+                                <div class="mp-form-group full-width">
+                                    <label>Gravidade <span class="required">*</span></label>
+                                    <div class="mp-gravidade-options">
+                                        <div class="mp-gravidade-option leve">
+                                            <input type="radio" th:field="*{gravidade}" value="LEVE" id="gravLeve">
+                                            <label for="gravLeve">
+                                                <span class="dot"></span>
+                                                <span class="level">Leve</span>
+                                            </label>
+                                        </div>
+                                        <div class="mp-gravidade-option moderada">
+                                            <input type="radio" th:field="*{gravidade}" value="MODERADA" id="gravModerada">
+                                            <label for="gravModerada">
+                                                <span class="dot"></span>
+                                                <span class="level">Moderada</span>
+                                            </label>
+                                        </div>
+                                        <div class="mp-gravidade-option grave">
+                                            <input type="radio" th:field="*{gravidade}" value="GRAVE" id="gravGrave">
+                                            <label for="gravGrave">
+                                                <span class="dot"></span>
+                                                <span class="level">Grave</span>
+                                            </label>
+                                        </div>
+                                        <div class="mp-gravidade-option gravissima">
+                                            <input type="radio" th:field="*{gravidade}" value="GRAVISSIMA" id="gravGravissima">
+                                            <label for="gravGravissima">
+                                                <span class="dot"></span>
+                                                <span class="level">Grav&#237;ssima</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <span class="mp-error-msg">Selecione a gravidade</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Local da Ocorrencia -->
+                    <div class="mp-form-section">
+                        <div class="mp-form-section-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            Local da Ocorr&#234;ncia
+                        </div>
+                        <div class="mp-form-section-body">
+                            <div class="mp-form-row">
+                                <div class="mp-form-group full-width">
+                                    <label>Endere&#231;o <span class="required">*</span></label>
+                                    <input type="text" th:field="*{localOcorrencia}" placeholder="Endere&#231;o completo onde ocorreu" required>
+                                    <span class="mp-error-msg">Informe o endere&#231;o</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Descricao -->
+                    <div class="mp-form-section">
+                        <div class="mp-form-section-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="17" y1="10" x2="3" y2="10"></line>
+                                <line x1="21" y1="6" x2="3" y2="6"></line>
+                                <line x1="21" y1="14" x2="3" y2="14"></line>
+                                <line x1="17" y1="18" x2="3" y2="18"></line>
+                            </svg>
+                            Descri&#231;&#227;o e Relato
+                        </div>
+                        <div class="mp-form-section-body">
+                            <div class="mp-form-row">
+                                <div class="mp-form-group full-width">
+                                    <label>Descri&#231;&#227;o da Ocorr&#234;ncia <span class="required">*</span></label>
+                                    <textarea th:field="*{descricao}" rows="4"
+                                        placeholder="Descreva detalhadamente o que ocorreu, a&#231;&#245;es do agressor, contexto..." required></textarea>
+                                    <span class="mp-error-msg">Descreva a ocorr&#234;ncia</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Providencias e Encaminhamentos -->
+                    <div class="mp-form-section">
+                        <div class="mp-form-section-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            Provid&#234;ncias e Encaminhamentos
+                        </div>
+                        <div class="mp-form-section-body">
+                            <div class="mp-form-row">
+                                <div class="mp-form-group full-width">
+                                    <label>Provid&#234;ncias Tomadas <span class="required">*</span></label>
+                                    <textarea th:field="*{providencias}" rows="3"
+                                        placeholder="Descreva as provid&#234;ncias tomadas pela equipe..." required></textarea>
+                                    <span class="mp-error-msg">Informe as provid&#234;ncias</span>
+                                </div>
+                            </div>
+
+                            <div class="mp-form-row">
+                                <div class="mp-form-group full-width">
+                                    <label style="margin-bottom: 10px;">Encaminhamentos</label>
+                                    <div class="mp-encaminhamentos">
+                                        <div class="mp-encam-item">
+                                            <input type="checkbox" th:field="*{agressorPreso}" id="agressorPreso">
+                                            <label for="agressorPreso">Agressor preso em flagrante</label>
+                                        </div>
+                                        <div class="mp-encam-item">
+                                            <input type="checkbox" th:field="*{encaminhadoDelegacia}" id="encaminhadoDelegacia">
+                                            <label for="encaminhadoDelegacia">Encaminhado &#224; Delegacia</label>
+                                        </div>
+                                        <div class="mp-encam-item">
+                                            <input type="checkbox" th:field="*{encaminhadoHospital}" id="encaminhadoHospital">
+                                            <label for="encaminhadoHospital">Encaminhado ao Hospital</label>
+                                        </div>
+                                        <div class="mp-encam-item warning">
+                                            <input type="checkbox" th:field="*{requerAcompanhamento}" id="requerAcompanhamento">
+                                            <label for="requerAcompanhamento">Requer acompanhamento</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mp-form-row">
+                                <div class="mp-form-group">
+                                    <label>Delegacia</label>
+                                    <input type="text" th:field="*{delegacia}" placeholder="Nome da delegacia">
+                                </div>
+                                <div class="mp-form-group">
+                                    <label>Hospital</label>
+                                    <input type="text" th:field="*{hospital}" placeholder="Nome do hospital">
+                                </div>
+                                <div class="mp-form-group">
+                                    <label>Boletim de Ocorr&#234;ncia</label>
+                                    <input type="text" th:field="*{boletimOcorrencia}" placeholder="N&#250;mero do BO">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mp-form-sidebar">
+                    <!-- Info Vitima -->
+                    <div class="mp-form-section">
+                        <div class="mp-form-section-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Dados da V&#237;tima
+                        </div>
+                        <div class="mp-form-section-body">
+                            <div class="mp-vitima-card" id="vitimaCard">
+                                <h4 id="vitimaNome">-</h4>
+                                <div class="mp-vitima-info-row">
+                                    <span>CPF</span>
+                                    <span id="vitimaCpf">-</span>
+                                </div>
+                                <div class="mp-vitima-info-row">
+                                    <span>Telefone</span>
+                                    <span id="vitimaTelefone">-</span>
+                                </div>
+                                <div class="mp-vitima-info-row">
+                                    <span>Endere&#231;o</span>
+                                    <span id="vitimaEndereco">-</span>
+                                </div>
+                            </div>
+                            <p style="color: #6b7280; font-size: 0.8125rem; text-align: center; padding: 20px 0;" id="vitimaPlaceholder">
+                                Selecione uma v&#237;tima para ver os dados
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- GPS -->
+                    <div class="mp-form-section">
+                        <div class="mp-form-section-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            </svg>
+                            Localiza&#231;&#227;o GPS
+                        </div>
+                        <div class="mp-form-section-body">
+                            <div class="mp-map-container" id="map"></div>
+                            <div class="mp-gps-info">
+                                <div class="mp-gps-coord">
+                                    <span>Latitude</span>
+                                    <span id="latDisplay">--</span>
+                                </div>
+                                <div class="mp-gps-coord">
+                                    <span>Longitude</span>
+                                    <span id="lngDisplay">--</span>
+                                </div>
+                            </div>
+                            <input type="hidden" th:field="*{latitude}" id="latitude">
+                            <input type="hidden" th:field="*{longitude}" id="longitude">
+                            <button type="button" class="mp-btn-gps" id="btnCapturarGps">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                                </svg>
+                                Capturar Localiza&#231;&#227;o Atual
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Evidencias -->
+                    <div class="mp-form-section">
+                        <div class="mp-form-section-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            Evid&#234;ncias / Fotos
+                        </div>
+                        <div class="mp-form-section-body">
+                            <div class="mp-upload-area" id="uploadArea">
+                                <svg class="mp-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <div class="mp-upload-text"><strong>Clique</strong> ou arraste arquivos</div>
+                                <div class="mp-upload-hint">JPG, PNG at&#233; 5MB cada</div>
+                            </div>
+                            <input type="file" name="evidencias" id="fileInput" multiple accept="image/*" class="d-none">
+                            <div class="mp-preview-list" id="previewList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Footer -->
+            <div class="mp-form-footer">
+                <a th:if="${ocorrencia.id != null}" th:href="@{/maria-penha/ocorrencias/{id}(id=${ocorrencia.id})}" class="mp-btn-cancel">Cancelar</a>
+                <a th:if="${ocorrencia.id == null}" th:href="@{/maria-penha/ocorrencias}" class="mp-btn-cancel">Cancelar</a>
+                <button type="submit" class="mp-btn-submit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    Salvar Ocorr&#234;ncia
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Mapa
+        let map, marker;
+
+        function initMap() {
+            map = L.map('map').setView([-20.2708, -50.5478], 14);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: 'OSM'
+            }).addTo(map);
+
+            // Se ja tem coordenadas
+            const lat = document.getElementById('latitude').value;
+            const lng = document.getElementById('longitude').value;
+            if (lat && lng && lat !== '' && lng !== '') {
+                setMarker(parseFloat(lat), parseFloat(lng));
+            }
+
+            // Clique no mapa
+            map.on('click', function(e) {
+                setMarker(e.latlng.lat, e.latlng.lng);
+            });
+        }
+
+        function setMarker(lat, lng) {
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng]).addTo(map);
+            }
+            map.setView([lat, lng], 16);
+
+            document.getElementById('latitude').value = lat.toFixed(6);
+            document.getElementById('longitude').value = lng.toFixed(6);
+            document.getElementById('latDisplay').textContent = lat.toFixed(6);
+            document.getElementById('lngDisplay').textContent = lng.toFixed(6);
+        }
+
+        // Capturar GPS
+        document.getElementById('btnCapturarGps').addEventListener('click', function() {
+            const btn = this;
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="12"></circle></svg> Capturando...';
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        setMarker(position.coords.latitude, position.coords.longitude);
+                        btn.disabled = false;
+                        btn.innerHTML = originalHtml;
+                    },
+                    function(error) {
+                        alert('Erro ao capturar localiza\u00e7\u00e3o: ' + error.message);
+                        btn.disabled = false;
+                        btn.innerHTML = originalHtml;
+                    }
+                );
+            } else {
+                alert('Geolocaliza\u00e7\u00e3o n\u00e3o suportada');
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        });
+
+        // Vitima selection
+        document.getElementById('selectVitima').addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            const card = document.getElementById('vitimaCard');
+            const placeholder = document.getElementById('vitimaPlaceholder');
+
+            if (this.value) {
+                document.getElementById('vitimaNome').textContent = selected.text;
+                document.getElementById('vitimaCpf').textContent = selected.dataset.cpf || '-';
+                document.getElementById('vitimaTelefone').textContent = selected.dataset.telefone || '-';
+                document.getElementById('vitimaEndereco').textContent = selected.dataset.endereco || '-';
+                card.classList.add('visible');
+                placeholder.style.display = 'none';
+            } else {
+                card.classList.remove('visible');
+                placeholder.style.display = 'block';
+            }
+        });
+
+        // Upload de evidencias
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewList = document.getElementById('previewList');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', () => {
+            handleFiles(fileInput.files);
+        });
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const div = document.createElement('div');
+                        div.className = 'mp-preview-item';
+                        div.innerHTML = '<img src="' + e.target.result + '" alt="Preview"><button type="button" class="mp-preview-remove" onclick="this.parentElement.remove()">\u00d7</button>';
+                        previewList.appendChild(div);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Validacao
+        document.getElementById('formOcorrencia').addEventListener('submit', function(e) {
+            let valid = true;
+            const required = this.querySelectorAll('[required]');
+
+            required.forEach(field => {
+                const errorMsg = field.parentElement.querySelector('.mp-error-msg');
+                if (!field.value) {
+                    field.classList.add('error');
+                    if (errorMsg) errorMsg.classList.add('visible');
+                    valid = false;
+                } else {
+                    field.classList.remove('error');
+                    if (errorMsg) errorMsg.classList.remove('visible');
+                }
+            });
+
+            // Valida gravidade
+            const gravidade = this.querySelector('input[name="gravidade"]:checked');
+            if (!gravidade) {
+                valid = false;
+            }
+
+            if (!valid) {
+                e.preventDefault();
+                alert('Preencha todos os campos obrigat\u00f3rios');
+            }
+        });
+
+        // Init
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+
+            // Trigger vitima change se ja tem valor
+            const selectVitima = document.getElementById('selectVitima');
+            if (selectVitima.value) {
+                selectVitima.dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+</body>
+</html>

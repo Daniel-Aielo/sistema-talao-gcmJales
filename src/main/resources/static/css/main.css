@@ -1,0 +1,49 @@
+/**
+ * Main CSS — Control GCM
+ * Entry point que importa todos os estilos
+ */
+
+/* Base global - carrega em todas as paginas */
+@import 'gcm-base.css';
+
+/* Layout global (sidebar, footer, modais, toasts) */
+@import 'layout.css';
+
+/* Correções de legibilidade - fontes maiores e contraste */
+@import 'legibilidade-fix.css';
+
+/* Modulos especificos */
+@import 'login.css';
+@import 'gestao-taloes.css';
+@import 'gestao-frota.css';
+@import 'gestao-efetivo.css';
+@import 'gestao-armamento.css';
+@import 'viatura-lista.css';
+@import 'viatura-ver.css';
+@import 'viatura-form.css';
+@import 'viatura-alertas.css';
+@import 'checklist-lista.css';
+@import 'checklist-form.css';
+@import 'checklist-ver.css';
+@import 'abastecimento-lista.css';
+@import 'abastecimento-form.css';
+@import 'equipamento-lista.css';
+@import 'equipamento-form.css';
+@import 'manutencao-lista.css';
+@import 'manutencao-ver.css';
+@import 'manutencao-form.css';
+@import 'armamento-lista.css';
+@import 'armamento-form.css';
+@import 'talao-form.css';
+@import 'talao-fechar.css';
+@import 'talao-atendimento.css';
+@import 'agentes-lista.css';
+@import 'natureza-lista.css';
+@import 'template-lista.css';
+@import 'efetivo-hoje.css';
+@import 'escala.css';
+@import 'escala-lista.css';
+@import 'turnos.css';
+@import 'trocas.css';
+@import 'escalas-extras.css';
+@import 'talao-lista.css';

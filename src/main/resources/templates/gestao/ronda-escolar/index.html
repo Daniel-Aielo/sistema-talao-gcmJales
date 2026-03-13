@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Gestao - Ronda Escolar')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- ========== HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Gestao de Ronda Escolar</h1>
+                <p>Monitoramento e seguranca das unidades escolares</p>
+            </div>
+            <div class="page-header-actions">
+                <span class="update-time">
+                    <i class="fas fa-sync-alt"></i>
+                    Atualizado agora
+                </span>
+                <a th:href="@{/ronda-escolar/rondas/nova}" class="btn-action">
+                    <i class="fas fa-plus"></i> Nova Ronda
+                </a>
+                <a th:href="@{/ronda-escolar/escolas/nova}" class="btn-action-secondary">
+                    <i class="fas fa-school"></i> Nova Escola
+                </a>
+            </div>
+        </div>
+
+        <!-- ========== ATENCAO NECESSARIA ========== -->
+        <div id="atencao-necessaria"
+             th:if="${escolasSemRonda != null and !escolasSemRonda.isEmpty()}"
+             class="atencao-panel">
+            <div class="atencao-header">
+                <span class="atencao-title"><i class="fas fa-exclamation-triangle"></i> Atencao Necessaria</span>
+                <span class="atencao-count" th:text="${#lists.size(escolasSemRonda)}">0</span>
+            </div>
+            <div class="atencao-items">
+                <a th:each="escola, stat : ${escolasSemRonda}" th:if="${stat.index < 5}"
+                   th:href="@{/ronda-escolar/escolas/ver/{id}(id=${escola.id})}"
+                   class="atencao-item atencao-item-clickable">
+                    <span class="atencao-icon atencao-icon-warning">
+                        <i class="fas fa-school"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${escola.nome}">Escola</strong> — sem ronda ha mais de 7 dias
+                        <span class="atencao-detail" th:text="${escola.bairro + ' - ' + escola.tipo.descricao}">Bairro</span>
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <a th:if="${escolasSemRonda.size() > 5}"
+                   th:href="@{/ronda-escolar/escolas}"
+                   class="atencao-item atencao-item-clickable">
+                    <span class="atencao-icon atencao-icon-info">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${'Mais ' + (escolasSemRonda.size() - 5) + ' escola(s)'}">Mais</strong> pendentes de ronda
+                    </span>
+                    <span class="atencao-action">Ver todas <i class="fas fa-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ========== SITUACAO ATUAL (ACAO) ========== -->
+        <section class="section section-primary">
+            <div class="section-header">
+                <h2>Situacao Atual</h2>
+            </div>
+            <div class="kpi-grid kpi-grid-4">
+                <a th:href="@{/ronda-escolar/escolas(semRonda=true)}" class="kpi-card kpi-clickable" th:classappend="${kpis?.escolasSemRonda7Dias > 0 ? 'kpi-danger' : 'kpi-success'}">
+                    <div class="kpi-value" th:text="${kpis?.escolasSemRonda7Dias ?: 0}">0</div>
+                    <div class="kpi-label">Sem Ronda (7 dias)</div>
+                    <div class="kpi-detail" th:if="${kpis?.escolasSemRonda7Dias == 0}">
+                        <i class="fas fa-check"></i> Todas cobertas
+                    </div>
+                </a>
+                <a th:href="@{/ronda-escolar/ocorrencias(status=PENDENTE)}" class="kpi-card kpi-clickable" th:classappend="${kpis?.ocorrenciasPendentes > 0 ? 'kpi-danger' : 'kpi-success'}">
+                    <div class="kpi-value" th:text="${kpis?.ocorrenciasPendentes ?: 0}">0</div>
+                    <div class="kpi-label">Ocorrencias Pendentes</div>
+                </a>
+                <a th:href="@{/ronda-escolar/rondas(data=hoje)}" class="kpi-card kpi-clickable kpi-success">
+                    <div class="kpi-value" th:text="${kpis?.rondasHoje ?: 0}">0</div>
+                    <div class="kpi-label">Rondas Hoje</div>
+                </a>
+                <a th:href="@{/ronda-escolar/escolas(prioritaria=true)}" class="kpi-card kpi-clickable" th:classappend="${kpis?.escolasPrioritarias > 0 ? 'kpi-warning' : 'kpi-muted'}">
+                    <div class="kpi-value" th:text="${kpis?.escolasPrioritarias ?: 0}">0</div>
+                    <div class="kpi-label">Escolas Prioritarias</div>
+                </a>
+            </div>
+        </section>
+
+        <!-- ========== VISAO GERAL ========== -->
+        <section class="section section-secondary">
+            <div class="section-header">
+                <h2>Visao Geral</h2>
+            </div>
+            <div class="kpi-grid kpi-grid-4">
+                <a th:href="@{/ronda-escolar/escolas}" class="kpi-card kpi-clickable kpi-school">
+                    <div class="kpi-value" th:text="${kpis?.totalEscolas ?: 0}">0</div>
+                    <div class="kpi-label">Escolas Cadastradas</div>
+                </a>
+                <div class="kpi-card kpi-success">
+                    <div class="kpi-value" th:text="${kpis?.escolasAtivas ?: kpis?.totalEscolas ?: 0}">0</div>
+                    <div class="kpi-label">Escolas Ativas</div>
+                </div>
+                <a th:href="@{/ronda-escolar/rondas}" class="kpi-card kpi-clickable kpi-navy">
+                    <div class="kpi-value" th:text="${kpis?.rondasMes ?: 0}">0</div>
+                    <div class="kpi-label">Rondas no Mes</div>
+                </a>
+                <div class="kpi-card kpi-muted">
+                    <div class="kpi-value" th:text="${kpis?.mediaRondasDia ?: 0}">0</div>
+                    <div class="kpi-label">Media Rondas/Dia</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PAINEIS: RONDAS HOJE + OCORRENCIAS ========== -->
+        <div class="panels-row">
+            <!-- Rondas de Hoje -->
+            <section class="section">
+                <div class="table-interactive">
+                    <div class="table-interactive__header">
+                        <h3 class="table-interactive__title">
+                            <i class="fas fa-route"></i> Rondas Realizadas Hoje
+                            <span class="table-interactive__title-count" th:text="${rondasHoje != null ? #lists.size(rondasHoje) : 0}">0</span>
+                        </h3>
+                        <div class="table-interactive__actions">
+                            <a th:href="@{/ronda-escolar/rondas}" class="table-interactive__filter-btn">
+                                Ver todas <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <table class="table-interactive__table" th:if="${rondasHoje != null and !rondasHoje.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th class="col-hora">Hora</th>
+                                <th>Escola</th>
+                                <th>GCM</th>
+                                <th class="col-status-ronda">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ronda, stat : ${rondasHoje}" th:if="${stat.index < 8}">
+                                <td class="col-hora" th:text="${ronda.horaFormatada ?: '-'}">00:00</td>
+                                <td>
+                                    <a th:href="@{/ronda-escolar/rondas/ver/{id}(id=${ronda.id})}"
+                                       class="cell-link"
+                                       th:text="${ronda.escola?.nome ?: 'Escola nao vinculada'}">Escola</a>
+                                </td>
+                                <td th:text="${ronda.gcm?.nome ?: '-'}">GCM</td>
+                                <td>
+                                    <span class="status-ronda"
+                                          th:classappend="${'status-' + (ronda.status?.name()?.toLowerCase() ?: 'pendente')}"
+                                          th:text="${ronda.status?.descricao ?: 'Pendente'}">Status</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:unless="${rondasHoje != null and !rondasHoje.isEmpty()}" class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <h3 class="empty-state-title">Nenhuma ronda hoje</h3>
+                        <p class="empty-state-text">Registre a primeira ronda do dia</p>
+                        <a th:href="@{/ronda-escolar/rondas/nova}" class="btn-primary">
+                            <i class="fas fa-plus"></i> Nova Ronda
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ocorrencias Pendentes -->
+            <section class="section">
+                <div class="table-interactive">
+                    <div class="table-interactive__header">
+                        <h3 class="table-interactive__title">
+                            <i class="fas fa-exclamation-circle"></i> Ocorrencias Pendentes
+                            <span class="table-interactive__title-count" th:text="${ocorrenciasPendentes != null ? #lists.size(ocorrenciasPendentes) : 0}">0</span>
+                        </h3>
+                        <div class="table-interactive__actions">
+                            <a th:href="@{/ronda-escolar/ocorrencias}" class="table-interactive__filter-btn">
+                                Ver todas <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <table class="table-interactive__table" th:if="${ocorrenciasPendentes != null and !ocorrenciasPendentes.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th class="col-data">Data</th>
+                                <th>Tipo</th>
+                                <th>Escola</th>
+                                <th class="col-gravidade">Gravidade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="oc, stat : ${ocorrenciasPendentes}" th:if="${stat.index < 8}"
+                                th:classappend="${oc.gravidade?.name() == 'CRITICA' or oc.gravidade?.name() == 'ALTA' ? 'row-danger' : ''}">
+                                <td class="col-data" th:text="${oc.dataHoraFormatada ?: '-'}">00/00</td>
+                                <td>
+                                    <a th:href="@{/ronda-escolar/ocorrencias/ver/{id}(id=${oc.id})}"
+                                       class="cell-link"
+                                       th:text="${oc.tipoDescricao ?: 'Nao informado'}">Tipo</a>
+                                </td>
+                                <td th:text="${oc.ronda?.escola?.nome ?: '-'}">Escola</td>
+                                <td>
+                                    <span class="gravidade-badge"
+                                          th:classappend="${'gravidade-' + (oc.gravidade?.name()?.toLowerCase() ?: 'leve')}"
+                                          th:text="${oc.gravidade?.descricao ?: 'Leve'}">Gravidade</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:unless="${ocorrenciasPendentes != null and !ocorrenciasPendentes.isEmpty()}" class="empty-state empty-state-success">
+                        <div class="empty-state-icon"><i class="fas fa-check-circle"></i></div>
+                        <h3 class="empty-state-title">Tudo em Dia</h3>
+                        <p class="empty-state-text">Nenhuma ocorrencia pendente</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========== PAINEIS: ESTATISTICAS ========== -->
+        <div class="panels-row">
+            <!-- Escolas por Tipo -->
+            <section class="section">
+                <div class="table-interactive">
+                    <div class="table-interactive__header">
+                        <h3 class="table-interactive__title">
+                            <i class="fas fa-school"></i> Escolas por Tipo
+                        </h3>
+                    </div>
+                    <div class="table-interactive__body" th:if="${contagemTipoEscola != null and !contagemTipoEscola.isEmpty()}">
+                        <div class="stats-list">
+                            <div th:each="entry : ${contagemTipoEscola}" class="stats-item">
+                                <span class="stats-item-label" th:text="${entry.key?.descricao ?: 'Nao informado'}">Tipo</span>
+                                <span class="stats-item-value" th:text="${entry.value}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:unless="${contagemTipoEscola != null and !contagemTipoEscola.isEmpty()}" class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-school"></i></div>
+                        <h3 class="empty-state-title">Sem Escolas</h3>
+                        <p class="empty-state-text">Nenhuma escola cadastrada</p>
+                        <a th:href="@{/ronda-escolar/escolas/nova}" class="btn-primary">
+                            <i class="fas fa-plus"></i> Cadastrar
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ocorrencias por Tipo -->
+            <section class="section">
+                <div class="table-interactive">
+                    <div class="table-interactive__header">
+                        <h3 class="table-interactive__title">
+                            <i class="fas fa-chart-bar"></i> Ocorrencias por Tipo (Mes)
+                        </h3>
+                    </div>
+                    <div class="table-interactive__body" th:if="${contagemOcorrencias != null and !contagemOcorrencias.isEmpty()}">
+                        <div class="stats-list">
+                            <div th:each="entry : ${contagemOcorrencias}" class="stats-item">
+                                <span class="stats-item-label" th:text="${entry.key?.descricao ?: 'Nao informado'}">Tipo</span>
+                                <span class="stats-item-value" th:text="${entry.value}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:unless="${contagemOcorrencias != null and !contagemOcorrencias.isEmpty()}" class="empty-state empty-state-success">
+                        <div class="empty-state-icon"><i class="fas fa-check-circle"></i></div>
+                        <h3 class="empty-state-title">Sem Ocorrencias</h3>
+                        <p class="empty-state-text">Nenhuma ocorrencia no mes</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========== ACESSO RAPIDO ========== -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Acesso Rapido</h2>
+            </div>
+            <div class="quick-links">
+                <a th:href="@{/ronda-escolar/escolas}" class="quick-link">
+                    <i class="fas fa-school"></i>
+                    <span>Escolas</span>
+                </a>
+                <a th:href="@{/ronda-escolar/rondas}" class="quick-link">
+                    <i class="fas fa-route"></i>
+                    <span>Rondas</span>
+                </a>
+                <a th:href="@{/ronda-escolar/ocorrencias}" class="quick-link">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Ocorrencias</span>
+                </a>
+                <a th:href="@{/ronda-escolar/mapa}" class="quick-link">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span>Mapa</span>
+                </a>
+                <a th:href="@{/gestao/relatorios}" class="quick-link">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Relatorios</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

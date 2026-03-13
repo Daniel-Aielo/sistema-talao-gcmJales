@@ -1,0 +1,710 @@
+/**
+ * Escala Lista CSS - Control GCM
+ * Visual tatico/policial profissional
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Tons de navy e cinza-aco
+ * - Sem cores vibrantes/infantis
+ * - Contraste e legibilidade
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Navy (Design System)
+   ========================================================================== */
+
+.escala-lista .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+}
+
+.escala-lista .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.escala-lista .page-header-content p {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.escala-lista .page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.escala-lista .btn-header-action {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+}
+
+.escala-lista .btn-header-action:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    color: #fff;
+}
+
+.escala-lista .btn-header-action.btn-header-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+
+/* ==========================================================================
+   2. ALERTAS SISTEMA
+   ========================================================================== */
+
+.escala-lista .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border-left: 4px solid;
+}
+
+.escala-lista .alert-success {
+    background: #f0fdf4;
+    color: #166534;
+    border-left-color: #22c55e;
+}
+
+.escala-lista .alert-danger {
+    background: #fef2f2;
+    color: #991b1b;
+    border-left-color: #ef4444;
+}
+
+.escala-lista .alert-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    opacity: 0.6;
+    color: inherit;
+}
+
+.escala-lista .alert-close:hover {
+    opacity: 1;
+}
+
+
+/* ==========================================================================
+   3. KPIs - Cards compactos com border-left semantico
+   ========================================================================== */
+
+.escala-lista .escala-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.escala-lista .escala-kpi-card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #94a3b8;
+    transition: all 0.2s ease;
+}
+
+.escala-lista .escala-kpi-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+/* Cores semanticas por data-type */
+.escala-lista .escala-kpi-card[data-type="servico"] {
+    border-left-color: var(--primary);
+}
+
+.escala-lista .escala-kpi-card[data-type="folga"] {
+    border-left-color: #f59e0b;
+}
+
+.escala-lista .escala-kpi-card[data-type="ok"] {
+    border-left-color: #10b981;
+}
+
+.escala-lista .escala-kpi-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.escala-lista .escala-kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1;
+}
+
+
+/* ==========================================================================
+   4. CARD PRINCIPAL COM FILTROS
+   ========================================================================== */
+
+.escala-lista .escala-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.escala-lista .escala-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escala-lista .escala-card-header h3 {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escala-lista .escala-card-body {
+    padding: 1.25rem;
+}
+
+
+/* ==========================================================================
+   5. FILTROS
+   ========================================================================== */
+
+.escala-lista .escala-filters-wrapper {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escala-lista .escala-filters-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.25rem;
+    background: #f8fafc;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    transition: all 0.2s;
+}
+
+.escala-lista .escala-filters-toggle:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.escala-lista .escala-filters-toggle .chevron {
+    margin-left: auto;
+    transition: transform 0.2s;
+}
+
+.escala-lista .escala-filters-toggle[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+.escala-lista .escala-filtros-section {
+    display: none;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.escala-lista .escala-filtros-section.show {
+    display: block;
+}
+
+.escala-lista .escala-filtros-section .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.escala-lista .escala-filtros-section .form-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escala-lista .escala-filtros-section .form-select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9375rem;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.escala-lista .escala-filtros-section .form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+
+/* ==========================================================================
+   6. GRID DE CARDS DE ESCALA CONSOLIDADA
+   ========================================================================== */
+
+.escala-lista .escala-consolidada-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.escala-lista .escala-turno-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.escala-lista .escala-turno-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+/* Header do card */
+.escala-lista .escala-turno-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #0f172a 100%);
+    gap: 0.75rem;
+}
+
+.escala-lista .escala-turno-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.escala-lista .escala-turno-nome {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.escala-lista .escala-turno-horario {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Status badge */
+.escala-lista .escala-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escala-lista .escala-status-publicada {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.escala-lista .escala-status-publicada .escala-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    animation: pulse-dot 2s infinite;
+}
+
+.escala-lista .escala-status-rascunho {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+}
+
+.escala-lista .escala-status-rascunho .escala-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fbbf24;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Stats do card */
+.escala-lista .escala-turno-card-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escala-lista .escala-turno-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    border-right: 1px solid #e2e8f0;
+}
+
+.escala-lista .escala-turno-stat:last-child {
+    border-right: none;
+}
+
+.escala-lista .escala-turno-stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.escala-lista .escala-turno-stat-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 0.25rem;
+}
+
+/* Acoes do card */
+.escala-lista .escala-turno-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+}
+
+.escala-lista .escala-turno-card-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.625rem 1rem;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.escala-lista .escala-turno-card-actions .btn-sm {
+    padding: 0.5rem 0.75rem;
+}
+
+.escala-lista .escala-turno-card-actions .btn-secondary {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #d1d5db;
+}
+
+.escala-lista .escala-turno-card-actions .btn-secondary:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.escala-lista .escala-turno-card-actions .btn-primary {
+    background: var(--primary-dark);
+    color: #ffffff;
+}
+
+.escala-lista .escala-turno-card-actions .btn-primary:hover {
+    background: #334155;
+}
+
+.escala-lista .escala-turno-card-actions .btn-danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fca5a5;
+}
+
+.escala-lista .escala-turno-card-actions .btn-danger:hover {
+    background: #fee2e2;
+}
+
+
+/* ==========================================================================
+   7. EMPTY STATE - Melhorado
+   ========================================================================== */
+
+.escala-lista .escala-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+}
+
+.escala-lista .escala-empty-state .icon {
+    color: #cbd5e1;
+    margin-bottom: 1.5rem;
+}
+
+.escala-lista .escala-empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.5rem 0;
+}
+
+.escala-lista .escala-empty-state p {
+    font-size: 0.9375rem;
+    color: #64748b;
+    margin: 0 0 1.5rem 0;
+    max-width: 400px;
+    line-height: 1.5;
+}
+
+.escala-lista .escala-empty-state .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.25);
+}
+
+.escala-lista .escala-empty-state .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+}
+
+.escala-lista .escala-empty-state .btn .icon {
+    color: #ffffff;
+    margin: 0;
+}
+
+
+/* ==========================================================================
+   8. LEGENDA DE TURNOS ATIVOS
+   ========================================================================== */
+
+.escala-lista .escala-legenda-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.escala-lista .escala-legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    color: #1e293b;
+}
+
+.escala-lista .escala-legenda-cor {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.escala-lista .escala-legenda-item .text-muted {
+    font-size: 0.8125rem;
+    color: #64748b;
+    font-family: var(--font-mono, monospace);
+}
+
+
+/* ==========================================================================
+   9. FAB MOBILE
+   ========================================================================== */
+
+.escala-lista .escala-fab {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+    text-decoration: none;
+    z-index: 100;
+    transition: all 0.2s ease;
+}
+
+.escala-lista .escala-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.45);
+}
+
+
+/* ==========================================================================
+   10. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .escala-lista .escala-consolidada-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .escala-lista .escala-kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .escala-lista .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.25rem 1.5rem;
+        margin: -1rem -1rem 1rem -1rem;
+    }
+
+    .escala-lista .page-header-actions {
+        justify-content: flex-start;
+    }
+
+    .escala-lista .escala-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .escala-lista .escala-consolidada-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-lista .escala-fab {
+        display: flex;
+    }
+
+    .escala-lista .page-header-actions .btn-header-action {
+        display: none;
+    }
+
+    .escala-lista .escala-turno-card-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-lista .escala-turno-stat {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+    }
+
+    .escala-lista .escala-turno-stat:last-child {
+        border-bottom: none;
+    }
+
+    .escala-lista .escala-turno-stat-label {
+        order: -1;
+        margin-top: 0;
+    }
+
+    .escala-lista .escala-turno-card-actions {
+        flex-direction: column;
+    }
+
+    .escala-lista .escala-turno-card-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .escala-lista .escala-empty-state {
+        padding: 2.5rem 1.5rem;
+    }
+
+    .escala-lista .escala-empty-state h3 {
+        font-size: 1.125rem;
+    }
+
+    .escala-lista .escala-legenda-grid {
+        flex-direction: column;
+    }
+}
+
+
+/* ==========================================================================
+   11. UTILITARIOS
+   ========================================================================== */
+
+.escala-lista .d-flex { display: flex; }
+.escala-lista .gap-3 { gap: 0.75rem; }
+.escala-lista .text-muted { color: #64748b; }

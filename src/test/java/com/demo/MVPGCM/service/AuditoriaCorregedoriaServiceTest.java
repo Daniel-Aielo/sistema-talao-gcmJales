@@ -1,7 +1,20 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusSindicancia;
+import com.demo.MVPGCM.model.TipoAcaoAuditoria;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusPAD;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusDenuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.TipoPenalidade;
+import com.demo.MVPGCM.modules.corregedoria.model.Sindicancia;
+import com.demo.MVPGCM.modules.corregedoria.model.Penalidade;
+import com.demo.MVPGCM.modules.corregedoria.model.PAD;
+import com.demo.MVPGCM.modules.corregedoria.service.AuditoriaCorregedoriaService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.corregedoria.model.AuditoriaCorregedoria;
+import com.demo.MVPGCM.modules.corregedoria.model.Denuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.TipoDenuncia;
 
 import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.AuditoriaCorregedoriaRepository;
+import com.demo.MVPGCM.modules.corregedoria.repository.AuditoriaCorregedoriaRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

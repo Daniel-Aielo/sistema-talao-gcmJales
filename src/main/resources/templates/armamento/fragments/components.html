@@ -1,0 +1,342 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<!--
+    Fragmentos Reutilizaveis - Modulo Armamento
+    Componentes governamentais para HTMX
+-->
+
+<!-- ==========================================================================
+     KPI CARD - Card de Indicador
+     Conforme frontend-rules: border-left + numero + label. Sem icone.
+     Parametros: value, label, link, linkText, cardClass
+     ========================================================================== -->
+<th:block th:fragment="kpi-card(value, label, icon, iconClass, link, linkText, cardClass)"
+          th:with="safeCardClass=${cardClass != null ? cardClass : ''}">
+    <article class="gov-kpi-card"
+             th:classappend="${safeCardClass}"
+             th:attr="hx-get=${link != null ? link + '/partial' : null},
+                      hx-trigger=${link != null ? 'every 60s' : null},
+                      hx-swap=${link != null ? 'outerHTML' : null}">
+        <div class="gov-kpi-value" th:text="${value}">0</div>
+        <div class="gov-kpi-label" th:text="${label}">Label</div>
+        <a th:if="${link}" th:href="${link}" class="gov-kpi-link">
+            <span th:text="${linkText ?: 'Ver mais'}">Ver mais</span>
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </article>
+</th:block>
+
+
+<!-- ==========================================================================
+     EMPTY STATE - Estado Vazio
+     Parametros: icon (svg ou fa), title, text, actionLink, actionText, success
+     ========================================================================== -->
+<th:block th:fragment="empty-state(title, text, actionLink, actionText, success)">
+    <div class="gov-empty-state">
+        <!-- Icone SVG Check (success) -->
+        <svg th:if="${success}" class="gov-empty-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        <!-- Icone SVG Box (default) -->
+        <svg th:unless="${success}" class="gov-empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+        </svg>
+        <h4 class="gov-empty-title" th:text="${title}">Nenhum item</h4>
+        <p class="gov-empty-text" th:text="${text}">Descricao do estado vazio</p>
+        <a th:if="${actionLink}" th:href="${actionLink}" class="gov-empty-action">
+            <i class="fas fa-plus"></i>
+            <span th:text="${actionText}">Adicionar</span>
+        </a>
+    </div>
+</th:block>
+
+
+<!-- ==========================================================================
+     ALERT BANNER - Banner de Alertas
+     Parametros: title, items (lista de alertas)
+     ========================================================================== -->
+<th:block th:fragment="alert-banner(title, items)">
+    <div th:if="${items != null and !items.isEmpty()}" class="gov-alert-banner" role="alert">
+        <svg class="gov-alert-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <path d="M12 9v4"/>
+            <path d="M12 17h.01"/>
+        </svg>
+        <div class="gov-alert-content">
+            <h3 class="gov-alert-title" th:text="${title}">Atencao</h3>
+            <ul class="gov-alert-list">
+                <li th:each="item : ${items}">
+                    <a th:href="${item.link}">
+                        <i th:class="${item.icon}"></i>
+                        <span th:text="${item.text}">Alerta</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</th:block>
+
+
+<!-- ==========================================================================
+     TOOLBAR - Barra de Acoes Rapidas
+     ========================================================================== -->
+<th:block th:fragment="toolbar">
+    <nav class="gov-toolbar" aria-label="Acoes rapidas">
+        <span class="gov-toolbar-label">Acoes:</span>
+
+        <a th:href="@{/armamento/cautelas/nova}"
+           class="gov-toolbar-btn btn-primary"
+           hx-get="/armamento/cautelas/nova/modal"
+           hx-target="#modal-container"
+           hx-swap="innerHTML"
+           hx-indicator=".htmx-indicator">
+            <i class="fas fa-plus"></i>
+            <span>Nova Cautela</span>
+            <span class="htmx-indicator gov-spinner"></span>
+        </a>
+
+        <span class="gov-toolbar-divider"></span>
+
+        <a th:href="@{/armamento/cautelas/ativas}" class="gov-toolbar-btn">
+            <i class="fas fa-clipboard-list"></i>
+            <span>Cautelas</span>
+        </a>
+
+        <a th:href="@{/armamento/armas}" class="gov-toolbar-btn">
+            <i class="fas fa-gun"></i>
+            <span>Armas</span>
+        </a>
+
+        <a th:href="@{/armamento/municoes}" class="gov-toolbar-btn">
+            <i class="fas fa-box"></i>
+            <span>Municao</span>
+        </a>
+
+        <a th:href="@{/armamento/manutencoes}" class="gov-toolbar-btn">
+            <i class="fas fa-wrench"></i>
+            <span>Manutencao</span>
+        </a>
+
+        <span class="gov-toolbar-divider"></span>
+
+        <a th:href="@{/armamento/armas/novo}" class="gov-toolbar-btn">
+            <i class="fas fa-plus-circle"></i>
+            <span>Nova Arma</span>
+        </a>
+    </nav>
+</th:block>
+
+
+<!-- ==========================================================================
+     STOCK BAR - Barra de Estoque de Municao
+     Parametros: calibre, value, maxValue
+     ========================================================================== -->
+<th:block th:fragment="stock-bar(calibre, value, maxValue)"
+          th:with="percentage=${T(java.lang.Math).min((value / maxValue) * 100, 100)},
+                   fillClass=${value < 100 ? 'fill-danger' : (value < 300 ? 'fill-warning' : 'fill-success')}">
+    <div class="gov-stock-item">
+        <div class="gov-stock-header">
+            <span class="gov-stock-label" th:text="${calibre}">Calibre</span>
+            <span class="gov-stock-value"
+                  th:classappend="${value < 100 ? 'danger' : ''}"
+                  th:text="${value + ' un.'}">0 un.</span>
+        </div>
+        <div class="gov-stock-bar" role="progressbar"
+             th:aria-valuenow="${value}"
+             aria-valuemin="0"
+             th:aria-valuemax="${maxValue}">
+            <div class="gov-stock-fill"
+                 th:classappend="${fillClass}"
+                 th:style="'width:' + ${percentage} + '%'">
+            </div>
+        </div>
+    </div>
+</th:block>
+
+
+<!-- ==========================================================================
+     CALIBRE CARD - Card de Calibre
+     Parametros: calibre, count
+     ========================================================================== -->
+<th:block th:fragment="calibre-card(calibre, count)">
+    <article class="gov-calibre-card">
+        <div class="gov-calibre-value" th:text="${count}">0</div>
+        <div class="gov-calibre-label" th:text="${calibre}">Calibre</div>
+    </article>
+</th:block>
+
+
+<!-- ==========================================================================
+     CAUTELA ROW - Linha de Tabela de Cautela
+     Parametros: cautela
+     ========================================================================== -->
+<th:block th:fragment="cautela-row(cautela)">
+    <tr>
+        <td data-label="Arma">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-gun text-muted" aria-hidden="true"></i>
+                <span th:text="${cautela.arma.identificacao}">Arma</span>
+            </div>
+        </td>
+        <td data-label="GCM" th:text="${cautela.gcm.nomeCompleto}">GCM</td>
+        <td data-label="Saida" th:text="${#temporals.format(cautela.dataSaida, 'dd/MM HH:mm')}">Data</td>
+        <td data-label="Status">
+            <span th:if="${cautela.atrasada}" class="gov-badge badge-danger pulse">
+                Atrasada
+            </span>
+            <span th:unless="${cautela.atrasada}" class="gov-badge badge-info">
+                Ativa
+            </span>
+        </td>
+        <td class="text-right">
+            <a th:href="@{/armamento/cautelas/{id}(id=${cautela.id})}"
+               class="gov-action-btn btn-view"
+               title="Ver detalhes">
+                <i class="fas fa-eye"></i>
+            </a>
+        </td>
+    </tr>
+</th:block>
+
+
+<!-- ==========================================================================
+     CAUTELAS TABLE - Tabela de Cautelas (HTMX Partial)
+     Parametros: cautelas
+     ========================================================================== -->
+<th:block th:fragment="cautelas-table(cautelas)">
+    <div th:if="${cautelas == null or cautelas.isEmpty()}">
+        <div th:replace="~{armamento/fragments/components :: empty-state(
+            title='Nenhuma cautela ativa',
+            text='Todas as armas estao no acervo. Sistema operando normalmente.',
+            actionLink=@{/armamento/cautelas/nova},
+            actionText='Registrar Cautela',
+            success=true
+        )}"></div>
+    </div>
+    <div th:unless="${cautelas == null or cautelas.isEmpty()}" class="table-responsive">
+        <table class="gov-table">
+            <thead>
+                <tr>
+                    <th scope="col">Arma</th>
+                    <th scope="col">GCM</th>
+                    <th scope="col">Saida</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-right">Acao</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="cautela, i : ${cautelas}" th:if="${i.index < 5}"
+                    th:replace="~{armamento/fragments/components :: cautela-row(cautela=${cautela})}">
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</th:block>
+
+
+<!-- ==========================================================================
+     LOADING INDICATOR - Indicador de Carregamento
+     ========================================================================== -->
+<th:block th:fragment="loading">
+    <div class="htmx-indicator d-none">
+        <div class="gov-spinner"></div>
+    </div>
+</th:block>
+
+
+<!-- ==========================================================================
+     MODAL CONTAINER - Container para Modais HTMX
+     ========================================================================== -->
+<th:block th:fragment="modal-container">
+    <div id="modal-container"
+         hx-on:htmx:after-swap="document.body.classList.add('modal-open')"
+         hx-on:htmx:before-swap="document.body.classList.remove('modal-open')">
+    </div>
+</th:block>
+
+
+<!-- ==========================================================================
+     NOVA CAUTELA MODAL - Modal para criar cautela
+     ========================================================================== -->
+<th:block th:fragment="nova-cautela-modal(armas, gcms)">
+    <div class="gov-modal-backdrop"
+         hx-on:click="if(event.target === this) htmx.remove(this)">
+        <div class="gov-modal" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+            <header class="gov-modal-header">
+                <h2 id="modal-title" class="gov-modal-title">
+                    <i class="fas fa-file-signature"></i>
+                    Nova Cautela
+                </h2>
+                <button type="button" class="gov-modal-close"
+                        hx-on:click="htmx.remove(this.closest('.gov-modal-backdrop'))"
+                        aria-label="Fechar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </header>
+
+            <form hx-post="/armamento/cautelas/salvar"
+                  hx-target="#modal-container"
+                  hx-swap="innerHTML"
+                  hx-indicator=".modal-loading">
+                <div class="gov-modal-body">
+                    <div class="gov-form-group">
+                        <label class="gov-form-label" for="armaId">Arma *</label>
+                        <select id="armaId" name="armaId" class="gov-form-select" required>
+                            <option value="">Selecione uma arma...</option>
+                            <option th:each="arma : ${armas}"
+                                    th:value="${arma.id}"
+                                    th:text="${arma.identificacao}">Arma</option>
+                        </select>
+                    </div>
+
+                    <div class="gov-form-group">
+                        <label class="gov-form-label" for="gcmId">GCM Responsavel *</label>
+                        <select id="gcmId" name="gcmId" class="gov-form-select" required>
+                            <option value="">Selecione um GCM...</option>
+                            <option th:each="gcm : ${gcms}"
+                                    th:value="${gcm.id}"
+                                    th:text="${gcm.nomeCompleto + ' - Mat: ' + gcm.matricula}">GCM</option>
+                        </select>
+                    </div>
+
+                    <div class="gov-form-group">
+                        <label class="gov-form-label" for="municaoQuantidade">Quantidade de Municao</label>
+                        <input type="number"
+                               id="municaoQuantidade"
+                               name="municaoQuantidade"
+                               class="gov-form-input"
+                               min="0"
+                               placeholder="0">
+                    </div>
+
+                    <div class="gov-form-group">
+                        <label class="gov-form-label" for="observacoes">Observacoes</label>
+                        <textarea id="observacoes"
+                                  name="observacoes"
+                                  class="gov-form-input"
+                                  rows="3"
+                                  placeholder="Observacoes sobre a cautela..."></textarea>
+                    </div>
+                </div>
+
+                <footer class="gov-modal-footer">
+                    <button type="button"
+                            class="gov-btn gov-btn-secondary"
+                            hx-on:click="htmx.remove(this.closest('.gov-modal-backdrop'))">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="gov-btn gov-btn-primary">
+                        <span class="modal-loading htmx-indicator gov-spinner d-none"></span>
+                        <i class="fas fa-check"></i>
+                        Registrar Cautela
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </div>
+</th:block>
+
+</html>

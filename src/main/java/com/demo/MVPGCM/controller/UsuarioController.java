@@ -1,9 +1,12 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import com.demo.MVPGCM.model.Usuario;
 import com.demo.MVPGCM.model.Perfil;
 import com.demo.MVPGCM.service.UsuarioService;
+import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -60,22 +63,37 @@ public class UsuarioController {
             }
         }
 
-        if (usuario.getId() == null) {
-            Usuario salvo = usuarioService.salvar(usuario);
-            if (gcmId != null) {
-                usuarioService.vincularGcm(salvo.getId(), gcmId);
-            }
-        } else {
-            usuarioService.atualizar(usuario, novaSenha);
-            // Atualizar vinculo com GCM
-            if (gcmId != null) {
-                usuarioService.vincularGcm(usuario.getId(), gcmId);
+        try {
+            if (usuario.getId() == null) {
+                Usuario salvo = usuarioService.salvar(usuario);
+                if (gcmId != null) {
+                    usuarioService.vincularGcm(salvo.getId(), gcmId);
+                }
             } else {
-                usuarioService.desvincularGcm(usuario.getId());
+                usuarioService.atualizar(usuario, novaSenha);
+                // Atualizar vinculo com GCM
+                if (gcmId != null) {
+                    usuarioService.vincularGcm(usuario.getId(), gcmId);
+                } else {
+                    usuarioService.desvincularGcm(usuario.getId());
+                }
             }
+            redirectAttributes.addFlashAttribute("mensagem", "Usuario salvo com sucesso!");
+            return "redirect:/usuarios";
+        } catch (ConstraintViolationException e) {
+            String erros = e.getConstraintViolations().stream()
+                .map(v -> v.getMessage())
+                .reduce((a, b) -> a + "; " + b)
+                .orElse("Dados invalidos");
+            redirectAttributes.addFlashAttribute("erro", erros);
+            return usuario.getId() == null ? "redirect:/usuarios/novo" : "redirect:/usuarios/editar/" + usuario.getId();
+        } catch (DataIntegrityViolationException e) {
+            String msg = e.getMessage() != null && e.getMessage().toLowerCase().contains("login")
+                ? "Ja existe um usuario com este login"
+                : "Erro ao salvar: dados duplicados ou invalidos";
+            redirectAttributes.addFlashAttribute("erro", msg);
+            return usuario.getId() == null ? "redirect:/usuarios/novo" : "redirect:/usuarios/editar/" + usuario.getId();
         }
-        redirectAttributes.addFlashAttribute("mensagem", "Usuario salvo com sucesso!");
-        return "redirect:/usuarios";
     }
 
     @PostMapping("/desativar/{id}")

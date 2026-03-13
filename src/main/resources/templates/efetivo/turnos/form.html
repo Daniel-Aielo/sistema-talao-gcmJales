@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Turno - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Equipe - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/turnos.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main turnos-page">
         <!-- Alertas -->
         <div th:if="${erro}" class="alert alert-danger alert-dismissible">
             <i class="fas fa-exclamation-circle"></i>
@@ -13,129 +16,164 @@
             <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <div class="header-title">
-                    <h2>
-                        <i class="fas fa-clock"></i>
-                        <span th:text="${turno.id != null ? 'Editar Turno' : 'Novo Turno'}">Novo Turno</span>
-                    </h2>
-                    <span class="subtitle">Configure os dados do turno de servico</span>
-                </div>
-                <div class="header-actions">
-                    <a th:href="@{/efetivo/turnos}" class="btn btn-outline">
-                        <i class="fas fa-arrow-left"></i> Voltar
-                    </a>
-                </div>
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1 th:text="${turno.id != null ? 'Editar Equipe' : 'Nova Equipe'}">Nova Equipe</h1>
+                <p>Configure os dados da equipe de serviço</p>
             </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/turnos}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
 
-            <div class="card-body">
-                <form th:action="@{/efetivo/turnos/salvar}" method="post" th:object="${turno}">
-                    <input type="hidden" th:field="*{id}"/>
+        <!-- Formulário -->
+        <div class="turnos-form-card">
+            <form th:action="@{/efetivo/turnos/salvar}" method="post" th:object="${turno}">
+                <input type="hidden" th:field="*{id}"/>
 
-                    <!-- Secao: Identificacao -->
-                    <div class="form-section">
-                        <h3 class="form-section-title">
-                            <i class="fas fa-tag"></i> Identificacao
+                <div class="turnos-form-body">
+                    <!-- Seção: Identificação -->
+                    <div class="turnos-form-section">
+                        <h3 class="turnos-form-section-title">
+                            <i class="fas fa-tag"></i>
+                            Identificação
                         </h3>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="nome">Nome do Turno *</label>
+                        <div class="turnos-form-grid">
+                            <div class="turnos-form-group turnos-form-group-2">
+                                <label for="nome">Nome da Equipe <span class="required">*</span></label>
                                 <input type="text" id="nome" th:field="*{nome}"
                                        class="form-control" required
-                                       placeholder="Ex: Alfa, Bravo, Diurno..."/>
+                                       placeholder="Ex: Alfa, Bravo, Charlie..."/>
                             </div>
-                            <div class="form-group">
-                                <label for="descricao">Descricao</label>
+                            <div class="turnos-form-group turnos-form-group-2">
+                                <label for="descricao">Descrição</label>
                                 <input type="text" id="descricao" th:field="*{descricao}"
                                        class="form-control"
                                        placeholder="Ex: Turno diurno - Centro"/>
                             </div>
-                            <div class="form-group" style="max-width: 150px;">
-                                <label for="cor">Cor</label>
-                                <input type="color" id="cor" th:field="*{cor}"
-                                       class="form-control" style="height: 42px; padding: 4px;"/>
+                            <div class="turnos-form-group turnos-form-group-1">
+                                <label for="cor">Cor da Equipe</label>
+                                <div class="turnos-color-picker">
+                                    <input type="color" id="cor" th:field="*{cor}" value="#2563eb"/>
+                                    <span class="turnos-color-label" id="corLabel">#2563eb</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Secao: Horarios -->
-                    <div class="form-section">
-                        <h3 class="form-section-title">
-                            <i class="fas fa-clock"></i> Horarios
+                    <!-- Seção: Horários -->
+                    <div class="turnos-form-section">
+                        <h3 class="turnos-form-section-title">
+                            <i class="fas fa-clock"></i>
+                            Horários de Trabalho
                         </h3>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="horarioInicio">Horario Inicio *</label>
+                        <div class="turnos-form-grid">
+                            <div class="turnos-form-group">
+                                <label for="horarioInicio">Horário de Início <span class="required">*</span></label>
                                 <input type="time" id="horarioInicio" th:field="*{horarioInicio}"
                                        class="form-control" required/>
                             </div>
-                            <div class="form-group">
-                                <label for="horarioFim">Horario Fim *</label>
+                            <div class="turnos-form-group">
+                                <label for="horarioFim">Horário de Término <span class="required">*</span></label>
                                 <input type="time" id="horarioFim" th:field="*{horarioFim}"
                                        class="form-control" required/>
                             </div>
-                            <div class="form-group">
-                                <label for="regime">Regime *</label>
+                            <div class="turnos-form-group">
+                                <label for="regime">Regime de Trabalho <span class="required">*</span></label>
                                 <select id="regime" th:field="*{regime}" class="form-control" required>
-                                    <option value="">Selecione...</option>
+                                    <option value="">Selecione o regime...</option>
                                     <option th:each="r : ${regimes}"
                                             th:value="${r}"
                                             th:text="${r.descricao}">12x36</option>
                                 </select>
                             </div>
                         </div>
+                        <div class="turnos-form-hint">
+                            <i class="fas fa-info-circle"></i>
+                            O regime define a alternância de dias de trabalho e folga (ex: 12x36 = 12h trabalho, 36h folga).
+                        </div>
                     </div>
 
-                    <!-- Secao: Configuracao -->
-                    <div class="form-section">
-                        <h3 class="form-section-title">
-                            <i class="fas fa-cog"></i> Configuracao
+                    <!-- Seção: Configuração -->
+                    <div class="turnos-form-section">
+                        <h3 class="turnos-form-section-title">
+                            <i class="fas fa-cog"></i>
+                            Configurações Adicionais
                         </h3>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="setor">Setor</label>
+                        <div class="turnos-form-grid">
+                            <div class="turnos-form-group turnos-form-group-2">
+                                <label for="setor">Setor de Atuação</label>
                                 <input type="text" id="setor" th:field="*{setor}"
                                        class="form-control" list="setores-list"
-                                       placeholder="Ex: Operacional, ROMU..."/>
+                                       placeholder="Ex: Operacional, ROMU, Trânsito..."/>
                                 <datalist id="setores-list">
                                     <option th:each="s : ${setores}" th:value="${s}"/>
                                 </datalist>
                             </div>
-                            <div class="form-group">
-                                <label for="minimoAgentes">Minimo de Agentes *</label>
-                                <input type="number" id="minimoAgentes" th:field="*{minimoAgentes}"
-                                       class="form-control" required min="1" max="20"/>
-                                <small class="form-hint">Quantidade minima de agentes por dia</small>
-                            </div>
-                            <div class="form-group">
-                                <label>&nbsp;</label>
-                                <div class="form-check">
-                                    <input type="checkbox" id="ativo" th:field="*{ativo}" class="form-check-input"/>
-                                    <label for="ativo" class="form-check-label">Turno Ativo</label>
+                            <div class="turnos-form-group turnos-form-group-1">
+                                <label>Status</label>
+                                <div class="turnos-toggle-group">
+                                    <input type="checkbox" id="ativo" th:field="*{ativo}" class="turnos-toggle-input"/>
+                                    <label for="ativo" class="turnos-toggle">
+                                        <span class="turnos-toggle-slider"></span>
+                                        <span class="turnos-toggle-label">Equipe Ativa</span>
+                                    </label>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Botoes -->
-                    <div class="form-actions">
-                        <a th:href="@{/efetivo/turnos}" class="btn btn-outline">Cancelar</a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> Salvar Turno
-                        </button>
-                    </div>
-                </form>
-            </div>
+                <!-- Ações -->
+                <div class="turnos-form-actions">
+                    <a th:href="@{/efetivo/turnos}" class="btn-form-cancel">
+                        <i class="fas fa-times"></i>
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn-form-submit">
+                        <i class="fas fa-save"></i>
+                        <span th:text="${turno.id != null ? 'Atualizar Equipe' : 'Criar Equipe'}">Criar Equipe</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </main>
 
-    <style>
-        .form-hint {
-            font-size: 0.8rem;
-            color: var(--gray-500);
-            margin-top: 4px;
-        }
-    </style>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Atualizar label da cor
+            const corInput = document.getElementById('cor');
+            const corLabel = document.getElementById('corLabel');
+            if (corInput && corLabel) {
+                corLabel.textContent = corInput.value.toUpperCase();
+                corInput.addEventListener('input', function() {
+                    corLabel.textContent = this.value.toUpperCase();
+                });
+            }
+
+            // Toggle de status - usar seletor de classe para compatibilidade com Thymeleaf
+            const ativoInput = document.querySelector('.turnos-toggle-input');
+            const toggleSlider = document.querySelector('.turnos-toggle-slider');
+            if (ativoInput && toggleSlider) {
+                // Estado inicial
+                if (ativoInput.checked) {
+                    toggleSlider.classList.add('active');
+                }
+                // Atualizar ao mudar
+                ativoInput.addEventListener('change', function() {
+                    if (this.checked) {
+                        toggleSlider.classList.add('active');
+                    } else {
+                        toggleSlider.classList.remove('active');
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

@@ -1,4 +1,16 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.corregedoria.repository.DenunciaAnexoRepository;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusDenuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.Sindicancia;
+import com.demo.MVPGCM.modules.corregedoria.repository.DenunciaRepository;
+import com.demo.MVPGCM.modules.corregedoria.model.PAD;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
+import com.demo.MVPGCM.modules.corregedoria.service.AuditoriaCorregedoriaService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.corregedoria.service.DenunciaService;
+import com.demo.MVPGCM.modules.corregedoria.model.Denuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.TipoDenuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.DenunciaAnexo;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.repository.*;

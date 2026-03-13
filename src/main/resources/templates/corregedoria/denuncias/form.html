@@ -4,150 +4,200 @@
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-envelope-open-text"></i> <span th:text="${denuncia.id != null ? 'Editar' : 'Nova'}">Nova</span> Denuncia</h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias}">Denuncias</a></li>
-                        <li class="breadcrumb-item active" th:text="${denuncia.id != null ? 'Editar' : 'Nova'}">Nova</li>
-                    </ol>
-                </nav>
-            </div>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="form-progress">
-            <div class="progress-step active" data-step="1">
-                <span class="step-number">1</span>
-                <span class="step-label">Dados da Denuncia</span>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div class="gov-page-icon" aria-hidden="true">
+                    <i class="fas fa-envelope-open-text"></i>
+                </div>
+                <div>
+                    <h1 th:text="${denuncia.id != null ? 'Editar Denuncia' : 'Nova Denuncia'}">Nova Denuncia</h1>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">/</span>
+                        <a th:href="@{/corregedoria/denuncias}">Denuncias</a>
+                        <span class="separator">/</span>
+                        <span class="current" th:text="${denuncia.id != null ? 'Editar' : 'Nova'}">Nova</span>
+                    </nav>
+                </div>
             </div>
-            <div class="progress-step" data-step="2">
-                <span class="step-number">2</span>
-                <span class="step-label">Denunciante</span>
+        </header>
+
+        <!-- ================================================================
+             TOOLBAR
+             ================================================================ -->
+        <nav class="gov-toolbar" aria-label="Acoes rapidas">
+            <span class="gov-toolbar-label">Acoes:</span>
+
+            <a th:href="@{/corregedoria/denuncias}" class="gov-toolbar-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Voltar</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             PROGRESS INDICATOR
+             ================================================================ -->
+        <div class="gov-form-progress" role="progressbar" aria-label="Progresso do formulario">
+            <div class="gov-progress-step active" data-step="1">
+                <span class="gov-step-number">1</span>
+                <span class="gov-step-label">Dados da Denuncia</span>
             </div>
-            <div class="progress-step" data-step="3">
-                <span class="step-number">3</span>
-                <span class="step-label">Observacoes</span>
+            <div class="gov-progress-step" data-step="2">
+                <span class="gov-step-number">2</span>
+                <span class="gov-step-label">Denunciante</span>
+            </div>
+            <div class="gov-progress-step" data-step="3">
+                <span class="gov-step-number">3</span>
+                <span class="gov-step-label">Observacoes</span>
             </div>
         </div>
 
-        <form th:action="@{/corregedoria/denuncias/salvar}" method="post" th:object="${denuncia}" id="form-denuncia">
+        <!-- ================================================================
+             FORM
+             ================================================================ -->
+        <form th:action="@{/corregedoria/denuncias/salvar}" method="post" th:object="${denuncia}"
+              id="form-denuncia" class="gov-form">
             <input type="hidden" th:field="*{id}" />
 
             <!-- Secao 1: Dados da Denuncia -->
-            <div class="card form-section" data-section="1">
-                <div class="card-header">
-                    <div class="section-title">
-                        <span class="section-badge">1</span>
-                        <h5><i class="fas fa-info-circle"></i> Dados da Denuncia</h5>
+            <section class="gov-form-card" data-section="1">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">1</span>
+                        <h2><i class="fas fa-info-circle" aria-hidden="true"></i> Dados da Denuncia</h2>
                     </div>
-                    <span class="required-hint"><span class="text-danger">*</span> Campos obrigatorios</span>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Tipo de Denuncia <span class="text-danger">*</span></label>
-                            <select th:field="*{tipo}" class="form-select" required>
+                    <span class="gov-required-hint"><span class="required-mark">*</span> Campos obrigatorios</span>
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-grid">
+                        <div class="gov-form-group col-md-4">
+                            <label for="tipo" class="gov-label">
+                                Tipo de Denuncia <span class="required-mark">*</span>
+                            </label>
+                            <select th:field="*{tipo}" id="tipo" class="gov-select" required>
                                 <option value="">Selecione...</option>
                                 <option th:each="t : ${tiposList}" th:value="${t}" th:text="${t.descricao}">Tipo</option>
                             </select>
                         </div>
-                        <div class="col-md-8">
-                            <label class="form-label">GCM Denunciado <span class="text-danger">*</span></label>
-                            <select name="gcmDenunciadoId" class="form-select" required>
+                        <div class="gov-form-group col-md-8">
+                            <label for="gcmDenunciadoId" class="gov-label">
+                                GCM Denunciado <span class="required-mark">*</span>
+                            </label>
+                            <select name="gcmDenunciadoId" id="gcmDenunciadoId" class="gov-select" required>
                                 <option value="">Selecione o GCM...</option>
                                 <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
                                         th:selected="${denuncia.gcmDenunciado != null and denuncia.gcmDenunciado.id == g.id}">GCM</option>
                             </select>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label">Data dos Fatos</label>
-                            <input type="date" th:field="*{dataFatos}" class="form-control" />
+                        <div class="gov-form-group col-md-6">
+                            <label for="dataFatos" class="gov-label">Data dos Fatos</label>
+                            <input type="date" th:field="*{dataFatos}" id="dataFatos" class="gov-input" />
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Local dos Fatos</label>
-                            <input type="text" th:field="*{localFatos}" class="form-control" maxlength="300" placeholder="Ex: Praca da Se, Centro"/>
+                        <div class="gov-form-group col-md-6">
+                            <label for="localFatos" class="gov-label">Local dos Fatos</label>
+                            <input type="text" th:field="*{localFatos}" id="localFatos" class="gov-input"
+                                   maxlength="300" placeholder="Ex: Praca da Se, Centro"/>
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label">Descricao dos Fatos <span class="text-danger">*</span></label>
-                            <textarea th:field="*{descricao}" class="form-control" rows="6" required minlength="20" maxlength="5000"
+                        <div class="gov-form-group col-12">
+                            <label for="descricao" class="gov-label">
+                                Descricao dos Fatos <span class="required-mark">*</span>
+                            </label>
+                            <textarea th:field="*{descricao}" id="descricao" class="gov-textarea"
+                                      rows="6" required minlength="20" maxlength="5000"
                                       placeholder="Descreva detalhadamente os fatos denunciados..."></textarea>
-                            <div class="field-hint">
-                                <i class="fas fa-info-circle"></i>
+                            <div class="gov-field-hint">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i>
                                 <span>Minimo 20 caracteres. Seja o mais detalhado possivel.</span>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Secao 2: Dados do Denunciante -->
-            <div class="card form-section mt-3" data-section="2" id="dados-denunciante">
-                <div class="card-header">
-                    <div class="section-title">
-                        <span class="section-badge">2</span>
-                        <h5><i class="fas fa-user"></i> Dados do Denunciante</h5>
+            <section class="gov-form-card" data-section="2" id="dados-denunciante">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">2</span>
+                        <h2><i class="fas fa-user" aria-hidden="true"></i> Dados do Denunciante</h2>
                     </div>
-                    <span class="badge bg-secondary">Opcional para anonimas</span>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Nome</label>
-                            <input type="text" th:field="*{denuncianteNome}" class="form-control" maxlength="100" placeholder="Nome completo"/>
+                    <span class="gov-badge badge-secondary">Opcional para anonimas</span>
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-grid">
+                        <div class="gov-form-group col-md-6">
+                            <label for="denuncianteNome" class="gov-label">Nome</label>
+                            <input type="text" th:field="*{denuncianteNome}" id="denuncianteNome"
+                                   class="gov-input" maxlength="100" placeholder="Nome completo"/>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">CPF</label>
-                            <input type="text" th:field="*{denuncianteCpf}" class="form-control" maxlength="14" data-mask="cpf" placeholder="000.000.000-00"/>
+                        <div class="gov-form-group col-md-6">
+                            <label for="denuncianteCpf" class="gov-label">CPF</label>
+                            <input type="text" th:field="*{denuncianteCpf}" id="denuncianteCpf"
+                                   class="gov-input" maxlength="14" data-mask="cpf" placeholder="000.000.000-00"/>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Telefone</label>
-                            <input type="text" th:field="*{denuncianteTelefone}" class="form-control" maxlength="20" data-mask="telefone" placeholder="(00) 00000-0000"/>
+                        <div class="gov-form-group col-md-4">
+                            <label for="denuncianteTelefone" class="gov-label">Telefone</label>
+                            <input type="text" th:field="*{denuncianteTelefone}" id="denuncianteTelefone"
+                                   class="gov-input" maxlength="20" data-mask="telefone" placeholder="(00) 00000-0000"/>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Email</label>
-                            <input type="email" th:field="*{denuncianteEmail}" class="form-control" maxlength="100" placeholder="email@exemplo.com"/>
+                        <div class="gov-form-group col-md-4">
+                            <label for="denuncianteEmail" class="gov-label">Email</label>
+                            <input type="email" th:field="*{denuncianteEmail}" id="denuncianteEmail"
+                                   class="gov-input" maxlength="100" placeholder="email@exemplo.com"/>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Endereco</label>
-                            <input type="text" th:field="*{denuncianteEndereco}" class="form-control" maxlength="300" placeholder="Rua, numero, bairro"/>
+                        <div class="gov-form-group col-md-4">
+                            <label for="denuncianteEndereco" class="gov-label">Endereco</label>
+                            <input type="text" th:field="*{denuncianteEndereco}" id="denuncianteEndereco"
+                                   class="gov-input" maxlength="300" placeholder="Rua, numero, bairro"/>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Secao 3: Observacoes -->
-            <div class="card form-section mt-3" data-section="3">
-                <div class="card-header">
-                    <div class="section-title">
-                        <span class="section-badge">3</span>
-                        <h5><i class="fas fa-sticky-note"></i> Observacoes</h5>
+            <section class="gov-form-card" data-section="3">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">3</span>
+                        <h2><i class="fas fa-sticky-note" aria-hidden="true"></i> Observacoes</h2>
+                    </div>
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-group">
+                        <label for="observacoes" class="gov-label">Informacoes Adicionais</label>
+                        <textarea th:field="*{observacoes}" id="observacoes" class="gov-textarea"
+                                  rows="3" maxlength="2000"
+                                  placeholder="Observacoes adicionais, informacoes complementares..."></textarea>
                     </div>
                 </div>
-                <div class="card-body">
-                    <textarea th:field="*{observacoes}" class="form-control" rows="3" maxlength="2000"
-                              placeholder="Observacoes adicionais, informacoes complementares..."></textarea>
-                </div>
-            </div>
+            </section>
 
-            <!-- Botoes -->
-            <div class="form-actions mt-4">
-                <a th:href="@{/corregedoria/denuncias}" class="btn btn-secondary btn-lg">
-                    <i class="fas fa-arrow-left"></i> Cancelar
+            <!-- ================================================================
+                 FORM ACTIONS
+                 ================================================================ -->
+            <div class="gov-form-actions">
+                <a th:href="@{/corregedoria/denuncias}" class="gov-btn gov-btn-secondary">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                    Cancelar
                 </a>
-                <button type="submit" class="btn btn-primary btn-lg">
-                    <i class="fas fa-save"></i> Salvar Denuncia
+                <button type="submit" class="gov-btn gov-btn-primary">
+                    <i class="fas fa-save" aria-hidden="true"></i>
+                    Salvar Denuncia
                 </button>
             </div>
         </form>
@@ -159,8 +209,8 @@
     <script>
         // Update progress bar on scroll
         document.addEventListener('DOMContentLoaded', function() {
-            const sections = document.querySelectorAll('.form-section');
-            const progressSteps = document.querySelectorAll('.progress-step');
+            const sections = document.querySelectorAll('.gov-form-card[data-section]');
+            const progressSteps = document.querySelectorAll('.gov-progress-step');
 
             function updateProgress() {
                 let currentSection = 1;

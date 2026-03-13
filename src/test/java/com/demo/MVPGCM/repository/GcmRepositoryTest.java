@@ -1,4 +1,9 @@
 package com.demo.MVPGCM.repository;
+import com.demo.MVPGCM.modules.armamento.model.Arma;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
+import com.demo.MVPGCM.modules.efetivo.model.SituacaoGcm;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.PostoGcm;
 
 import com.demo.MVPGCM.model.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -303,7 +308,7 @@ class GcmRepositoryTest {
         @DisplayName("Deve filtrar por ativo e situacao")
         void deveFiltrarPorAtivoESituacao() {
             List<Gcm> resultado = gcmRepository.buscarComFiltros(
-                true, SituacaoGcm.ATIVO, null, null, null
+                true, SituacaoGcm.ATIVO.name(), null, null, null
             );
 
             assertEquals(2, resultado.size());
@@ -314,7 +319,7 @@ class GcmRepositoryTest {
         void deveFiltrarPorPostoELotacao() {
             // Filtra apenas ativos com posto GCM e lotacao Operacional
             List<Gcm> resultado = gcmRepository.buscarComFiltros(
-                true, null, PostoGcm.GCM, "Operacional", null
+                true, null, PostoGcm.GCM.name(), "Operacional", null
             );
 
             assertEquals(1, resultado.size());
@@ -325,7 +330,7 @@ class GcmRepositoryTest {
         @DisplayName("Deve filtrar por texto e situacao")
         void deveFiltrarPorTextoESituacao() {
             List<Gcm> resultado = gcmRepository.buscarComFiltros(
-                true, SituacaoGcm.ATIVO, null, null, "Maria"
+                true, SituacaoGcm.ATIVO.name(), null, null, "Maria"
             );
 
             assertEquals(1, resultado.size());

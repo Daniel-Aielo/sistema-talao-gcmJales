@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Relatorio Mensal - Maria da Penha')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-file-alt"></i> Relatorio Mensal</h1>
+                <p class="text-muted">Maria da Penha -
+                    <span th:text="${#temporals.monthName(#temporals.createDate(ano, mes, 1))}">Mes</span>/<span th:text="${ano}">Ano</span>
+                </p>
+            </div>
+            <div class="header-actions">
+                <a th:href="@{/maria-penha/relatorios}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- Navegacao entre meses -->
+        <div class="month-nav mb-4">
+            <a th:href="@{/maria-penha/relatorios/mensal(mes=${mes == 1 ? 12 : mes - 1}, ano=${mes == 1 ? ano - 1 : ano})}"
+               class="btn btn-outline btn-sm">
+                <i class="fas fa-chevron-left"></i> Mes Anterior
+            </a>
+            <span class="month-current">
+                <i class="fas fa-calendar"></i>
+                <span th:text="${#temporals.monthName(#temporals.createDate(ano, mes, 1))}">Mes</span> / <span th:text="${ano}">Ano</span>
+            </span>
+            <a th:href="@{/maria-penha/relatorios/mensal(mes=${mes == 12 ? 1 : mes + 1}, ano=${mes == 12 ? ano + 1 : ano})}"
+               class="btn btn-outline btn-sm"
+               th:classappend="${mes == T(java.time.LocalDate).now().getMonthValue() and ano == T(java.time.LocalDate).now().getYear() ? 'disabled' : ''}">
+                Proximo Mes <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+
+        <!-- KPIs do Periodo -->
+        <div class="kpi-grid-report mb-4">
+            <div class="kpi-card kpi-primary">
+                <div class="kpi-icon"><i class="fas fa-home"></i></div>
+                <div class="kpi-value" th:text="${relatorio.totalVisitas}">0</div>
+                <div class="kpi-label">Visitas Realizadas</div>
+            </div>
+            <div class="kpi-card kpi-success">
+                <div class="kpi-icon"><i class="fas fa-users"></i></div>
+                <div class="kpi-value" th:text="${relatorio.vitimasVisitadas}">0</div>
+                <div class="kpi-label">Vitimas Visitadas</div>
+            </div>
+            <div class="kpi-card kpi-danger">
+                <div class="kpi-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="kpi-value" th:text="${relatorio.totalOcorrencias}">0</div>
+                <div class="kpi-label">Ocorrencias</div>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <div class="kpi-icon"><i class="fas fa-bell"></i></div>
+                <div class="kpi-value" th:text="${relatorio.alertas}">0</div>
+                <div class="kpi-label">Alertas</div>
+            </div>
+            <div class="kpi-card kpi-info">
+                <div class="kpi-icon"><i class="fas fa-file-contract"></i></div>
+                <div class="kpi-value" th:text="${relatorio.medidasExpedidas}">0</div>
+                <div class="kpi-label">Medidas Expedidas</div>
+            </div>
+            <div class="kpi-card kpi-secondary">
+                <div class="kpi-icon"><i class="fas fa-user-plus"></i></div>
+                <div class="kpi-value" th:text="${relatorio.vitimasCadastradas}">0</div>
+                <div class="kpi-label">Novas Vitimas</div>
+            </div>
+        </div>
+
+        <!-- Graficos -->
+        <div class="row mb-4">
+            <!-- Grafico de Visitas por Dia -->
+            <div class="col-lg-8 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i>Visitas por Dia
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chartVisitasDia" height="280"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafico de Ocorrencias por Tipo -->
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie me-2"></i>Ocorrencias por Tipo
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chartOcorrenciasTipo" height="280"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabelas de Detalhamento -->
+        <div class="row mb-4">
+            <!-- Encaminhamentos -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-share-square me-2"></i>Encaminhamentos
+                    </div>
+                    <div class="card-body">
+                        <div class="encaminhamento-item">
+                            <div class="encaminhamento-icon delegacia">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="encaminhamento-info">
+                                <span class="encaminhamento-label">Delegacia</span>
+                                <span class="encaminhamento-value" th:text="${relatorio.encaminhadosDelegacia}">0</span>
+                            </div>
+                        </div>
+                        <div class="encaminhamento-item">
+                            <div class="encaminhamento-icon hospital">
+                                <i class="fas fa-hospital"></i>
+                            </div>
+                            <div class="encaminhamento-info">
+                                <span class="encaminhamento-label">Hospital</span>
+                                <span class="encaminhamento-value" th:text="${relatorio.encaminhadosHospital}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Situacao das Visitas -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-clipboard-list me-2"></i>Situacao das Visitas
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Situacao</th>
+                                        <th class="text-end">Quantidade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${relatorio.visitasPorSituacao}">
+                                        <td th:text="${item[0]}">Situacao</td>
+                                        <td class="text-end">
+                                            <span class="badge bg-secondary" th:text="${item[1]}">0</span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(relatorio.visitasPorSituacao)}">
+                                        <td colspan="2" class="text-center text-muted py-4">Sem dados no periodo</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        .month-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+        }
+
+        .month-current {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .kpi-grid-report {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--gray-200);
+            transition: all 200ms ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .kpi-primary .kpi-icon { background: var(--primary-100); color: var(--primary-600); }
+        .kpi-success .kpi-icon { background: #dcfce7; color: #16a34a; }
+        .kpi-danger .kpi-icon { background: #fee2e2; color: #dc2626; }
+        .kpi-warning .kpi-icon { background: #fef3c7; color: #d97706; }
+        .kpi-info .kpi-icon { background: #dbeafe; color: #2563eb; }
+        .kpi-secondary .kpi-icon { background: var(--gray-100); color: var(--gray-600); }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            line-height: 1.2;
+        }
+
+        .kpi-label {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+
+        .encaminhamento-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            margin-bottom: 0.75rem;
+        }
+
+        .encaminhamento-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .encaminhamento-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .encaminhamento-icon.delegacia {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .encaminhamento-icon.hospital {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .encaminhamento-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .encaminhamento-label {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        .encaminhamento-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        @media (max-width: 768px) {
+            .month-nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .kpi-grid-report {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .kpi-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dados para graficos
+            var visitasPorDia = /*[[${relatorio.visitasPorDia}]]*/ {};
+            var ocorrenciasPorTipo = /*[[${relatorio.ocorrenciasPorTipo}]]*/ [];
+
+            // Grafico de Visitas por Dia
+            var diasLabels = Object.keys(visitasPorDia);
+            var visitasData = Object.values(visitasPorDia);
+
+            if (diasLabels.length > 0) {
+                new Chart(document.getElementById('chartVisitasDia'), {
+                    type: 'line',
+                    data: {
+                        labels: diasLabels.map(function(d) {
+                            return d.split('-')[2] + '/' + d.split('-')[1];
+                        }),
+                        datasets: [{
+                            label: 'Visitas',
+                            data: visitasData,
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1 }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('chartVisitasDia').parentElement.innerHTML =
+                    '<div class="empty-chart"><i class="fas fa-chart-line"></i><p>Sem dados no periodo</p></div>';
+            }
+
+            // Grafico de Ocorrencias por Tipo
+            if (ocorrenciasPorTipo.length > 0) {
+                var tiposLabels = ocorrenciasPorTipo.map(function(item) { return item[0]; });
+                var tiposData = ocorrenciasPorTipo.map(function(item) { return item[1]; });
+                var cores = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+
+                new Chart(document.getElementById('chartOcorrenciasTipo'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: tiposLabels,
+                        datasets: [{
+                            data: tiposData,
+                            backgroundColor: cores.slice(0, tiposLabels.length),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, padding: 8, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('chartOcorrenciasTipo').parentElement.innerHTML =
+                    '<div class="empty-chart"><i class="fas fa-chart-pie"></i><p>Sem ocorrencias</p></div>';
+            }
+        });
+    </script>
+
+    <style>
+        .empty-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: var(--gray-400);
+        }
+
+        .empty-chart i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-chart p {
+            font-size: 0.875rem;
+        }
+    </style>
+</body>
+</html>

@@ -1,7 +1,7 @@
 package com.demo.MVPGCM.validation;
 
-import com.demo.MVPGCM.model.Denuncia;
-import com.demo.MVPGCM.model.TipoDenuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.Denuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.TipoDenuncia;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 

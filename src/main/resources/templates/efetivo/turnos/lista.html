@@ -1,577 +1,169 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Turnos - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Equipes - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/turnos.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main turnos-page">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Equipes de Serviço</h1>
+                <p>Configuração das equipes e horários de trabalho</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-calendar-alt"></i> Escalas
+                </a>
+                <a th:href="@{/efetivo/turnos/novo}" class="btn-header-action">
+                    <i class="fas fa-plus"></i> Nova Equipe
+                </a>
+            </div>
+        </div>
+
         <!-- Alertas -->
-        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+        <div th:if="${mensagem}" class="alert alert-success" role="alert">
             <i class="fas fa-check-circle"></i>
             <span th:text="${mensagem}"></span>
-            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
         </div>
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+        <div th:if="${erro}" class="alert alert-danger" role="alert">
             <i class="fas fa-exclamation-circle"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="turnos-kpi-grid">
+            <div class="turnos-kpi-card">
+                <div class="turnos-kpi-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="turnos-kpi-info">
+                    <span class="turnos-kpi-value" th:text="${estatisticas.totalTurnos}">0</span>
+                    <span class="turnos-kpi-label">Total de Equipes</span>
+                </div>
+            </div>
+            <div class="turnos-kpi-card turnos-kpi-success">
+                <div class="turnos-kpi-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="turnos-kpi-info">
+                    <span class="turnos-kpi-value" th:text="${estatisticas.turnosAtivos}">0</span>
+                    <span class="turnos-kpi-label">Equipes Ativas</span>
+                </div>
+            </div>
         </div>
 
         <!-- Card Principal -->
-        <div class="card">
-            <div class="card-header card-header-v2">
-                <div class="header-left">
-                    <div class="header-title-group">
-                        <h2><i class="fas fa-clock"></i> Turnos</h2>
-                        <span class="subtitle">Configuração de turnos de serviço</span>
-                    </div>
-                    <!-- KPIs como badges inline -->
-                    <div class="header-badges">
-                        <span class="header-badge">
-                            <span class="badge-value" th:text="${estatisticas.totalTurnos}">0</span>
-                            <span class="badge-label">total</span>
-                        </span>
-                        <span class="header-badge header-badge-success">
-                            <span class="badge-value" th:text="${estatisticas.turnosAtivos}">0</span>
-                            <span class="badge-label">ativos</span>
-                        </span>
-                    </div>
-                </div>
-                <div class="header-actions">
-                    <a th:href="@{/efetivo/escalas}" class="btn btn-outline">
-                        <i class="fas fa-calendar-alt"></i> Escalas
-                    </a>
-                    <a th:href="@{/efetivo/turnos/novo}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Novo Turno
-                    </a>
-                </div>
+        <div class="turnos-card">
+            <!-- Tabela -->
+            <div class="turnos-table-container" th:if="${not #lists.isEmpty(turnos)}">
+                <table class="turnos-table">
+                    <thead>
+                        <tr>
+                            <th>Equipe</th>
+                            <th>Horário</th>
+                            <th>Regime</th>
+                            <th>Setor</th>
+                            <th>Status</th>
+                            <th class="th-acoes">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="turno : ${turnos}" th:classappend="${!turno.ativo} ? 'row-inativo' : ''">
+                            <td data-label="Equipe">
+                                <div class="turno-nome-cell">
+                                    <span class="turno-cor-dot" th:style="'background:' + ${turno.cor}"></span>
+                                    <strong th:text="${turno.nome}">Alfa</strong>
+                                </div>
+                            </td>
+                            <td data-label="Horário">
+                                <div class="turno-horario-cell">
+                                    <span class="turno-horario" th:text="${turno.horarioFormatado}">06:00 - 18:00</span>
+                                    <span class="turno-duracao" th:text="${turno.duracaoFormatada}">12h</span>
+                                </div>
+                            </td>
+                            <td data-label="Regime">
+                                <span class="turno-regime-badge" th:text="${turno.regime.descricao}">12x36</span>
+                            </td>
+                            <td data-label="Setor">
+                                <span th:if="${turno.setor}" th:text="${turno.setor}">Operacional</span>
+                                <span th:unless="${turno.setor}" class="text-muted">—</span>
+                            </td>
+                            <td data-label="Status">
+                                <span th:if="${turno.ativo}" class="turno-status turno-status-ativo">
+                                    <span class="turno-status-dot"></span>
+                                    Ativo
+                                </span>
+                                <span th:unless="${turno.ativo}" class="turno-status turno-status-inativo">
+                                    <span class="turno-status-dot"></span>
+                                    Inativo
+                                </span>
+                            </td>
+                            <td data-label="Ações" class="td-acoes">
+                                <div class="turno-acoes">
+                                    <a th:href="@{/efetivo/turnos/{id}/gcms(id=${turno.id})}"
+                                       class="btn-acao btn-acao-primary" title="Gerenciar GCMs">
+                                        <i class="fas fa-user-plus"></i>
+                                    </a>
+                                    <a th:href="@{/efetivo/turnos/editar/{id}(id=${turno.id})}"
+                                       class="btn-acao" title="Editar equipe">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:if="${turno.ativo}"
+                                          th:action="@{/efetivo/turnos/desativar/{id}(id=${turno.id})}"
+                                          method="post" class="form-inline"
+                                          onsubmit="return confirm('Desativar esta equipe?')">
+                                        <button type="submit" class="btn-acao btn-acao-warning" title="Desativar equipe">
+                                            <i class="fas fa-toggle-on"></i>
+                                        </button>
+                                    </form>
+                                    <form th:unless="${turno.ativo}"
+                                          th:action="@{/efetivo/turnos/ativar/{id}(id=${turno.id})}"
+                                          method="post" class="form-inline">
+                                        <button type="submit" class="btn-acao btn-acao-success" title="Ativar equipe">
+                                            <i class="fas fa-toggle-off"></i>
+                                        </button>
+                                    </form>
+                                    <!-- Excluir - apenas ADMIN, COMANDANTE, SUBCOMANDANTE -->
+                                    <form sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE')"
+                                          th:action="@{/efetivo/turnos/excluir/{id}(id=${turno.id})}"
+                                          method="post" class="form-inline"
+                                          onsubmit="return confirm('ATENÇÃO: Excluir esta equipe permanentemente? Esta ação não pode ser desfeita.')">
+                                        <button type="submit" class="btn-acao btn-acao-danger" title="Excluir equipe">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
-            <div class="card-body">
-                <!-- Tabela de Turnos -->
-                <div class="table-container">
-                    <table class="table table-turnos" th:if="${not #lists.isEmpty(turnos)}">
-                        <thead>
-                            <tr>
-                                <th>Nome</th>
-                                <th>Horário</th>
-                                <th>Regime</th>
-                                <th>Setor</th>
-                                <th>Mín. agentes</th>
-                                <th>Status</th>
-                                <th class="th-acoes">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="turno : ${turnos}" th:classappend="${!turno.ativo} ? 'row-inativo' : ''">
-                                <td class="td-nome">
-                                    <div class="turno-nome-cell" th:style="'border-left-color:' + ${turno.cor}">
-                                        <strong th:text="${turno.nome}">Alfa</strong>
-                                    </div>
-                                </td>
-                                <td data-label="Horario">
-                                    <div class="horario-cell">
-                                        <span class="valor-mono" th:text="${turno.horarioFormatado}">06:00 - 18:00</span>
-                                        <span class="duracao-tag" th:text="${turno.duracaoFormatada}">12h</span>
-                                    </div>
-                                </td>
-                                <td data-label="Regime">
-                                    <span class="badge"
-                                          th:classappend="'badge-' + ${turno.regime.badge}"
-                                          th:text="${turno.regime.descricao}">12x36</span>
-                                </td>
-                                <td data-label="Setor">
-                                    <span th:text="${turno.setor}" th:if="${turno.setor}">Operacional</span>
-                                    <span th:unless="${turno.setor}" class="text-muted">—</span>
-                                </td>
-                                <td data-label="Min. Agentes">
-                                    <span class="agentes-badge" th:text="${turno.minimoAgentes}">2</span>
-                                </td>
-                                <td data-label="Status">
-                                    <span th:if="${turno.ativo}" class="status-pill status-ativo">
-                                        <span class="status-dot"></span>
-                                        Ativo
-                                    </span>
-                                    <span th:unless="${turno.ativo}" class="status-pill status-inativo">
-                                        <span class="status-dot"></span>
-                                        Inativo
-                                    </span>
-                                </td>
-                                <td class="td-acoes">
-                                    <div class="acoes-group">
-                                        <a th:href="@{/efetivo/turnos/{id}/equipes(id=${turno.id})}"
-                                           class="btn-acao btn-acao-primary"
-                                           data-tooltip="Gerenciar equipes">
-                                            <i class="fas fa-users"></i>
-                                        </a>
-                                        <a th:href="@{/efetivo/turnos/editar/{id}(id=${turno.id})}"
-                                           class="btn-acao"
-                                           data-tooltip="Editar turno">
-                                            <i class="fas fa-pen"></i>
-                                        </a>
-                                        <form th:if="${turno.ativo}"
-                                              th:action="@{/efetivo/turnos/desativar/{id}(id=${turno.id})}"
-                                              method="post"
-                                              class="form-inline"
-                                              onsubmit="return confirm('Desativar este turno?')">
-                                            <button type="submit"
-                                                    class="btn-acao btn-toggle-off"
-                                                    data-tooltip="Desativar turno">
-                                                <i class="fas fa-toggle-on"></i>
-                                            </button>
-                                        </form>
-                                        <form th:unless="${turno.ativo}"
-                                              th:action="@{/efetivo/turnos/ativar/{id}(id=${turno.id})}"
-                                              method="post"
-                                              class="form-inline">
-                                            <button type="submit"
-                                                    class="btn-acao btn-toggle-on"
-                                                    data-tooltip="Ativar turno">
-                                                <i class="fas fa-toggle-off"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- Estado vazio -->
-                    <div th:if="${#lists.isEmpty(turnos)}" class="empty-state">
-                        <div class="empty-icon">
-                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <circle cx="12" cy="12" r="10"/>
-                                <polyline points="12,6 12,12 16,14"/>
-                            </svg>
-                        </div>
-                        <h3>Nenhum turno cadastrado</h3>
-                        <p>Crie turnos para organizar as escalas de serviço.</p>
-                        <a th:href="@{/efetivo/turnos/novo}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Criar primeiro turno
-                        </a>
-                    </div>
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(turnos)}" class="turnos-empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-users-slash"></i>
                 </div>
+                <h3>Nenhuma equipe cadastrada</h3>
+                <p>Crie equipes de serviço para organizar as escalas dos agentes. Cada equipe define um horário de trabalho e regime.</p>
+                <a th:href="@{/efetivo/turnos/novo}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Criar Primeira Equipe
+                </a>
             </div>
         </div>
     </main>
 
-    <style>
-        /* Header V2 com badges inline */
-        .card-header-v2 {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .header-left {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .header-title-group h2 {
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .header-title-group .subtitle {
-            color: var(--gray-500);
-            font-size: 0.875rem;
-            margin-top: 0.25rem;
-        }
-
-        .header-badges {
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        .header-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.375rem;
-            padding: 0.375rem 0.75rem;
-            background: var(--gray-100);
-            border-radius: 9999px;
-            font-size: 0.8125rem;
-        }
-
-        .header-badge .badge-value {
-            font-weight: 700;
-            color: var(--gray-900);
-        }
-
-        .header-badge .badge-label {
-            color: var(--gray-500);
-        }
-
-        .header-badge-success {
-            background: rgba(21, 128, 61, 0.1);
-        }
-
-        .header-badge-success .badge-value {
-            color: var(--status-green);
-        }
-
-        /* Tabela de Turnos - Header claro */
-        .table-turnos thead {
-            background: #f8fafc;
-        }
-
-        .table-turnos th {
-            font-weight: 600;
-            font-size: 0.6875rem; /* 11px */
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #64748b;
-            padding: 0.75rem 1rem;
-            border-bottom: 2px solid #e2e8f0;
-        }
-
-        .table-turnos td {
-            padding: 1rem;
-            vertical-align: middle;
-        }
-
-        .th-acoes {
-            text-align: right;
-        }
-
-        /* Linha inativa */
-        .row-inativo {
-            opacity: 0.6;
-            background: var(--gray-50);
-        }
-
-        /* Nome do turno com border-left colorida */
-        .turno-nome-cell {
-            padding-left: 0.75rem;
-            border-left: 4px solid transparent;
-        }
-
-        .turno-nome-cell strong {
-            font-weight: 600;
-            color: var(--gray-900);
-        }
-
-        /* Horário */
-        .horario-cell {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .valor-mono {
-            font-family: 'IBM Plex Mono', monospace;
-            font-weight: 500;
-            font-size: 0.875rem;
-        }
-
-        .duracao-tag {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            color: var(--gray-500);
-            background: var(--gray-100);
-            padding: 0.125rem 0.375rem;
-            border-radius: 4px;
-        }
-
-        /* Badge de agentes */
-        .agentes-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 1.75rem;
-            height: 1.75rem;
-            background: var(--primary-50);
-            color: var(--primary-700);
-            font-weight: 600;
-            font-size: 0.8125rem;
-            border-radius: 6px;
-        }
-
-        /* Status pill com dot */
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.375rem;
-            padding: 0.375rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 500;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        .status-ativo {
-            background: rgba(21, 128, 61, 0.1);
-            color: var(--status-green);
-        }
-
-        .status-ativo .status-dot {
-            background: var(--status-green);
-            box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2);
-        }
-
-        .status-inativo {
-            background: var(--gray-100);
-            color: var(--gray-500);
-        }
-
-        .status-inativo .status-dot {
-            background: var(--gray-400);
-        }
-
-        /* Ações */
-        .acoes-group {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.375rem;
-        }
-
-        .form-inline {
-            display: inline;
-        }
-
-        .btn-acao {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 2rem;
-            height: 2rem;
-            border: none;
-            border-radius: 6px;
-            background: var(--gray-100);
-            color: var(--gray-600);
-            cursor: pointer;
-            transition: all 0.15s ease;
-            position: relative;
-            text-decoration: none;
-        }
-
-        .btn-acao:hover {
-            background: var(--gray-200);
-            color: var(--gray-900);
-        }
-
-        .btn-acao-primary {
-            background: var(--primary-50);
-            color: var(--primary-600);
-        }
-
-        .btn-acao-primary:hover {
-            background: var(--primary-100);
-            color: var(--primary-700);
-        }
-
-        /* Toggle buttons */
-        .btn-toggle-off {
-            color: var(--status-green);
-            font-size: 1.125rem;
-        }
-
-        .btn-toggle-off:hover {
-            background: rgba(185, 28, 28, 0.1);
-            color: var(--status-red);
-        }
-
-        .btn-toggle-on {
-            color: var(--gray-400);
-            font-size: 1.125rem;
-        }
-
-        .btn-toggle-on:hover {
-            background: rgba(21, 128, 61, 0.1);
-            color: var(--status-green);
-        }
-
-        /* Tooltips */
-        .btn-acao[data-tooltip]::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 0.375rem 0.625rem;
-            background: var(--gray-900);
-            color: white;
-            font-size: 0.6875rem;
-            font-weight: 500;
-            white-space: nowrap;
-            border-radius: 4px;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.15s ease;
-            margin-bottom: 0.375rem;
-            pointer-events: none;
-        }
-
-        .btn-acao[data-tooltip]:hover::after {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        /* Empty state melhorado */
-        .empty-state {
-            text-align: center;
-            padding: 4rem 2rem;
-        }
-
-        .empty-icon {
-            color: var(--gray-300);
-            margin-bottom: 1.5rem;
-        }
-
-        .empty-state h3 {
-            margin: 0 0 0.5rem;
-            font-size: 1.125rem;
-            color: var(--gray-700);
-        }
-
-        .empty-state p {
-            margin: 0 0 1.5rem;
-            color: var(--gray-500);
-            font-size: 0.875rem;
-        }
-
-        .text-muted {
-            color: var(--gray-400);
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            /* Card Header */
-            .card-header-v2 {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 1rem;
-            }
-
-            .header-left {
-                flex-direction: column;
-                gap: 0.75rem;
-            }
-
-            .header-title-group h2 {
-                font-size: 1.125rem;
-            }
-
-            .header-badges {
-                flex-wrap: wrap;
-                gap: 0.5rem;
-            }
-
-            .header-actions {
-                display: flex;
-                gap: 0.5rem;
-            }
-
-            .header-actions .btn {
-                flex: 1;
-                justify-content: center;
-            }
-
-            /* Tabela vira cards */
-            .table-container {
-                overflow: visible;
-            }
-
-            .table-turnos {
-                display: block;
-            }
-
-            .table-turnos thead {
-                display: none;
-            }
-
-            .table-turnos tbody {
-                display: flex;
-                flex-direction: column;
-                gap: 0.75rem;
-            }
-
-            .table-turnos tbody tr {
-                display: block;
-                background: white;
-                border: 1px solid var(--gray-200);
-                border-radius: var(--radius-md);
-                padding: 1rem;
-                box-shadow: var(--shadow-sm);
-            }
-
-            .table-turnos tbody tr.row-inativo {
-                opacity: 0.7;
-            }
-
-            .table-turnos tbody td {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 0.5rem 0;
-                border: none;
-                border-bottom: 1px solid var(--gray-100);
-            }
-
-            .table-turnos tbody td:last-child {
-                border-bottom: none;
-                padding-top: 0.75rem;
-                margin-top: 0.5rem;
-            }
-
-            .table-turnos tbody td::before {
-                content: attr(data-label);
-                font-weight: 600;
-                font-size: 0.8125rem;
-                color: var(--gray-500);
-                text-transform: uppercase;
-            }
-
-            .table-turnos tbody td.td-nome {
-                border-bottom: none;
-                padding-bottom: 0.25rem;
-            }
-
-            .table-turnos tbody td.td-nome::before {
-                display: none;
-            }
-
-            .turno-nome-cell {
-                font-size: 1.125rem;
-            }
-
-            /* Acoes em linha completa */
-            .table-turnos tbody td.td-acoes {
-                flex-direction: column;
-            }
-
-            .table-turnos tbody td.td-acoes::before {
-                display: none;
-            }
-
-            .acoes-group {
-                width: 100%;
-                display: flex;
-                gap: 0.5rem;
-            }
-
-            .acoes-group .btn-acao {
-                flex: 1;
-                justify-content: center;
-                min-height: 44px;
-            }
-
-            .btn-acao[data-tooltip]::after {
-                display: none;
-            }
-        }
-    </style>
+    <!-- FAB Mobile -->
+    <a th:href="@{/efetivo/turnos/novo}" class="turnos-fab">
+        <i class="fas fa-plus"></i>
+    </a>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

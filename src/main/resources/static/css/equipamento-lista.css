@@ -1,0 +1,274 @@
+/**
+ * Equipamento Lista Tática — Control GCM
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER TÁTICO (Navy)
+   ========================================================================== */
+
+.page-header-tatico {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+  padding: 1.5rem 2rem;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-bottom: 3px solid #0d1421;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  flex-wrap: wrap;
+}
+
+.page-header-tatico h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.page-header-tatico h1 i { color: rgba(255, 255, 255, 0.7); }
+
+.page-header-tatico p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8125rem;
+  margin: 0.25rem 0 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.page-header-tatico .btn-primary,
+.page-header-tatico .btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.75rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.page-header-tatico .btn-primary:hover,
+.page-header-tatico .btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+
+/* ==========================================================================
+   2. KPI OPERACIONAIS
+   ========================================================================== */
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #64748b;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.kpi-navy { border-left-color: #1e293b; }
+.kpi-success { border-left-color: #166534; }
+.kpi-warning { border-left-color: #f59e0b; }
+.kpi-danger { border-left-color: #ef4444; }
+
+.kpi-value {
+  font-size: 2.25rem;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: #1e293b;
+  line-height: 1;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-top: 0.5rem;
+  letter-spacing: 1px;
+}
+
+
+/* ==========================================================================
+   3. TABELAS TÁTICAS
+   ========================================================================== */
+
+.card-table {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.table-tatica {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-tatica thead {
+  background: #1e293b;
+}
+
+.table-tatica th {
+  color: #f8fafc;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 2px solid var(--primary);
+}
+
+.table-tatica td {
+  padding: 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.table-tatica tr:hover td {
+  background: #f8fafc;
+}
+
+.row-warning { background-color: #fffbeb !important; }
+.row-danger { background-color: #fef2f2 !important; }
+
+.table-tatica .text-bold {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.table-tatica .data-mono {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+
+/* ==========================================================================
+   4. STATUS E BADGES
+   ========================================================================== */
+
+.badge-tatico {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.badge-operacional { background: #dcfce7; color: #15803d; }
+.badge-inoperante { background: #fee2e2; color: #991b1b; }
+
+.badge-operacional .badge-dot { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.5); }
+.badge-inoperante .badge-dot { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.5); }
+
+.badge-tipo {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+
+/* ==========================================================================
+   5. AÇÕES (BUTTONS)
+   ========================================================================== */
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-icon:hover {
+  background: #f1f5f9;
+  color: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.btn-icon.text-danger:hover {
+  background: #fef2f2;
+  color: #ef4444;
+  border-color: #fecaca;
+}
+
+.btn-icon.text-success:hover {
+  background: #f0fdf4;
+  color: #22c55e;
+  border-color: #bbf7d0;
+}
+
+
+/* ==========================================================================
+   6. SEÇÕES DE ALERTA
+   ========================================================================== */
+
+.alert-section-tatico {
+  background: #fff;
+  border: 1px solid #fee2e2;
+  border-left: 5px solid #ef4444;
+  margin-bottom: 2rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.alert-section-header {
+  padding: 0.75rem 1.25rem;
+  background: #fef2f2;
+  border-bottom: 1px solid #fee2e2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.alert-section-header h3 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #991b1b;
+  letter-spacing: 1px;
+}

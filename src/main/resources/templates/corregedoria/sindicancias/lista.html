@@ -1,164 +1,226 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-<head th:replace="~{fragments/layout :: head('Sindicancias - Corregedoria')}"></head>
+<head th:replace="~{fragments/layout :: head('Sindicâncias - Corregedoria')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-search"></i> Sindicancias</h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item active">Sindicancias</li>
-                    </ol>
-                </nav>
-            </div>
-            <a th:href="@{/corregedoria/sindicancias/nova}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Nova Sindicancia
-            </a>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2" aria-hidden="true"></i>
             <span th:text="${mensagem}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Filtros Profissionais -->
-        <div class="filters-wrapper">
-            <button type="button" class="filters-toggle" aria-expanded="false">
-                <i class="fas fa-filter"></i>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">&gt;</span>
+                        <span class="current">Sindicâncias</span>
+                    </nav>
+                    <h1>Sindicâncias</h1>
+                </div>
+            </div>
+            <div class="gov-page-actions">
+                <a th:href="@{/corregedoria/sindicancias/nova}" class="gov-btn gov-btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Nova Sindicância</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- ================================================================
+             SECONDARY ACTIONS
+             ================================================================ -->
+        <nav class="gov-secondary-actions" aria-label="Ações secundárias">
+            <a th:href="@{/corregedoria}" class="gov-btn-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Voltar</span>
+            </a>
+            <a th:href="@{/corregedoria/sindicancias}" class="gov-btn-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Atualizar</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             FILTERS
+             ================================================================ -->
+        <section class="gov-filters-card" aria-label="Filtros">
+            <button type="button" class="gov-filters-toggle" onclick="toggleFilters(this)" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Filtros</span>
-                <span class="filters-count" style="display: none;">0</span>
-                <i class="fas fa-chevron-down chevron"></i>
+                <span id="filter-count" class="gov-filter-count d-none">0</span>
+                <svg class="gov-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="filters-content">
-                <form th:action="@{/corregedoria/sindicancias}" method="get" class="filter-bar-pro">
-                    <div class="filter-group">
-                        <label>Status</label>
-                        <select name="status" class="form-select">
+            <div class="gov-filters-content d-none">
+                <form th:action="@{/corregedoria/sindicancias}" method="get" class="gov-filters-form">
+                    <div class="gov-filter-group">
+                        <label for="status">Status</label>
+                        <select name="status" id="status" class="gov-select">
                             <option value="">Todos os status</option>
                             <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
                                     th:selected="${statusFiltro != null and statusFiltro == s}">Status</option>
                         </select>
                     </div>
-                    <div class="filter-group">
-                        <label>GCM Sindicado</label>
-                        <select name="gcmId" class="form-select">
+                    <div class="gov-filter-group">
+                        <label for="gcmId">GCM Sindicado</label>
+                        <select name="gcmId" id="gcmId" class="gov-select">
                             <option value="">Todos os GCMs</option>
                             <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
                                     th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
                         </select>
                     </div>
-                    <div class="filter-group">
-                        <label>Ano</label>
-                        <select name="ano" class="form-select">
+                    <div class="gov-filter-group">
+                        <label for="ano">Ano</label>
+                        <select name="ano" id="ano" class="gov-select">
                             <option value="">Todos os anos</option>
                             <option th:each="a : ${anos}" th:value="${a}" th:text="${a}"
                                     th:selected="${anoFiltro != null and anoFiltro == a}">2024</option>
                         </select>
                     </div>
-                    <div class="filter-actions">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-filter"></i> Filtrar
+                    <div class="gov-filter-actions">
+                        <button type="submit" class="gov-btn gov-btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <span>Filtrar</span>
                         </button>
-                        <a th:href="@{/corregedoria/sindicancias}" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> Limpar
+                        <a th:href="@{/corregedoria/sindicancias}" class="gov-btn-ghost">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            <span>Limpar</span>
                         </a>
                     </div>
                 </form>
             </div>
-        </div>
+        </section>
 
-        <!-- Summary Bar -->
-        <div class="summary-bar" th:if="${not #lists.isEmpty(sindicancias)}">
-            <span class="summary-text">
-                Mostrando <strong th:text="${#lists.size(sindicancias)}">0</strong> sindicancias
+        <!-- ================================================================
+             SUMMARY BAR
+             ================================================================ -->
+        <div th:if="${not #lists.isEmpty(sindicancias)}" class="gov-summary-bar">
+            <span class="gov-summary-text">
+                Mostrando <strong th:text="${#lists.size(sindicancias)}">0</strong> sindicâncias
             </span>
-            <div class="summary-stats">
-                <div class="summary-item" th:if="${contEmAndamento != null and contEmAndamento > 0}">
-                    <span class="dot dot-warning"></span>
-                    <span th:text="${contEmAndamento}">0</span> Em Andamento
+            <div class="gov-summary-stats">
+                <div th:if="${contEmAndamento != null and contEmAndamento > 0}" class="gov-summary-item">
+                    <span class="gov-dot info"></span>
+                    <span th:text="${contEmAndamento}">0</span> Em andamento
                 </div>
-                <div class="summary-item" th:if="${contVencidas != null and contVencidas > 0}">
-                    <span class="dot dot-danger"></span>
-                    <span th:text="${contVencidas}">0</span> Vencidas
+                <div th:if="${contVencidas != null and contVencidas > 0}" class="gov-summary-item">
+                    <span class="gov-dot danger"></span>
+                    <span th:text="${contVencidas}">0</span> Atrasadas
                 </div>
-                <div class="summary-item" th:if="${contConcluidas != null and contConcluidas > 0}">
-                    <span class="dot dot-success"></span>
-                    <span th:text="${contConcluidas}">0</span> Concluidas
+                <div th:if="${contConcluidas != null and contConcluidas > 0}" class="gov-summary-item">
+                    <span class="gov-dot muted"></span>
+                    <span th:text="${contConcluidas}">0</span> Concluídas
                 </div>
             </div>
         </div>
 
-        <!-- Lista -->
-        <div class="card">
-            <div class="card-body">
-                <div th:if="${#lists.isEmpty(sindicancias)}" class="empty-state">
-                    <i class="fas fa-search fa-4x"></i>
-                    <p>Nenhuma sindicancia encontrada</p>
-                    <a th:href="@{/corregedoria/sindicancias/nova}" class="btn btn-primary mt-3">
-                        <i class="fas fa-plus"></i> Instaurar Sindicancia
+        <!-- ================================================================
+             TABLE CARD
+             ================================================================ -->
+        <section class="gov-card">
+            <div class="gov-card-body p-0">
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(sindicancias)}" class="gov-empty-state">
+                    <svg class="gov-empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <h4 class="gov-empty-title">Nenhuma sindicância encontrada</h4>
+                    <p class="gov-empty-text">Não há sindicâncias registradas com os filtros selecionados.</p>
+                    <a th:href="@{/corregedoria/sindicancias/nova}" class="gov-empty-action">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Instaurar Sindicância
                     </a>
                 </div>
 
-                <div th:if="${not #lists.isEmpty(sindicancias)}" class="table-responsive">
-                    <table class="table table-hover responsive-table">
+                <!-- Table -->
+                <div th:unless="${#lists.isEmpty(sindicancias)}" class="gov-table-responsive">
+                    <table class="gov-table">
                         <thead>
                             <tr>
-                                <th>Numero</th>
-                                <th>Data Instauracao</th>
-                                <th>Status</th>
-                                <th>GCM Sindicado</th>
-                                <th>Prazo</th>
-                                <th>Sindicante</th>
-                                <th>Acoes</th>
+                                <th scope="col">Número</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">GCM Sindicado</th>
+                                <th scope="col">Prazo</th>
+                                <th scope="col">Sindicante</th>
+                                <th scope="col" class="text-right">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="sin : ${sindicancias}"
-                                th:classappend="${sin.isEmAndamento() and sin.diasRestantes < 0 ? 'urgency-critical' : (sin.isEmAndamento() and sin.diasRestantes <= 5 ? 'urgency-warning' : '')}">
-                                <td data-label="Numero">
-                                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" th:text="${sin.numero}" style="font-weight: 600;">SIN-2024-001</a>
+                                th:classappend="${sin.isEmAndamento() and sin.diasRestantes < 0 ? 'row-atrasada' :
+                                                 (sin.isEmAndamento() and sin.diasRestantes <= 5 ? 'row-proxima' :
+                                                 (sin.status.name() == 'PRORROGADA' ? 'row-prorrogada' :
+                                                 (sin.status.name() == 'ARQUIVADA' or sin.status.name() == 'CONVERTIDA_EM_PAD' ? 'row-inativa' : '')))}">
+                                <td data-label="Número">
+                                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}"
+                                       th:text="${sin.numero}"
+                                       class="gov-link">SIN-2024-001</a>
                                 </td>
-                                <td data-label="Data" th:text="${#temporals.format(sin.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</td>
+                                <td data-label="Data">
+                                    <span th:text="${#temporals.format(sin.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</span>
+                                </td>
                                 <td data-label="Status">
-                                    <span class="badge badge-icon" th:classappend="'bg-' + ${sin.status.cor}">
-                                        <i th:classappend="${sin.status.name() == 'EM_ANDAMENTO' ? 'fas fa-spinner' : (sin.status.name() == 'CONCLUIDA' ? 'fas fa-check' : 'fas fa-folder')}"></i>
+                                    <span class="gov-status-inline"
+                                          th:classappend="${sin.status.name() == 'EM_ANDAMENTO' ? 'status-andamento' :
+                                                          (sin.status.name() == 'PRORROGADA' ? 'status-prorrogada' :
+                                                          (sin.status.name() == 'ARQUIVADA' ? 'status-arquivada' :
+                                                          (sin.status.name() == 'CONVERTIDA_EM_PAD' ? 'status-pad' : 'status-default')))}">
+                                        <span class="status-dot"></span>
                                         <span th:text="${sin.status.descricao}">Status</span>
                                     </span>
                                 </td>
                                 <td data-label="GCM Sindicado">
-                                    <div style="display: flex; flex-direction: column;">
+                                    <div class="gov-cell-stack">
                                         <span th:text="${sin.gcmSindicado.nome}">Nome do GCM</span>
-                                        <small class="text-muted" th:text="'Mat: ' + ${sin.gcmSindicado.matricula}">Mat: 001</small>
+                                        <small th:text="'Mat: ' + ${sin.gcmSindicado.matricula}">Mat: 001</small>
                                     </div>
                                 </td>
                                 <td data-label="Prazo">
-                                    <span th:if="${sin.isEmAndamento()}" class="badge badge-icon"
-                                          th:classappend="${sin.diasRestantes < 0 ? 'bg-danger' : (sin.diasRestantes <= 5 ? 'bg-warning text-dark' : 'bg-success')}">
-                                        <i class="fas fa-clock"></i>
+                                    <span th:if="${sin.isEmAndamento()}" class="gov-prazo-inline"
+                                          th:classappend="${sin.diasRestantes < 0 ? 'prazo-atrasado' : (sin.diasRestantes <= 5 ? 'prazo-proximo' : 'prazo-ok')}">
+                                        <span class="prazo-dot"></span>
                                         <span th:text="${sin.diasRestantes < 0 ? (sin.diasRestantes * -1) + ' dias atrasado' : sin.diasRestantes + ' dias'}">10 dias</span>
                                     </span>
-                                    <span th:if="${!sin.isEmAndamento()}" class="text-muted">-</span>
+                                    <span th:unless="${sin.isEmAndamento()}" class="gov-prazo-none">-</span>
                                 </td>
                                 <td data-label="Sindicante" th:text="${sin.sindicante?.nome ?: '-'}">Sindicante</td>
-                                <td data-label="Acoes">
-                                    <div class="btn-group btn-group-sm">
-                                        <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" class="btn btn-outline-primary" title="Ver detalhes">
-                                            <i class="fas fa-eye"></i>
+                                <td data-label="Ações" class="text-right">
+                                    <div class="gov-action-group">
+                                        <!-- Visualizar (sempre visível) -->
+                                        <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}"
+                                           class="gov-action-icon"
+                                           title="Ver detalhes">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         </a>
-                                        <a th:if="${sin.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/editar(id=${sin.id})}" class="btn btn-outline-secondary" title="Editar">
-                                            <i class="fas fa-edit"></i>
+                                        <!-- Editar (apenas em andamento) -->
+                                        <a th:if="${sin.isEmAndamento()}"
+                                           th:href="@{/corregedoria/sindicancias/{id}/editar(id=${sin.id})}"
+                                           class="gov-action-icon"
+                                           title="Editar">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                                         </a>
-                                        <a th:if="${sin.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/concluir(id=${sin.id})}" class="btn btn-outline-success" title="Concluir">
-                                            <i class="fas fa-check"></i>
+                                        <!-- Concluir (apenas em andamento) -->
+                                        <a th:if="${sin.isEmAndamento()}"
+                                           th:href="@{/corregedoria/sindicancias/{id}/concluir(id=${sin.id})}"
+                                           class="gov-action-icon action-concluir"
+                                           title="Concluir sindicância"
+                                           onclick="return confirm('Tem certeza que deseja concluir esta sindicância? Esta ação é irreversível.');">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                                         </a>
                                     </div>
                                 </td>
@@ -166,30 +228,32 @@
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Paginacao Visual -->
-                <div th:if="${not #lists.isEmpty(sindicancias) and #lists.size(sindicancias) > 10}" class="pagination-bar">
-                    <span class="pagination-info">
-                        Mostrando 1-<span th:text="${#lists.size(sindicancias) > 20 ? 20 : #lists.size(sindicancias)}">20</span> de <span th:text="${#lists.size(sindicancias)}">100</span>
-                    </span>
-                    <div class="pagination-controls">
-                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
-                        <button class="page-btn active">1</button>
-                        <button class="page-btn">2</button>
-                        <button class="page-btn">3</button>
-                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
-                    </div>
-                </div>
             </div>
-        </div>
+        </section>
 
-        <!-- FAB Mobile -->
-        <a th:href="@{/corregedoria/sindicancias/nova}" class="fab" title="Nova Sindicancia" aria-label="Instaurar nova sindicancia">
-            <i class="fas fa-plus"></i>
-        </a>
+        <!-- Modal Container -->
+        <div id="modal-container"></div>
     </main>
+
+    <!-- FAB Mobile -->
+    <a th:href="@{/corregedoria/sindicancias/nova}"
+       class="module-fab"
+       title="Nova Sindicância"
+       aria-label="Instaurar nova sindicância">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </a>
 
     <div th:replace="~{fragments/layout :: footer}"></div>
     <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        function toggleFilters(btn) {
+            const content = btn.nextElementSibling;
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', !isExpanded);
+            content.style.display = isExpanded ? 'none' : 'block';
+            btn.querySelector('.gov-chevron').style.transform = isExpanded ? '' : 'rotate(180deg)';
+        }
+    </script>
 </body>
 </html>

@@ -1,4 +1,8 @@
 package com.demo.MVPGCM.model;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
 
 import java.time.LocalDate;
 

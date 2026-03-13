@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Movimentacoes de Municao - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <style>
+
+        /* Filter Card */
+        .filter-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .filter-group { flex: 1; min-width: 150px; }
+        .filter-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 0.375rem;
+        }
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #1e293b;
+            background: #fff;
+        }
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        .btn-filter {
+            padding: 0.625rem 1.25rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .table-card-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+        .table-card-title i { color: #10b981; }
+        .badge-count {
+            padding: 0.25rem 0.625rem;
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .table-premium {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-premium th {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .table-premium td {
+            padding: 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .table-premium tr:hover { background: #f8fafc; }
+        .table-premium tr.row-success { background: #ecfdf5; }
+        .table-premium tr.row-success:hover { background: #d1fae5; }
+        .table-premium tr.row-warning { background: #fffbeb; }
+        .table-premium tr.row-warning:hover { background: #fef3c7; }
+
+        /* Cell */
+        .cell-main { font-weight: 600; color: #0f172a; }
+        .cell-sub { font-size: 0.75rem; color: #64748b; }
+        .cell-mono { font-family: monospace; }
+        .text-success { color: #10b981; font-weight: 600; }
+        .text-warning { color: #f59e0b; font-weight: 600; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+
+        /* Empty State */
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+        .empty-icon i { font-size: 2.5rem; color: #94a3b8; }
+        .empty-title { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
+        .empty-text { font-size: 0.875rem; color: #64748b; }
+
+        /* Modal Premium */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15,23,42,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-backdrop.show { display: flex; }
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .modal-header h3 i { color: #10b981; }
+        .modal-header h3.warning i { color: #f59e0b; }
+        .btn-close-modal {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.2s;
+        }
+        .btn-close-modal:hover { background: #fee2e2; color: #dc2626; border-color: #dc2626; }
+        .modal-body { padding: 1.5rem; }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        /* Modal Form */
+        .modal-form-group { margin-bottom: 1rem; }
+        .modal-form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.375rem;
+        }
+        .modal-form-input, .modal-form-select, .modal-form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #1e293b;
+            transition: all 0.2s;
+        }
+        .modal-form-input:focus, .modal-form-select:focus, .modal-form-textarea:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        .modal-btn {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+        .modal-btn-outline {
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+        }
+        .modal-btn-outline:hover { background: #f1f5f9; }
+        .modal-btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border: none;
+        }
+        .modal-btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #fff;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .filter-form { flex-direction: column; }
+            .filter-group { min-width: 100%; }
+            .modal-content { margin: 1rem; max-width: calc(100% - 2rem); }
+        }
+    </style>
+
+    <main class="main" id="main-content">
+        <!-- Alerts -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-left">
+                <h1 class="page-title">Movimentações de Munição</h1>
+                <p class="page-subtitle">Histórico de entradas e saídas do estoque de munições</p>
+            </div>
+            <div class="page-header-right">
+                <a th:href="@{/armamento/municoes}" class="btn btn-secondary">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Voltar
+                </a>
+                <button type="button" class="btn btn-success" onclick="abrirModalEntrada()">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                    Entrada
+                </button>
+                <button type="button" class="btn btn-primary" style="background: var(--warning); border-color: var(--warning);" onclick="abrirModalSaida()">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 19V5M5 12l7-7 7 7"/>
+                    </svg>
+                    Saída
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-card">
+            <form th:action="@{/armamento/municoes/movimentacao}" method="get" class="filter-form">
+                <div class="filter-group">
+                    <label class="filter-label">Tipo</label>
+                    <select name="tipo" class="filter-select">
+                        <option value="">Todos</option>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.descricao}" th:selected="${tipoSelecionado == t}"></option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Calibre</label>
+                    <select name="calibre" class="filter-select">
+                        <option value="">Todos</option>
+                        <option th:each="c : ${calibres}" th:value="${c}" th:text="${c.descricao}" th:selected="${calibreSelecionado == c}"></option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">De</label>
+                    <input type="date" name="dataInicio" class="filter-input" th:value="${dataInicio}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Ate</label>
+                    <input type="date" name="dataFim" class="filter-input" th:value="${dataFim}">
+                </div>
+                <button type="submit" class="btn-filter">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <section class="table-card">
+            <header class="table-card-header">
+                <h2 class="table-card-title"><i class="fas fa-history"></i> Historico de Movimentacoes</h2>
+                <span class="badge-count" th:text="${(movimentacoes != null ? movimentacoes.size() : 0) + ' registros'}">0</span>
+            </header>
+
+            <!-- Empty State -->
+            <div th:if="${movimentacoes == null or movimentacoes.isEmpty()}" class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <h3 class="empty-title">Nenhuma Movimentacao</h3>
+                <p class="empty-text">Registre entradas e saidas de municao usando os botoes acima.</p>
+            </div>
+
+            <!-- Table -->
+            <div th:unless="${movimentacoes == null or movimentacoes.isEmpty()}" style="overflow-x: auto;">
+                <table class="table-premium">
+                    <thead>
+                        <tr>
+                            <th>Data/Hora</th>
+                            <th>Tipo</th>
+                            <th>Lote</th>
+                            <th>Calibre</th>
+                            <th>Quantidade</th>
+                            <th>Saldo</th>
+                            <th>Responsavel</th>
+                            <th>Documento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="mov : ${movimentacoes}" th:classappend="${mov.tipo.entrada ? 'row-success' : 'row-warning'}">
+                            <td>
+                                <div class="cell-main cell-mono" th:text="${#temporals.format(mov.dataMovimentacao, 'dd/MM/yyyy')}">01/01/2024</div>
+                                <div class="cell-sub" th:text="${#temporals.format(mov.dataMovimentacao, 'HH:mm')}">12:00</div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${mov.tipo.entrada ? 'badge-success' : 'badge-warning'}" th:text="${mov.tipo.descricao}">Tipo</span>
+                            </td>
+                            <td>
+                                <div class="cell-main" th:text="${mov.lote.numeroLote}">ABC-123</div>
+                            </td>
+                            <td th:text="${mov.lote.municao.calibre.descricao}">.40</td>
+                            <td>
+                                <span th:class="${mov.tipo.entrada ? 'text-success' : 'text-warning'}">
+                                    <span th:text="${mov.tipo.entrada ? '+' : '-'}"></span>
+                                    <span th:text="${mov.quantidade}">100</span> un.
+                                </span>
+                            </td>
+                            <td>
+                                <div class="cell-mono" style="font-size: 0.8rem;" th:text="${mov.saldoAnterior + ' → ' + mov.saldoPosterior}">500 → 600</div>
+                            </td>
+                            <td th:text="${mov.responsavel ?: '-'}">Usuario</td>
+                            <td>
+                                <span th:if="${mov.numeroDocumento}" th:text="${mov.numeroDocumento}">NF-123</span>
+                                <span th:unless="${mov.numeroDocumento}" class="cell-sub">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Entrada -->
+    <div id="modalEntrada" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-arrow-down"></i> Registrar Entrada</h3>
+                <button type="button" class="btn-close-modal" onclick="fecharModalEntrada()">&times;</button>
+            </div>
+            <form th:action="@{/armamento/municoes/movimentacao/entrada}" method="post">
+                <div class="modal-body">
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Lote *</label>
+                        <select name="loteId" class="modal-form-select" required>
+                            <option value="">Selecione um lote...</option>
+                            <option th:each="lote : ${lotesDisponiveis}" th:value="${lote.id}" th:text="${lote.identificacao}"></option>
+                        </select>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Tipo de Entrada *</label>
+                        <select name="tipo" class="modal-form-select" required>
+                            <option value="ENTRADA_COMPRA">Compra</option>
+                            <option value="ENTRADA_DEVOLUCAO">Devolucao</option>
+                            <option value="ENTRADA_TRANSFERENCIA">Transferencia</option>
+                            <option value="AJUSTE_INVENTARIO">Ajuste de Inventario</option>
+                        </select>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Quantidade *</label>
+                        <input type="number" name="quantidade" class="modal-form-input" min="1" required placeholder="Ex: 100">
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Documento</label>
+                        <input type="text" name="numeroDocumento" class="modal-form-input" placeholder="Ex: NF-123">
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Observacoes</label>
+                        <textarea name="observacoes" class="modal-form-textarea" rows="2" placeholder="Informacoes adicionais..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn modal-btn-outline" onclick="fecharModalEntrada()">Cancelar</button>
+                    <button type="submit" class="modal-btn modal-btn-success"><i class="fas fa-check"></i> Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Saida -->
+    <div id="modalSaida" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="warning"><i class="fas fa-arrow-up"></i> Registrar Saida</h3>
+                <button type="button" class="btn-close-modal" onclick="fecharModalSaida()">&times;</button>
+            </div>
+            <form th:action="@{/armamento/municoes/movimentacao/saida}" method="post">
+                <div class="modal-body">
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Lote com Saldo *</label>
+                        <select name="loteId" class="modal-form-select" required>
+                            <option value="">Selecione um lote...</option>
+                            <option th:each="lote : ${lotesComSaldo}" th:value="${lote.id}" th:text="${lote.identificacao + ' (Saldo: ' + lote.saldoAtual + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Tipo de Saida *</label>
+                        <select name="tipo" class="modal-form-select" required>
+                            <option value="SAIDA_DISTRIBUICAO">Distribuicao</option>
+                            <option value="SAIDA_TREINAMENTO">Treinamento</option>
+                            <option value="SAIDA_DESCARTE">Descarte</option>
+                            <option value="AJUSTE_INVENTARIO">Ajuste de Inventario</option>
+                        </select>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Quantidade *</label>
+                        <input type="number" name="quantidade" class="modal-form-input" min="1" required placeholder="Ex: 50">
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Destinatario</label>
+                        <input type="text" name="destinatario" class="modal-form-input" placeholder="Ex: GCM Joao Silva">
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">Observacoes</label>
+                        <textarea name="observacoes" class="modal-form-textarea" rows="2" placeholder="Informacoes adicionais..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn modal-btn-outline" onclick="fecharModalSaida()">Cancelar</button>
+                    <button type="submit" class="modal-btn modal-btn-warning"><i class="fas fa-check"></i> Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        function abrirModalEntrada() {
+            document.getElementById('modalEntrada').classList.add('show');
+        }
+        function fecharModalEntrada() {
+            document.getElementById('modalEntrada').classList.remove('show');
+        }
+        function abrirModalSaida() {
+            document.getElementById('modalSaida').classList.add('show');
+        }
+        function fecharModalSaida() {
+            document.getElementById('modalSaida').classList.remove('show');
+        }
+        // Fechar ao clicar fora
+        document.querySelectorAll('.modal-backdrop').forEach(m => {
+            m.addEventListener('click', e => {
+                if(e.target === m) {
+                    m.classList.remove('show');
+                }
+            });
+        });
+        // Fechar com ESC
+        document.addEventListener('keydown', e => {
+            if(e.key === 'Escape') {
+                document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('show'));
+            }
+        });
+    </script>
+</body>
+</html>

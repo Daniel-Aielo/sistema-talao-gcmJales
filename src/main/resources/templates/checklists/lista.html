@@ -1,147 +1,136 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Checklists - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/checklist-lista.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main" id="main-content">
         <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
         <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
 
-        <!-- KPIs do Dia -->
-        <th:block th:if="${estatisticas != null}">
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-icon icon-blue">
-                        <i class="fas fa-clipboard-check"></i>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value" th:text="${estatisticas.total}">0</span>
-                        <span class="kpi-label">Checklists Hoje</span>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon icon-green">
-                        <i class="fas fa-sign-out-alt"></i>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value" th:text="${estatisticas.saidas}">0</span>
-                        <span class="kpi-label">Saidas</span>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon icon-blue">
-                        <i class="fas fa-sign-in-alt"></i>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value" th:text="${estatisticas.retornos}">0</span>
-                        <span class="kpi-label">Retornos</span>
-                    </div>
-                </div>
-                <div class="kpi-card" th:classappend="${estatisticas.problemas > 0 ? 'kpi-danger' : ''}">
-                    <div class="kpi-icon" th:classappend="${estatisticas.problemas > 0 ? 'icon-red' : 'icon-green'}">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value" th:text="${estatisticas.problemas}">0</span>
-                        <span class="kpi-label">Problemas</span>
-                    </div>
-                </div>
+        <!-- Page Header Tático -->
+        <div class="page-header-tatico">
+            <div>
+                <h1><i class="fas fa-clipboard-check"></i> Inspeção de Frota</h1>
+                <p>Monitoramento de entrada e saída de viaturas</p>
             </div>
-        </th:block>
+            <div class="quick-actions">
+                <a th:href="@{/checklists/novo}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Novo Checklist
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs do Dia Táticos -->
+        <div th:if="${estatisticas != null}" class="kpi-grid">
+            <div class="kpi-card kpi-navy">
+                <span class="kpi-value" th:text="${estatisticas.total}">0</span>
+                <span class="kpi-label">Checklists Hoje</span>
+            </div>
+            <div class="kpi-card kpi-info">
+                <span class="kpi-value" th:text="${estatisticas.saidas}">0</span>
+                <span class="kpi-label">Saídas Realizadas</span>
+            </div>
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${estatisticas.retornos}">0</span>
+                <span class="kpi-label">Retornos Registrados</span>
+            </div>
+            <div class="kpi-card" th:classappend="${estatisticas.problemas > 0 ? 'kpi-danger' : 'kpi-success'}">
+                <span class="kpi-value" th:text="${estatisticas.problemas}">0</span>
+                <span class="kpi-label">Avarias/Problemas</span>
+            </div>
+        </div>
 
         <div class="card">
             <div class="card-header">
                 <h2>
-                    <i class="fas fa-clipboard-list"></i>
-                    <span th:if="${viatura != null}" th:text="'Checklists - ' + ${viatura.prefixoPlaca}">Checklists</span>
-                    <span th:if="${filtroHoje == true}" th:text="'Checklists de Hoje'">Checklists</span>
-                    <span th:if="${filtroProblemas == true}" th:text="'Checklists com Problemas'">Checklists</span>
-                    <span th:if="${viatura == null and filtroHoje != true and filtroProblemas != true}">Checklists de Viaturas</span>
+                    <i class="fas fa-list-ul"></i>
+                    <span th:if="${viatura != null}" th:text="'Histórico - ' + ${viatura.prefixoPlaca}">Checklists</span>
+                    <span th:if="${filtroHoje == true}">Inspeções de Hoje</span>
+                    <span th:if="${filtroProblemas == true}">Avarias Detectadas</span>
+                    <span th:if="${viatura == null and filtroHoje != true and filtroProblemas != true}">Todas as Inspeções</span>
                 </h2>
                 <div class="quick-actions">
-                    <a th:href="@{/checklists/hoje}" class="btn btn-outline btn-sm" th:classappend="${filtroHoje == true ? 'active' : ''}">
+                    <a th:href="@{/checklists/hoje}" class="btn btn-outline-secondary btn-sm" th:classappend="${filtroHoje == true ? 'active' : ''}">
                         <i class="fas fa-calendar-day"></i> Hoje
                     </a>
-                    <a th:href="@{/checklists/problemas}" class="btn btn-outline btn-sm" th:classappend="${filtroProblemas == true ? 'active' : ''}">
+                    <a th:href="@{/checklists/problemas}" class="btn btn-outline-secondary btn-sm" th:classappend="${filtroProblemas == true ? 'active' : ''}">
                         <i class="fas fa-exclamation-circle"></i> Problemas
                     </a>
-                    <a th:href="@{/checklists}" class="btn btn-outline btn-sm" th:classappend="${filtroHoje != true and filtroProblemas != true and viatura == null ? 'active' : ''}">
+                    <a th:href="@{/checklists}" class="btn btn-outline-secondary btn-sm" th:classappend="${filtroHoje != true and filtroProblemas != true and viatura == null ? 'active' : ''}">
                         <i class="fas fa-list"></i> Todos
-                    </a>
-                    <a th:href="@{/checklists/novo}" class="btn btn-primary btn-sm">
-                        <i class="fas fa-plus"></i> Novo Checklist
                     </a>
                 </div>
             </div>
 
-            <table class="table responsive-table">
-                <thead>
-                    <tr>
-                        <th>Data/Hora</th>
-                        <th>Viatura</th>
-                        <th>Tipo</th>
-                        <th>KM</th>
-                        <th>Responsavel</th>
-                        <th>Status</th>
-                        <th>Avarias</th>
-                        <th>Acoes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <th:block th:if="${checklists != null and not #lists.isEmpty(checklists)}">
-                        <tr th:each="c : ${checklists}"
-                            th:classappend="${c.statusGeral == 'PROBLEMA' ? 'alert-row-critical' : (c.statusGeral == 'ATENCAO' ? 'alert-row-warning' : '')}">
-                            <td data-label="Data/Hora" th:text="${#temporals.format(c.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-                            <td data-label="Viatura">
+            <div class="table-responsive">
+                <table class="table-tatica">
+                    <thead>
+                        <tr>
+                            <th>Data / Hora</th>
+                            <th>Viatura</th>
+                            <th>Operação</th>
+                            <th>KM</th>
+                            <th>Responsável</th>
+                            <th>Status</th>
+                            <th>Avarias</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${checklists}">
+                            <td class="data-mono" th:text="${#temporals.format(c.dataHora, 'dd/MM/yy HH:mm')}"></td>
+                            <td class="text-bold">
                                 <a th:href="@{/cadastros/viaturas/ver/{id}(id=${c.viatura.id})}"
-                                   th:text="${c.viatura.prefixo}" class="text-bold"></a>
+                                   th:text="${c.viatura.prefixo}"></a>
                             </td>
-                            <td data-label="Tipo">
-                                <span class="badge"
-                                      th:classappend="${c.tipo.name() == 'SAIDA' ? 'badge-info' : (c.tipo.name() == 'RETORNO' ? 'badge-success' : 'badge-warning')}"
+                            <td>
+                                <span class="badge-tatico"
+                                      th:classappend="${c.tipo.name() == 'SAIDA' ? 'badge-saida' : (c.tipo.name() == 'RETORNO' ? 'badge-retorno' : 'badge-manutencao')}"
                                       th:text="${c.tipo.descricao}"></span>
                             </td>
-                            <td data-label="KM" class="data-mono" th:text="${#numbers.formatInteger(c.kmRegistrado, 1, 'COMMA')} + ' km'"></td>
-                            <td data-label="Responsavel" th:text="${c.responsavel.nome}"></td>
-                            <td data-label="Status">
-                                <span class="badge" th:classappend="'badge-' + ${c.statusGeralBadge}" th:text="${c.statusGeral}"></span>
-                                <small th:if="${c.contarProblemas() > 0}" class="text-danger"
-                                       th:text="'(' + ${c.contarProblemas()} + ' prob.)'"></small>
+                            <td class="data-mono" th:text="${#numbers.formatInteger(c.kmRegistrado, 1, 'POINT')} + ' KM'"></td>
+                            <td th:text="${c.responsavel.nome}"></td>
+                            <td>
+                                <span class="badge-tatico" 
+                                      th:classappend="${c.statusGeral == 'OK' ? 'badge-ok' : (c.statusGeral == 'ATENCAO' ? 'badge-atencao' : 'badge-problema')}">
+                                    <span class="badge-dot"></span>
+                                    <span th:text="${c.statusGeral}"></span>
+                                </span>
                             </td>
-                            <td data-label="Avarias">
-                                <span th:if="${c.possuiAvaria}" class="badge badge-danger">
+                            <td>
+                                <span th:if="${c.possuiAvaria}" class="text-danger" title="Possui Avaria">
                                     <i class="fas fa-car-crash"></i> Sim
                                 </span>
-                                <span th:unless="${c.possuiAvaria}" class="text-muted">-</span>
+                                <span th:unless="${c.possuiAvaria}" class="text-muted">Não</span>
                             </td>
-                            <td data-label="Acoes" class="actions">
-                                <a th:href="@{/checklists/ver/{id}(id=${c.id})}" class="btn btn-outline btn-sm" title="Ver detalhes">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                <form th:action="@{/checklists/excluir/{id}(id=${c.id})}" method="post" style="display:inline;" onsubmit="return confirm('Excluir este checklist?')">
-                                    <button type="submit" class="btn btn-outline btn-sm" title="Excluir" style="color: var(--status-red);">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
+                            <td class="text-end">
+                                <div class="actions-group justify-content-end">
+                                    <a th:href="@{/checklists/ver/{id}(id=${c.id})}" class="btn-icon" title="Ver detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <form th:action="@{/checklists/excluir/{id}(id=${c.id})}" method="post" class="d-inline" onsubmit="return confirm('Deseja realmente excluir este checklist?')">
+                                        <button type="submit" class="btn-icon text-danger" title="Excluir">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
-                    </th:block>
-                    <tr th:if="${checklists == null or #lists.isEmpty(checklists)}">
-                        <td colspan="8" class="empty-state">
-                            <div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div>
-                            <div class="empty-state-text">Nenhum checklist encontrado</div>
-                            <a th:href="@{/checklists/novo}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-plus"></i> Registrar Primeiro Checklist
-                            </a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                        <tr th:if="${#lists.isEmpty(checklists)}">
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fas fa-clipboard-list fa-3x mb-3 opacity-20"></i>
+                                <p>Nenhum checklist registrado para este filtro.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <!-- FAB Mobile -->
-        <a th:href="@{/checklists/novo}" class="fab" title="Novo Checklist" aria-label="Realizar novo checklist">
+        <!-- FAB Tático -->
+        <a th:href="@{/checklists/novo}" class="fab-tatico d-md-none" title="Novo Checklist">
             <i class="fas fa-plus"></i>
         </a>
     </main>

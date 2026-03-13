@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Detalhes da Ocorrência - Ronda Escolar')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- CABEÇALHO E BREADCRUMB -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar}">Ronda Escolar</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar/ocorrencias}">Ocorrências</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="'#' + ${ocorrencia.id}">Ocorrência</li>
+            </ol>
+        </nav>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0" th:text="'Ocorrência #' + ${ocorrencia.id}">Ocorrência</h2>
+                    <div class="d-flex align-items-center mt-1">
+                        <span class="text-muted text-sm mr-3" th:text="${ocorrencia.tipoDescricao}">Tipo</span>
+                        <span class="gravidade-badge mr-3" th:classappend="'gravidade-' + ${#strings.toLowerCase(ocorrencia.gravidade?.name() ?: 'LEVE')}"
+                              th:text="${ocorrencia.gravidade?.descricao ?: 'Leve'}">Gravidade</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/ronda-escolar/ocorrencias}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- COLUNA DA ESQUERDA: DADOS E DESCRIÇÃO -->
+            <div class="col-md-8">
+                <!-- Informações de Origem -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light py-2">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase">Dados de Origem</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Unidade Escolar</label>
+                                <a th:href="@{/ronda-escolar/escolas/ver/{id}(id=${ocorrencia.ronda?.escola?.id})}" 
+                                   class="text-sm font-weight-600 text-primary" th:text="${ocorrencia.ronda?.escola?.nome}">Escola</a>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Data e Hora</label>
+                                <span class="text-sm font-weight-600 mono" th:text="${ocorrencia.dataHoraFormatada}">Data</span>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Ronda de Origem</label>
+                                <a th:href="@{/ronda-escolar/rondas/ver/{id}(id=${ocorrencia.ronda?.id})}" 
+                                   class="text-sm" th:text="'Ronda #' + ${ocorrencia.ronda?.id}">Ronda</a>
+                            </div>
+                            <div class="col-md-4" th:if="${ocorrencia.temTalaoVinculado()}">
+                                <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Talão Vinculado</label>
+                                <a th:href="@{/taloes/ver/{id}(id=${ocorrencia.talao?.id})}" 
+                                   class="text-sm font-weight-600" th:text="${ocorrencia.talao?.numero}">Talão</a>
+                            </div>
+                            <div class="col-md-4" th:if="${ocorrencia.temBOExterno()}">
+                                <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">B.O. Externo</label>
+                                <span class="text-sm" th:text="${ocorrencia.numeroBO}">B.O.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Descrição e Providências -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light py-2">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase">Relato dos Fatos</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Descrição</label>
+                            <p class="text-sm text-gray-800 border-left pl-3 py-1" th:text="${ocorrencia.descricao}">Descrição completa</p>
+                        </div>
+                        <div class="mb-4" th:if="${ocorrencia.providencias != null and !ocorrencia.providencias.isEmpty()}">
+                            <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Providências Tomadas</label>
+                            <p class="text-sm text-gray-700" th:text="${ocorrencia.providencias}">Providências</p>
+                        </div>
+                        <div th:if="${ocorrencia.envolvidos != null and !ocorrencia.envolvidos.isEmpty()}">
+                            <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Envolvidos</label>
+                            <span class="text-sm bg-light px-2 py-1 rounded border" th:text="${ocorrencia.envolvidos}">Envolvidos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evidências Fotográficas -->
+                <div class="card mb-4" th:if="${ocorrencia.temFotos()}">
+                    <div class="card-header bg-light py-2">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase"><i class="fas fa-camera mr-2 text-muted"></i> Evidências Fotográficas</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6" th:if="${ocorrencia.temFoto1()}">
+                                <img th:src="@{/ronda-escolar/ocorrencias/{id}/foto/1(id=${ocorrencia.id})}" 
+                                     class="img-fluid rounded border w-100" alt="Foto 1">
+                            </div>
+                            <div class="col-md-6" th:if="${ocorrencia.temFoto2()}">
+                                <img th:src="@{/ronda-escolar/ocorrencias/{id}/foto/2(id=${ocorrencia.id})}" 
+                                     class="img-fluid rounded border w-100" alt="Foto 2">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações Administrativas -->
+                <div class="mt-4 pt-3 border-top">
+                    <form th:action="@{/ronda-escolar/ocorrencias/excluir/{id}(id=${ocorrencia.id})}" method="post" 
+                          onsubmit="return confirm('ATENÇÃO: Deseja realmente excluir esta ocorrência permanentemente?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash-alt mr-1"></i> Excluir Ocorrência
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- COLUNA DA DIREITA: ACOMPANHAMENTO -->
+            <div class="col-md-4">
+                <div class="card mb-4" th:classappend="${ocorrencia.pendenciaAcompanhamento() ? 'border-warning' : 'border-success'}">
+                    <div class="card-header d-flex justify-content-between align-items-center" 
+                         th:classappend="${ocorrencia.pendenciaAcompanhamento() ? 'bg-warning-light text-warning-dark' : 'bg-success-light text-success-dark'}">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase">Acompanhamento</h3>
+                        <div class="d-inline-flex align-items-center">
+                            <span class="status-dot" th:classappend="${ocorrencia.acompanhamentoConcluido ? 'bg-success' : 'bg-warning'}"></span>
+                            <span class="text-xs font-weight-600 uppercase ml-1" 
+                                  th:text="${ocorrencia.acompanhamentoConcluido ? 'Concluído' : 'Pendente'}">Status</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${!ocorrencia.requerAcompanhamento}" class="text-center py-4 text-muted">
+                            <i class="fas fa-info-circle mb-2 d-block" style="font-size: 1.5rem;"></i>
+                            <span class="text-sm">Esta ocorrência não requer acompanhamento administrativo</span>
+                        </div>
+
+                        <div th:if="${ocorrencia.acompanhamentoConcluido}">
+                            <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Observações do Fechamento</label>
+                            <p class="text-sm text-gray-700 bg-light p-2 rounded border" 
+                               th:text="${ocorrencia.observacoesAcompanhamento ?: 'Sem observações registradas.'}">Observações</p>
+                        </div>
+
+                        <div th:if="${ocorrencia.pendenciaAcompanhamento()}">
+                            <form th:action="@{/ronda-escolar/ocorrencias/{id}/acompanhamento(id=${ocorrencia.id})}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label text-xs font-weight-bold">OBSERVAÇÕES DE FECHAMENTO</label>
+                                    <textarea name="observacoes" class="form-control form-control-sm" rows="4" 
+                                              placeholder="Relate as medidas finais tomadas para concluir esta ocorrência..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-sm w-100 font-weight-bold">
+                                    <i class="fas fa-check mr-1"></i> Concluir Acompanhamento
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <link rel="stylesheet" th:href="@{/css/gestao-ronda-escolar.css}">
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

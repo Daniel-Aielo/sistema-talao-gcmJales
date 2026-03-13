@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Escala Extra - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main escalas-extras-page">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1 th:text="${escalaExtra.nome}">Nome da Escala Extra</h1>
+                <p>
+                    <span class="ee-status"
+                          th:classappend="'ee-status-' + ${escalaExtra.status.name().toLowerCase()}">
+                        <span class="ee-status-dot"></span>
+                        <span th:text="${escalaExtra.status.descricao}">Status</span>
+                    </span>
+                </p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas-extras}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+                <a th:if="${escalaExtra.status.name() == 'PLANEJADA'}"
+                   th:href="@{/efetivo/escalas-extras/{id}/editar(id=${escalaExtra.id})}"
+                   class="btn-header-action">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+            </div>
+        </div>
+
+        <!-- Info Principal -->
+        <div class="ee-card">
+            <div class="ee-card-body">
+                <!-- Informações da Escala Extra -->
+                <div class="ee-info-grid">
+                    <div class="ee-info-item">
+                        <label>Tipo</label>
+                        <span class="badge" th:classappend="'badge-' + ${escalaExtra.tipo.badge}"
+                              th:text="${escalaExtra.tipo.descricao}">Tipo</span>
+                    </div>
+                    <div class="ee-info-item">
+                        <label>Período</label>
+                        <span>
+                            <strong th:text="${#temporals.format(escalaExtra.dataInicio, 'dd/MM/yyyy')}">01/02/2026</strong>
+                            <span th:if="${escalaExtra.dataFim != escalaExtra.dataInicio}">
+                                a <strong th:text="${#temporals.format(escalaExtra.dataFim, 'dd/MM/yyyy')}">05/02/2026</strong>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="ee-info-item" th:if="${escalaExtra.horarioInicio != null}">
+                        <label>Horário</label>
+                        <span th:text="${escalaExtra.horarioFormatado}">08:00 - 18:00</span>
+                    </div>
+                    <div class="ee-info-item" th:if="${escalaExtra.local != null}">
+                        <label>Local</label>
+                        <span th:text="${escalaExtra.local}">Local do evento</span>
+                    </div>
+                    <div class="ee-info-item">
+                        <label>Horas por Participação</label>
+                        <span><strong th:text="${escalaExtra.creditosPorParticipacao}">8</strong>h</span>
+                    </div>
+                    <div class="ee-info-item" th:if="${escalaExtra.quantidadeMinima != null}">
+                        <label>Quantidade Mínima</label>
+                        <span><strong th:text="${escalaExtra.quantidadeMinima}">10</strong> GCMs</span>
+                    </div>
+                </div>
+
+                <div th:if="${escalaExtra.descricao != null}" class="ee-descricao">
+                    <label>Descrição</label>
+                    <p th:text="${escalaExtra.descricao}">Descrição da escala extra</p>
+                </div>
+
+                <!-- Ações de Status -->
+                <div class="ee-acoes" sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                    <!-- Publicar -->
+                    <form th:if="${escalaExtra.podePublicar}" th:action="@{/efetivo/escalas-extras/{id}/publicar(id=${escalaExtra.id})}" method="post">
+                        <button type="submit" class="btn btn-primary"
+                                onclick="return confirm('Publicar escala extra? Os GCMs escalados serão notificados.');">
+                            <i class="fas fa-bullhorn"></i> Publicar
+                        </button>
+                    </form>
+
+                    <!-- Iniciar -->
+                    <form th:if="${escalaExtra.podeIniciar}" th:action="@{/efetivo/escalas-extras/{id}/iniciar(id=${escalaExtra.id})}" method="post">
+                        <button type="submit" class="btn btn-success"
+                                onclick="return confirm('Iniciar a escala extra?');">
+                            <i class="fas fa-play"></i> Iniciar
+                        </button>
+                    </form>
+
+                    <!-- Concluir -->
+                    <form th:if="${escalaExtra.podeConcluir}" th:action="@{/efetivo/escalas-extras/{id}/concluir(id=${escalaExtra.id})}" method="post">
+                        <button type="submit" class="btn btn-success"
+                                onclick="return confirm('Concluir a escala extra?');">
+                            <i class="fas fa-check"></i> Concluir
+                        </button>
+                    </form>
+
+                    <!-- Cancelar -->
+                    <form th:if="${escalaExtra.podeCancelar}" th:action="@{/efetivo/escalas-extras/{id}/cancelar(id=${escalaExtra.id})}" method="post">
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Cancelar a escala extra?');">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- GCMs Escalados -->
+        <div class="ee-card" style="margin-top: 1rem;">
+            <div class="ee-card-header">
+                <h3><i class="fas fa-users"></i> GCMs Escalados</h3>
+                <span class="ee-badge">
+                    <span th:text="${#lists.size(gcmsEscalados)}">0</span> escalado(s)
+                </span>
+            </div>
+
+            <div class="ee-card-body">
+                <!-- Adicionar GCM (apenas em planejamento) -->
+                <div th:if="${escalaExtra.status.name() == 'PLANEJADA'}" class="ee-add-gcm"
+                     sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                    <form th:action="@{/efetivo/escalas-extras/{id}/adicionar-gcm(id=${escalaExtra.id})}" method="post">
+                        <div class="ee-form-group">
+                            <label for="gcmId">Adicionar GCM</label>
+                            <select id="gcmId" name="gcmId" class="ee-form-control" required>
+                                <option value="">Selecione um GCM...</option>
+                                <option th:each="gcm : ${gcmsDisponiveis}"
+                                        th:value="${gcm.id}"
+                                        th:text="${gcm.matricula + ' - ' + gcm.nome}">GCM</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Adicionar
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Lista de GCMs -->
+                <div class="table-container" th:if="${not #lists.isEmpty(gcmsEscalados)}">
+                    <table class="ee-table">
+                        <thead>
+                            <tr>
+                                <th>GCM</th>
+                                <th>Status</th>
+                                <th>Resposta</th>
+                                <th>Observação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="eg : ${gcmsEscalados}">
+                                <td data-label="GCM">
+                                    <div class="gcm-cell">
+                                        <strong th:text="${eg.gcm.nome}">Nome GCM</strong>
+                                        <small th:text="${eg.gcm.matricula}">12345</small>
+                                    </div>
+                                </td>
+                                <td data-label="Status">
+                                    <span class="badge" th:classappend="'badge-' + ${eg.status.badge}"
+                                          th:text="${eg.status.descricao}">Status</span>
+                                </td>
+                                <td data-label="Resposta">
+                                    <span th:if="${eg.dataResposta != null}" th:text="${#temporals.format(eg.dataResposta, 'dd/MM HH:mm')}">01/02 10:00</span>
+                                    <span th:if="${eg.dataResposta == null}" class="text-muted">-</span>
+                                </td>
+                                <td data-label="Observação">
+                                    <span th:if="${eg.observacao != null}" th:text="${#strings.abbreviate(eg.observacao, 30)}">Obs</span>
+                                    <span th:if="${eg.justificativaRecusa != null}" th:text="${#strings.abbreviate(eg.justificativaRecusa, 30)}" class="text-danger">Justificativa</span>
+                                    <span th:if="${eg.observacao == null and eg.justificativaRecusa == null}" class="text-muted">-</span>
+                                </td>
+                                <td data-label="Ações">
+                                    <div class="btn-group">
+                                        <!-- Remover (apenas em planejamento) -->
+                                        <form th:if="${escalaExtra.status.name() == 'PLANEJADA'}"
+                                              th:action="@{/efetivo/escalas-extras/{id}/remover-gcm/{gcmId}(id=${escalaExtra.id}, gcmId=${eg.gcm.id})}"
+                                              method="post" class="d-inline"
+                                              sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                    onclick="return confirm('Remover este GCM da escala extra?');">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Aceitar (apenas para GCM pendente e escala publicada) -->
+                                        <form th:if="${eg.podeResponder}"
+                                              th:action="@{/efetivo/escalas-extras/gcm/{id}/aceitar(id=${eg.id})}"
+                                              method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success" title="Aceitar">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Recusar (modal) -->
+                                        <button th:if="${eg.podeResponder}" type="button"
+                                                class="btn btn-sm btn-danger"
+                                                th:onclick="'abrirModalRecusa(' + ${eg.id} + ')'"
+                                                title="Recusar">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+
+                                        <!-- Registrar Presença (apenas em andamento) -->
+                                        <form th:if="${eg.podeRegistrarPresenca}"
+                                              th:action="@{/efetivo/escalas-extras/gcm/{id}/presenca(id=${eg.id})}"
+                                              method="post" class="d-inline"
+                                              sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                                            <button type="submit" class="btn btn-sm btn-success" title="Registrar presença">
+                                                <i class="fas fa-user-check"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Registrar Ausência (apenas em andamento) -->
+                                        <form th:if="${eg.podeRegistrarPresenca}"
+                                              th:action="@{/efetivo/escalas-extras/gcm/{id}/ausencia(id=${eg.id})}"
+                                              method="post" class="d-inline"
+                                              sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Registrar ausência">
+                                                <i class="fas fa-user-times"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Horas (se presente e concluída) -->
+                                        <span th:if="${eg.status.name() == 'PRESENTE' and eg.creditosGerados != null}" class="badge badge-success">
+                                            +<span th:text="${eg.creditosGerados}">8</span>h
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(gcmsEscalados)}" class="ee-empty-state">
+                    <i class="fas fa-users"></i>
+                    <h3>Nenhum GCM escalado</h3>
+                    <p>Adicione GCMs para esta escala extra.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Histórico -->
+        <div class="ee-card" th:if="${escalaExtra.dataPublicacao != null or escalaExtra.criadoPor != null}" style="margin-top: 1rem;">
+            <div class="ee-card-header">
+                <h3><i class="fas fa-history"></i> Histórico</h3>
+            </div>
+            <div class="ee-card-body">
+                <div class="ee-timeline">
+                    <div class="ee-timeline-item" th:if="${escalaExtra.criadoPor != null}">
+                        <div class="ee-timeline-marker"></div>
+                        <div class="ee-timeline-content">
+                            <strong>Escala extra criada</strong>
+                            <p>Por <span th:text="${escalaExtra.criadoPor.nome}">Usuário</span></p>
+                            <small th:text="${#temporals.format(escalaExtra.dataCriacao, 'dd/MM/yyyy HH:mm')}">01/02/2026 10:00</small>
+                        </div>
+                    </div>
+                    <div class="ee-timeline-item" th:if="${escalaExtra.dataPublicacao != null}">
+                        <div class="ee-timeline-marker"></div>
+                        <div class="ee-timeline-content">
+                            <strong>Escala extra publicada</strong>
+                            <p th:if="${escalaExtra.publicadoPor != null}">Por <span th:text="${escalaExtra.publicadoPor.nome}">Usuário</span></p>
+                            <small th:text="${#temporals.format(escalaExtra.dataPublicacao, 'dd/MM/yyyy HH:mm')}">01/02/2026 10:00</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Recusa -->
+    <div id="modalRecusa" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-times-circle"></i> Recusar Escala Extra</h3>
+                <button type="button" class="modal-close" onclick="fecharModalRecusa()">&times;</button>
+            </div>
+            <form id="formRecusa" method="post">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="justificativa" class="form-label">Justificativa <span class="required">*</span></label>
+                        <textarea id="justificativa" name="justificativa" class="form-control"
+                                  rows="3" required maxlength="500"
+                                  placeholder="Informe o motivo da recusa..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalRecusa()">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Recusar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script th:inline="javascript">
+        function abrirModalRecusa(escalaExtraGcmId) {
+            const form = document.getElementById('formRecusa');
+            form.action = '/efetivo/escalas-extras/gcm/' + escalaExtraGcmId + '/recusar';
+            document.getElementById('modalRecusa').style.display = 'flex';
+        }
+
+        function fecharModalRecusa() {
+            document.getElementById('modalRecusa').style.display = 'none';
+            document.getElementById('justificativa').value = '';
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('modalRecusa').addEventListener('click', function(e) {
+            if (e.target === this) {
+                fecharModalRecusa();
+            }
+        });
+    </script>
+</body>
+</html>

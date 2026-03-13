@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
 <!--
@@ -56,7 +56,7 @@
     <p id="confirm-message" class="modal-confirm-message" th:text="${message}"></p>
     <div class="modal-confirm-actions">
         <button type="button" class="btn" onclick="DynamicModal.hide()">Cancelar</button>
-        <form th:action="${actionUrl}" method="post" style="display: inline;">
+        <form th:action="${actionUrl}" method="post" class="d-inline">
             <button type="submit" class="btn" th:classappend="${type == 'danger'} ? 'btn-danger' : 'btn-primary'">
                 Confirmar
             </button>

@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Template - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Template - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/template-form.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main template-form">
         <div class="page-header">
             <div>
                 <h1>
@@ -22,26 +25,32 @@
                   method="post" id="formTemplate">
 
                 <div class="form-section">
-                    <h3 class="section-title"><i class="fas fa-info-circle"></i> Identificacao</h3>
+                    <h3 class="section-title">
+                        <i class="fas fa-tag"></i>
+                        Identificacao
+                    </h3>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="nome">Nome do Template *</label>
+                            <label for="nome">Nome do Template <span class="required">*</span></label>
                             <input type="text" id="nome" name="nome" class="form-control"
                                    th:value="${template.nome}"
                                    placeholder="Ex: Patrulhamento Centro" required>
                         </div>
                         <div class="form-group">
-                            <label for="descricao">Descricao</label>
+                            <label for="descricao">Descrição</label>
                             <input type="text" id="descricao" name="descricao" class="form-control"
                                    th:value="${template.descricao}"
-                                   placeholder="Breve descricao do uso">
+                                   placeholder="Breve descrição do uso">
                         </div>
                     </div>
                 </div>
 
                 <div class="form-section">
-                    <h3 class="section-title"><i class="fas fa-clipboard-list"></i> Campos Pre-preenchidos</h3>
+                    <h3 class="section-title">
+                        <i class="fas fa-sliders-h"></i>
+                        Campos Pre-preenchidos
+                    </h3>
                     <p class="section-hint">Deixe em branco os campos que devem ser preenchidos manualmente</p>
 
                     <div class="form-row">
@@ -93,155 +102,24 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="localPadrao">Local Padrao</label>
+                            <label for="localPadrao">Local Padrão</label>
                             <input type="text" id="localPadrao" name="localPadrao" class="form-control"
                                    th:value="${template.localPadrao}"
-                                   placeholder="Ex: Praca Central">
+                                   placeholder="Ex: Praça Central">
                         </div>
                     </div>
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Salvar Template
+                    <a th:href="@{/templates}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-navy">
+                        <i class="fas fa-save"></i>
+                        Salvar Template
                     </button>
-                    <a th:href="@{/templates}" class="btn">Cancelar</a>
                 </div>
             </form>
         </div>
     </main>
-
-    <style>
-        /* ========== PAGE HEADER ========== */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1.5rem;
-        }
-        .page-header h1 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            margin: 0;
-        }
-        .page-header h1 i {
-            margin-right: 0.5rem;
-            color: var(--primary-600);
-        }
-        .page-header .subtitle {
-            color: var(--gray-500);
-            font-size: 1.05rem;
-            margin: 0.25rem 0 0 0;
-        }
-
-        /* ========== FORM SECTIONS ========== */
-        .form-section {
-            margin-bottom: 2rem;
-        }
-        .section-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--primary-600);
-            margin: 0 0 0.75rem 0;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid var(--primary-600);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .section-hint {
-            font-size: 1rem;
-            color: var(--gray-500);
-            margin: -0.5rem 0 1rem 0;
-        }
-
-        /* ========== FORM ACTIONS ========== */
-        .form-actions {
-            margin-top: 2rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--gray-200);
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        /* ========== COMBOBOX ========== */
-        .combo-wrapper {
-            position: relative;
-            display: flex;
-        }
-        .combo-wrapper .form-control {
-            padding-right: 40px;
-            border-radius: var(--radius-md);
-        }
-        .combo-toggle {
-            position: absolute;
-            right: 1px;
-            top: 1px;
-            bottom: 1px;
-            width: 36px;
-            background: var(--gray-100);
-            border: none;
-            border-left: 1px solid var(--gray-300);
-            border-radius: 0 var(--radius-md) var(--radius-md) 0;
-            cursor: pointer;
-            color: var(--gray-500);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 150ms ease;
-        }
-        .combo-toggle:hover {
-            background: var(--gray-200);
-            color: var(--gray-700);
-        }
-        .combo-list {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: white;
-            border: 1px solid var(--gray-300);
-            border-top: none;
-            border-radius: 0 0 var(--radius-md) var(--radius-md);
-            max-height: 250px;
-            overflow-y: auto;
-            z-index: 1000;
-            display: none;
-            box-shadow: var(--shadow-md);
-        }
-        .combo-list.show {
-            display: block;
-        }
-        .combo-item {
-            padding: 0.5rem 0.875rem;
-            cursor: pointer;
-            border-bottom: 1px solid var(--gray-100);
-            font-size: 1.05rem;
-            transition: background 150ms ease;
-        }
-        .combo-item:last-child {
-            border-bottom: none;
-        }
-        .combo-item:hover,
-        .combo-item.active {
-            background: var(--gray-100);
-        }
-        .combo-item .primary {
-            color: var(--gray-900);
-            font-weight: 500;
-        }
-        .combo-item .secondary {
-            color: var(--gray-500);
-            margin-left: 0.5rem;
-            font-size: 1rem;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .combo-item-clear {
-            color: var(--gray-500);
-            font-style: italic;
-        }
-    </style>
 
     <script th:inline="javascript">
         const naturezas = /*[[${naturezas}]]*/ [];

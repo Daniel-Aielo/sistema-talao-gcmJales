@@ -1,0 +1,1041 @@
+/**
+ * Escala Ver CSS - Control GCM
+ * Visualizacao de escala publicada (readonly)
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Densidade alta (Linear/Stripe)
+ * - Tons de navy e cinza-aco
+ * - Border-radius max 8px
+ * - Mobile-first
+ */
+
+/* ==========================================================================
+   VARIAVEIS LOCAIS
+   ========================================================================== */
+
+.escala-ver {
+    --cal-bg: #ffffff;
+    --cal-border: #e2e8f0;
+    --cal-header-bg: #1e293b;
+    --dia-bg: #ffffff;
+    --dia-hover: #f8fafc;
+    --dia-fds-bg: #fafafa;
+    --dia-deficit-bg: #fef2f2;
+    --dia-deficit-border: #fecaca;
+    --dia-ok-bg: #ffffff;
+    --dia-cheio-bg: #f0fdf4;
+    --item-servico: #1e293b;
+    --item-folga: #64748b;
+    --item-ferias: #0891b2;
+    --item-licenca: #7c3aed;
+    --item-falta: #dc2626;
+    --cobertura-ok: #16a34a;
+    --cobertura-baixa: #dc2626;
+}
+
+
+/* ==========================================================================
+   1. PAGE HEADER V2 - Profissional e informativo
+   ========================================================================== */
+
+.escala-ver .page-header-v2 {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.escala-ver .header-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.escala-ver .btn-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.escala-ver .btn-back:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.escala-ver .header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.escala-ver .header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+}
+
+.escala-ver .turno-cor-lg {
+    width: 4px;
+    height: 28px;
+    border-radius: 2px;
+    background: #64748b;
+    flex-shrink: 0;
+}
+
+.escala-ver .header-title-row h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+}
+
+.escala-ver .header-separator {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.escala-ver .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escala-ver .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.escala-ver .status-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.escala-ver .status-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.escala-ver .status-info {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.escala-ver .badge-regime {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.escala-ver .header-meta {
+    font-size: 0.8125rem;
+    color: #64748b;
+    margin-top: 0.125rem;
+}
+
+.escala-ver .header-meta strong {
+    color: #475569;
+}
+
+.escala-ver .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+
+/* ==========================================================================
+   2. BOTOES
+   ========================================================================== */
+
+.escala-ver .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    line-height: 1.4;
+}
+
+.escala-ver .btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.escala-ver .btn-primary {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.escala-ver .btn-primary:hover {
+    background: #334155;
+}
+
+.escala-ver .btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.escala-ver .btn-secondary:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.escala-ver .btn-outline {
+    background: transparent;
+    color: #64748b;
+    border: 1px solid #d1d5db;
+}
+
+.escala-ver .btn-outline:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #94a3b8;
+}
+
+
+/* ==========================================================================
+   3. KPI GRID - 4 colunas operacionais
+   ========================================================================== */
+
+.escala-ver .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.875rem;
+    margin-bottom: 1.25rem;
+}
+
+.escala-ver .kpi-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.escala-ver .kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 1rem 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-left: 3px solid #94a3b8;
+}
+
+.escala-ver .kpi-card.kpi-servico {
+    border-left-color: #1e293b;
+}
+
+.escala-ver .kpi-card.kpi-folga {
+    border-left-color: #64748b;
+}
+
+.escala-ver .kpi-card.kpi-gcms {
+    border-left-color: #0891b2;
+}
+
+.escala-ver .kpi-card.kpi-ok {
+    border-left-color: #16a34a;
+}
+
+.escala-ver .kpi-card.kpi-alerta {
+    border-left-color: #dc2626;
+    background: #fef2f2;
+}
+
+.escala-ver .kpi-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.escala-ver .kpi-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    order: 2;
+}
+
+.escala-ver .kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.1;
+    order: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+}
+
+.escala-ver .kpi-total {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.escala-ver .kpi-alerta .kpi-value {
+    color: #dc2626;
+}
+
+.escala-ver .kpi-context {
+    margin-top: 0.375rem;
+    padding-top: 0.375rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.escala-ver .kpi-hint {
+    font-size: 0.6875rem;
+    font-weight: 500;
+}
+
+.escala-ver .kpi-hint-warning {
+    color: #dc2626;
+}
+
+
+/* ==========================================================================
+   4. CONTAINER PRINCIPAL
+   ========================================================================== */
+
+.escala-ver .escala-container {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+
+/* ==========================================================================
+   5. CARD PADRAO
+   ========================================================================== */
+
+.escala-ver .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.escala-ver .card + .card {
+    margin-top: 1rem;
+}
+
+.escala-ver .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.escala-ver .card-header h3 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escala-ver .card-header h3 svg {
+    width: 15px;
+    height: 15px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.escala-ver .card-header .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escala-ver .minimo-info {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.escala-ver .minimo-info svg {
+    width: 14px;
+    height: 14px;
+}
+
+.escala-ver .minimo-info strong {
+    color: #ffffff;
+}
+
+.escala-ver .card-body {
+    padding: 1rem;
+}
+
+.escala-ver .card-body.p-0 {
+    padding: 0;
+}
+
+
+/* ==========================================================================
+   6. CALENDARIO - Visualizacao de escala publicada
+   ========================================================================== */
+
+.escala-ver .calendario-card {
+    grid-column: span 1;
+}
+
+.escala-ver .calendario {
+    overflow-x: auto;
+}
+
+.escala-ver .calendario-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escala-ver .calendario-header span {
+    padding: 0.625rem 0.5rem;
+    text-align: center;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.escala-ver .calendario-header span:first-child,
+.escala-ver .calendario-header span:last-child {
+    color: #94a3b8;
+}
+
+.escala-ver .calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.escala-ver .calendario-dia {
+    min-height: 90px;
+    border-right: 1px solid var(--cal-border);
+    border-bottom: 1px solid var(--cal-border);
+    background: var(--dia-bg);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.15s ease;
+}
+
+.escala-ver .calendario-dia:nth-child(7n) {
+    border-right: none;
+}
+
+.escala-ver .calendario-dia:hover:not(.dia-vazio) {
+    background: var(--dia-hover);
+}
+
+.escala-ver .calendario-dia.dia-vazio {
+    background: #fafafa;
+    min-height: 30px;
+}
+
+.escala-ver .calendario-dia.dia-fds {
+    background: var(--dia-fds-bg);
+}
+
+.escala-ver .calendario-dia.dia-ok {
+    background: var(--dia-ok-bg);
+}
+
+.escala-ver .calendario-dia.dia-cheio {
+    background: var(--dia-cheio-bg);
+}
+
+.escala-ver .calendario-dia.dia-deficit {
+    background: var(--dia-deficit-bg);
+}
+
+/* Header do dia */
+.escala-ver .dia-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid var(--cal-border);
+    background: rgba(0, 0, 0, 0.015);
+}
+
+.escala-ver .dia-info {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.escala-ver .dia-numero {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #1e293b;
+    min-width: 18px;
+}
+
+.escala-ver .dia-fds .dia-numero {
+    color: #64748b;
+}
+
+.escala-ver .dia-cobertura {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.escala-ver .dia-cobertura.cobertura-ok {
+    background: #dcfce7;
+    color: var(--cobertura-ok);
+}
+
+.escala-ver .dia-cobertura.cobertura-baixa {
+    background: #fef2f2;
+    color: var(--cobertura-baixa);
+}
+
+/* Itens do dia */
+.escala-ver .dia-itens {
+    flex: 1;
+    padding: 0.375rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1875rem;
+    overflow-y: auto;
+    max-height: 100px;
+}
+
+.escala-ver .escala-item {
+    padding: 0.25rem 0.375rem;
+    background: #f1f5f9;
+    border-radius: 3px;
+    border-left: 2px solid var(--item-servico);
+    font-size: 0.6875rem;
+}
+
+.escala-ver .escala-item.item-servico {
+    border-left-color: var(--item-servico);
+    background: #f1f5f9;
+}
+
+.escala-ver .item-nome {
+    font-weight: 500;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+/* Ausencias resumo */
+.escala-ver .ausencias-resumo {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 0.25rem;
+}
+
+.escala-ver .ausencia-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1875rem;
+    padding: 0.125rem 0.3125rem;
+    border-radius: 3px;
+    font-size: 0.625rem;
+    font-weight: 600;
+}
+
+.escala-ver .ausencia-badge svg {
+    width: 10px;
+    height: 10px;
+}
+
+.escala-ver .aus-ferias {
+    background: #ecfeff;
+    color: #0891b2;
+}
+
+.escala-ver .aus-licenca {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.escala-ver .aus-falta {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+
+/* ==========================================================================
+   7. SIDEBAR - Legenda e informacoes
+   ========================================================================== */
+
+.escala-ver .sidebar-escalas {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Card colapsavel */
+.escala-ver .card-collapsible .card-header-collapsible {
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+
+.escala-ver .card-collapsible .card-header-collapsible:hover {
+    background: #334155;
+}
+
+.escala-ver .btn-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.escala-ver .btn-collapse svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s ease;
+}
+
+.escala-ver .card-collapsible.expanded .btn-collapse svg {
+    transform: rotate(180deg);
+}
+
+.escala-ver .card-body-collapsible {
+    max-height: 400px;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+}
+
+.escala-ver .card-body-collapsible.collapsed {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Legenda */
+.escala-ver .legenda-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.escala-ver .legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: #475569;
+}
+
+.escala-ver .legenda-cor {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.escala-ver .leg-servico {
+    background: #1e293b;
+}
+
+.escala-ver .leg-ferias {
+    background: #0891b2;
+}
+
+.escala-ver .leg-licenca {
+    background: #7c3aed;
+}
+
+.escala-ver .leg-falta {
+    background: #dc2626;
+}
+
+.escala-ver .legenda-cobertura {
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.escala-ver .legenda-cobertura h4 {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 0.5rem 0;
+}
+
+.escala-ver .cob-legenda {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: #475569;
+    margin-bottom: 0.375rem;
+}
+
+.escala-ver .cob-legenda:last-child {
+    margin-bottom: 0;
+}
+
+/* Badge contador */
+.escala-ver .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 0.375rem;
+    border-radius: 10px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.escala-ver .badge-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+/* Lista de GCMs v2 */
+.escala-ver .gcm-lista-v2 {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.escala-ver .gcm-item-v2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 0.75rem;
+}
+
+.escala-ver .gcm-item-v2:last-child {
+    border-bottom: none;
+}
+
+.escala-ver .gcm-item-v2:hover {
+    background: #f8fafc;
+}
+
+.escala-ver .gcm-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.escala-ver .gcm-nome-full {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.escala-ver .gcm-matricula {
+    font-size: 0.6875rem;
+    color: #64748b;
+}
+
+.escala-ver .gcm-dias {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #1e293b;
+    background: #f1f5f9;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    min-width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Informacoes grid */
+.escala-ver .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.escala-ver .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.escala-ver .info-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escala-ver .info-value {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+/* Empty state mini */
+.escala-ver .empty-mini {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.8125rem;
+}
+
+.escala-ver .empty-mini svg {
+    width: 24px;
+    height: 24px;
+    opacity: 0.5;
+}
+
+
+/* ==========================================================================
+   8. OBSERVACOES
+   ========================================================================== */
+
+.escala-ver > .card:last-of-type {
+    margin-top: 1.25rem;
+}
+
+.escala-ver .card-body p {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: #475569;
+    line-height: 1.6;
+}
+
+
+/* ==========================================================================
+   9. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .escala-ver .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .escala-ver .escala-container {
+        grid-template-columns: 1fr 280px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .escala-ver .escala-container {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-ver .sidebar-escalas {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .escala-ver .calendario-dia {
+        min-height: 80px;
+    }
+}
+
+@media (max-width: 768px) {
+    .escala-ver .page-header-v2 {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .escala-ver .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .escala-ver .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.625rem;
+    }
+
+    .escala-ver .kpi-card {
+        padding: 0.875rem;
+    }
+
+    .escala-ver .kpi-value {
+        font-size: 1.25rem;
+    }
+
+    .escala-ver .sidebar-escalas {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-ver .calendario {
+        overflow-x: auto;
+    }
+
+    .escala-ver .calendario-grid {
+        min-width: 560px;
+    }
+
+    .escala-ver .calendario-header {
+        min-width: 560px;
+    }
+}
+
+@media (max-width: 480px) {
+    .escala-ver .header-title-row h1 {
+        font-size: 1.125rem;
+    }
+
+    .escala-ver .header-actions .btn span {
+        display: none;
+    }
+
+    .escala-ver .header-actions .btn {
+        padding: 0.5rem;
+    }
+
+    .escala-ver .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-ver .kpi-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .escala-ver .kpi-main {
+        flex-direction: row-reverse;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .escala-ver .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================================================
+   10. SCROLLBAR CUSTOMIZADA
+   ========================================================================== */
+
+.escala-ver .dia-itens::-webkit-scrollbar,
+.escala-ver .gcm-lista-v2::-webkit-scrollbar {
+    width: 4px;
+}
+
+.escala-ver .dia-itens::-webkit-scrollbar-track,
+.escala-ver .gcm-lista-v2::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.escala-ver .dia-itens::-webkit-scrollbar-thumb,
+.escala-ver .gcm-lista-v2::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 2px;
+}
+
+.escala-ver .dia-itens::-webkit-scrollbar-thumb:hover,
+.escala-ver .gcm-lista-v2::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+
+/* ==========================================================================
+   11. PRINT STYLES
+   ========================================================================== */
+
+@media print {
+    .escala-ver .header-actions,
+    .escala-ver .btn-back,
+    .escala-ver .sidebar-escalas .card-collapsible {
+        display: none !important;
+    }
+
+    .escala-ver .escala-container {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-ver .calendario-dia {
+        min-height: 60px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .escala-ver .kpi-card {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

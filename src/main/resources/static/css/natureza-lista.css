@@ -1,0 +1,660 @@
+/**
+ * Natureza Lista CSS - Control GCM
+ * Lista de naturezas de ocorrência
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Navy #1e293b como cor primária
+ * - border-radius max 8px
+ * - Cards institucionais
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Light (Design System)
+   ========================================================================== */
+
+.natureza-lista .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+}
+
+.natureza-lista .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.natureza-lista .page-header-content h1 i,
+.natureza-lista .page-header-content h1 svg {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.natureza-lista .page-header-content .subtitle {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8125rem;
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.natureza-lista .page-header-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Botoes do header */
+.natureza-lista .page-header .btn-header {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.natureza-lista .page-header .btn-header:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.natureza-lista .page-header .btn-header-primary {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-weight: 700;
+}
+
+.natureza-lista .page-header .btn-header-primary:hover {
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+
+/* ==========================================================================
+   3. ALERTAS
+   ========================================================================== */
+
+.natureza-lista .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.natureza-lista .alert i {
+    font-size: 1rem;
+}
+
+.natureza-lista .alert-success {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #166534;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+}
+
+.natureza-lista .alert-error {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+
+/* ==========================================================================
+   4. KPIs - Cards com border-left semântico
+   ========================================================================== */
+
+.natureza-lista .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.natureza-lista .kpi-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.natureza-lista .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.1);
+}
+
+/* Border-left semântico */
+.natureza-lista .kpi-card.kpi-total {
+    border-left: 4px solid #3b82f6;
+}
+
+.natureza-lista .kpi-card.kpi-ativas {
+    border-left: 4px solid #16a34a;
+}
+
+.natureza-lista .kpi-card.kpi-grupos {
+    border-left: 4px solid #8b5cf6;
+}
+
+.natureza-lista .kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.natureza-lista .kpi-icon i {
+    font-size: 1.25rem;
+}
+
+.natureza-lista .kpi-icon.icon-blue {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1d4ed8;
+}
+
+.natureza-lista .kpi-icon.icon-green {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #16a34a;
+}
+
+.natureza-lista .kpi-icon.icon-purple {
+    background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+    color: #7c3aed;
+}
+
+.natureza-lista .kpi-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.natureza-lista .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.natureza-lista .kpi-label {
+    font-size: 0.8125rem; /* Era 0.6875rem - aumentado para legibilidade */
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+
+/* ==========================================================================
+   5. FILTRO
+   ========================================================================== */
+
+.natureza-lista .filter-bar {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.natureza-lista .filter-bar label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.natureza-lista .filter-bar select {
+    min-width: 250px;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.natureza-lista .filter-bar select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.natureza-lista .btn-limpar {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-600);
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.natureza-lista .btn-limpar:hover {
+    background: var(--gray-200);
+    color: var(--gray-700);
+}
+
+
+/* ==========================================================================
+   6. SEÇÃO DE GRUPO
+   ========================================================================== */
+
+.natureza-lista .grupo-section {
+    margin-bottom: 1.5rem;
+}
+
+.natureza-lista .grupo-section:last-child {
+    margin-bottom: 0;
+}
+
+.natureza-lista .grupo-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid;
+    border-radius: 8px 8px 0 0;
+}
+
+.natureza-lista .grupo-header .grupo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.natureza-lista .grupo-header .grupo-nome {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+}
+
+.natureza-lista .grupo-header .grupo-count {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    background: var(--gray-200);
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+}
+
+
+/* ==========================================================================
+   7. TABELA - Header navy institucional
+   ========================================================================== */
+
+.natureza-lista .card-table {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.natureza-lista .grupo-section .card-table {
+    border-radius: 0 0 8px 8px;
+    border-top: none;
+}
+
+.natureza-lista .table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    margin: 0;
+    padding: 0;
+}
+
+/* Larguras das colunas */
+.natureza-lista .table th:nth-child(1),
+.natureza-lista .table td:nth-child(1) {
+    width: 90px;
+}
+
+.natureza-lista .table th:nth-child(3),
+.natureza-lista .table td:nth-child(3) {
+    width: 100px;
+}
+
+.natureza-lista .table th:nth-child(4),
+.natureza-lista .table td:nth-child(4) {
+    width: 110px;
+}
+
+.natureza-lista .table thead {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.natureza-lista .table thead th {
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 1rem;
+    text-align: left;
+    border: none;
+}
+
+.natureza-lista .table thead th:first-child {
+    padding-left: 1rem;
+}
+
+.natureza-lista .table thead th:last-child {
+    padding-right: 1rem;
+}
+
+.natureza-lista .table tbody tr {
+    border-bottom: 1px solid var(--gray-100);
+    transition: background 0.15s ease;
+}
+
+.natureza-lista .table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.natureza-lista .table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.natureza-lista .table tbody td {
+    padding: 1rem;
+    font-size: 0.9375rem;
+    color: var(--gray-700);
+    vertical-align: middle;
+}
+
+.natureza-lista .table tbody td:first-child {
+    padding-left: 1rem;
+}
+
+.natureza-lista .table tbody td:last-child {
+    padding-right: 1rem;
+}
+
+/* Nome da natureza ocupa espaço restante */
+.natureza-lista .table tbody td:nth-child(2) {
+    width: auto;
+}
+
+
+/* ==========================================================================
+   8. BADGE DE CÓDIGO
+   ========================================================================== */
+
+.natureza-lista .codigo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 50px;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+
+/* ==========================================================================
+   9. BADGE DE STATUS - Com dot indicador
+   ========================================================================== */
+
+.natureza-lista .badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.natureza-lista .badge-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.natureza-lista .badge-status.status-ativo {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #166534;
+}
+
+.natureza-lista .badge-status.status-ativo::before {
+    background: #16a34a;
+    box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3);
+}
+
+.natureza-lista .badge-status.status-inativo {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+}
+
+.natureza-lista .badge-status.status-inativo::before {
+    background: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.3);
+}
+
+
+/* ==========================================================================
+   10. AÇÕES DA TABELA
+   ========================================================================== */
+
+.natureza-lista .actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.natureza-lista .btn-action {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 0.8125rem;
+}
+
+.natureza-lista .btn-action.btn-edit {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #7dd3fc;
+}
+
+.natureza-lista .btn-action.btn-edit:hover {
+    background: #0ea5e9;
+    color: #fff;
+    border-color: #0ea5e9;
+    transform: translateY(-1px);
+}
+
+.natureza-lista .btn-action.btn-disable {
+    background: #fee2e2;
+    color: #dc2626;
+    border-color: #fca5a5;
+}
+
+.natureza-lista .btn-action.btn-disable:hover {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+    transform: translateY(-1px);
+}
+
+.natureza-lista .btn-action.btn-enable {
+    background: #dcfce7;
+    color: #16a34a;
+    border-color: #86efac;
+}
+
+.natureza-lista .btn-action.btn-enable:hover {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+    transform: translateY(-1px);
+}
+
+
+/* ==========================================================================
+   11. EMPTY STATE
+   ========================================================================== */
+
+.natureza-lista .empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.natureza-lista .empty-state-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.natureza-lista .empty-state-icon i {
+    font-size: 2rem;
+    color: var(--gray-400);
+}
+
+.natureza-lista .empty-state h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--gray-700);
+}
+
+.natureza-lista .empty-state p {
+    margin: 0 0 1.5rem 0;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+
+/* ==========================================================================
+   12. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .natureza-lista .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .natureza-lista .page-header-actions {
+        flex-direction: column;
+    }
+
+    .natureza-lista .page-header-actions .btn-header {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .natureza-lista .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .natureza-lista .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .natureza-lista .filter-bar select {
+        min-width: 100%;
+    }
+
+    .natureza-lista .table thead {
+        display: none;
+    }
+
+    .natureza-lista .table tbody tr {
+        display: block;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: #fff;
+        border: 1px solid var(--gray-200);
+        border-radius: 8px;
+    }
+
+    .natureza-lista .table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .natureza-lista .table tbody td::before {
+        content: attr(data-label);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--gray-500);
+        letter-spacing: 0.05em;
+    }
+
+    .natureza-lista .table tbody td:last-child {
+        border-bottom: none;
+        padding-top: 1rem;
+        justify-content: flex-end;
+    }
+
+    .natureza-lista .table tbody td:last-child::before {
+        display: none;
+    }
+}

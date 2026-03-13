@@ -4,94 +4,170 @@
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-gavel"></i> Emitir Parecer</h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias}">Denuncias</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" th:text="${denuncia.protocolo}">DEN-001</a></li>
-                        <li class="breadcrumb-item active">Parecer</li>
-                    </ol>
-                </nav>
-            </div>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Resumo da Denuncia -->
-        <div class="card mb-3">
-            <div class="card-header">
-                <h5><i class="fas fa-file-alt"></i> Resumo da Denuncia</h5>
-            </div>
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-2">Protocolo</dt>
-                    <dd class="col-sm-4" th:text="${denuncia.protocolo}">DEN-001</dd>
-
-                    <dt class="col-sm-2">Data Recebimento</dt>
-                    <dd class="col-sm-4" th:text="${#temporals.format(denuncia.dataRecebimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</dd>
-
-                    <dt class="col-sm-2">GCM Denunciado</dt>
-                    <dd class="col-sm-4" th:text="${denuncia.gcmDenunciado.matriculaNome}">001 - Nome</dd>
-
-                    <dt class="col-sm-2">Tipo</dt>
-                    <dd class="col-sm-4">
-                        <span class="badge" th:classappend="${denuncia.tipo.name() == 'ANONIMA' ? 'bg-secondary' : 'bg-info'}"
-                              th:text="${denuncia.tipo.descricao}">Tipo</span>
-                    </dd>
-                </dl>
-                <hr>
-                <p th:text="${denuncia.descricao}" style="white-space: pre-wrap;">Descricao...</p>
-            </div>
-        </div>
-
-        <!-- Formulario de Parecer -->
-        <form th:action="@{/corregedoria/denuncias/{id}/parecer(id=${denuncia.id})}" method="post">
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-edit"></i> Parecer de Admissibilidade</h5>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div class="gov-page-icon" aria-hidden="true">
+                    <i class="fas fa-gavel"></i>
                 </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-12">
-                            <label class="form-label">Decisao <span class="text-danger">*</span></label>
-                            <div class="btn-group w-100" role="group">
-                                <input type="radio" class="btn-check" name="decisao" id="procedente" value="PROCEDENTE" required>
-                                <label class="btn btn-outline-success" for="procedente">
-                                    <i class="fas fa-check"></i> Procedente - Instaurar Sindicancia
-                                </label>
+                <div>
+                    <h1>Emitir Parecer</h1>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">/</span>
+                        <a th:href="@{/corregedoria/denuncias}">Denuncias</a>
+                        <span class="separator">/</span>
+                        <a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" th:text="${denuncia.protocolo}">DEN-001</a>
+                        <span class="separator">/</span>
+                        <span class="current">Parecer</span>
+                    </nav>
+                </div>
+            </div>
+        </header>
 
-                                <input type="radio" class="btn-check" name="decisao" id="improcedente" value="IMPROCEDENTE">
-                                <label class="btn btn-outline-danger" for="improcedente">
-                                    <i class="fas fa-times"></i> Improcedente - Arquivar
+        <!-- ================================================================
+             TOOLBAR
+             ================================================================ -->
+        <nav class="gov-toolbar" aria-label="Acoes rapidas">
+            <span class="gov-toolbar-label">Acoes:</span>
+
+            <a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" class="gov-toolbar-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Voltar</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             RESUMO DA DENUNCIA
+             ================================================================ -->
+        <section class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <i class="fas fa-file-alt" aria-hidden="true"></i>
+                    Resumo da Denuncia
+                </h2>
+                <span class="gov-badge badge-info">Em Analise</span>
+            </header>
+            <div class="gov-card-body">
+                <div class="gov-detail-grid">
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Protocolo</dt>
+                            <dd class="gov-dd" th:text="${denuncia.protocolo}">DEN-001</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Recebimento</dt>
+                            <dd class="gov-dd" th:text="${#temporals.format(denuncia.dataRecebimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</dd>
+                        </div>
+                    </dl>
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">GCM Denunciado</dt>
+                            <dd class="gov-dd" th:text="${denuncia.gcmDenunciado.matriculaNome}">001 - Nome</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Tipo</dt>
+                            <dd class="gov-dd">
+                                <span class="gov-badge"
+                                      th:classappend="${denuncia.tipo.name() == 'ANONIMA' ? 'badge-secondary' : 'badge-info'}"
+                                      th:text="${denuncia.tipo.descricao}">Tipo</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+                <hr style="border-color: var(--gov-slate-200); margin: 1rem 0;">
+                <p class="gov-prose" th:text="${denuncia.descricao}">Descricao...</p>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             FORMULARIO DE PARECER
+             ================================================================ -->
+        <form th:action="@{/corregedoria/denuncias/{id}/parecer(id=${denuncia.id})}" method="post" class="gov-form">
+            <section class="gov-form-card">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">
+                            <i class="fas fa-edit" style="font-size: 0.75rem;"></i>
+                        </span>
+                        <h2><i class="fas fa-balance-scale" aria-hidden="true"></i> Parecer de Admissibilidade</h2>
+                    </div>
+                    <span class="gov-required-hint"><span class="required-mark">*</span> Campos obrigatorios</span>
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-grid">
+                        <!-- Decisao -->
+                        <div class="gov-form-group col-12">
+                            <label class="gov-label">Decisao <span class="required-mark">*</span></label>
+                            <div class="gov-decision-group">
+                                <label class="gov-decision-option gov-decision-success">
+                                    <input type="radio" name="decisao" value="PROCEDENTE" required>
+                                    <span class="gov-decision-content">
+                                        <span class="gov-decision-icon">
+                                            <i class="fas fa-check"></i>
+                                        </span>
+                                        <span class="gov-decision-text">
+                                            <strong>Procedente</strong>
+                                            <small>Instaurar Sindicancia</small>
+                                        </span>
+                                    </span>
+                                </label>
+                                <label class="gov-decision-option gov-decision-danger">
+                                    <input type="radio" name="decisao" value="IMPROCEDENTE">
+                                    <span class="gov-decision-content">
+                                        <span class="gov-decision-icon">
+                                            <i class="fas fa-times"></i>
+                                        </span>
+                                        <span class="gov-decision-text">
+                                            <strong>Improcedente</strong>
+                                            <small>Arquivar denuncia</small>
+                                        </span>
+                                    </span>
                                 </label>
                             </div>
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label">Parecer <span class="text-danger">*</span></label>
-                            <textarea name="parecer" class="form-control" rows="8" required minlength="50" maxlength="5000"
-                                      placeholder="Fundamente sua decisao de forma clara e objetiva..."></textarea>
-                            <small class="text-muted">Minimo 50 caracteres. Descreva os fundamentos da sua decisao.</small>
+                        <!-- Parecer -->
+                        <div class="gov-form-group col-12">
+                            <label for="parecer" class="gov-label">
+                                Fundamentacao do Parecer <span class="required-mark">*</span>
+                            </label>
+                            <textarea name="parecer" id="parecer" class="gov-textarea"
+                                      rows="8" required minlength="50" maxlength="5000"
+                                      placeholder="Fundamente sua decisao de forma clara e objetiva, considerando os fatos narrados, eventuais provas e a legislacao aplicavel..."></textarea>
+                            <div class="gov-field-hint">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                <span>Minimo 50 caracteres. Descreva os fundamentos da sua decisao de forma detalhada.</span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Botoes -->
-            <div class="form-actions mt-3">
-                <a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> Cancelar
+            <!-- ================================================================
+                 FORM ACTIONS
+                 ================================================================ -->
+            <div class="gov-form-actions">
+                <a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" class="gov-btn gov-btn-secondary">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                    Cancelar
                 </a>
-                <button type="submit" class="btn btn-primary" onclick="return confirm('Confirma a emissao deste parecer? Esta acao nao podera ser desfeita.')">
-                    <i class="fas fa-gavel"></i> Emitir Parecer
+                <button type="submit" class="gov-btn gov-btn-primary"
+                        onclick="return confirm('Confirma a emissao deste parecer? Esta acao nao podera ser desfeita.')">
+                    <i class="fas fa-gavel" aria-hidden="true"></i>
+                    Emitir Parecer
                 </button>
             </div>
         </form>
@@ -99,5 +175,101 @@
 
     <div th:replace="~{fragments/layout :: footer}"></div>
     <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <style>
+        /* Decision Group - Specific for Parecer page */
+        .corregedoria-page .gov-decision-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .corregedoria-page .gov-decision-option {
+            flex: 1;
+            min-width: 200px;
+            cursor: pointer;
+        }
+
+        .corregedoria-page .gov-decision-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .corregedoria-page .gov-decision-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--gov-slate-200);
+            border-radius: var(--gov-radius);
+            transition: all 150ms ease;
+        }
+
+        .corregedoria-page .gov-decision-option:hover .gov-decision-content {
+            border-color: var(--gov-slate-300);
+            background: var(--gov-slate-50);
+        }
+
+        .corregedoria-page .gov-decision-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .corregedoria-page .gov-decision-success .gov-decision-icon {
+            background: var(--gov-success-muted);
+            color: var(--gov-success);
+        }
+
+        .corregedoria-page .gov-decision-danger .gov-decision-icon {
+            background: var(--gov-danger-muted);
+            color: var(--gov-danger);
+        }
+
+        .corregedoria-page .gov-decision-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+        }
+
+        .corregedoria-page .gov-decision-text strong {
+            font-size: 0.9375rem;
+            color: var(--gov-slate-800);
+        }
+
+        .corregedoria-page .gov-decision-text small {
+            font-size: 0.75rem;
+            color: var(--gov-slate-500);
+        }
+
+        /* Checked states */
+        .corregedoria-page .gov-decision-success input:checked + .gov-decision-content {
+            border-color: var(--gov-success);
+            background: var(--gov-success-muted);
+        }
+
+        .corregedoria-page .gov-decision-danger input:checked + .gov-decision-content {
+            border-color: var(--gov-danger);
+            background: var(--gov-danger-muted);
+        }
+
+        /* Focus states */
+        .corregedoria-page .gov-decision-option input:focus + .gov-decision-content {
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+        }
+
+        @media (max-width: 576px) {
+            .corregedoria-page .gov-decision-group {
+                flex-direction: column;
+            }
+        }
+    </style>
 </body>
 </html>

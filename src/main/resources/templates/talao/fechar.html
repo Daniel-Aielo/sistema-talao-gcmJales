@@ -1,279 +1,222 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Fechar Talao - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Fechar Talão - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/talao-fechar.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <!-- Mensagem de erro -->
-        <div th:if="${erro}" class="alert alert-error">
+    <main class="main talao-fechar">
+        <!-- Alerta de Erro -->
+        <div th:if="${erro}" class="alert-error">
             <i class="fas fa-exclamation-triangle"></i>
             <span th:text="${erro}"></span>
         </div>
 
+        <!-- PAGE HEADER -->
         <div class="page-header">
-            <h1><i class="fas fa-check-circle"></i> Fechar Talao #<span th:text="${talao.numero}"></span></h1>
+            <div class="page-header-title">
+                <h1>
+                    <i class="fas fa-check-circle"></i>
+                    Fechar Talão <span class="numero-destaque" th:text="'#' + ${talao.numero}"></span>
+                </h1>
+                <span class="page-header-subtitle">Finalização do atendimento</span>
+            </div>
         </div>
 
-        <div class="card">
-            <!-- Resumo do Talao -->
-            <div class="talao-resumo">
+        <!-- CONTAINER PRINCIPAL -->
+        <div class="fechar-container">
+            <!-- Resumo do Talão -->
+            <div class="resumo-grid">
                 <div class="resumo-item">
                     <i class="fas fa-calendar-alt"></i>
-                    <div>
+                    <div class="resumo-item-content">
                         <span class="resumo-label">Abertura</span>
-                        <span class="resumo-value" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></span>
+                        <span class="resumo-value mono" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM/yyyy HH:mm')}"></span>
                     </div>
                 </div>
                 <div class="resumo-item">
                     <i class="fas fa-tag"></i>
-                    <div>
+                    <div class="resumo-item-content">
                         <span class="resumo-label">Natureza</span>
                         <span class="resumo-value" th:text="${talao.natureza.descricao}"></span>
                     </div>
                 </div>
                 <div class="resumo-item">
                     <i class="fas fa-map-marker-alt"></i>
-                    <div>
+                    <div class="resumo-item-content">
                         <span class="resumo-label">Local</span>
-                        <span class="resumo-value" th:text="${talao.local}"></span>
+                        <span class="resumo-value" th:text="${talao.local}" th:title="${talao.local}"></span>
                     </div>
                 </div>
                 <div class="resumo-item">
                     <i class="fas fa-car"></i>
-                    <div>
+                    <div class="resumo-item-content">
                         <span class="resumo-label">Viatura</span>
                         <span class="resumo-value mono" th:text="${talao.viatura.prefixo}"></span>
                     </div>
                 </div>
                 <div class="resumo-item">
                     <i class="fas fa-user-shield"></i>
-                    <div>
+                    <div class="resumo-item-content">
                         <span class="resumo-label">GCM</span>
                         <span class="resumo-value" th:text="${talao.gcmSolicitante.nome}"></span>
                     </div>
                 </div>
                 <div class="resumo-item highlight">
                     <i class="fas fa-tachometer-alt"></i>
-                    <div>
+                    <div class="resumo-item-content">
                         <span class="resumo-label">KM Inicial</span>
                         <span class="resumo-value mono" th:text="${talao.kmInicial + ' km'}"></span>
                     </div>
                 </div>
             </div>
 
-            <form th:action="@{/talao/fechar/{id}(id=${talao.id})}" method="post" id="formFechar">
-                <div class="form-section">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="kmFinal">KM Final *</label>
-                            <div class="km-input-group">
-                                <input type="number" id="kmFinal" name="kmFinal" class="form-control km-field"
-                                       th:value="${talao.kmInicial}"
-                                       min="0" max="999999" required>
-                                <span class="km-unidade">km</span>
-                            </div>
-                            <small class="form-hint">
-                                KM Inicial: <span class="mono" th:text="${talao.kmInicial}"></span> km
-                            </small>
+            <!-- Formulário -->
+            <form th:action="@{/talao/fechar/{id}(id=${talao.id})}" method="post" id="formFechar" class="fechar-form">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="kmFinal">KM Final <span class="req">*</span></label>
+                        <div class="km-input-wrapper">
+                            <input type="text" id="kmFinal" name="kmFinal" inputmode="numeric" pattern="[0-9]*"
+                                           placeholder="3 digitos ou valor completo"
+                                   required autocomplete="off">
+                            <span class="km-unit">km</span>
                         </div>
+                        <span id="kmHint" class="form-hint info">
+                            <i class="fas fa-info-circle"></i> KM Inicial: <strong th:text="${talao.kmInicial}"></strong> — digite 3 dígitos para autocompletar
+                        </span>
                     </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="classificacao">Classificacao</label>
-                            <select id="classificacao" name="classificacao" class="form-control" required>
-                                <option th:each="c : ${T(com.demo.MVPGCM.model.ClassificacaoTalao).values()}"
-                                        th:value="${c.name()}"
-                                        th:text="${c.descricao}"
-                                        th:title="${c.detalhe}"
-                                        th:selected="${c.name() == 'RESOLVIDO'}"></option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="tipoResultado">Resultado</label>
-                            <select id="tipoResultado" name="tipoResultado" class="form-control">
-                                <option th:each="r : ${T(com.demo.MVPGCM.model.TipoResultado).values()}"
-                                        th:value="${r.name()}"
-                                        th:text="${r.descricao}"
-                                        th:title="${r.detalhe}"
-                                        th:selected="${r.name() == 'SEM_RESULTADO'}"></option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="observacoes">Observacoes</label>
-                        <textarea id="observacoes" name="observacoes" class="form-control"
-                                  rows="4" placeholder="Informacoes adicionais sobre o atendimento..."></textarea>
+                    <div class="form-field">
+                        <label for="dataHoraFechamento">Data/Hora Fechamento</label>
+                        <input type="datetime-local" id="dataHoraFechamento" name="dataHoraFechamento">
+                        <span class="form-hint">
+                            Pré-preenchido com hora atual. Edite se necessário (reposição de talão).
+                        </span>
                     </div>
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-success">
-                        <i class="fas fa-check"></i> Confirmar Fechamento
-                    </button>
-                    <a th:href="@{/talao}" class="btn">
+                <div class="form-field form-field--full">
+                    <label for="observacoes">Observações do Fechamento</label>
+                    <textarea id="observacoes" name="observacoes"
+                              rows="3" placeholder="Observações adicionais (opcional)..."></textarea>
+                </div>
+
+                <div class="fechar-footer">
+                    <a th:href="@{/talao}" class="btn-fechar btn-fechar--secondary" id="btnCancelar">
                         <i class="fas fa-times"></i> Cancelar
                     </a>
+                    <button type="submit" class="btn-fechar btn-fechar--primary" id="btnFechar">
+                        <i class="fas fa-check" id="iconFechar"></i>
+                        <i class="fas fa-spinner fa-spin" id="iconLoading" style="display: none;"></i>
+                        <span id="txtFechar">Confirmar Fechamento</span>
+                    </button>
                 </div>
             </form>
         </div>
     </main>
 
-    <style>
-        /* ========== PAGE HEADER ========== */
-        .page-header {
-            margin-bottom: 1.5rem;
-        }
-        .page-header h1 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            margin: 0;
-        }
-        .page-header h1 i {
-            margin-right: 0.5rem;
-            color: var(--status-green);
-        }
-
-        /* ========== RESUMO DO TALAO ========== */
-        .talao-resumo {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            padding: 1rem;
-            margin: -1.5rem -1.5rem 1.5rem -1.5rem;
-            background: var(--gray-50);
-            border-bottom: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-        }
-        .resumo-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-        }
-        .resumo-item > i {
-            color: var(--gray-400);
-            margin-top: 0.125rem;
-            width: 16px;
-            text-align: center;
-        }
-        .resumo-item > div {
-            display: flex;
-            flex-direction: column;
-            gap: 0.125rem;
-            min-width: 0;
-        }
-        .resumo-label {
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .resumo-value {
-            font-size: 1rem;
-            color: var(--gray-900);
-        }
-        .resumo-value.mono {
-            font-family: 'IBM Plex Mono', monospace;
-            font-weight: 500;
-        }
-        .resumo-item.highlight {
-            background: var(--status-blue-bg);
-            padding: 0.75rem;
-            border-radius: var(--radius-md);
-        }
-        .resumo-item.highlight > i {
-            color: var(--status-blue);
-        }
-        .resumo-item.highlight .resumo-value {
-            color: var(--status-blue);
-            font-weight: 600;
-        }
-
-        /* ========== FORM SECTION ========== */
-        .form-section {
-            padding: 0.5rem 0;
-        }
-        .form-hint {
-            display: block;
-            margin-top: 0.375rem;
-            font-size: 1rem;
-            color: var(--gray-500);
-        }
-        .form-hint .mono {
-            font-family: 'IBM Plex Mono', monospace;
-            font-weight: 500;
-        }
-
-        /* ========== KM INPUT GROUP ========== */
-        .km-input-group {
-            display: flex;
-            align-items: center;
-            gap: 0;
-            max-width: 200px;
-        }
-        .km-field {
-            border-radius: var(--radius-md) 0 0 var(--radius-md) !important;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-        .km-unidade {
-            background: var(--gray-100);
-            border: 1px solid var(--gray-300);
-            border-left: none;
-            border-radius: 0 var(--radius-md) var(--radius-md) 0;
-            padding: 0.625rem 0.75rem;
-            font-size: 1rem;
-            color: var(--gray-500);
-        }
-
-        /* ========== FORM ACTIONS ========== */
-        .form-actions {
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--gray-200);
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        /* ========== ALERT ========== */
-        .alert {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.875rem 1rem;
-            border-radius: var(--radius-md);
-            margin-bottom: 1rem;
-            font-size: 1rem;
-        }
-        .alert-error {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-            border: 1px solid #FECACA;
-        }
-    </style>
     <script th:inline="javascript">
+    (function() {
+        'use strict';
+
         const kmInicial = /*[[${talao.kmInicial}]]*/ 0;
         const kmFinalInput = document.getElementById('kmFinal');
+        const kmHint = document.getElementById('kmHint');
         const form = document.getElementById('formFechar');
+        const btnFechar = document.getElementById('btnFechar');
+        const btnCancelar = document.getElementById('btnCancelar');
+        const iconFechar = document.getElementById('iconFechar');
+        const iconLoading = document.getElementById('iconLoading');
+        const txtFechar = document.getElementById('txtFechar');
 
-        // Validar antes de enviar
+        // Pré-preencher data/hora de fechamento com hora atual
+        const dataHoraInput = document.getElementById('dataHoraFechamento');
+        if (dataHoraInput && !dataHoraInput.value) {
+            const agora = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            dataHoraInput.value = `${agora.getFullYear()}-${pad(agora.getMonth()+1)}-${pad(agora.getDate())}T${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
+        }
+
+        // ==================== AUTOCOMPLETE KM ====================
+
+        function calcularKm() {
+            const valor = kmFinalInput.value.replace(/\D/g, '');
+
+            // Se digitou 4+ dígitos, mostrar feedback
+            if (valor.length >= 4) {
+                const kmDigitado = parseInt(valor);
+                if (kmDigitado >= kmInicial) {
+                    const diff = kmDigitado - kmInicial;
+                    kmHint.innerHTML = `<i class="fas fa-check-circle"></i> +${diff} km rodados neste atendimento`;
+                    kmHint.className = 'form-hint success';
+                } else {
+                    kmHint.innerHTML = `<i class="fas fa-info-circle"></i> KM Inicial: ${kmInicial.toLocaleString('pt-BR')}`;
+                    kmHint.className = 'form-hint info';
+                }
+                return;
+            }
+
+            // Se digitou exatamente 3 dígitos, autocompletar
+            if (valor.length === 3) {
+                const digitosFinais = parseInt(valor);
+                let prefixo = Math.floor(kmInicial / 1000);
+                let kmCalculado = prefixo * 1000 + digitosFinais;
+
+                while (kmCalculado < kmInicial) {
+                    kmCalculado += 1000;
+                }
+
+                kmFinalInput.value = kmCalculado;
+                const diff = kmCalculado - kmInicial;
+                kmHint.innerHTML = `<i class="fas fa-check-circle"></i> +${diff} km rodados neste atendimento`;
+                kmHint.className = 'form-hint success';
+                return;
+            }
+
+            // 1-2 dígitos ou vazio
+            if (valor.length > 0) {
+                kmHint.innerHTML = `<i class="fas fa-info-circle"></i> Digite 3 dígitos para autocompletar`;
+                kmHint.className = 'form-hint info';
+            } else {
+                kmHint.innerHTML = `<i class="fas fa-info-circle"></i> KM Inicial: <strong>${kmInicial.toLocaleString('pt-BR')}</strong>`;
+                kmHint.className = 'form-hint info';
+            }
+        }
+
+        kmFinalInput.addEventListener('input', calcularKm);
+        kmFinalInput.addEventListener('blur', function() {
+            const valor = this.value.replace(/\D/g, '');
+            if (valor) this.value = parseInt(valor);
+        });
+
+        // Validar e mostrar loading ao enviar
         form.addEventListener('submit', function(e) {
-            const kmFinal = parseInt(kmFinalInput.value);
-            if (kmFinal < kmInicial) {
+            const kmFinal = parseInt(kmFinalInput.value.replace(/\D/g, ''));
+            if (isNaN(kmFinal) || kmFinal < kmInicial) {
                 e.preventDefault();
-                alert('KM Final nao pode ser menor que KM Inicial (' + kmInicial + ' km)');
+                alert('KM Final não pode ser menor que KM Inicial (' + kmInicial + ' km)');
+                kmFinalInput.focus();
                 return false;
             }
+
+            // Garantir valor numérico limpo
+            kmFinalInput.value = kmFinal;
+
+            // Mostrar loading
+            btnFechar.disabled = true;
+            btnCancelar.classList.add('disabled');
+            iconFechar.style.display = 'none';
+            iconLoading.style.display = 'inline-block';
+            txtFechar.textContent = 'Fechando...';
         });
 
         // Focar no campo de KM ao carregar
         kmFinalInput.focus();
+    })();
     </script>
 </body>
 </html>

@@ -1,0 +1,186 @@
+<head th:replace="~{fragments/layout :: head('Acervo de Armas - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/armamento-lista.css}">
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main" id="main-content">
+        <!-- Page Header Tático -->
+        <div class="page-header-tatico">
+            <div>
+                <h1><i class="fas fa-gun"></i> Inventário de Armamento</h1>
+                <p>GESTÃO E CONTROLE TÁTICO DE ACERVO BÉLICO</p>
+            </div>
+            <div class="quick-actions">
+                <a th:href="@{/armamento/armas/novo}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Registrar Arma
+                </a>
+            </div>
+        </div>
+
+        <!-- Alertas Críticos da Arma -->
+        <div th:if="${alertas.total > 0}" class="alert-section-tatico mb-4" style="border-color: #ef4444; border-left: 8px solid #ef4444; background: #fff1f2;">
+            <div class="card-form-header" style="background: transparent; border-bottom: 1px solid #fecaca;">
+                <i class="fas fa-exclamation-triangle text-danger"></i>
+                <h3 class="text-danger">Pendências de Registro Detectadas</h3>
+            </div>
+            <div class="p-3 d-flex flex-wrap gap-3">
+                <div th:if="${alertas.registroVencido > 0}" class="badge-tatico badge-atrasada">
+                    <span class="badge-dot"></span>
+                    <span th:text="${alertas.registroVencido} + ' REGISTRO(S) VENCIDO(S)'"></span>
+                </div>
+                <div th:if="${alertas.registroProximoVencer > 0}" class="badge-tatico badge-proxima" style="background: #fffbeb; color: #92400e; border: 1px solid #fef3c7;">
+                    <span class="badge-dot" style="background: #f59e0b;"></span>
+                    <span th:text="${alertas.registroProximoVencer} + ' VENCIMENTO(S) PRÓXIMO(S)'"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs Táticos -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${estatisticas.operacionais}">0</span>
+                <span class="kpi-label">Operacionais</span>
+            </div>
+            <div class="kpi-card kpi-navy">
+                <span class="kpi-value" th:text="${estatisticas.cauteladas}">0</span>
+                <span class="kpi-label">Cauteladas</span>
+            </div>
+            <div class="kpi-card" th:classappend="${estatisticas.emManutencao > 0 ? 'kpi-warning' : 'kpi-navy'}">
+                <span class="kpi-value" th:text="${estatisticas.emManutencao}">0</span>
+                <span class="kpi-label">Em Manutenção</span>
+            </div>
+            <div class="kpi-card kpi-navy">
+                <span class="kpi-value" th:text="${estatisticas.totalAtivas}">0</span>
+                <span class="kpi-label">Total Ativas</span>
+            </div>
+        </div>
+
+        <!-- Filtros Avançados (Expandível) -->
+        <div class="filters-wrapper">
+            <button type="button" class="filters-toggle" id="btnToggleFilters">
+                <i class="fas fa-filter"></i>
+                <span>Filtros</span>
+                <span th:if="${statusSelecionado != null or calibreSelecionado != null or (buscaAtual != null and !buscaAtual.isEmpty())}" 
+                      class="filter-badge-count">ATIVO</span>
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            
+            <div class="filters-content" id="filtersContent" 
+                 th:classappend="${statusSelecionado != null or calibreSelecionado != null or (buscaAtual != null and !buscaAtual.isEmpty()) ? 'show' : ''}">
+                <form th:action="@{/armamento/armas}" method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="text-xs text-muted mb-1">BUSCA TEXTUAL</label>
+                        <input type="text" name="busca" class="form-control-technical py-2" 
+                               placeholder="MODELO, SÉRIE OU PATRIMÔNIO..." th:value="${buscaAtual}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-xs text-muted mb-1">STATUS OPERACIONAL</label>
+                        <select name="status" class="form-control-technical py-2">
+                            <option value="">TODOS OS STATUS</option>
+                            <option th:each="s : ${statusDisponiveis}" th:value="${s}" th:text="${s.descricao}" th:selected="${statusSelecionado == s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-xs text-muted mb-1">CALIBRE</label>
+                        <select name="calibre" class="form-control-technical py-2">
+                            <option value="">TODOS OS CALIBRES</option>
+                            <option th:each="c : ${calibresDisponiveis}" th:value="${c}" th:text="${c.descricao}" th:selected="${calibreSelecionado == c}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary w-100" style="min-height: 40px;">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <a th:href="@{/armamento/armas}" class="btn btn-secondary" style="min-height: 40px;">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const btnToggle = document.getElementById('btnToggleFilters');
+                const content = document.getElementById('filtersContent');
+                if (btnToggle && content) {
+                    btnToggle.addEventListener('click', function() {
+                        btnToggle.classList.toggle('active');
+                        content.classList.toggle('show');
+                    });
+                    if (content.classList.contains('show')) {
+                        btnToggle.classList.add('active');
+                    }
+                }
+            });
+        </script>
+
+        <!-- Tabela Técnica -->
+        <div class="card-table">
+            <div class="table-responsive">
+                <table class="table-tatica">
+                    <thead>
+                        <tr>
+                            <th>Arma / Modelo</th>
+                            <th>Identificação</th>
+                            <th>Calibre</th>
+                            <th>Status Operacional</th>
+                            <th>Registro</th>
+                            <th class="text-end">Comandos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="arma : ${armas}" th:classappend="${arma.registroVencido ? 'row-danger' : (arma.registroProximoVencer ? 'row-warning' : '')}">
+                            <td>
+                                <div class="arma-info">
+                                    <div class="arma-thumb">
+                                        <img th:if="${arma.temFoto()}" th:src="@{/armamento/armas/foto/{id}(id=${arma.id})}" alt="Foto">
+                                        <i th:unless="${arma.temFoto()}" class="fas fa-gun text-muted opacity-30"></i>
+                                    </div>
+                                    <div class="maintenance-type-group">
+                                        <span class="maintenance-type-main" th:text="${arma.modelo}"></span>
+                                        <span class="maintenance-category-sub" th:text="${arma.marca}"></span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span class="cell-mono"><span class="id-label">S/N:</span><span th:text="${arma.numeroSerie}"></span></span>
+                                    <span class="cell-mono text-muted" th:if="${arma.numeroPatrimonio}"><span class="id-label">PAT:</span><span th:text="${arma.numeroPatrimonio}"></span></span>
+                                </div>
+                            </td>
+                            <td><span class="badge-tatico badge-tipo" th:text="${arma.calibreDescricao}"></span></td>
+                            <td>
+                                <span class="badge-tatico" th:classappend="'badge-' + ${#strings.toLowerCase(arma.status.name())}">
+                                    <span class="badge-dot"></span>
+                                    <span th:text="${arma.status.descricao}"></span>
+                                </span>
+                            </td>
+                            <td class="data-mono">
+                                <span th:if="${arma.registroVencido}" class="text-danger font-bold">VENCIDO</span>
+                                <span th:if="${arma.registroProximoVencer and !arma.registroVencido}" class="text-warning font-bold">VENCENDO</span>
+                                <span th:unless="${arma.registroVencido or arma.registroProximoVencer}" 
+                                      th:text="${arma.validadeRegistro != null ? #temporals.format(arma.validadeRegistro, 'dd/MM/yyyy') : '-'}"></span>
+                            </td>
+                            <td class="text-end">
+                                <div class="actions-group justify-content-end">
+                                    <a th:href="@{/armamento/armas/ver/{id}(id=${arma.id})}" class="btn-icon" title="Ver Detalhes"><i class="fas fa-eye"></i></a>
+                                    <a th:href="@{/armamento/armas/editar/{id}(id=${arma.id})}" class="btn-icon" title="Editar"><i class="fas fa-edit"></i></a>
+                                    <a th:if="${arma.disponivelCautela}" th:href="@{/armamento/cautelas/nova(armaId=${arma.id})}" 
+                                       class="btn-icon text-success" title="Efetuar Cautela"><i class="fas fa-file-signature"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(armas)}">
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-gun fa-3x mb-3 opacity-20"></i>
+                                <p>Nenhum armamento encontrado para os critérios selecionados.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

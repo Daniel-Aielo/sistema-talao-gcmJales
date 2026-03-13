@@ -1,8 +1,8 @@
 package com.demo.MVPGCM.service;
 
-import com.demo.MVPGCM.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 import com.demo.MVPGCM.model.Usuario;
-import com.demo.MVPGCM.repository.GcmRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
 import com.demo.MVPGCM.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

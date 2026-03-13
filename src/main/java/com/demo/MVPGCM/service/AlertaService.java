@@ -1,12 +1,22 @@
 package com.demo.MVPGCM.service;
-
-import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.ViaturaRepository;
-import com.demo.MVPGCM.repository.ViaturaEquipamentoRepository;
-import com.demo.MVPGCM.repository.ViaturaChecklistRepository;
-import com.demo.MVPGCM.repository.EscalaRepository;
-import com.demo.MVPGCM.repository.EscalaOcorrenciaRepository;
-import com.demo.MVPGCM.repository.GcmRepository;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.efetivo.model.EscalaItem;
+import com.demo.MVPGCM.modules.efetivo.model.StatusEscala;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.armamento.model.Arma;
+import com.demo.MVPGCM.modules.frota.model.ViaturaChecklist;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.frota.model.ViaturaEquipamento;
+import com.demo.MVPGCM.modules.efetivo.model.TipoEscalaItem;
+import com.demo.MVPGCM.modules.efetivo.model.EscalaOcorrencia;
+import com.demo.MVPGCM.model.Alerta;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaEquipamentoRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaChecklistRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaOcorrenciaRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -1,7 +1,17 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.efetivo.service.BancoHorasService;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.efetivo.model.EscalaOcorrencia;
+import com.demo.MVPGCM.modules.efetivo.service.OcorrenciaService;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.efetivo.model.StatusEscala;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.service.EscalaService;
 
-import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.EscalaOcorrenciaRepository;
+import com.demo.MVPGCM.modules.efetivo.model.TipoOcorrencia;
+import com.demo.MVPGCM.model.Usuario;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaOcorrenciaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -4,379 +4,410 @@
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-balance-scale"></i> Corregedoria</h1>
-                <p class="text-muted">Gestao de processos disciplinares</p>
-            </div>
-            <a th:href="@{/corregedoria/denuncias/nova}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Nova Denuncia
-            </a>
-        </div>
-
-        <!-- Alertas do Sistema -->
-        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2" aria-hidden="true"></i>
             <span th:text="${mensagem}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Painel de Acoes Criticas -->
-        <div th:if="${not #lists.isEmpty(sindicanciasVencidas) or not #lists.isEmpty(padsVencidos)}" class="alert-panel alert-panel-danger">
-            <i class="fas fa-exclamation-triangle"></i>
-            <div>
-                <strong>Atencao - Processos com Prazo Vencido:</strong>
-                <span th:if="${not #lists.isEmpty(sindicanciasVencidas)}"
-                      th:text="${#lists.size(sindicanciasVencidas)} + ' sindicancia(s)'">0 sindicancias</span>
-                <span th:if="${not #lists.isEmpty(sindicanciasVencidas) and not #lists.isEmpty(padsVencidos)}"> e </span>
-                <span th:if="${not #lists.isEmpty(padsVencidos)}"
-                      th:text="${#lists.size(padsVencidos)} + ' PAD(s)'">0 PADs</span>
-                com prazo expirado requerem acao imediata.
+        <!-- ================================================================
+             PAGE HEADER - Cabecalho Institucional
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div class="gov-page-icon" aria-hidden="true">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <div>
+                    <h1>Corregedoria</h1>
+                    <p class="gov-page-subtitle">Gestão de processos disciplinares e controle interno</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================================================================
+             TOOLBAR - Acoes Rapidas
+             ================================================================ -->
+        <nav class="gov-toolbar" aria-label="Ações rápidas">
+            <span class="gov-toolbar-label">Ações:</span>
+
+            <a th:href="@{/corregedoria/denuncias/nova}"
+               class="gov-toolbar-btn btn-primary">
+                <i class="fas fa-plus"></i>
+                <span>Nova Denúncia</span>
+            </a>
+
+            <span class="gov-toolbar-divider"></span>
+
+            <a th:href="@{/corregedoria/denuncias}" class="gov-toolbar-btn">
+                <i class="fas fa-envelope-open-text"></i>
+                <span>Denúncias</span>
+            </a>
+
+            <a th:href="@{/corregedoria/sindicancias}" class="gov-toolbar-btn">
+                <i class="fas fa-search"></i>
+                <span>Sindicâncias</span>
+            </a>
+
+            <a th:href="@{/corregedoria/pads}" class="gov-toolbar-btn">
+                <i class="fas fa-gavel"></i>
+                <span>PADs</span>
+            </a>
+
+            <a th:href="@{/corregedoria/penalidades}" class="gov-toolbar-btn">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Penalidades</span>
+            </a>
+
+            <span class="gov-toolbar-divider"></span>
+
+            <a th:href="@{/corregedoria/auditoria}" class="gov-toolbar-btn">
+                <i class="fas fa-history"></i>
+                <span>Auditoria</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             ALERT BANNER - Processos Criticos
+             ================================================================ -->
+        <div th:if="${not #lists.isEmpty(sindicanciasVencidas) or not #lists.isEmpty(padsVencidos)}"
+             class="gov-alert-banner"
+             role="alert">
+            <svg class="gov-alert-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <path d="M12 9v4"/>
+                <path d="M12 17h.01"/>
+            </svg>
+            <div class="gov-alert-content">
+                <h3 class="gov-alert-title">Processos com Prazo Vencido</h3>
+                <ul class="gov-alert-list">
+                    <li th:if="${not #lists.isEmpty(sindicanciasVencidas)}">
+                        <a th:href="@{/corregedoria/sindicancias?status=VENCIDO}">
+                            <i class="fas fa-search"></i>
+                            <span th:text="${#lists.size(sindicanciasVencidas) + ' sindicância(s) com prazo vencido'}"></span>
+                        </a>
+                    </li>
+                    <li th:if="${not #lists.isEmpty(padsVencidos)}">
+                        <a th:href="@{/corregedoria/pads?status=VENCIDO}">
+                            <i class="fas fa-gavel"></i>
+                            <span th:text="${#lists.size(padsVencidos) + ' PAD(s) com prazo vencido'}"></span>
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
 
-        <div th:if="${not #lists.isEmpty(sindicanciasProximasVencer) or not #lists.isEmpty(padsProximosVencer)}" class="alert-panel alert-panel-warning">
-            <i class="fas fa-clock"></i>
-            <div>
-                <strong>Prazos Proximos:</strong>
-                <span th:if="${not #lists.isEmpty(sindicanciasProximasVencer)}"
-                      th:text="${#lists.size(sindicanciasProximasVencer)} + ' sindicancia(s)'">0 sindicancias</span>
-                <span th:if="${not #lists.isEmpty(sindicanciasProximasVencer) and not #lists.isEmpty(padsProximosVencer)}"> e </span>
-                <span th:if="${not #lists.isEmpty(padsProximosVencer)}"
-                      th:text="${#lists.size(padsProximosVencer)} + ' PAD(s)'">0 PADs</span>
-                vencem nos proximos 5 dias.
+        <!-- Warning Banner - Prazos Proximos -->
+        <div th:if="${not #lists.isEmpty(sindicanciasProximasVencer) or not #lists.isEmpty(padsProximosVencer)}"
+             class="gov-alert-banner warning"
+             role="alert">
+            <svg class="gov-alert-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <div class="gov-alert-content">
+                <h3 class="gov-alert-title">Prazos Próximos (5 dias)</h3>
+                <ul class="gov-alert-list">
+                    <li th:if="${not #lists.isEmpty(sindicanciasProximasVencer)}">
+                        <a th:href="@{/corregedoria/sindicancias}">
+                            <i class="fas fa-search"></i>
+                            <span th:text="${#lists.size(sindicanciasProximasVencer) + ' sindicância(s) vencem em breve'}"></span>
+                        </a>
+                    </li>
+                    <li th:if="${not #lists.isEmpty(padsProximosVencer)}">
+                        <a th:href="@{/corregedoria/pads}">
+                            <i class="fas fa-gavel"></i>
+                            <span th:text="${#lists.size(padsProximosVencer) + ' PAD(s) vencem em breve'}"></span>
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
 
-        <!-- KPIs Profissionais -->
-        <div class="kpi-grid-pro">
-            <!-- Denuncias -->
-            <div class="kpi-card-pro kpi-warning">
-                <div class="kpi-header">
-                    <div class="kpi-icon">
-                        <i class="fas fa-envelope-open-text"></i>
-                    </div>
-                    <div class="kpi-trend" th:classappend="${denunciasTendencia >= 0 ? 'up' : 'down'}">
-                        <i th:class="${denunciasTendencia >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'}"></i>
-                        <span th:text="${denunciasTendencia != null ? (denunciasTendencia >= 0 ? '+' : '') + denunciasTendencia + '%' : '0%'}">+12%</span>
-                    </div>
-                </div>
-                <div class="kpi-value" th:text="${denunciasPendentes}">0</div>
-                <div class="kpi-label">Denuncias Pendentes</div>
-                <div class="kpi-breakdown">
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${denunciasRecebidas != null ? denunciasRecebidas : 0}">0</span>
-                        <span class="breakdown-label">Recebidas</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${denunciasEmAnalise != null ? denunciasEmAnalise : 0}">0</span>
-                        <span class="breakdown-label">Em Analise</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${denunciasTotal != null ? denunciasTotal : 0}">0</span>
-                        <span class="breakdown-label">Total</span>
-                    </div>
-                </div>
-                <div class="kpi-footer">
-                    <a th:href="@{/corregedoria/denuncias}" class="kpi-link">
+        <!-- ================================================================
+             KPI GRID - Indicadores Principais
+             Conforme frontend-rules: border-left + numero + label. Sem icone.
+             ================================================================ -->
+        <section class="gov-kpi-grid mb-6" aria-label="Indicadores principais">
+            <!-- Denuncias Pendentes -->
+            <article class="gov-kpi-card kpi-warning">
+                <div class="gov-kpi-value" th:text="${denunciasPendentes ?: 0}">0</div>
+                <div class="gov-kpi-label">Denuncias Pendentes</div>
+                <a th:href="@{/corregedoria/denuncias}" class="gov-kpi-link">
+                    Ver todas <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+
+            <!-- Sindicancias em Andamento -->
+            <article class="gov-kpi-card kpi-info">
+                <div class="gov-kpi-value" th:text="${sindicanciasEmAndamento ?: 0}">0</div>
+                <div class="gov-kpi-label">Sindicancias Ativas</div>
+                <a th:href="@{/corregedoria/sindicancias}" class="gov-kpi-link">
+                    Ver todas <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+
+            <!-- PADs em Andamento -->
+            <article class="gov-kpi-card kpi-danger">
+                <div class="gov-kpi-value" th:text="${padsEmAndamento ?: 0}">0</div>
+                <div class="gov-kpi-label">PADs em Andamento</div>
+                <a th:href="@{/corregedoria/pads}" class="gov-kpi-link">
+                    Ver todos <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+
+            <!-- Penalidades Pendentes -->
+            <article class="gov-kpi-card">
+                <div class="gov-kpi-value" th:text="${penalidadesPendentes ?: 0}">0</div>
+                <div class="gov-kpi-label">Penalidades Pendentes</div>
+                <a th:href="@{/corregedoria/penalidades}" class="gov-kpi-link">
+                    Ver todas <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+        </section>
+
+        <!-- ================================================================
+             CONTENT GRID - Atividades e Processos Criticos
+             ================================================================ -->
+        <div class="gov-content-grid mb-6">
+            <!-- Card: Atividades Recentes -->
+            <section class="gov-card" aria-labelledby="atividades-titulo">
+                <header class="gov-card-header">
+                    <h2 id="atividades-titulo" class="gov-card-title">
+                        <i class="fas fa-history"></i>
+                        Atividades Recentes
+                    </h2>
+                    <a th:href="@{/corregedoria/auditoria}" class="gov-card-action">
                         Ver todas <i class="fas fa-arrow-right"></i>
                     </a>
-                </div>
-            </div>
-
-            <!-- Sindicancias -->
-            <div class="kpi-card-pro kpi-info">
-                <div class="kpi-header">
-                    <div class="kpi-icon">
-                        <i class="fas fa-search"></i>
-                    </div>
-                    <div class="kpi-trend neutral">
-                        <i class="fas fa-minus"></i>
-                        <span>0%</span>
-                    </div>
-                </div>
-                <div class="kpi-value" th:text="${sindicanciasEmAndamento}">0</div>
-                <div class="kpi-label">Sindicancias em Andamento</div>
-                <div class="kpi-breakdown">
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${sindicanciasVencidas != null ? #lists.size(sindicanciasVencidas) : 0}">0</span>
-                        <span class="breakdown-label">Vencidas</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${sindicanciasConcluidas != null ? sindicanciasConcluidas : 0}">0</span>
-                        <span class="breakdown-label">Concluidas</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${sindicanciasTotal != null ? sindicanciasTotal : 0}">0</span>
-                        <span class="breakdown-label">Total</span>
-                    </div>
-                </div>
-                <div class="kpi-footer">
-                    <a th:href="@{/corregedoria/sindicancias}" class="kpi-link">
-                        Ver todas <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- PADs -->
-            <div class="kpi-card-pro kpi-danger">
-                <div class="kpi-header">
-                    <div class="kpi-icon">
-                        <i class="fas fa-gavel"></i>
-                    </div>
-                    <div class="kpi-trend neutral">
-                        <i class="fas fa-minus"></i>
-                        <span>0%</span>
-                    </div>
-                </div>
-                <div class="kpi-value" th:text="${padsEmAndamento}">0</div>
-                <div class="kpi-label">PADs em Andamento</div>
-                <div class="kpi-breakdown">
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${padsVencidos != null ? #lists.size(padsVencidos) : 0}">0</span>
-                        <span class="breakdown-label">Vencidos</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${padsJulgados != null ? padsJulgados : 0}">0</span>
-                        <span class="breakdown-label">Julgados</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${padsTotal != null ? padsTotal : 0}">0</span>
-                        <span class="breakdown-label">Total</span>
-                    </div>
-                </div>
-                <div class="kpi-footer">
-                    <a th:href="@{/corregedoria/pads}" class="kpi-link">
-                        Ver todos <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Penalidades -->
-            <div class="kpi-card-pro kpi-dark">
-                <div class="kpi-header">
-                    <div class="kpi-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div class="kpi-trend neutral">
-                        <i class="fas fa-minus"></i>
-                        <span>0%</span>
-                    </div>
-                </div>
-                <div class="kpi-value" th:text="${penalidadesPendentes != null ? penalidadesPendentes : 0}">0</div>
-                <div class="kpi-label">Penalidades Pendentes</div>
-                <div class="kpi-breakdown">
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${penalidadesAplicadas != null ? penalidadesAplicadas : 0}">0</span>
-                        <span class="breakdown-label">Aplicadas</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${penalidadesCumpridas != null ? penalidadesCumpridas : 0}">0</span>
-                        <span class="breakdown-label">Cumpridas</span>
-                    </div>
-                    <div class="kpi-breakdown-item">
-                        <span class="breakdown-value" th:text="${penalidadesTotal != null ? penalidadesTotal : 0}">0</span>
-                        <span class="breakdown-label">Total</span>
-                    </div>
-                </div>
-                <div class="kpi-footer">
-                    <a th:href="@{/corregedoria/penalidades}" class="kpi-link">
-                        Ver todas <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Grid Principal -->
-        <div class="grid-2">
-            <!-- Timeline de Atividades Recentes -->
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-history"></i> Atividades Recentes</h5>
-                </div>
-                <div class="card-body">
-                    <div th:if="${#lists.isEmpty(ultimasDenuncias) and #lists.isEmpty(sindicanciasVencidas) and #lists.isEmpty(padsVencidos)}"
-                         class="empty-state">
-                        <i class="fas fa-inbox fa-3x"></i>
-                        <p>Nenhuma atividade recente</p>
+                </header>
+                <div class="gov-card-body p-0">
+                    <!-- Empty State -->
+                    <div th:if="${ultimasDenuncias == null or #lists.isEmpty(ultimasDenuncias)}" class="gov-empty-state">
+                        <svg class="gov-empty-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        <h4 class="gov-empty-title">Nenhuma atividade recente</h4>
+                        <p class="gov-empty-text">Não há denúncias ou atividades registradas recentemente.</p>
                     </div>
 
-                    <div class="timeline" th:if="${not #lists.isEmpty(ultimasDenuncias)}">
-                        <div th:each="den, stat : ${ultimasDenuncias}" th:if="${stat.index < 5}"
-                             class="timeline-item timeline-warning">
-                            <div class="timeline-date" th:text="${#temporals.format(den.dataRecebimento, 'dd/MM HH:mm')}">01/01 10:00</div>
-                            <div class="timeline-content">
-                                <h6>
-                                    <i class="fas fa-envelope"></i>
-                                    Nova Denuncia
-                                </h6>
-                                <p>
-                                    <a th:href="@{/corregedoria/denuncias/{id}(id=${den.id})}" th:text="${den.protocolo}">DEN-001</a>
-                                    - <span th:text="${den.gcmDenunciado.nome}">Nome GCM</span>
-                                </p>
-                                <div class="timeline-meta">
-                                    <span class="badge" th:classappend="${den.tipo.name() == 'ANONIMA' ? 'bg-secondary' : 'bg-info'}"
-                                          th:text="${den.tipo.descricao}">Tipo</span>
-                                </div>
-                            </div>
-                        </div>
+                    <!-- Lista de Atividades -->
+                    <div th:unless="${ultimasDenuncias == null or #lists.isEmpty(ultimasDenuncias)}">
+                        <table class="gov-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Protocolo</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Denunciado</th>
+                                    <th scope="col">Data</th>
+                                    <th scope="col" class="text-right">Acao</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="den, i : ${ultimasDenuncias}" th:if="${i.index < 5}">
+                                    <td data-label="Protocolo">
+                                        <a th:href="@{/corregedoria/denuncias/{id}(id=${den.id})}"
+                                           th:text="${den.protocolo}"
+                                           class="gov-link">DEN-001</a>
+                                    </td>
+                                    <td data-label="Tipo">
+                                        <span class="gov-badge"
+                                              th:classappend="${den.tipo.name() == 'ANONIMA' ? 'badge-secondary' : 'badge-info'}"
+                                              th:text="${den.tipo.descricao}">Tipo</span>
+                                    </td>
+                                    <td data-label="Denunciado" th:text="${den.gcmDenunciado.nome}">Nome GCM</td>
+                                    <td data-label="Data" th:text="${#temporals.format(den.dataRecebimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                                    <td class="text-right">
+                                        <a th:href="@{/corregedoria/denuncias/{id}(id=${den.id})}"
+                                           class="gov-action-btn btn-view"
+                                           title="Ver detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Processos com Prazo Critico -->
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-exclamation-circle"></i> Processos Criticos</h5>
-                </div>
-                <div class="card-body">
+            <!-- Card: Processos Criticos -->
+            <section class="gov-card" aria-labelledby="criticos-titulo">
+                <header class="gov-card-header">
+                    <h2 id="criticos-titulo" class="gov-card-title">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Processos Críticos
+                    </h2>
+                </header>
+                <div class="gov-card-body">
+                    <!-- Empty State -->
                     <div th:if="${#lists.isEmpty(sindicanciasVencidas) and #lists.isEmpty(padsVencidos) and #lists.isEmpty(sindicanciasProximasVencer) and #lists.isEmpty(padsProximosVencer)}"
-                         class="empty-state">
-                        <i class="fas fa-check-circle fa-3x text-success"></i>
-                        <p>Nenhum processo critico</p>
+                         class="gov-empty-state">
+                        <svg class="gov-empty-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        <h4 class="gov-empty-title">Nenhum processo crítico</h4>
+                        <p class="gov-empty-text">Todos os processos estão dentro do prazo.</p>
                     </div>
 
-                    <!-- Sindicancias Vencidas -->
-                    <div th:if="${not #lists.isEmpty(sindicanciasVencidas)}" class="mb-3">
-                        <div class="section-header-pro">
-                            <h3><i class="fas fa-search"></i> Sindicancias Vencidas</h3>
-                        </div>
-                        <div th:each="sin : ${sindicanciasVencidas}" class="d-flex align-items-center justify-content-between mb-2" style="padding: 0.5rem; background: var(--status-red-bg); border-radius: 4px;">
-                            <div>
-                                <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" th:text="${sin.numero}" style="font-weight: 600;">SIN-2024-001</a>
-                                <span class="text-muted" th:text="' - ' + ${sin.gcmSindicado.nome}">Nome GCM</span>
+                    <!-- Lista de Processos Criticos -->
+                    <div th:unless="${#lists.isEmpty(sindicanciasVencidas) and #lists.isEmpty(padsVencidos) and #lists.isEmpty(sindicanciasProximasVencer) and #lists.isEmpty(padsProximosVencer)}"
+                         class="gov-process-list">
+
+                        <!-- Sindicancias Vencidas -->
+                        <div th:if="${not #lists.isEmpty(sindicanciasVencidas)}" class="gov-process-section">
+                            <h4 class="gov-process-section-title danger">
+                                <i class="fas fa-search"></i> Sindicâncias Vencidas
+                            </h4>
+                            <div th:each="sin : ${sindicanciasVencidas}" class="gov-process-item danger">
+                                <div class="gov-process-info">
+                                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}"
+                                       th:text="${sin.numero}"
+                                       class="gov-link">SIN-001</a>
+                                    <span class="gov-process-gcm" th:text="${sin.gcmSindicado.nome}">Nome GCM</span>
+                                </div>
+                                <span class="gov-badge badge-danger">
+                                    <i class="fas fa-clock"></i>
+                                    <span th:text="${sin.diasRestantes * -1} + ' dias atrasado'">5 dias</span>
+                                </span>
                             </div>
-                            <span class="badge bg-danger badge-icon">
-                                <i class="fas fa-clock"></i>
-                                <span th:text="${sin.diasRestantes * -1} + ' dias atrasado'">5 dias</span>
-                            </span>
+                        </div>
+
+                        <!-- PADs Vencidos -->
+                        <div th:if="${not #lists.isEmpty(padsVencidos)}" class="gov-process-section">
+                            <h4 class="gov-process-section-title danger">
+                                <i class="fas fa-gavel"></i> PADs Vencidos
+                            </h4>
+                            <div th:each="pad : ${padsVencidos}" class="gov-process-item danger">
+                                <div class="gov-process-info">
+                                    <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}"
+                                       th:text="${pad.numero}"
+                                       class="gov-link">PAD-001</a>
+                                    <span class="gov-process-gcm" th:text="${pad.gcmAcusado.nome}">Nome GCM</span>
+                                </div>
+                                <span class="gov-badge badge-danger">
+                                    <i class="fas fa-clock"></i>
+                                    <span th:text="${pad.diasRestantes * -1} + ' dias atrasado'">10 dias</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Sindicancias Proximas de Vencer -->
+                        <div th:if="${not #lists.isEmpty(sindicanciasProximasVencer)}" class="gov-process-section">
+                            <h4 class="gov-process-section-title warning">
+                                <i class="fas fa-search"></i> Sindicâncias - Prazo Próximo
+                            </h4>
+                            <div th:each="sin : ${sindicanciasProximasVencer}" class="gov-process-item warning">
+                                <div class="gov-process-info">
+                                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}"
+                                       th:text="${sin.numero}"
+                                       class="gov-link">SIN-001</a>
+                                    <span class="gov-process-gcm" th:text="${sin.gcmSindicado.nome}">Nome GCM</span>
+                                </div>
+                                <span class="gov-badge badge-warning">
+                                    <i class="fas fa-clock"></i>
+                                    <span th:text="${sin.diasRestantes} + ' dias'">3 dias</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- PADs Proximos de Vencer -->
+                        <div th:if="${not #lists.isEmpty(padsProximosVencer)}" class="gov-process-section">
+                            <h4 class="gov-process-section-title warning">
+                                <i class="fas fa-gavel"></i> PADs - Prazo Próximo
+                            </h4>
+                            <div th:each="pad : ${padsProximosVencer}" class="gov-process-item warning">
+                                <div class="gov-process-info">
+                                    <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}"
+                                       th:text="${pad.numero}"
+                                       class="gov-link">PAD-001</a>
+                                    <span class="gov-process-gcm" th:text="${pad.gcmAcusado.nome}">Nome GCM</span>
+                                </div>
+                                <span class="gov-badge badge-warning">
+                                    <i class="fas fa-clock"></i>
+                                    <span th:text="${pad.diasRestantes} + ' dias'">5 dias</span>
+                                </span>
+                            </div>
                         </div>
                     </div>
+                </div>
+            </section>
+        </div>
 
-                    <!-- PADs Vencidos -->
-                    <div th:if="${not #lists.isEmpty(padsVencidos)}" class="mb-3">
-                        <div class="section-header-pro">
-                            <h3><i class="fas fa-gavel"></i> PADs Vencidos</h3>
+        <!-- ================================================================
+             TOTAIS - Resumo Geral
+             ================================================================ -->
+        <section class="gov-card mb-6" aria-labelledby="totais-titulo">
+            <header class="gov-card-header">
+                <h2 id="totais-titulo" class="gov-card-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Resumo Geral
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <div class="gov-totals-grid">
+                    <div class="gov-total-item">
+                        <div class="gov-total-icon warning">
+                            <i class="fas fa-envelope-open-text"></i>
                         </div>
-                        <div th:each="pad : ${padsVencidos}" class="d-flex align-items-center justify-content-between mb-2" style="padding: 0.5rem; background: var(--status-red-bg); border-radius: 4px;">
-                            <div>
-                                <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" th:text="${pad.numero}" style="font-weight: 600;">PAD-2024-001</a>
-                                <span class="text-muted" th:text="' - ' + ${pad.gcmAcusado.nome}">Nome GCM</span>
-                            </div>
-                            <span class="badge bg-danger badge-icon">
-                                <i class="fas fa-clock"></i>
-                                <span th:text="${pad.diasRestantes * -1} + ' dias atrasado'">10 dias</span>
-                            </span>
+                        <div class="gov-total-info">
+                            <span class="gov-total-value" th:text="${denunciasTotal ?: 0}">0</span>
+                            <span class="gov-total-label">Denúncias</span>
                         </div>
                     </div>
-
-                    <!-- Sindicancias Proximas de Vencer -->
-                    <div th:if="${not #lists.isEmpty(sindicanciasProximasVencer)}" class="mb-3">
-                        <div class="section-header-pro">
-                            <h3><i class="fas fa-search"></i> Sindicancias - Prazo Proximo</h3>
+                    <div class="gov-total-item">
+                        <div class="gov-total-icon info">
+                            <i class="fas fa-search"></i>
                         </div>
-                        <div th:each="sin : ${sindicanciasProximasVencer}" class="d-flex align-items-center justify-content-between mb-2" style="padding: 0.5rem; background: var(--status-yellow-bg); border-radius: 4px;">
-                            <div>
-                                <a th:href="@{/corregedoria/sindicancias/{id}(id=${sin.id})}" th:text="${sin.numero}" style="font-weight: 600;">SIN-2024-001</a>
-                                <span class="text-muted" th:text="' - ' + ${sin.gcmSindicado.nome}">Nome GCM</span>
-                            </div>
-                            <span class="badge bg-warning text-dark badge-icon">
-                                <i class="fas fa-clock"></i>
-                                <span th:text="${sin.diasRestantes} + ' dias'">3 dias</span>
-                            </span>
+                        <div class="gov-total-info">
+                            <span class="gov-total-value" th:text="${sindicanciasTotal ?: 0}">0</span>
+                            <span class="gov-total-label">Sindicâncias</span>
                         </div>
                     </div>
-
-                    <!-- PADs Proximos de Vencer -->
-                    <div th:if="${not #lists.isEmpty(padsProximosVencer)}">
-                        <div class="section-header-pro">
-                            <h3><i class="fas fa-gavel"></i> PADs - Prazo Proximo</h3>
+                    <div class="gov-total-item">
+                        <div class="gov-total-icon danger">
+                            <i class="fas fa-gavel"></i>
                         </div>
-                        <div th:each="pad : ${padsProximosVencer}" class="d-flex align-items-center justify-content-between mb-2" style="padding: 0.5rem; background: var(--status-yellow-bg); border-radius: 4px;">
-                            <div>
-                                <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" th:text="${pad.numero}" style="font-weight: 600;">PAD-2024-001</a>
-                                <span class="text-muted" th:text="' - ' + ${pad.gcmAcusado.nome}">Nome GCM</span>
-                            </div>
-                            <span class="badge bg-warning text-dark badge-icon">
-                                <i class="fas fa-clock"></i>
-                                <span th:text="${pad.diasRestantes} + ' dias'">5 dias</span>
-                            </span>
+                        <div class="gov-total-info">
+                            <span class="gov-total-value" th:text="${padsTotal ?: 0}">0</span>
+                            <span class="gov-total-label">PADs</span>
+                        </div>
+                    </div>
+                    <div class="gov-total-item">
+                        <div class="gov-total-icon default">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="gov-total-info">
+                            <span class="gov-total-value" th:text="${penalidadesTotal ?: 0}">0</span>
+                            <span class="gov-total-label">Penalidades</span>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Acesso Rapido -->
-        <div class="section-header-pro" style="margin-top: 2rem;">
-            <h3><i class="fas fa-th-large"></i> Acesso Rapido</h3>
-        </div>
-        <div class="quick-access-grid">
-            <a th:href="@{/corregedoria/denuncias}" class="quick-access-card qa-warning">
-                <div class="qa-icon">
-                    <i class="fas fa-envelope-open-text"></i>
-                </div>
-                <h5>Denuncias</h5>
-                <div class="qa-stats">
-                    <div class="qa-stat">
-                        <strong th:text="${denunciasPendentes}">0</strong> pendentes
-                    </div>
-                    <div class="qa-stat">
-                        <strong th:text="${denunciasTotal}">0</strong> total
-                    </div>
-                </div>
-            </a>
-
-            <a th:href="@{/corregedoria/sindicancias}" class="quick-access-card qa-info">
-                <div class="qa-icon">
-                    <i class="fas fa-search"></i>
-                </div>
-                <h5>Sindicancias</h5>
-                <div class="qa-stats">
-                    <div class="qa-stat">
-                        <strong th:text="${sindicanciasEmAndamento}">0</strong> ativas
-                    </div>
-                    <div class="qa-stat">
-                        <strong th:text="${sindicanciasTotal}">0</strong> total
-                    </div>
-                </div>
-            </a>
-
-            <a th:href="@{/corregedoria/pads}" class="quick-access-card qa-danger">
-                <div class="qa-icon">
-                    <i class="fas fa-gavel"></i>
-                </div>
-                <h5>PADs</h5>
-                <div class="qa-stats">
-                    <div class="qa-stat">
-                        <strong th:text="${padsEmAndamento}">0</strong> ativos
-                    </div>
-                    <div class="qa-stat">
-                        <strong th:text="${padsTotal}">0</strong> total
-                    </div>
-                </div>
-            </a>
-
-            <a th:href="@{/corregedoria/penalidades}" class="quick-access-card qa-dark">
-                <div class="qa-icon">
-                    <i class="fas fa-exclamation-triangle"></i>
-                </div>
-                <h5>Penalidades</h5>
-                <div class="qa-stats">
-                    <div class="qa-stat">
-                        <strong th:text="${penalidadesPendentes != null ? penalidadesPendentes : 0}">0</strong> pendentes
-                    </div>
-                    <div class="qa-stat">
-                        <strong th:text="${penalidadesTotal}">0</strong> total
-                    </div>
-                </div>
-            </a>
-        </div>
+        <!-- Modal Container -->
+        <div id="modal-container"></div>
     </main>
+
+    <!-- FAB Mobile -->
+    <a th:href="@{/corregedoria/denuncias/nova}"
+       class="module-fab"
+       title="Nova Denúncia"
+       aria-label="Registrar nova denúncia">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+    </a>
 
     <div th:replace="~{fragments/layout :: footer}"></div>
     <div th:replace="~{fragments/layout :: scripts}"></div>

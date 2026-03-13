@@ -53,7 +53,7 @@
         </div>
         <div class="mobile-kpi" style="--kpi-color: var(--status-yellow);">
             <div class="kpi-value" th:text="${checklist.contarAtencao()}">0</div>
-            <div class="kpi-label">Atencao</div>
+            <div class="kpi-label">Atenção</div>
         </div>
         <div class="mobile-kpi" style="--kpi-color: var(--status-red);">
             <div class="kpi-value" th:text="${checklist.contarProblemas()}">0</div>
@@ -74,7 +74,7 @@
                     <span th:replace="~{:: statusBadge(${checklist.pneus})}"></span>
                 </div>
                 <div class="checklist-row">
-                    <span>Farois</span>
+                    <span>Faróis</span>
                     <span th:replace="~{:: statusBadge(${checklist.farois})}"></span>
                 </div>
                 <div class="checklist-row">
@@ -110,7 +110,7 @@
                     <span th:replace="~{:: statusBadge(${checklist.macaco})}"></span>
                 </div>
                 <div class="checklist-row">
-                    <span>Triangulo</span>
+                    <span>Triângulo</span>
                     <span th:replace="~{:: statusBadge(${checklist.triangulo})}"></span>
                 </div>
                 <div class="checklist-row">
@@ -134,19 +134,19 @@
                     <span th:replace="~{:: statusBadge(${checklist.arCondicionado})}"></span>
                 </div>
                 <div class="checklist-row">
-                    <span>Radio</span>
+                    <span>Rádio</span>
                     <span th:replace="~{:: statusBadge(${checklist.radio})}"></span>
                 </div>
                 <div class="checklist-row">
-                    <span>Nivel Combustivel</span>
+                    <span>Nível Combustível</span>
                     <span th:replace="~{:: statusBadge(${checklist.nivelCombustivel})}"></span>
                 </div>
                 <div class="checklist-row">
-                    <span>Nivel Oleo</span>
+                    <span>Nível Óleo</span>
                     <span th:replace="~{:: statusBadge(${checklist.nivelOleo})}"></span>
                 </div>
                 <div class="checklist-row">
-                    <span>Nivel Agua</span>
+                    <span>Nível Água</span>
                     <span th:replace="~{:: statusBadge(${checklist.nivelAgua})}"></span>
                 </div>
             </div>
@@ -174,7 +174,7 @@
     <!-- Observacoes -->
     <section class="mobile-section" th:if="${checklist.observacoes != null and !checklist.observacoes.isEmpty()}">
         <div class="mobile-section-header">
-            <h3 class="mobile-section-title">Observacoes</h3>
+            <h3 class="mobile-section-title">Observações</h3>
         </div>
         <div class="mobile-card">
             <div class="card-body">

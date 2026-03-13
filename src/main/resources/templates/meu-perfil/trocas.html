@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Minhas Trocas - Central do Agente')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Titulo -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1><i class="fas fa-exchange-alt"></i> Minhas Trocas de Plantao</h1>
+                <p class="page-subtitle" th:if="${gcm != null}" th:text="${gcm.nome}">Nome do GCM</p>
+            </div>
+            <div class="page-actions">
+                <a th:href="@{/meu-perfil/trocas/nova}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nova Troca
+                </a>
+            </div>
+        </div>
+
+        <!-- Mensagens -->
+        <div th:if="${mensagem}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- Pendentes de Aprovacao -->
+        <div class="card mb-4" th:if="${pendentesAprovacao != null and !pendentesAprovacao.isEmpty()}">
+            <div class="card-header" style="background: #fef3c7;">
+                <h2 style="color: #92400e;"><i class="fas fa-bell"></i> Pendentes de Sua Aprovacao</h2>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Solicitante</th>
+                                <th>Data do Plantao</th>
+                                <th>Motivo</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="troca : ${pendentesAprovacao}">
+                                <td th:text="${troca.solicitante?.nome ?: '-'}">GCM</td>
+                                <td th:text="${troca.data != null ? #temporals.format(troca.data, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
+                                <td th:text="${troca.motivo ?: '-'}">Motivo</td>
+                                <td>
+                                    <form th:action="@{/meu-perfil/trocas/{id}/aprovar(id=${troca.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i> Aprovar
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="abrirModalRecusa(this)" th:data-id="${troca.id}">
+                                        <i class="fas fa-times"></i> Recusar
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Minhas Trocas -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-history"></i> Historico de Trocas</h2>
+            </div>
+            <div class="card-body">
+                <div th:if="${minhasTrocas != null and !minhasTrocas.isEmpty()}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data Plantao</th>
+                                <th>Solicitante</th>
+                                <th>Solicitado</th>
+                                <th>Motivo</th>
+                                <th>Status</th>
+                                <th>Data Solicitacao</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="troca : ${minhasTrocas}">
+                                <td th:text="${troca.data != null ? #temporals.format(troca.data, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
+                                <td th:text="${troca.solicitante?.nome ?: '-'}">GCM 1</td>
+                                <td th:text="${troca.substituto?.nome ?: '-'}">GCM 2</td>
+                                <td th:text="${troca.motivo ?: '-'}">Motivo</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${troca.status?.name() == 'APROVADA' ? 'badge-success' :
+                                                          (troca.status?.name() == 'REJEITADA_SUBSTITUTO' or troca.status?.name() == 'REJEITADA_SUPERVISOR' ? 'badge-danger' :
+                                                          (troca.status?.name() == 'PENDENTE' ? 'badge-warning' : 'badge-secondary'))}"
+                                          th:text="${troca.status?.descricao ?: troca.status?.name() ?: '-'}">
+                                        Status
+                                    </span>
+                                </td>
+                                <td th:text="${troca.dataSolicitacao != null ? #temporals.format(troca.dataSolicitacao, 'dd/MM/yyyy HH:mm') : '-'}">01/01/2026</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${minhasTrocas == null or minhasTrocas.isEmpty()}" class="empty-state">
+                    <i class="fas fa-exchange-alt"></i>
+                    <p>Voce ainda nao possui trocas de plantao.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Recusa -->
+    <div id="modal-recusa" class="modal d-none">
+        <div class="modal-overlay" onclick="fecharModalRecusa()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-times-circle"></i> Recusar Troca</h3>
+                <button type="button" class="btn-close" onclick="fecharModalRecusa()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="form-recusa" method="post">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="motivoRecusa">Motivo da recusa:</label>
+                        <textarea name="motivoRecusa" id="motivoRecusa" class="form-control" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalRecusa()">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Recusar Troca</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-secondary { background: #e5e7eb; color: #374151; }
+        .mb-4 { margin-bottom: 1.5rem; }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .modal-content {
+            position: relative;
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .modal-header h3 { margin: 0; }
+        .modal-body { padding: 1rem; }
+        .modal-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+        .btn-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray-500);
+        }
+    </style>
+
+    <script>
+        function abrirModalRecusa(btn) {
+            var id = btn.getAttribute('data-id');
+            var form = document.getElementById('form-recusa');
+            form.action = '/meu-perfil/trocas/' + id + '/recusar';
+            document.getElementById('modal-recusa').style.display = 'flex';
+        }
+
+        function fecharModalRecusa() {
+            document.getElementById('modal-recusa').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

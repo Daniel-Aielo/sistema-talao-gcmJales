@@ -1,4 +1,5 @@
 package com.demo.MVPGCM.config;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
 
 import com.demo.MVPGCM.exception.AccessDeniedException;
 import com.demo.MVPGCM.exception.BusinessException;

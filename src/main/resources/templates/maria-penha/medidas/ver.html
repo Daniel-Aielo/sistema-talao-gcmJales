@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Medida Protetiva de Urgência - Maria da Penha')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main" id="main-content">
+        <!-- Cabecalho -->
+        <div class="mp-header">
+            <div class="mp-header-info">
+                <div class="mp-breadcrumb">
+                    <a th:href="@{/maria-penha}">Maria da Penha</a>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    <a th:href="@{/maria-penha/medidas}">Medidas Protetivas</a>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    <span th:text="${medida.numeroProcesso}">Processo</span>
+                </div>
+                <h1>
+                    Medida Protetiva de Urgência
+                    <span class="mp-status"
+                          th:classappend="${medida.statusCalculado == 'VIGENTE' ? 'status-vigente' :
+                                           (medida.statusCalculado == 'PROXIMA_VENCER' ? 'status-proxima' : 'status-vencida')}">
+                        <span class="mp-status-dot"></span>
+                        <span th:text="${medida.statusCalculado == 'VIGENTE' ? 'Vigente' :
+                                       (medida.statusCalculado == 'PROXIMA_VENCER' ? 'Próxima a Vencer' : 'Vencida')}">Status</span>
+                    </span>
+                </h1>
+            </div>
+            <div class="mp-header-actions">
+                <a th:href="@{/maria-penha/medidas/{id}/editar(id=${medida.id})}" class="mp-btn-primary">
+                    <!-- Lucide Pencil -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    Editar
+                </a>
+                <a th:href="@{/maria-penha/medidas}" class="mp-btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- Mensagem -->
+        <div th:if="${mensagem}" class="mp-alert-success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span th:text="${mensagem}"></span>
+        </div>
+
+        <!-- Alerta de Vencimento Próximo -->
+        <div th:if="${medida.statusCalculado == 'PROXIMA_VENCER'}" class="mp-alert-warning">
+            <!-- Lucide AlertTriangle -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span>Esta medida vence em <strong th:text="${medida.diasRestantes}">0</strong> dias</span>
+        </div>
+
+        <!-- Alerta VENCIDA -->
+        <div th:if="${medida.statusCalculado == 'VENCIDA'}" class="mp-alert-vencida">
+            <!-- Lucide ShieldAlert -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span>Esta medida está <strong class="vencida-destaque">VENCIDA</strong></span>
+        </div>
+
+        <!-- Grid Principal - Mobile: sidebar primeiro -->
+        <div class="mp-detail-grid">
+            <!-- Coluna Direita (sidebar) - vai para cima no mobile -->
+            <div class="mp-detail-sidebar">
+                <!-- Info Vítima -->
+                <div class="mp-sidebar-card">
+                    <div class="mp-sidebar-header">
+                        <!-- Lucide User -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Vítima</span>
+                    </div>
+                    <div class="mp-sidebar-body">
+                        <a th:href="@{/maria-penha/vitimas/{id}(id=${medida.vitima.id})}"
+                           class="mp-person-link" th:text="${medida.vitima.nome}">Nome</a>
+                        <span th:if="${medida.vitima.telefone}" class="mp-person-contact">
+                            <!-- Lucide Phone -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <span th:text="${medida.vitima.telefone}">Tel</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Info Agressor -->
+                <div class="mp-sidebar-card" th:if="${medida.agressor != null}">
+                    <div class="mp-sidebar-header">
+                        <!-- Lucide UserX -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/></svg>
+                        <span>Agressor</span>
+                    </div>
+                    <div class="mp-sidebar-body">
+                        <span class="mp-person-name" th:text="${medida.agressor.nome}">Nome</span>
+                        <span th:if="${medida.agressor.perigoso}" class="mp-badge-alto-risco">
+                            <span class="mp-badge-dot"></span>
+                            Alto Risco
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Documento -->
+                <div class="mp-sidebar-card" th:if="${medida.temDocumento()}">
+                    <div class="mp-sidebar-header">
+                        <!-- Lucide FileText -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
+                        <span>Documento</span>
+                    </div>
+                    <div class="mp-sidebar-body">
+                        <span class="mp-doc-name" th:text="${medida.nomeDocumento ?: 'Documento anexado'}">doc.pdf</span>
+                        <a th:href="@{/maria-penha/medidas/{id}/documento(id=${medida.id})}"
+                           class="mp-btn-download" target="_blank">
+                            <!-- Lucide Download -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            Baixar
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Info Cadastro / Metadados -->
+                <div class="mp-sidebar-meta">
+                    <div class="mp-meta-row">
+                        <span class="mp-meta-label">Cadastrado em</span>
+                        <span class="mp-meta-value" th:text="${#temporals.format(medida.dataCadastro, 'dd/MM/yyyy HH:mm')}">-</span>
+                    </div>
+                    <div class="mp-meta-row" th:if="${medida.cadastradoPor != null}">
+                        <span class="mp-meta-label">Por</span>
+                        <span class="mp-meta-value" th:text="${medida.cadastradoPor.nome}">-</span>
+                    </div>
+                    <div class="mp-meta-row" th:if="${medida.dataAtualizacao != null}">
+                        <span class="mp-meta-label">Atualizado em</span>
+                        <span class="mp-meta-value" th:text="${#temporals.format(medida.dataAtualizacao, 'dd/MM/yyyy HH:mm')}">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Esquerda (conteúdo principal) -->
+            <div class="mp-detail-main">
+                <!-- Dados do Processo -->
+                <div class="mp-panel">
+                    <div class="mp-panel-header">
+                        <!-- Lucide FileText -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
+                        <h3>Dados do Processo</h3>
+                    </div>
+                    <div class="mp-panel-body">
+                        <div class="mp-detail-row">
+                            <span class="mp-detail-label">Número do Processo</span>
+                            <span class="mp-detail-value mp-mono" th:text="${medida.numeroProcesso}">-</span>
+                        </div>
+                        <div class="mp-detail-row" th:if="${medida.juizo}">
+                            <span class="mp-detail-label">Juízo</span>
+                            <span class="mp-detail-value" th:text="${medida.juizo}">-</span>
+                        </div>
+                        <div class="mp-detail-row" th:if="${medida.vara}">
+                            <span class="mp-detail-label">Vara/Comarca</span>
+                            <span class="mp-detail-value" th:text="${medida.vara}">-</span>
+                        </div>
+                        <div class="mp-detail-row" th:if="${medida.juiz}">
+                            <span class="mp-detail-label">Juiz</span>
+                            <span class="mp-detail-value" th:text="${medida.juiz}">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhes da Medida -->
+                <div class="mp-panel">
+                    <div class="mp-panel-header">
+                        <!-- Lucide Shield -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                        <h3>Detalhes da Medida</h3>
+                    </div>
+                    <div class="mp-panel-body">
+                        <div class="mp-detail-row">
+                            <span class="mp-detail-label">Tipo de Medida</span>
+                            <span class="mp-detail-value" th:text="${medida.tipo.descricao}">-</span>
+                        </div>
+                        <div class="mp-detail-row">
+                            <span class="mp-detail-label">Data de Expedição</span>
+                            <span class="mp-detail-value" th:text="${medida.dataExpedicaoFormatada}">-</span>
+                        </div>
+                        <div class="mp-detail-row">
+                            <span class="mp-detail-label">Data de Validade</span>
+                            <span class="mp-detail-value">
+                                <span th:if="${medida.dataValidade != null}" th:text="${medida.dataValidadeFormatada}">-</span>
+                                <span th:unless="${medida.dataValidade != null}" class="mp-muted">Indeterminada</span>
+                            </span>
+                        </div>
+                        <div class="mp-detail-row" th:if="${medida.distanciaMinima != null}">
+                            <span class="mp-detail-label">Distância Mínima</span>
+                            <span class="mp-detail-value"><span th:text="${medida.distanciaMinima}">0</span> metros</span>
+                        </div>
+                        <div class="mp-detail-row mp-detail-full" th:if="${medida.descricaoMedida}">
+                            <span class="mp-detail-label">Descrição da Medida</span>
+                            <span class="mp-detail-value mp-detail-text" th:text="${medida.descricaoMedida}">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observações -->
+                <div class="mp-panel" th:if="${medida.observacoes}">
+                    <div class="mp-panel-header">
+                        <!-- Lucide MessageSquare -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <h3>Observações</h3>
+                    </div>
+                    <div class="mp-panel-body">
+                        <p class="mp-obs-text" th:text="${medida.observacoes}">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botões fixos mobile -->
+        <div class="mp-mobile-actions">
+            <a th:href="@{/maria-penha/medidas/{id}/editar(id=${medida.id})}" class="mp-btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                Editar
+            </a>
+            <a th:href="@{/maria-penha/medidas}" class="mp-btn-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Voltar
+            </a>
+        </div>
+    </main>
+
+    <style>
+        /* ==========================================
+           MEDIDA PROTETIVA DE URGÊNCIA - DETALHES
+           Design Institucional / Segurança Pública
+           Mobile-first para guardas em campo
+           ========================================== */
+
+        /* Cabeçalho */
+        .mp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #1e293b;
+        }
+
+        .mp-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .mp-breadcrumb a {
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .mp-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .mp-breadcrumb svg {
+            color: #94a3b8;
+        }
+
+        .mp-header h1 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Status com dot + texto */
+        .mp-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mp-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .mp-status.status-vigente { color: #059669; }
+        .mp-status.status-vigente .mp-status-dot { background: #059669; }
+        .mp-status.status-proxima { color: #d97706; }
+        .mp-status.status-proxima .mp-status-dot { background: #d97706; }
+        .mp-status.status-vencida { color: #dc2626; }
+        .mp-status.status-vencida .mp-status-dot { background: #dc2626; }
+
+        .mp-header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Botões */
+        .mp-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #1e293b;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .mp-btn-primary:hover {
+            background: #0f172a;
+        }
+
+        .mp-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #fff;
+            color: #334155;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .mp-btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* Alertas */
+        .mp-alert-success {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-left: 4px solid #22c55e;
+            padding: 12px 16px;
+            margin-bottom: 1rem;
+            color: #166534;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .mp-alert-warning {
+            background: rgba(217, 119, 6, 0.06);
+            border: 1px solid rgba(217, 119, 6, 0.25);
+            border-left: 4px solid #d97706;
+            padding: 12px 16px;
+            margin-bottom: 1rem;
+            color: #92400e;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+        }
+
+        /* Alerta VENCIDA - estilo conforme especificação */
+        .mp-alert-vencida {
+            background: rgba(220, 38, 38, 0.04);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            border-left: 4px solid #dc2626;
+            padding: 12px 16px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .mp-alert-vencida svg {
+            color: #dc2626;
+            flex-shrink: 0;
+        }
+
+        .mp-alert-vencida .vencida-destaque {
+            font-weight: 700;
+            color: #dc2626;
+        }
+
+        /* Grid - Desktop: main | sidebar, Mobile: sidebar | main */
+        .mp-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.5rem;
+        }
+
+        /* Ordem padrão desktop: main primeiro */
+        .mp-detail-main { order: 1; }
+        .mp-detail-sidebar { order: 2; }
+
+        /* Panel (Dados do Processo, Detalhes da Medida) */
+        .mp-panel {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .mp-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .mp-panel-header svg {
+            color: #64748b;
+            flex-shrink: 0;
+        }
+
+        .mp-panel-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            margin: 0;
+        }
+
+        .mp-panel-body {
+            padding: 0;
+        }
+
+        /* Detail Rows - linhas de dados */
+        .mp-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .mp-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .mp-detail-row.mp-detail-full {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .mp-detail-label {
+            font-size: 15px;
+            font-weight: 400;
+            color: #64748b;
+        }
+
+        .mp-detail-value {
+            font-size: 15px;
+            font-weight: 500;
+            color: #111827;
+        }
+
+        .mp-detail-text {
+            font-weight: 400;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #334155;
+        }
+
+        .mp-mono {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        }
+
+        .mp-muted {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        .mp-obs-text {
+            margin: 0;
+            padding: 12px 16px;
+            line-height: 1.6;
+            color: #475569;
+            font-size: 15px;
+        }
+
+        /* Sidebar Cards (Vítima, Agressor, Documento) */
+        .mp-sidebar-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        /* Header dos cards laterais - NEUTRO (não colorido) */
+        .mp-sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .mp-sidebar-header svg {
+            color: #64748b;
+            flex-shrink: 0;
+        }
+
+        .mp-sidebar-header span {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+        }
+
+        .mp-sidebar-body {
+            padding: 16px;
+        }
+
+        .mp-person-link {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+        }
+
+        .mp-person-link:hover {
+            text-decoration: underline;
+            color: #1e293b;
+        }
+
+        .mp-person-name {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .mp-person-contact {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 15px;
+            color: #64748b;
+        }
+
+        .mp-person-contact svg {
+            color: #64748b;
+        }
+
+        /* Badge Alto Risco */
+        .mp-badge-alto-risco {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #dc2626;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .mp-badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #dc2626;
+        }
+
+        /* Documento */
+        .mp-doc-name {
+            display: block;
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+        }
+
+        .mp-btn-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.5rem 1rem;
+            background: #f8fafc;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .mp-btn-download:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        /* Metadados */
+        .mp-sidebar-meta {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 0;
+        }
+
+        .mp-meta-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.35rem 0;
+            font-size: 14px;
+        }
+
+        .mp-meta-label {
+            color: #9ca3af;
+        }
+
+        .mp-meta-value {
+            color: #9ca3af;
+        }
+
+        /* Botões fixos mobile - oculto no desktop */
+        .mp-mobile-actions {
+            display: none;
+        }
+
+        /* ========================
+           RESPONSIVO / MOBILE
+           ======================== */
+        @media (max-width: 1024px) {
+            .mp-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mp-detail-sidebar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .mp-sidebar-card {
+                margin-bottom: 0;
+            }
+
+            .mp-sidebar-meta {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mp-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .mp-header h1 {
+                font-size: 1.15rem;
+            }
+
+            /* Ocultar botões do header no mobile */
+            .mp-header-actions {
+                display: none;
+            }
+
+            /* Mobile: sidebar PRIMEIRO (vítima/agressor no topo) */
+            .mp-detail-grid {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .mp-detail-sidebar {
+                order: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .mp-detail-main {
+                order: 2;
+            }
+
+            .mp-sidebar-card {
+                margin-bottom: 0;
+            }
+
+            .mp-sidebar-meta {
+                order: 10;
+            }
+
+            /* Botões fixos no bottom */
+            .mp-mobile-actions {
+                display: flex;
+                gap: 0.75rem;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 1rem;
+                background: #fff;
+                border-top: 1px solid #e2e8f0;
+                box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+                z-index: 100;
+            }
+
+            .mp-mobile-actions a {
+                flex: 1;
+                justify-content: center;
+                padding: 0.75rem 1rem;
+            }
+
+            /* Espaço para os botões fixos */
+            main.main {
+                padding-bottom: 5rem;
+            }
+
+            /* Alertas empilham melhor */
+            .mp-alert-vencida,
+            .mp-alert-warning {
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mp-breadcrumb {
+                display: none;
+            }
+
+            .mp-header h1 {
+                font-size: 1rem;
+            }
+
+            .mp-detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25rem;
+            }
+
+            .mp-detail-value {
+                font-size: 14px;
+            }
+        }
+    </style>
+</body>
+</html>

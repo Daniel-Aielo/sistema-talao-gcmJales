@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cautelas - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <style>
+        /* ================================================================
+           PREMIUM VISUAL - Historico de Cautelas
+           Palantir/Bloomberg Terminal Aesthetic
+           ================================================================ */
+
+        /* Page Header - Dark Premium */
+        .page-header-dark {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .page-header-dark h1 {
+            color: #fff;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header-dark h1 i {
+            color: #3b82f6;
+        }
+
+        .page-header-dark .subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-header-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-header-primary:hover {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+        }
+
+        .btn-header-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-header-outline:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .btn-header-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-header-success:hover {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+        }
+
+        /* KPI Section */
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card-premium {
+            background: #fff;
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            border-left: 4px solid #64748b;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .kpi-card-premium.clickable {
+            cursor: pointer;
+        }
+
+        .kpi-card-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .kpi-card-premium.info { border-left-color: #3b82f6; }
+        .kpi-card-premium.success { border-left-color: #10b981; }
+        .kpi-card-premium.danger { border-left-color: #ef4444; }
+        .kpi-card-premium.warning { border-left-color: #f59e0b; }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-card-premium.info .kpi-value { color: #2563eb; }
+        .kpi-card-premium.success .kpi-value { color: #059669; }
+        .kpi-card-premium.danger .kpi-value { color: #dc2626; }
+        .kpi-card-premium.warning .kpi-value { color: #d97706; }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .kpi-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #3b82f6;
+            text-decoration: none;
+            margin-top: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .kpi-link:hover {
+            color: #1d4ed8;
+        }
+
+        /* Attention Panel */
+        .atencao-panel {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .atencao-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .atencao-header i {
+            font-size: 1.25rem;
+            color: #dc2626;
+        }
+
+        .atencao-header h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #991b1b;
+            margin: 0;
+        }
+
+        .atencao-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .atencao-item-clickable {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.8);
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .atencao-item-clickable:hover {
+            background: #fff;
+            border-color: #ef4444;
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .atencao-item-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .atencao-item-icon {
+            width: 32px;
+            height: 32px;
+            background: #fee2e2;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dc2626;
+        }
+
+        .atencao-item-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .atencao-item-arrow {
+            color: #94a3b8;
+            transition: transform 0.2s;
+        }
+
+        .atencao-item-clickable:hover .atencao-item-arrow {
+            transform: translateX(4px);
+            color: #ef4444;
+        }
+
+        /* Table Interactive */
+        .table-interactive {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .table-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table-title i {
+            color: #3b82f6;
+        }
+
+        .table-filters {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 2rem 0.5rem 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #475569;
+            background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") right 0.5rem center/1.25em no-repeat;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .btn-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.5rem 1rem;
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-filter:hover {
+            background: #2563eb;
+        }
+
+        .btn-clear {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.5rem 1rem;
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-clear:hover {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* Table Styles */
+        .table-premium {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-premium thead {
+            background: #f8fafc;
+        }
+
+        .table-premium th {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table-premium td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.875rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+
+        .table-premium tbody tr {
+            transition: background 0.15s;
+        }
+
+        .table-premium tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .table-premium tbody tr.row-danger {
+            background: #fef2f2;
+        }
+
+        .table-premium tbody tr.row-danger:hover {
+            background: #fee2e2;
+        }
+
+        /* Cell Components */
+        .cell-main {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .cell-sub {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.125rem;
+        }
+
+        .cell-mono {
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        /* Badges */
+        .badge-premium {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-default {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .badge-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .btn-action:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .btn-action.success {
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .btn-action.success:hover {
+            background: #d1fae5;
+        }
+
+        /* Empty State */
+        .empty-state-premium {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        .empty-icon i {
+            font-size: 2rem;
+            color: #94a3b8;
+        }
+
+        .empty-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-text {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header-dark {
+                padding: 1.5rem;
+            }
+
+            .page-header-dark h1 {
+                font-size: 1.25rem;
+            }
+
+            .header-actions {
+                flex-direction: column;
+            }
+
+            .kpi-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .table-filters {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            .table-premium th,
+            .table-premium td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+
+    <main class="main" id="main-content">
+        <!-- Feedback Messages -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Page Header -->
+        <header class="page-header-dark">
+            <h1><i class="fas fa-file-signature"></i> Historico de Cautelas</h1>
+            <p class="subtitle">Registro cronologico de movimentacao de armamento e municao</p>
+            <div class="header-actions">
+                <a th:href="@{/armamento}" class="btn-header btn-header-outline">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+                <a th:href="@{/armamento/cautelas/ativas}" class="btn-header btn-header-success">
+                    <i class="fas fa-list-check"></i> Ver Ativas
+                </a>
+                <a th:href="@{/armamento/cautelas/nova}" class="btn-header btn-header-primary">
+                    <i class="fas fa-plus"></i> Nova Cautela
+                </a>
+            </div>
+        </header>
+
+        <!-- KPI Section -->
+        <section class="kpi-section">
+            <a th:href="@{/armamento/cautelas/ativas}" class="kpi-card-premium info clickable" style="text-decoration: none;">
+                <div class="kpi-value" th:text="${estatisticas.ativas}">0</div>
+                <div class="kpi-label">Cautelas Ativas</div>
+                <span class="kpi-link">Gerenciar <i class="fas fa-arrow-right"></i></span>
+            </a>
+            <div class="kpi-card-premium success">
+                <div class="kpi-value" th:text="${estatisticas.devolvidas}">0</div>
+                <div class="kpi-label">Devolucoes (Mes)</div>
+            </div>
+            <div class="kpi-card-premium">
+                <div class="kpi-value" th:text="${estatisticas.cautelasMes}">0</div>
+                <div class="kpi-label">Total Cautelas (Mes)</div>
+            </div>
+            <div th:if="${estatisticas.atrasadas > 0}" class="kpi-card-premium danger">
+                <div class="kpi-value" th:text="${estatisticas.atrasadas}">0</div>
+                <div class="kpi-label">Cautelas Atrasadas</div>
+                <a th:href="@{/armamento/cautelas/ativas}" class="kpi-link" style="color: #dc2626;">
+                    URGENTE <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Attention Panel - Atrasadas -->
+        <div th:if="${estatisticas.atrasadas > 0}" class="atencao-panel">
+            <div class="atencao-header">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Cautelas com Devolucao Atrasada</h3>
+            </div>
+            <div class="atencao-list">
+                <a th:href="@{/armamento/cautelas/ativas}" class="atencao-item-clickable">
+                    <div class="atencao-item-content">
+                        <div class="atencao-item-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <span class="atencao-item-text" th:text="${estatisticas.atrasadas + ' cautela(s) com prazo de devolucao excedido'}">Cautelas atrasadas</span>
+                    </div>
+                    <i class="fas fa-chevron-right atencao-item-arrow"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <section class="table-interactive">
+            <header class="table-header">
+                <h2 class="table-title">
+                    <i class="fas fa-history"></i>
+                    Historico Completo
+                </h2>
+                <form th:action="@{/armamento/cautelas}" method="get" class="table-filters">
+                    <select name="status" class="filter-select">
+                        <option value="">Todos os Status</option>
+                        <option th:each="s : ${statusDisponiveis}"
+                                th:value="${s}"
+                                th:text="${s.descricao}"
+                                th:selected="${statusSelecionado == s}"></option>
+                    </select>
+                    <button type="submit" class="btn-filter">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a th:if="${statusSelecionado != null}"
+                       th:href="@{/armamento/cautelas}" class="btn-clear">
+                        <i class="fas fa-times"></i> Limpar
+                    </a>
+                </form>
+            </header>
+
+            <!-- Empty State -->
+            <div th:if="${cautelas == null or cautelas.isEmpty()}" class="empty-state-premium">
+                <div class="empty-icon">
+                    <i class="fas fa-file-signature"></i>
+                </div>
+                <h3 class="empty-title">Nenhum registro de cautela</h3>
+                <p class="empty-text">Nao foram encontradas cautelas com os filtros aplicados.</p>
+            </div>
+
+            <!-- Table -->
+            <div th:unless="${cautelas == null or cautelas.isEmpty()}" class="overflow-x-auto">
+                <table class="table-premium">
+                    <thead>
+                        <tr>
+                            <th>Armamento / Municao</th>
+                            <th>GCM / Operador</th>
+                            <th>Data Saida</th>
+                            <th>Data Devolucao</th>
+                            <th>Status</th>
+                            <th class="cell-actions">Acoes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cautela : ${cautelas}" th:classappend="${cautela.atrasada ? 'row-danger' : ''}">
+                            <td>
+                                <div class="cell-main" th:text="${cautela.arma.identificacao}">Arma</div>
+                                <div th:if="${cautela.municaoQuantidade != null}" class="cell-sub">
+                                    <i class="fas fa-box"></i>
+                                    <span th:text="${cautela.municaoQuantidade + ' municoes'}">0</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="cell-main" th:text="${cautela.gcm.nomeCompleto}">GCM</div>
+                                <div class="cell-sub cell-mono" th:text="${cautela.gcm.numGcm}">Matricula</div>
+                            </td>
+                            <td>
+                                <div th:text="${#temporals.format(cautela.dataSaida, 'dd/MM/yy')}">Data</div>
+                                <div class="cell-sub cell-mono" th:text="${#temporals.format(cautela.dataSaida, 'HH:mm')}">Hora</div>
+                            </td>
+                            <td>
+                                <div th:if="${cautela.dataDevolucao != null}">
+                                    <div th:text="${#temporals.format(cautela.dataDevolucao, 'dd/MM/yy')}">Data</div>
+                                    <div class="cell-sub cell-mono" th:text="${#temporals.format(cautela.dataDevolucao, 'HH:mm')}">Hora</div>
+                                </div>
+                                <span th:unless="${cautela.dataDevolucao != null}" class="cell-sub" style="font-style: italic;">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${cautela.atrasada}" class="badge-premium badge-danger badge-pulse">Atrasada</span>
+                                <span th:unless="${cautela.atrasada}"
+                                      class="badge-premium"
+                                      th:classappend="${cautela.status.name() == 'ATIVA' ? 'badge-info' : (cautela.status.name() == 'DEVOLVIDA' ? 'badge-success' : 'badge-default')}"
+                                      th:text="${cautela.status.descricao}">Status</span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a th:href="@{/armamento/cautelas/{id}(id=${cautela.id})}"
+                                       class="btn-action" title="Visualizar Detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a th:if="${cautela.ativa}"
+                                       th:href="@{/armamento/cautelas/devolucao/{id}(id=${cautela.id})}"
+                                       class="btn-action success" title="Registrar Devolucao">
+                                        <i class="fas fa-undo"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

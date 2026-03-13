@@ -1,63 +1,152 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Natureza - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Natureza - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/natureza-form.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <div class="card">
-            <div class="card-header">
-                <h2 th:text="${natureza.id != null ? 'Editar Natureza' : 'Nova Natureza'}"></h2>
+    <main class="main natureza-form">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>
+                    <i class="fas fa-tag"></i>
+                    <span th:text="${natureza.id != null ? 'Editar Natureza' : 'Nova Natureza'}">Nova Natureza</span>
+                </h1>
+                <p class="subtitle" th:text="${natureza.id != null ? 'Alterar dados da natureza de ocorrência' : 'Cadastrar nova natureza de ocorrência'}">
+                    Cadastrar nova natureza de ocorrência
+                </p>
             </div>
+            <div class="page-header-actions">
+                <a th:href="@{/cadastros/naturezas}" class="btn-header">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
 
-            <form th:action="@{/cadastros/naturezas/salvar}" method="post" th:object="${natureza}">
+        <!-- ========== FORMULÁRIO ========== -->
+        <div class="form-card">
+            <form th:action="@{/cadastros/naturezas/salvar}" method="post" th:object="${natureza}" id="formNatureza">
                 <input type="hidden" th:field="*{id}">
                 <input type="hidden" th:field="*{ativo}">
                 <input type="hidden" th:field="*{descricao}">
 
-                <div class="form-row">
-                    <div class="form-group" style="flex: 1;">
-                        <label for="grupoId">Grupo</label>
-                        <select name="grupoId" id="grupoId" class="form-control" required>
-                            <option value="">Selecione o grupo...</option>
-                            <option th:each="g : ${grupos}"
-                                    th:value="${g.id}"
-                                    th:text="${g.codigoNome}"
-                                    th:selected="${natureza.grupo != null and natureza.grupo.id == g.id}">
-                            </option>
-                        </select>
+                <!-- SEÇÃO 1: GRUPO -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-number">1</span>
+                        <div>
+                            <h3 class="section-title">Grupo</h3>
+                            <p class="section-subtitle">Selecione o grupo desta natureza</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="grupoId">Grupo <span class="required">*</span></label>
+                            <select name="grupoId" id="grupoId" class="form-control" required onchange="atualizarPrevia()">
+                                <option value="">Selecione o grupo...</option>
+                                <option th:each="g : ${grupos}"
+                                        th:value="${g.id}"
+                                        th:text="${g.codigoNome}"
+                                        th:data-cor-texto="${g.corTexto}"
+                                        th:data-cor-fundo="${g.corFundo}"
+                                        th:data-codigo="${g.codigo}"
+                                        th:selected="${natureza.grupo != null and natureza.grupo.id == g.id}">
+                                </option>
+                            </select>
+                            <span class="help-text">
+                                <i class="fas fa-info-circle"></i> A natureza herdará as cores do grupo selecionado
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group" style="width: 150px;">
-                        <label for="codigo">Código</label>
-                        <input type="text" id="codigo" th:field="*{codigo}" class="form-control"
-                               required maxlength="4" placeholder="Ex: A05"
-                               style="text-transform: uppercase; font-family: 'IBM Plex Mono', monospace;">
+                <!-- SEÇÃO 2: IDENTIFICAÇÃO -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-number">2</span>
+                        <div>
+                            <h3 class="section-title">Identificação</h3>
+                            <p class="section-subtitle">Código e nome da natureza</p>
+                        </div>
                     </div>
-                    <div class="form-group" style="flex: 1;">
-                        <label for="nome">Nome</label>
-                        <input type="text" id="nome" th:field="*{nome}" class="form-control" required
-                               placeholder="Nome da natureza">
+
+                    <div class="form-row">
+                        <div class="form-group" style="width: 140px;">
+                            <label for="codigo">Código <span class="required">*</span></label>
+                            <input type="text" id="codigo" th:field="*{codigo}"
+                                   class="form-control input-codigo"
+                                   required maxlength="4" placeholder="A01"
+                                   oninput="this.value = this.value.toUpperCase(); atualizarPrevia();">
+                            <span class="help-text">Ex: A01, B03</span>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="nome">Nome <span class="required">*</span></label>
+                            <input type="text" id="nome" th:field="*{nome}"
+                                   class="form-control" required
+                                   placeholder="Nome da natureza de ocorrência"
+                                   oninput="atualizarPrevia();">
+                        </div>
+                    </div>
+
+                    <!-- Prévia -->
+                    <div class="preview-section">
+                        <div class="preview-label">
+                            <i class="fas fa-eye"></i> Prévia de como ficará
+                        </div>
+                        <span id="previewBadge" class="preview-badge" style="color: #1D4ED8; background: #EFF6FF;">
+                            <span class="preview-codigo" id="previewCodigo">A01</span>
+                            <span class="preview-separador">—</span>
+                            <span class="preview-nome" id="previewNome">Nome da Natureza</span>
+                        </span>
                     </div>
                 </div>
 
-                <div class="form-actions quick-actions">
+                <!-- AÇÕES -->
+                <div class="form-actions">
+                    <a th:href="@{/cadastros/naturezas}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
                     <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Salvar
+                        <i class="fas fa-save"></i> Salvar Natureza
                     </button>
-                    <a th:href="@{/cadastros/naturezas}" class="btn btn-outline">Cancelar</a>
                 </div>
             </form>
         </div>
     </main>
 
     <script>
-        document.getElementById('codigo').addEventListener('input', function() {
-            this.value = this.value.toUpperCase();
-        });
+        function atualizarPrevia() {
+            const grupoSelect = document.getElementById('grupoId');
+            const codigoInput = document.getElementById('codigo');
+            const nomeInput = document.getElementById('nome');
+            const previewBadge = document.getElementById('previewBadge');
+            const previewCodigo = document.getElementById('previewCodigo');
+            const previewNome = document.getElementById('previewNome');
+
+            // Pegar cores do grupo selecionado
+            const selectedOption = grupoSelect.options[grupoSelect.selectedIndex];
+            let corTexto = '#1D4ED8';
+            let corFundo = '#EFF6FF';
+
+            if (selectedOption && selectedOption.value) {
+                corTexto = selectedOption.dataset.corTexto || corTexto;
+                corFundo = selectedOption.dataset.corFundo || corFundo;
+            }
+
+            // Atualizar prévia
+            previewBadge.style.color = corTexto;
+            previewBadge.style.background = corFundo;
+            previewCodigo.textContent = codigoInput.value || 'A01';
+            previewNome.textContent = nomeInput.value || 'Nome da Natureza';
+        }
+
+        // Inicializar prévia ao carregar
+        document.addEventListener('DOMContentLoaded', atualizarPrevia);
     </script>
 </body>
 </html>

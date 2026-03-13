@@ -1,0 +1,362 @@
+/**
+ * Template Form CSS - Control GCM
+ * Formulario de criacao/edicao de template
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Navy #1e293b como cor primaria
+ * - border-radius max 8px
+ * - Formulario institucional
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Light (Design System)
+   ========================================================================== */
+
+.template-form .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--gray-200);
+    flex-wrap: wrap;
+}
+
+.template-form .page-header h1 {
+    color: var(--gray-900);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.template-form .page-header h1 i,
+.template-form .page-header h1 svg {
+    color: var(--primary);
+}
+
+.template-form .page-header .subtitle {
+    color: var(--gray-500);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-top: 0.25rem;
+}
+
+
+/* ==========================================================================
+   2. CARD CONTAINER
+   ========================================================================== */
+
+.template-form .card {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* ==========================================================================
+   3. FORM SECTIONS
+   ========================================================================== */
+
+.form-section {
+    margin-bottom: 2rem;
+}
+
+.form-section:last-of-type {
+    margin-bottom: 0;
+}
+
+.section-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.625rem;
+    border-bottom: 2px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-title i {
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+.section-hint {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin: -0.5rem 0 1rem 0;
+    font-style: italic;
+}
+
+
+/* ==========================================================================
+   4. FORM GRID
+   ========================================================================== */
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.form-row:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================================================
+   5. FORM GROUP
+   ========================================================================== */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray-600);
+    margin-bottom: 0.5rem;
+}
+
+.form-group .required {
+    color: var(--status-red);
+    margin-left: 0.125rem;
+}
+
+
+/* ==========================================================================
+   6. FORM CONTROLS
+   ========================================================================== */
+
+.form-control {
+    width: 100%;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+    color: var(--gray-900);
+    background: #fff;
+    transition: all 0.15s ease;
+}
+
+.form-control::placeholder {
+    color: var(--gray-400);
+}
+
+.form-control:hover {
+    border-color: var(--gray-400);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+
+/* ==========================================================================
+   7. COMBOBOX
+   ========================================================================== */
+
+.combo-wrapper {
+    position: relative;
+    display: flex;
+}
+
+.combo-wrapper .form-control {
+    padding-right: 44px;
+}
+
+.combo-toggle {
+    position: absolute;
+    right: 1px;
+    top: 1px;
+    bottom: 1px;
+    width: 40px;
+    background: var(--gray-50);
+    border: none;
+    border-left: 1px solid var(--gray-300);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    cursor: pointer;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.combo-toggle i {
+    font-size: 0.875rem;
+}
+
+.combo-toggle:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.combo-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--gray-300);
+    border-top: none;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+    box-shadow: var(--shadow-lg);
+}
+
+.combo-list.show {
+    display: block;
+}
+
+.combo-item {
+    padding: 0.625rem 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 0.8125rem;
+    transition: background 0.1s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.combo-item:last-child {
+    border-bottom: none;
+}
+
+.combo-item:hover,
+.combo-item.active {
+    background: var(--gray-100);
+}
+
+.combo-item .primary {
+    color: var(--gray-900);
+    font-weight: 500;
+}
+
+.combo-item .secondary {
+    color: var(--gray-500);
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+}
+
+.combo-item-clear {
+    color: var(--gray-500);
+    font-style: italic;
+}
+
+.combo-item-clear:hover {
+    background: var(--gray-50);
+}
+
+
+/* ==========================================================================
+   8. FORM ACTIONS
+   ========================================================================== */
+
+.form-actions {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+.btn-navy {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 4px rgba(30, 41, 59, 0.2);
+}
+
+.btn-navy:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(30, 41, 59, 0.25);
+}
+
+.btn-navy i {
+    font-size: 0.9375rem;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--gray-600);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.btn-ghost:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+    color: var(--gray-700);
+}
+
+
+/* ==========================================================================
+   9. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 640px) {
+    .template-form .page-header {
+        padding: 1rem 1.25rem;
+        margin: -1rem -1rem 1.25rem -1rem;
+    }
+
+    .template-form .page-header h1 {
+        font-size: 1.125rem;
+    }
+
+    .template-form .card {
+        padding: 1.25rem;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .form-actions .btn-navy,
+    .form-actions .btn-ghost {
+        width: 100%;
+        justify-content: center;
+    }
+}

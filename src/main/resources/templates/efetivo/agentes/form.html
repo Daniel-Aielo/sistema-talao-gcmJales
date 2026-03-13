@@ -1,377 +1,366 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('GCM - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Agente - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/agentes.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <div class="card">
-            <div class="card-header">
-                <h2 th:text="${gcm.id != null ? 'Editar Agente' : 'Novo Agente'}"></h2>
-                <a th:href="@{/efetivo/agentes}" class="btn btn-outline">
+    <main class="main agentes-page">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1 th:text="${gcm.id != null ? 'Editar Agente' : 'Novo Agente'}">Novo Agente</h1>
+                <p th:if="${gcm.id != null}">
+                    <span th:text="${gcm.matricula}">1234</span> - <span th:text="${gcm.nome}">Nome</span>
+                </p>
+                <p th:unless="${gcm.id != null}">Cadastro de novo agente no sistema</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/agentes}" class="btn-header-action btn-header-secondary">
                     <i class="fas fa-arrow-left"></i> Voltar
                 </a>
+                <a th:if="${gcm.id != null}" th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}" class="btn-header-action">
+                    <i class="fas fa-eye"></i> Ver Detalhes
+                </a>
             </div>
+        </div>
 
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- FORMULARIO -->
+        <div class="agentes-form-card">
             <form th:action="@{/efetivo/agentes/salvar}" method="post" th:object="${gcm}" enctype="multipart/form-data">
                 <input type="hidden" th:field="*{id}">
                 <input type="hidden" th:field="*{ativo}">
 
-                <!-- SECAO: DADOS FUNCIONAIS -->
-                <div class="form-section">
-                    <h3 class="form-section-title">
-                        <i class="fas fa-id-badge"></i> Dados Funcionais
-                    </h3>
+                <div class="agentes-form-body">
+                    <!-- SEÇÃO: DADOS FUNCIONAIS -->
+                    <div class="agentes-form-section">
+                        <h3 class="agentes-form-section-title">
+                            <i class="fas fa-id-badge"></i> Dados Funcionais
+                        </h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="matricula">Matricula *</label>
-                            <input type="text" id="matricula" th:field="*{matricula}" class="form-control" required
-                                   placeholder="Ex: 1234">
-                        </div>
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="matricula">Matrícula <span class="required">*</span></label>
+                                <input type="text" id="matricula" th:field="*{matricula}" class="form-control" required
+                                       placeholder="Ex: 1234">
+                            </div>
 
-                        <div class="form-group" style="flex: 2;">
-                            <label for="nome">Nome Completo *</label>
-                            <input type="text" id="nome" th:field="*{nome}" class="form-control" required
-                                   placeholder="Nome completo do agente">
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="posto">Posto/Classe</label>
-                            <select id="posto" th:field="*{posto}" class="form-control">
-                                <option th:each="p : ${postos}"
-                                        th:value="${p}"
-                                        th:text="${p.descricao}"
-                                        th:selected="${gcm.posto == p}"></option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="situacao">Situacao</label>
-                            <select id="situacao" th:field="*{situacao}" class="form-control">
-                                <option th:each="s : ${situacoes}"
-                                        th:value="${s}"
-                                        th:text="${s.descricao}"
-                                        th:selected="${gcm.situacao == s}"></option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="lotacao">Lotacao/Setor</label>
-                            <input type="text" id="lotacao" th:field="*{lotacao}" class="form-control"
-                                   list="lotacoesList" placeholder="Ex: Operacional">
-                            <datalist id="lotacoesList">
-                                <option th:each="l : ${lotacoes}" th:value="${l}"></option>
-                            </datalist>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="dataAdmissao">Data Admissao</label>
-                            <input type="date" id="dataAdmissao" name="dataAdmissao" class="form-control"
-                                   th:value="${gcm.dataAdmissao}">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECAO: DADOS PESSOAIS -->
-                <div class="form-section">
-                    <h3 class="form-section-title">
-                        <i class="fas fa-user"></i> Dados Pessoais
-                    </h3>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="cpf">CPF</label>
-                            <input type="text" id="cpf" th:field="*{cpf}" class="form-control"
-                                   placeholder="000.000.000-00" maxlength="14">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="rg">RG</label>
-                            <input type="text" id="rg" th:field="*{rg}" class="form-control"
-                                   placeholder="00.000.000-0">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="orgaoExpedidor">Orgao Expedidor</label>
-                            <input type="text" id="orgaoExpedidor" th:field="*{orgaoExpedidor}" class="form-control"
-                                   placeholder="SSP/SP">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="dataNascimento">Data Nascimento</label>
-                            <input type="date" id="dataNascimento" name="dataNascimento" class="form-control"
-                                   th:value="${gcm.dataNascimento}">
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="telefone">Telefone</label>
-                            <input type="text" id="telefone" th:field="*{telefone}" class="form-control"
-                                   placeholder="(17) 99999-9999">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="email">E-mail</label>
-                            <input type="email" id="email" th:field="*{email}" class="form-control"
-                                   placeholder="email@exemplo.com">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="tipoSanguineo">Tipo Sanguineo</label>
-                            <select id="tipoSanguineo" th:field="*{tipoSanguineo}" class="form-control">
-                                <option value="">Selecione</option>
-                                <option th:each="t : ${tiposSanguineos}" th:value="${t}" th:text="${t}"
-                                        th:selected="${gcm.tipoSanguineo == t}"></option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group" style="flex: 2;">
-                            <label for="endereco">Endereco</label>
-                            <input type="text" id="endereco" th:field="*{endereco}" class="form-control"
-                                   placeholder="Rua, numero, bairro, cidade">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECAO: CNH -->
-                <div class="form-section">
-                    <h3 class="form-section-title">
-                        <i class="fas fa-car"></i> CNH
-                    </h3>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="cnhCategoria">Categoria CNH</label>
-                            <select id="cnhCategoria" th:field="*{cnhCategoria}" class="form-control">
-                                <option value="">Selecione</option>
-                                <option th:each="c : ${cnhCategorias}" th:value="${c}" th:text="${c}"
-                                        th:selected="${gcm.cnhCategoria == c}"></option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="cnhValidade">Validade CNH</label>
-                            <input type="date" id="cnhValidade" name="cnhValidade" class="form-control"
-                                   th:value="${gcm.cnhValidade}">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECAO: ARMAMENTO -->
-                <div class="form-section">
-                    <h3 class="form-section-title">
-                        <i class="fas fa-shield-alt"></i> Controle de Armamento
-                    </h3>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="checkbox-label">
-                                <input type="checkbox" th:field="*{possuiPorteArma}" id="possuiPorteArma">
-                                Possui Porte de Arma
-                            </label>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="checkbox-label">
-                                <input type="checkbox" th:field="*{aptoServicoArmado}" id="aptoServicoArmado">
-                                Apto para Servico Armado
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="form-row" id="dadosArma">
-                        <div class="form-group">
-                            <label for="validadePorte">Validade do Porte</label>
-                            <input type="date" id="validadePorte" name="validadePorte" class="form-control"
-                                   th:value="${gcm.validadePorte}">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="armaModelo">Modelo da Arma</label>
-                            <input type="text" id="armaModelo" th:field="*{armaModelo}" class="form-control"
-                                   placeholder="Ex: PT 940">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="armaCalibre">Calibre</label>
-                            <input type="text" id="armaCalibre" th:field="*{armaCalibre}" class="form-control"
-                                   placeholder="Ex: .40">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="armaNumeroSerie">Numero de Serie</label>
-                            <input type="text" id="armaNumeroSerie" th:field="*{armaNumeroSerie}" class="form-control"
-                                   placeholder="Numero de serie da arma">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECAO: AVALIACOES E TREINAMENTOS -->
-                <div class="form-section">
-                    <h3 class="form-section-title">
-                        <i class="fas fa-clipboard-check"></i> Avaliacoes e Treinamentos
-                    </h3>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="ultimaAvaliacaoPsicologica">Ultima Avaliacao Psicologica</label>
-                            <input type="date" id="ultimaAvaliacaoPsicologica" name="ultimaAvaliacaoPsicologica"
-                                   class="form-control" th:value="${gcm.ultimaAvaliacaoPsicologica}">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="proximaAvaliacaoPsicologica">Proxima Avaliacao Psicologica</label>
-                            <input type="date" id="proximaAvaliacaoPsicologica" name="proximaAvaliacaoPsicologica"
-                                   class="form-control" th:value="${gcm.proximaAvaliacaoPsicologica}">
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="ultimoTreinamentoTiro">Ultimo Treinamento de Tiro</label>
-                            <input type="date" id="ultimoTreinamentoTiro" name="ultimoTreinamentoTiro"
-                                   class="form-control" th:value="${gcm.ultimoTreinamentoTiro}">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="proximoTreinamentoTiro">Proximo Treinamento de Tiro</label>
-                            <input type="date" id="proximoTreinamentoTiro" name="proximoTreinamentoTiro"
-                                   class="form-control" th:value="${gcm.proximoTreinamentoTiro}">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECAO: CONTATO DE EMERGENCIA -->
-                <div class="form-section">
-                    <h3 class="form-section-title">
-                        <i class="fas fa-phone-alt"></i> Contato de Emergencia
-                    </h3>
-
-                    <div class="form-row">
-                        <div class="form-group" style="flex: 2;">
-                            <label for="contatoEmergenciaNome">Nome</label>
-                            <input type="text" id="contatoEmergenciaNome" th:field="*{contatoEmergenciaNome}"
-                                   class="form-control" placeholder="Nome do contato de emergencia">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="contatoEmergenciaTelefone">Telefone</label>
-                            <input type="text" id="contatoEmergenciaTelefone" th:field="*{contatoEmergenciaTelefone}"
-                                   class="form-control" placeholder="(17) 99999-9999">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="contatoEmergenciaParentesco">Parentesco</label>
-                            <input type="text" id="contatoEmergenciaParentesco" th:field="*{contatoEmergenciaParentesco}"
-                                   class="form-control" placeholder="Ex: Esposa, Mae">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECAO: FOTO E OBSERVACOES -->
-                <div class="form-section">
-                    <h3 class="form-section-title">
-                        <i class="fas fa-camera"></i> Foto e Observacoes
-                    </h3>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="fotoArquivo">Foto do Agente</label>
-                            <input type="file" id="fotoArquivo" name="fotoArquivo" class="form-control"
-                                   accept="image/*">
-                            <small class="form-hint">Formatos aceitos: JPG, PNG. Tamanho maximo: 5MB</small>
-                            <div th:if="${gcm.id != null && gcm.temFoto()}" class="foto-preview" style="margin-top: 10px;">
-                                <img th:src="@{/efetivo/agentes/foto/{id}(id=${gcm.id})}"
-                                     alt="Foto atual" style="max-width: 150px; border-radius: 8px;">
-                                <p style="font-size: 0.85rem; color: #666;">Foto atual</p>
+                            <div class="agentes-form-group agentes-form-group-2">
+                                <label for="nome">Nome Completo <span class="required">*</span></label>
+                                <input type="text" id="nome" th:field="*{nome}" class="form-control" required
+                                       placeholder="Nome completo do agente">
                             </div>
                         </div>
 
-                        <div class="form-group" style="flex: 2;">
-                            <label for="observacoes">Observacoes</label>
-                            <textarea id="observacoes" th:field="*{observacoes}" class="form-control"
-                                      rows="4" placeholder="Observacoes gerais sobre o agente"></textarea>
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="posto">Posto/Classe</label>
+                                <select id="posto" th:field="*{posto}" class="form-control">
+                                    <option th:each="p : ${postos}"
+                                            th:value="${p}"
+                                            th:text="${p.descricao}"
+                                            th:selected="${gcm.posto == p}"></option>
+                                </select>
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="situacao">Situação</label>
+                                <select id="situacao" th:field="*{situacao}" class="form-control">
+                                    <option th:each="s : ${situacoes}"
+                                            th:value="${s}"
+                                            th:text="${s.descricao}"
+                                            th:selected="${gcm.situacao == s}"></option>
+                                </select>
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="lotacao">Lotação/Setor</label>
+                                <input type="text" id="lotacao" th:field="*{lotacao}" class="form-control"
+                                       list="lotacoesList" placeholder="Ex: Operacional">
+                                <datalist id="lotacoesList">
+                                    <option th:each="l : ${lotacoes}" th:value="${l}"></option>
+                                </datalist>
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="dataAdmissao">Data Admissão</label>
+                                <input type="date" id="dataAdmissao" name="dataAdmissao" class="form-control"
+                                       th:value="${gcm.dataAdmissao}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO: DADOS PESSOAIS -->
+                    <div class="agentes-form-section">
+                        <h3 class="agentes-form-section-title">
+                            <i class="fas fa-user"></i> Dados Pessoais
+                        </h3>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="cpf">CPF</label>
+                                <input type="text" id="cpf" th:field="*{cpf}" class="form-control"
+                                       placeholder="000.000.000-00" maxlength="14">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="rg">RG</label>
+                                <input type="text" id="rg" th:field="*{rg}" class="form-control"
+                                       placeholder="00.000.000-0">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="orgaoExpedidor">Órgão Expedidor</label>
+                                <input type="text" id="orgaoExpedidor" th:field="*{orgaoExpedidor}" class="form-control"
+                                       placeholder="SSP/SP">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="dataNascimento">Data Nascimento</label>
+                                <input type="date" id="dataNascimento" name="dataNascimento" class="form-control"
+                                       th:value="${gcm.dataNascimento}">
+                            </div>
+                        </div>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="telefone">Telefone</label>
+                                <input type="text" id="telefone" th:field="*{telefone}" class="form-control"
+                                       placeholder="(17) 99999-9999">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="email">E-mail</label>
+                                <input type="email" id="email" th:field="*{email}" class="form-control"
+                                       placeholder="email@exemplo.com">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="tipoSanguineo">Tipo Sanguíneo</label>
+                                <select id="tipoSanguineo" th:field="*{tipoSanguineo}" class="form-control">
+                                    <option value="">Selecione</option>
+                                    <option th:each="t : ${tiposSanguineos}" th:value="${t}" th:text="${t}"
+                                            th:selected="${gcm.tipoSanguineo == t}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group agentes-form-group-full">
+                                <label for="endereco">Endereço</label>
+                                <input type="text" id="endereco" th:field="*{endereco}" class="form-control"
+                                       placeholder="Rua, número, bairro, cidade">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO: CNH -->
+                    <div class="agentes-form-section">
+                        <h3 class="agentes-form-section-title">
+                            <i class="fas fa-car"></i> CNH
+                        </h3>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="cnhCategoria">Categoria CNH</label>
+                                <select id="cnhCategoria" th:field="*{cnhCategoria}" class="form-control">
+                                    <option value="">Selecione</option>
+                                    <option th:each="c : ${cnhCategorias}" th:value="${c}" th:text="${c}"
+                                            th:selected="${gcm.cnhCategoria == c}"></option>
+                                </select>
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="cnhValidade">Validade CNH</label>
+                                <input type="date" id="cnhValidade" name="cnhValidade" class="form-control"
+                                       th:value="${gcm.cnhValidade}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO: ARMAMENTO -->
+                    <div class="agentes-form-section">
+                        <h3 class="agentes-form-section-title">
+                            <i class="fas fa-shield-alt"></i> Controle de Armamento
+                        </h3>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <div class="agentes-checkbox-group">
+                                    <label class="agentes-checkbox">
+                                        <input type="checkbox" th:field="*{possuiPorteArma}" id="possuiPorteArma">
+                                        <span class="agentes-checkbox-slider"></span>
+                                        <span class="agentes-checkbox-label">Possui Porte de Arma</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <div class="agentes-checkbox-group">
+                                    <label class="agentes-checkbox">
+                                        <input type="checkbox" th:field="*{aptoServicoArmado}" id="aptoServicoArmado">
+                                        <span class="agentes-checkbox-slider"></span>
+                                        <span class="agentes-checkbox-label">Apto para Serviço Armado</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="agentes-form-grid" id="dadosArma">
+                            <div class="agentes-form-group">
+                                <label for="validadePorte">Validade do Porte</label>
+                                <input type="date" id="validadePorte" name="validadePorte" class="form-control"
+                                       th:value="${gcm.validadePorte}">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="armaModelo">Modelo da Arma</label>
+                                <input type="text" id="armaModelo" th:field="*{armaModelo}" class="form-control"
+                                       placeholder="Ex: PT 940">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="armaCalibre">Calibre</label>
+                                <input type="text" id="armaCalibre" th:field="*{armaCalibre}" class="form-control"
+                                       placeholder="Ex: .40">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="armaNumeroSerie">Número de Série</label>
+                                <input type="text" id="armaNumeroSerie" th:field="*{armaNumeroSerie}" class="form-control"
+                                       placeholder="Número de série da arma">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO: AVALIAÇÕES E TREINAMENTOS -->
+                    <div class="agentes-form-section">
+                        <h3 class="agentes-form-section-title">
+                            <i class="fas fa-clipboard-check"></i> Avaliações e Treinamentos
+                        </h3>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="ultimaAvaliacaoPsicologica">Última Avaliação Psicológica</label>
+                                <input type="date" id="ultimaAvaliacaoPsicologica" name="ultimaAvaliacaoPsicologica"
+                                       class="form-control" th:value="${gcm.ultimaAvaliacaoPsicologica}">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="proximaAvaliacaoPsicologica">Próxima Avaliação Psicológica</label>
+                                <input type="date" id="proximaAvaliacaoPsicologica" name="proximaAvaliacaoPsicologica"
+                                       class="form-control" th:value="${gcm.proximaAvaliacaoPsicologica}">
+                            </div>
+                        </div>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="ultimoTreinamentoTiro">Último Treinamento de Tiro</label>
+                                <input type="date" id="ultimoTreinamentoTiro" name="ultimoTreinamentoTiro"
+                                       class="form-control" th:value="${gcm.ultimoTreinamentoTiro}">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="proximoTreinamentoTiro">Próximo Treinamento de Tiro</label>
+                                <input type="date" id="proximoTreinamentoTiro" name="proximoTreinamentoTiro"
+                                       class="form-control" th:value="${gcm.proximoTreinamentoTiro}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO: CONTATO DE EMERGÊNCIA -->
+                    <div class="agentes-form-section">
+                        <h3 class="agentes-form-section-title">
+                            <i class="fas fa-phone-alt"></i> Contato de Emergência
+                        </h3>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="contatoEmergenciaNome">Nome</label>
+                                <input type="text" id="contatoEmergenciaNome" th:field="*{contatoEmergenciaNome}"
+                                       class="form-control" placeholder="Nome do contato de emergência">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="contatoEmergenciaTelefone">Telefone</label>
+                                <input type="text" id="contatoEmergenciaTelefone" th:field="*{contatoEmergenciaTelefone}"
+                                       class="form-control" placeholder="(17) 99999-9999">
+                            </div>
+
+                            <div class="agentes-form-group">
+                                <label for="contatoEmergenciaParentesco">Parentesco</label>
+                                <input type="text" id="contatoEmergenciaParentesco" th:field="*{contatoEmergenciaParentesco}"
+                                       class="form-control" placeholder="Ex: Esposa, Mãe">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO: FOTO E OBSERVAÇÕES -->
+                    <div class="agentes-form-section">
+                        <h3 class="agentes-form-section-title">
+                            <i class="fas fa-camera"></i> Foto e Observações
+                        </h3>
+
+                        <div class="agentes-form-grid">
+                            <div class="agentes-form-group">
+                                <label for="fotoArquivo">Foto do Agente</label>
+                                <input type="file" id="fotoArquivo" name="fotoArquivo" class="form-control"
+                                       accept="image/*">
+                                <small class="form-hint">Formatos aceitos: JPG, PNG. Tamanho máximo: 5MB</small>
+                                <div th:if="${gcm.id != null && gcm.temFoto()}" class="foto-preview">
+                                    <img th:src="@{/efetivo/agentes/foto/{id}(id=${gcm.id})}"
+                                         alt="Foto atual">
+                                    <span>Foto atual</span>
+                                </div>
+                            </div>
+
+                            <div class="agentes-form-group agentes-form-group-2">
+                                <label for="observacoes">Observações</label>
+                                <textarea id="observacoes" th:field="*{observacoes}" class="form-control"
+                                          rows="4" placeholder="Observações gerais sobre o agente"></textarea>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ACOES -->
-                <div class="form-actions quick-actions">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Salvar
+                <!-- AÇÕES -->
+                <div class="agentes-form-actions">
+                    <a th:href="@{/efetivo/agentes}" class="btn-form-cancel">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn-form-submit">
+                        <i class="fas fa-save"></i> Salvar Agente
                     </button>
-                    <a th:href="@{/efetivo/agentes}" class="btn btn-outline">Cancelar</a>
                 </div>
             </form>
         </div>
     </main>
 
-    <style>
-        .form-section {
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--border-color);
-        }
-
-        .form-section-title {
-            font-size: 1rem;
-            color: var(--primary);
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .form-section-title i {
-            font-size: 1.1rem;
-        }
-
-        .checkbox-label {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-            font-weight: 500;
-        }
-
-        .checkbox-label input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
-        }
-
-        .foto-preview {
-            text-align: center;
-        }
-
-        .form-hint {
-            color: #666;
-            font-size: 0.8rem;
-            margin-top: 4px;
-        }
-    </style>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
 
     <script>
         // Mostrar/ocultar campos de arma baseado no checkbox
         document.getElementById('possuiPorteArma').addEventListener('change', function() {
-            document.getElementById('dadosArma').style.display = this.checked ? 'flex' : 'none';
+            document.getElementById('dadosArma').style.display = this.checked ? 'grid' : 'none';
         });
 
         // Inicializar visibilidade
         document.addEventListener('DOMContentLoaded', function() {
             const possuiPorte = document.getElementById('possuiPorteArma').checked;
-            document.getElementById('dadosArma').style.display = possuiPorte ? 'flex' : 'none';
+            document.getElementById('dadosArma').style.display = possuiPorte ? 'grid' : 'none';
         });
 
         // Mascara de CPF

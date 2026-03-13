@@ -6,13 +6,13 @@
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main class="main">
-        <h2 style="color: #1a237e; margin-bottom: 1.5rem;">Central de Relatórios</h2>
+        <h2 class="text-primary-600 mb-6">Central de Relatórios</h2>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div class="grid-2-cols">
             <!-- Relatório de Talões -->
             <div class="card">
                 <div class="card-header">
-                    <h2 style="color: #1a237e;">Relatório de Talões</h2>
+                    <h2 class="text-primary-600">Relatório de Talões</h2>
                 </div>
 
                 <form id="filtroTaloesForm">
@@ -38,7 +38,7 @@
                         </div>
                     </div>
 
-                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <div class="mt-6 d-flex gap-4">
                         <button type="button" onclick="exportarTaloes('excel')" class="btn btn-success">
                             Exportar Excel
                         </button>
@@ -48,8 +48,8 @@
                     </div>
                 </form>
 
-                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
-                    <p style="font-size: 1rem; color: #666;">
+                <div class="mt-6 pt-4 border-top">
+                    <p class="text-gray-600">
                         <strong>Dados incluídos:</strong> Número, data abertura/fechamento, natureza, local, viatura, GCM, operador, status, KM inicial/final/rodados.
                     </p>
                 </div>
@@ -58,7 +58,7 @@
             <!-- Relatório de Manutenções -->
             <div class="card">
                 <div class="card-header">
-                    <h2 style="color: #7b1fa2;">Relatório de Manutenções</h2>
+                    <h2 class="text-purple-600">Relatório de Manutenções</h2>
                 </div>
 
                 <form id="filtroManutencoesForm">
@@ -72,7 +72,7 @@
                         </select>
                     </div>
 
-                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <div class="mt-6 d-flex gap-4">
                         <button type="button" onclick="exportarManutencoes('excel')" class="btn btn-success">
                             Exportar Excel
                         </button>
@@ -82,8 +82,8 @@
                     </div>
                 </form>
 
-                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
-                    <p style="font-size: 1rem; color: #666;">
+                <div class="mt-6 pt-4 border-top">
+                    <p class="text-gray-600">
                         <strong>Dados incluídos:</strong> Data, viatura, placa, tipo, descrição, custo, KM, status. Inclui totalizador de custos.
                     </p>
                 </div>
@@ -91,11 +91,11 @@
         </div>
 
         <!-- Dicas -->
-        <div class="card" style="margin-top: 1.5rem;">
+        <div class="card mt-6">
             <div class="card-header">
                 <h2>Dicas</h2>
             </div>
-            <ul style="padding-left: 1.5rem; line-height: 1.8;">
+            <ul class="list-info">
                 <li><strong>Excel:</strong> Ideal para análise detalhada, criação de gráficos e manipulação dos dados</li>
                 <li><strong>PDF:</strong> Ideal para impressão, arquivamento e envio por e-mail</li>
                 <li>Deixe os filtros em branco para exportar todos os registros</li>

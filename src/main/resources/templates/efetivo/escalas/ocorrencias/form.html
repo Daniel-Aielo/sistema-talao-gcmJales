@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Nova Ocorrência - Control GCM')}"></head>
@@ -8,26 +8,36 @@
     <main class="main">
         <!-- Alertas -->
         <div th:if="${erro}" class="alert alert-danger alert-dismissible">
-            <i class="fas fa-exclamation-circle"></i>
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>
+            </svg>
             <span th:text="${erro}"></span>
             <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
         </div>
 
+        <!-- Header -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Registrar Ocorrencia</h1>
+                <p>
+                    <span th:text="${escala.turno.nome}">Alfa</span>
+                    <span> - </span>
+                    <span th:text="${escala.mesAnoFormatado}">Fevereiro/2024</span>
+                </p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas/{id}/ocorrencias(id=${escala.id})}" class="btn btn-secondary">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Voltar
+                </a>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header">
-                <div class="header-title">
-                    <h2><i class="fas fa-plus-circle"></i> Registrar Ocorrência</h2>
-                    <span class="subtitle">
-                        <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
-                        <span th:text="${escala.turno.nome}">Alfa</span> -
-                        <span th:text="${escala.mesAnoFormatado}">Fevereiro/2024</span>
-                    </span>
-                </div>
-                <div class="header-actions">
-                    <a th:href="@{/efetivo/escalas/{id}/ocorrencias(id=${escala.id})}" class="btn btn-outline">
-                        <i class="fas fa-arrow-left"></i> Voltar
-                    </a>
-                </div>
+                <h3>Dados da Ocorrencia</h3>
             </div>
 
             <div class="card-body">
@@ -131,7 +141,7 @@
                                         <span class="upload-text">Arraste ou clique para anexar</span>
                                         <span class="upload-formats">PDF, JPG, PNG, DOC</span>
                                     </div>
-                                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                                    <div class="upload-preview" id="uploadPreview" class="d-none">
                                         <i class="fas fa-file-alt upload-file-icon"></i>
                                         <span class="upload-filename" id="uploadFilename">arquivo.pdf</span>
                                         <button type="button" class="upload-remove" id="uploadRemove" title="Remover arquivo">
@@ -151,7 +161,7 @@
                         </a>
                         <button type="submit" class="btn btn-primary-v2" id="submitBtn">
                             <span class="btn-text"><i class="fas fa-save"></i> Registrar Ocorrência</span>
-                            <span class="btn-loading" style="display: none;"><i class="fas fa-spinner fa-spin"></i> Registrando...</span>
+                            <span class="btn-loading d-none"><i class="fas fa-spinner fa-spin"></i> Registrando...</span>
                         </button>
                     </div>
                 </form>
@@ -159,409 +169,7 @@
         </div>
     </main>
 
-    <style>
-        /* === HEADER === */
-        .subtitle {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--gray-600);
-            font-size: 0.9rem;
-        }
-        .turno-cor {
-            width: 12px;
-            height: 12px;
-            border-radius: 3px;
-        }
-
-        /* === FORM SECTIONS === */
-        .form-section {
-            padding: 1.5rem 0;
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .form-section:last-of-type {
-            border-bottom: none;
-        }
-        .section-highlight {
-            background: #f8fafc;
-            margin: 0 -1.5rem;
-            padding: 1.5rem;
-            border-radius: 0;
-        }
-        .form-section-title {
-            font-size: 0.9375rem;
-            font-weight: 600;
-            color: var(--gray-800);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .form-section-title i {
-            color: var(--gray-500);
-            font-size: 0.875rem;
-        }
-
-        /* === LABELS === */
-        label {
-            display: block;
-            font-size: 0.8125rem;
-            font-weight: 500;
-            color: #475569;
-            margin-bottom: 0.5rem;
-        }
-        .required {
-            color: #ef4444;
-            margin-left: 2px;
-        }
-
-        /* === FORM INPUTS === */
-        .form-row {
-            display: flex;
-            gap: 1.5rem;
-        }
-        .form-row > .form-group {
-            flex: 1;
-        }
-        .flex-2 { flex: 2 !important; }
-        .form-row-details {
-            align-items: stretch;
-        }
-
-        .form-select,
-        .form-textarea {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--gray-300);
-            border-radius: 8px;
-            font-size: 0.9375rem;
-            color: var(--gray-900);
-            background: white;
-            transition: all 0.15s ease;
-        }
-        .form-select {
-            appearance: none;
-            padding-right: 2.5rem;
-            cursor: pointer;
-        }
-        .form-textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-        .form-select:focus,
-        .form-textarea:focus {
-            outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-        }
-        .select-wrapper {
-            position: relative;
-        }
-        .select-icon {
-            position: absolute;
-            right: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--gray-400);
-            pointer-events: none;
-            font-size: 0.75rem;
-        }
-
-        .form-hint {
-            display: block;
-            font-size: 0.75rem;
-            color: #94a3b8;
-            margin-top: 0.375rem;
-        }
-
-        /* === TIPO GRID - ESTADO DE SELECAO CLARO === */
-        .tipo-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.75rem;
-        }
-        @media (max-width: 992px) {
-            .tipo-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 576px) {
-            .tipo-grid { grid-template-columns: 1fr; }
-        }
-        .tipo-option input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-        .tipo-card {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 1rem 0.75rem;
-            min-height: 100px;
-            border: 2px solid var(--gray-200);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            text-align: center;
-            background: white;
-        }
-        .tipo-card:hover {
-            border-color: var(--gray-300);
-            background: var(--gray-50);
-        }
-        .tipo-check {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #3b82f6;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.625rem;
-            opacity: 0;
-            transform: scale(0.5);
-            transition: all 0.15s ease;
-        }
-        .tipo-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            font-size: 1.125rem;
-            background: var(--gray-100);
-            color: var(--gray-500);
-            transition: all 0.15s ease;
-        }
-        /* Cores semanticas dos icones */
-        .tipo-icon-danger { background: #fee2e2; color: #dc2626; }
-        .tipo-icon-warning { background: #fef3c7; color: #d97706; }
-        .tipo-icon-info { background: #dbeafe; color: #2563eb; }
-        .tipo-icon-success { background: #dcfce7; color: #16a34a; }
-        .tipo-icon-secondary { background: var(--gray-100); color: var(--gray-600); }
-        .tipo-icon-primary { background: #e0e7ff; color: #4f46e5; }
-
-        .tipo-nome {
-            font-weight: 500;
-            font-size: 0.8125rem;
-            color: var(--gray-700);
-            line-height: 1.3;
-        }
-        .tipo-tag {
-            font-size: 0.625rem; /* 10px */
-            font-weight: 500;
-            color: #64748b;
-            background: #f1f5f9;
-            padding: 3px 8px;
-            border-radius: 4px;
-            text-transform: none; /* Sentence case, not uppercase */
-            white-space: nowrap;
-            margin-top: 2px;
-        }
-
-        /* Estado selecionado */
-        .tipo-option input[type="radio"]:checked + .tipo-card {
-            border-color: #3b82f6;
-            background: rgba(59, 130, 246, 0.05);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-        .tipo-option input[type="radio"]:checked + .tipo-card .tipo-check {
-            opacity: 1;
-            transform: scale(1);
-        }
-        .tipo-option input[type="radio"]:checked + .tipo-card .tipo-nome {
-            color: #1e40af;
-            font-weight: 600;
-        }
-        .tipo-option input[type="radio"]:focus + .tipo-card {
-            outline: 2px solid #3b82f6;
-            outline-offset: 2px;
-        }
-
-        /* === UPLOAD ESTILIZADO === */
-        .upload-zone {
-            position: relative;
-            border: 2px dashed var(--gray-300);
-            border-radius: 10px;
-            background: #fafbfc;
-            min-height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .upload-zone:hover {
-            border-color: #3b82f6;
-            background: rgba(59, 130, 246, 0.02);
-        }
-        .upload-zone.dragover {
-            border-color: #3b82f6;
-            background: rgba(59, 130, 246, 0.05);
-        }
-        .upload-input {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-        }
-        .upload-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 1rem;
-            pointer-events: none;
-        }
-        .upload-icon {
-            font-size: 1.5rem;
-            color: var(--gray-400);
-        }
-        .upload-text {
-            font-size: 0.8125rem;
-            color: var(--gray-600);
-            font-weight: 500;
-        }
-        .upload-formats {
-            font-size: 0.6875rem;
-            color: var(--gray-400);
-        }
-        .upload-preview {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.75rem 1rem;
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: 8px;
-            margin: 0.5rem;
-            width: calc(100% - 1rem);
-        }
-        .upload-file-icon {
-            color: #3b82f6;
-            font-size: 1.25rem;
-        }
-        .upload-filename {
-            flex: 1;
-            font-size: 0.8125rem;
-            color: var(--gray-700);
-            font-weight: 500;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .upload-remove {
-            width: 24px;
-            height: 24px;
-            border: none;
-            background: var(--gray-100);
-            border-radius: 4px;
-            color: var(--gray-500);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            transition: all 0.15s ease;
-        }
-        .upload-remove:hover {
-            background: #fee2e2;
-            color: #dc2626;
-        }
-
-        /* === BOTOES === */
-        .form-actions-sticky {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.75rem;
-            padding: 1.5rem 0 0;
-            margin-top: 1rem;
-            border-top: 1px solid var(--gray-200);
-            position: sticky;
-            bottom: 0;
-            background: white;
-            z-index: 10;
-        }
-        .btn-ghost {
-            padding: 0.75rem 1.25rem;
-            border: 1px solid var(--gray-300);
-            background: transparent;
-            color: var(--gray-600);
-            border-radius: 8px;
-            font-size: 0.9375rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            text-decoration: none;
-        }
-        .btn-ghost:hover {
-            background: var(--gray-50);
-            border-color: var(--gray-400);
-        }
-        .btn-primary-v2 {
-            padding: 0.75rem 1.5rem;
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 0.9375rem;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
-            transition: all 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .btn-primary-v2:hover {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-            transform: translateY(-1px);
-        }
-        .btn-primary-v2:active {
-            transform: translateY(0);
-        }
-        .btn-primary-v2.loading .btn-text { display: none; }
-        .btn-primary-v2.loading .btn-loading { display: inline-flex !important; }
-
-        /* === ACESSIBILIDADE === */
-        .btn:focus,
-        .btn:focus-visible,
-        .btn-ghost:focus,
-        .btn-primary-v2:focus {
-            outline: 2px solid #3b82f6;
-            outline-offset: 2px;
-        }
-
-        /* === RESPONSIVO === */
-        @media (max-width: 768px) {
-            .form-row {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            .form-row-details {
-                flex-direction: column;
-            }
-            .section-highlight {
-                margin: 0 -1rem;
-                padding: 1rem;
-            }
-            .form-actions-sticky {
-                flex-direction: column-reverse;
-            }
-            .btn-ghost, .btn-primary-v2 {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-    </style>
+    
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -638,3 +246,4 @@
     </script>
 </body>
 </html>
+

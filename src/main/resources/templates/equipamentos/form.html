@@ -1,99 +1,136 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Equipamento - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/equipamento-form.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <div class="card">
-            <div class="card-header">
-                <h2 th:text="${equipamento.id != null ? 'Editar Equipamento' : 'Novo Equipamento'}">Equipamento</h2>
-                <a th:href="@{/equipamentos}" class="btn btn-secondary">Voltar</a>
+    <main class="main" id="main-content">
+        <!-- Page Header Tático -->
+        <div class="page-header-form">
+            <h1 th:text="${equipamento.id != null ? 'Editar Item: ' + equipamento.descricao : 'Cadastrar Novo Equipamento'}">Equipamento</h1>
+            <div class="d-flex gap-2">
+                <a th:href="@{/equipamentos}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-boxes"></i> Inventário Geral
+                </a>
+                <a th:if="${equipamento.viatura != null}" th:href="@{/equipamentos/viatura/{id}(id=${equipamento.viatura.id})}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Voltar à Viatura
+                </a>
+            </div>
+        </div>
+
+        <form th:action="@{/equipamentos/salvar}" method="post" class="form-tatico">
+            <input type="hidden" th:field="*{equipamento.id}" />
+
+            <!-- Dados de Vinculação -->
+            <div class="card-form-tatico">
+                <div class="card-form-header">
+                    <i class="fas fa-link"></i>
+                    <h3>Vinculação e Classificação</h3>
+                </div>
+                <div class="card-form-body">
+                    <div class="form-grid-2">
+                        <div class="form-group-tatico">
+                            <label for="viaturaId">UNIDADE MÓVEL (VIATURA) *</label>
+                            <select name="viaturaId" id="viaturaId" required class="form-control-technical">
+                                <option value="">SELECIONE A UNIDADE...</option>
+                                <option th:each="v : ${viaturas}" th:value="${v.id}"
+                                        th:text="${v.prefixo + ' - ' + v.placa}"
+                                        th:selected="${equipamento.viatura != null && equipamento.viatura.id == v.id}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group-tatico">
+                            <label for="tipo">CATEGORIA DO ITEM *</label>
+                            <select name="tipo" id="tipo" required class="form-control-technical">
+                                <option value="">SELECIONE O TIPO...</option>
+                                <option th:each="t : ${tipos}" th:value="${t}"
+                                        th:text="${t.descricao}"
+                                        th:selected="${equipamento.tipo == t}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <form th:action="@{/equipamentos/salvar}" method="post" class="form">
-                <input type="hidden" th:field="*{equipamento.id}" />
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="viaturaId">Viatura *</label>
-                        <select name="viaturaId" id="viaturaId" required class="form-control">
-                            <option value="">Selecione...</option>
-                            <option th:each="v : ${viaturas}" th:value="${v.id}"
-                                    th:text="${v.prefixo + ' - ' + v.placa}"
-                                    th:selected="${equipamento.viatura != null && equipamento.viatura.id == v.id}"></option>
-                        </select>
+            <!-- Dados do Equipamento -->
+            <div class="card-form-tatico">
+                <div class="card-form-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Especificações Técnicas</h3>
+                </div>
+                <div class="card-form-body">
+                    <div class="form-group-tatico">
+                        <label for="descricao">DESCRIÇÃO DETALHADA *</label>
+                        <input type="text" id="descricao" name="descricao"
+                               th:value="${equipamento.descricao}" required class="form-control-technical"
+                               placeholder="EX: RADIO MOTOROLA EP450 / GIROFLEX LED SLIM" />
                     </div>
 
-                    <div class="form-group">
-                        <label for="tipo">Tipo *</label>
-                        <select name="tipo" id="tipo" required class="form-control">
-                            <option value="">Selecione...</option>
-                            <option th:each="t : ${tipos}" th:value="${t}"
-                                    th:text="${t.descricao}"
-                                    th:selected="${equipamento.tipo == t}"></option>
-                        </select>
+                    <div class="form-grid-2 mt-3">
+                        <div class="form-group-tatico">
+                            <label for="patrimonio">NÚMERO DE PATRIMÔNIO</label>
+                            <input type="text" id="patrimonio" name="patrimonio"
+                                   th:value="${equipamento.patrimonio}" class="form-control-technical"
+                                   placeholder="COD. PATRIMONIAL" />
+                        </div>
+
+                        <div class="form-group-tatico">
+                            <label for="numeroSerie">NÚMERO DE SÉRIE (S/N)</label>
+                            <input type="text" id="numeroSerie" name="numeroSerie"
+                                   th:value="${equipamento.numeroSerie}" class="form-control-technical"
+                                   placeholder="SERIAL NUMBER" />
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <label for="descricao">Descricao *</label>
-                    <input type="text" id="descricao" name="descricao"
-                           th:value="${equipamento.descricao}" required class="form-control"
-                           placeholder="Ex: Radio Motorola EP450" />
+            <!-- Datas e Status -->
+            <div class="card-form-tatico">
+                <div class="card-form-header">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>Cronograma e Operacionalidade</h3>
                 </div>
+                <div class="card-form-body">
+                    <div class="form-grid-3">
+                        <div class="form-group-tatico">
+                            <label for="dataInstalacao">DATA DE INSTALAÇÃO</label>
+                            <input type="date" id="dataInstalacao" name="dataInstalacao"
+                                   th:value="${equipamento.dataInstalacao}" class="form-control-technical" />
+                        </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="patrimonio">Patrimonio</label>
-                        <input type="text" id="patrimonio" name="patrimonio"
-                               th:value="${equipamento.patrimonio}" class="form-control"
-                               placeholder="Numero do patrimonio" />
+                        <div class="form-group-tatico">
+                            <label for="dataValidade">DATA DE VALIDADE</label>
+                            <input type="date" id="dataValidade" name="dataValidade"
+                                   th:value="${equipamento.dataValidade}" class="form-control-technical" />
+                            <small class="text-muted">Atenção para itens com validade legal.</small>
+                        </div>
+
+                        <div class="form-group-tatico">
+                            <label for="operacional">STATUS OPERACIONAL</label>
+                            <select name="operacional" id="operacional" class="form-control-technical">
+                                <option value="true" th:selected="${equipamento.operacional == true}">OPERACIONAL (ATIVO)</option>
+                                <option value="false" th:selected="${equipamento.operacional == false}">INOPERANTE (FALHA)</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="numeroSerie">Numero de Serie</label>
-                        <input type="text" id="numeroSerie" name="numeroSerie"
-                               th:value="${equipamento.numeroSerie}" class="form-control"
-                               placeholder="S/N do equipamento" />
+                    <div class="form-group-tatico mt-3">
+                        <label for="observacao">NOTAS TÉCNICAS E OBSERVAÇÕES</label>
+                        <textarea id="observacao" name="observacao" rows="3" class="form-control-technical"
+                                  th:text="${equipamento.observacao}" placeholder="DETALHES ADICIONAIS..."></textarea>
                     </div>
                 </div>
+            </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="dataInstalacao">Data de Instalacao</label>
-                        <input type="date" id="dataInstalacao" name="dataInstalacao"
-                               th:value="${equipamento.dataInstalacao}" class="form-control" />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="dataValidade">Data de Validade</label>
-                        <input type="date" id="dataValidade" name="dataValidade"
-                               th:value="${equipamento.dataValidade}" class="form-control" />
-                        <small style="color: #666;">Para coletes, extintores, etc.</small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="operacional">Status</label>
-                        <select name="operacional" id="operacional" class="form-control">
-                            <option value="true" th:selected="${equipamento.operacional == true}">Operacional</option>
-                            <option value="false" th:selected="${equipamento.operacional == false}">Inoperante</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="observacao">Observacao</label>
-                    <textarea id="observacao" name="observacao" rows="2" class="form-control"
-                              th:text="${equipamento.observacao}" placeholder="Observacoes adicionais"></textarea>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Salvar</button>
-                    <a th:href="@{/equipamentos}" class="btn btn-secondary">Cancelar</a>
-                </div>
-            </form>
-        </div>
+            <!-- Barra de Ações Final -->
+            <div class="form-actions-bar">
+                <a th:href="@{/equipamentos}" class="btn-cmd btn-cmd-secondary">Cancelar Registro</a>
+                <button type="submit" class="btn btn-cmd btn-cmd-primary">
+                    <i class="fas fa-save"></i> Gravar Alterações
+                </button>
+            </div>
+        </form>
     </main>
 </body>
 </html>

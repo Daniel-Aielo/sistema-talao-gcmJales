@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Usuários - Control GCM')}"></head>
@@ -50,7 +50,7 @@
                                class="btn btn-outline btn-sm">
                                <i class="fas fa-edit"></i> Editar
                             </a>
-                            <form th:if="${usuario.ativo}" th:action="@{/usuarios/desativar/{id}(id=${usuario.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar este usuario?')">
+                            <form th:if="${usuario.ativo}" th:action="@{/usuarios/desativar/{id}(id=${usuario.id})}" method="post" class="d-inline" onsubmit="return confirm('Desativar este usuario?')">
                                 <button type="submit" class="btn btn-danger btn-sm">
                                     <i class="fas fa-ban"></i> Desativar
                                 </button>

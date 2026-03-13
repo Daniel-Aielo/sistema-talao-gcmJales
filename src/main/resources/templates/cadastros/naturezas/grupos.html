@@ -1,70 +1,158 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Grupos de Natureza - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Grupos de Natureza - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/natureza-grupos.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
+    <main class="main natureza-grupos">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1><i class="fas fa-layer-group"></i> Grupos de Natureza</h1>
+                <p class="subtitle">Categorização das naturezas de ocorrência</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/cadastros/naturezas}" class="btn-header">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+                <a th:href="@{/cadastros/naturezas/grupos/novo}" class="btn-header btn-header-primary">
+                    <i class="fas fa-plus"></i> Novo Grupo
+                </a>
+            </div>
+        </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h2>Grupos de Natureza</h2>
-                <div style="display: flex; gap: 0.5rem;">
-                    <a th:href="@{/cadastros/naturezas}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left"></i> Voltar
-                    </a>
-                    <a th:href="@{/cadastros/naturezas/grupos/novo}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Novo Grupo
-                    </a>
+        <!-- ========== ALERTAS ========== -->
+        <div th:if="${mensagem}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div th:if="${erro}" class="alert alert-error">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- ========== KPIs ========== -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-total">
+                <div class="kpi-icon icon-blue">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${grupos != null ? #lists.size(grupos) : 0}">0</span>
+                    <span class="kpi-label">Total de Grupos</span>
                 </div>
             </div>
+            <div class="kpi-card kpi-ativos">
+                <div class="kpi-icon icon-green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${grupos != null ? #lists.size(grupos.?[ativo == true]) : 0}">0</span>
+                    <span class="kpi-label">Ativos</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-inativos">
+                <div class="kpi-icon icon-red">
+                    <i class="fas fa-ban"></i>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" th:text="${grupos != null ? #lists.size(grupos.?[ativo == false]) : 0}">0</span>
+                    <span class="kpi-label">Inativos</span>
+                </div>
+            </div>
+        </div>
 
-            <table class="table">
+        <!-- ========== TABELA DE GRUPOS ========== -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-list"></i> Lista de Grupos</h2>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${grupos == null || #lists.isEmpty(grupos)}" class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h3>Nenhum grupo cadastrado</h3>
+                <p>Crie o primeiro grupo para organizar as naturezas de ocorrência.</p>
+                <a th:href="@{/cadastros/naturezas/grupos/novo}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Criar Primeiro Grupo
+                </a>
+            </div>
+
+            <!-- Tabela -->
+            <table th:if="${grupos != null && !#lists.isEmpty(grupos)}" class="table">
                 <thead>
                     <tr>
                         <th style="width: 80px;">Código</th>
-                        <th>Nome</th>
-                        <th style="width: 120px;">Cor</th>
+                        <th>Nome do Grupo</th>
+                        <th style="width: 140px;">Cor</th>
+                        <th style="width: 120px;">Naturezas</th>
                         <th style="width: 100px;">Status</th>
                         <th style="width: 120px;">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="grupo : ${grupos}">
-                        <td>
-                            <span class="badge" th:style="'color: ' + ${grupo.corTexto} + '; background: ' + ${grupo.corFundo} + '; font-size: 1rem; padding: 0.5rem 0.75rem;'"
-                                  th:text="${grupo.codigo}"></span>
+                        <!-- Código com badge colorido -->
+                        <td data-label="Código">
+                            <span class="grupo-codigo"
+                                  th:style="'color: ' + ${grupo.corTexto} + '; background: ' + ${grupo.corFundo}"
+                                  th:text="${grupo.codigo}">A</span>
                         </td>
-                        <td th:text="${grupo.nome}"></td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <span style="display: inline-block; width: 20px; height: 20px; border-radius: 4px;"
-                                      th:style="'background: ' + ${grupo.corTexto}"></span>
-                                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 0.875rem;"
-                                      th:text="${grupo.corTexto}"></span>
+
+                        <!-- Nome -->
+                        <td data-label="Nome">
+                            <strong th:text="${grupo.nome}">Nome do Grupo</strong>
+                        </td>
+
+                        <!-- Preview de Cor -->
+                        <td data-label="Cor">
+                            <div class="color-preview">
+                                <span class="color-swatch" th:style="'background: ' + ${grupo.corTexto}"></span>
+                                <span class="color-code" th:text="${grupo.corTexto}">#000000</span>
                             </div>
                         </td>
-                        <td>
-                            <span th:if="${grupo.ativo}" class="badge" style="color: #15803D; background: #F0FDF4;">Ativo</span>
-                            <span th:unless="${grupo.ativo}" class="badge" style="color: #B91C1C; background: #FEF2F2;">Inativo</span>
+
+                        <!-- Contador de Naturezas -->
+                        <td data-label="Naturezas">
+                            <span class="naturezas-count">
+                                <i class="fas fa-tags"></i>
+                                <span th:text="${grupo.naturezas != null ? #lists.size(grupo.naturezas) : 0}">0</span> naturezas
+                            </span>
                         </td>
-                        <td class="actions">
+
+                        <!-- Status -->
+                        <td data-label="Status">
+                            <span th:if="${grupo.ativo}" class="badge-status status-ativo">Ativo</span>
+                            <span th:unless="${grupo.ativo}" class="badge-status status-inativo">Inativo</span>
+                        </td>
+
+                        <!-- Ações -->
+                        <td data-label="Ações" class="actions">
                             <a th:href="@{/cadastros/naturezas/grupos/editar/{id}(id=${grupo.id})}"
-                               class="btn btn-secondary btn-sm" title="Editar">
+                               class="btn-action btn-edit" title="Editar grupo">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            <form th:if="${grupo.ativo}" th:action="@{/cadastros/naturezas/grupos/desativar/{id}(id=${grupo.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar este grupo?')">
-                                <button type="submit" class="btn btn-danger btn-sm" title="Desativar">
-                                    <i class="fas fa-ban"></i>
+                            <form th:if="${grupo.ativo}"
+                                  th:action="@{/cadastros/naturezas/grupos/desativar/{id}(id=${grupo.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Deseja desativar este grupo?\n\nAs naturezas vinculadas não serão afetadas.')">
+                                <button type="submit" class="btn-action btn-disable" title="Desativar grupo">
+                                    <i class="fas fa-pause"></i>
                                 </button>
                             </form>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(grupos)}">
-                        <td colspan="5" style="text-align: center; padding: 2rem; color: var(--gray-500);">
-                            Nenhum grupo cadastrado.
+                            <form th:unless="${grupo.ativo}"
+                                  th:action="@{/cadastros/naturezas/grupos/ativar/{id}(id=${grupo.id})}"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn-action btn-enable" title="Reativar grupo">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 </tbody>

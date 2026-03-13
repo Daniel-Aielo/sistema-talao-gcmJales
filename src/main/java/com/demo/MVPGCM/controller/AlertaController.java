@@ -1,4 +1,7 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
 
 import com.demo.MVPGCM.model.Alerta;
 import com.demo.MVPGCM.service.AlertaService;
@@ -19,18 +22,22 @@ public class AlertaController {
     private final AlertaService alertaService;
 
     /**
-     * Pagina principal de alertas
+     * Página principal de alertas
+     * @param categoria Filtro opcional por categoria (GCM, MANUTENCAO, etc.)
      */
     @GetMapping
-    public String listar(Model model) {
+    public String listar(
+            @RequestParam(required = false) String categoria,
+            Model model) {
         List<Alerta> alertas = alertaService.buscarTodosAlertas();
         Map<String, Object> contadores = alertaService.getContadores();
 
         model.addAttribute("currentPage", "alertas");
         model.addAttribute("alertas", alertas);
         model.addAttribute("contadores", contadores);
+        model.addAttribute("categoriaFiltro", categoria);
 
-        // Agrupar por categoria para exibicao
+        // Agrupar por categoria para exibição
         model.addAttribute("alertasDocumentacao", alertas.stream()
             .filter(a -> a.getCategoria() == Alerta.CategoriaAlerta.DOCUMENTACAO)
             .collect(Collectors.toList()));

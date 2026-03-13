@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head th:replace="~{fragments/layout :: head('Julgar PAD - Corregedoria')}"></head>
 <body>
@@ -80,7 +80,7 @@
                         </div>
 
                         <!-- Penalidade (apenas se condenado) -->
-                        <div class="col-md-12" id="penalidade-section" style="display: none;">
+                        <div class="col-md-12" id="penalidade-section" class="d-none">
                             <label class="form-label">Penalidade a Aplicar <span class="text-danger">*</span></label>
                             <select name="tipoPenalidade" class="form-select">
                                 <option value="">Selecione a penalidade...</option>
@@ -88,7 +88,7 @@
                             </select>
                         </div>
 
-                        <div class="col-md-6" id="dias-suspensao-section" style="display: none;">
+                        <div class="col-md-6" id="dias-suspensao-section" class="d-none">
                             <label class="form-label">Dias de Suspensao</label>
                             <input type="number" name="diasSuspensao" class="form-control" min="1" max="90" />
                         </div>

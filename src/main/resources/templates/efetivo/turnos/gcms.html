@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('GCMs da Equipe - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/turnos.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main turnos-page">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>
+                    <span class="turno-header-dot" th:style="'background:' + ${turno.cor}"></span>
+                    Equipe <span th:text="${turno.nome}">Alfa</span>
+                </h1>
+                <p>
+                    <span th:text="${turno.regime.descricao}">12x36</span> |
+                    <span th:text="${turno.horarioFormatado}">06:00 - 18:00</span>
+                </p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/turnos}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+                <a th:href="@{/efetivo/escalas}" class="btn-header-action">
+                    <i class="fas fa-calendar-alt"></i> Escalas
+                </a>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- KPIs -->
+        <div class="turnos-kpi-grid turnos-kpi-grid-4">
+            <div class="turnos-kpi-card">
+                <div class="turnos-kpi-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="turnos-kpi-info">
+                    <span class="turnos-kpi-value" th:text="${estatisticas.totalGcms}">0</span>
+                    <span class="turnos-kpi-label">GCMs na Equipe</span>
+                </div>
+            </div>
+            <div class="turnos-kpi-card turnos-kpi-success">
+                <div class="turnos-kpi-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                <div class="turnos-kpi-info">
+                    <span class="turnos-kpi-value" th:text="${estatisticas.motoristas}">0</span>
+                    <span class="turnos-kpi-label">Motoristas</span>
+                </div>
+            </div>
+            <div class="turnos-kpi-card">
+                <div class="turnos-kpi-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="turnos-kpi-info">
+                    <span class="turnos-kpi-value" th:text="${estatisticas.graduados}">0</span>
+                    <span class="turnos-kpi-label">Graduados</span>
+                </div>
+            </div>
+            <div class="turnos-kpi-card turnos-kpi-warning" th:if="${estatisticas.alertaSemMotorista or estatisticas.alertaSemGraduado}">
+                <div class="turnos-kpi-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="turnos-kpi-info">
+                    <span class="turnos-kpi-value">!</span>
+                    <span class="turnos-kpi-label" th:text="${estatisticas.alertaSemMotorista ? 'Sem motorista' : 'Sem graduado'}">Alerta</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card GCMs Alocados -->
+        <div class="turnos-card">
+            <div class="turnos-card-header">
+                <h3>
+                    <i class="fas fa-user-check"></i>
+                    GCMs Alocados
+                </h3>
+                <span class="turnos-card-badge" th:text="${#lists.size(gcmsDoTurno)}">0</span>
+            </div>
+
+            <!-- Lista de GCMs -->
+            <div class="turnos-gcm-grid" th:unless="${#lists.isEmpty(gcmsDoTurno)}">
+                <div th:each="gcm : ${gcmsDoTurno}" class="turnos-gcm-card">
+                    <div class="turnos-gcm-info">
+                        <strong th:text="${gcm.nome}">Nome do GCM</strong>
+                        <div class="turnos-gcm-tags">
+                            <span class="turnos-tag turnos-tag-matricula" th:text="${gcm.matricula}">12345</span>
+                            <span th:if="${gcm.graduado}" class="turnos-tag turnos-tag-posto" th:text="${gcm.postoAbreviado}">Insp.</span>
+                            <span th:if="${gcm.podeSerMotorista}" class="turnos-tag turnos-tag-cnh" title="Motorista">
+                                <i class="fas fa-car"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <form th:action="@{/efetivo/turnos/{id}/gcms/{gcmId}/remover(id=${turno.id}, gcmId=${gcm.id})}" method="post">
+                        <button type="submit" class="btn-acao btn-acao-danger" title="Remover da equipe"
+                                onclick="return confirm('Remover este GCM da equipe?')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(gcmsDoTurno)}" class="turnos-empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>Nenhum GCM na equipe</h3>
+                <p>Adicione GCMs a esta equipe usando a lista abaixo.</p>
+            </div>
+        </div>
+
+        <!-- GCMs Disponíveis -->
+        <div class="turnos-card" th:if="${not #lists.isEmpty(gcmsDisponiveis)}" style="margin-top: 1.5rem;">
+            <div class="turnos-card-header">
+                <h3>
+                    <i class="fas fa-users"></i>
+                    GCMs Disponíveis
+                </h3>
+                <span class="turnos-card-badge" th:text="${#lists.size(gcmsDisponiveis)}">0</span>
+            </div>
+
+            <!-- Barra de Seleção -->
+            <div class="turnos-selecao-bar" id="barraSelecao">
+                <div class="turnos-selecao-info">
+                    <i class="fas fa-check-circle"></i>
+                    <strong id="contador">0</strong> selecionado(s)
+                </div>
+                <div class="turnos-selecao-acoes">
+                    <button type="button" class="btn-selecao-todos" onclick="selecionarTodos()">
+                        <i class="fas fa-check-double"></i>
+                        Selecionar Todos
+                    </button>
+                    <form th:action="@{/efetivo/turnos/{id}/gcms/adicionar-lote(id=${turno.id})}" method="post" id="formLote">
+                        <button type="submit" class="btn-adicionar-lote" disabled id="btnAdicionar">
+                            <i class="fas fa-plus"></i>
+                            Adicionar à Equipe
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela -->
+            <div class="turnos-table-container">
+                <table class="turnos-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" id="checkAll" onchange="toggleTodos()" title="Selecionar todos"/>
+                            </th>
+                            <th>Nome</th>
+                            <th>Matrícula</th>
+                            <th>Posto</th>
+                            <th>CNH</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gcm : ${gcmsDisponiveis}" th:classappend="${gcm.situacao.name() != 'ATIVO' ? 'row-inativo' : ''}">
+                            <td>
+                                <input type="checkbox" class="gcm-check" th:value="${gcm.id}" onchange="atualizarSelecao()"/>
+                            </td>
+                            <td data-label="Nome"><strong th:text="${gcm.nome}">Nome</strong></td>
+                            <td data-label="Matrícula">
+                                <span class="turno-matricula" th:text="${gcm.matricula}">12345</span>
+                            </td>
+                            <td data-label="Posto">
+                                <span class="turno-regime-badge" th:text="${gcm.posto.abreviacao}">GCM</span>
+                            </td>
+                            <td data-label="CNH">
+                                <span th:if="${gcm.podeSerMotorista}" class="turno-status turno-status-ativo">
+                                    <span class="turno-status-dot"></span>
+                                    Sim
+                                </span>
+                                <span th:unless="${gcm.podeSerMotorista}" class="turno-status turno-status-inativo">
+                                    <span class="turno-status-dot"></span>
+                                    Não
+                                </span>
+                            </td>
+                            <td data-label="Situação">
+                                <span class="turno-status" th:classappend="${gcm.situacao.name() == 'ATIVO' ? 'turno-status-ativo' : 'turno-status-inativo'}">
+                                    <span class="turno-status-dot"></span>
+                                    <span th:text="${gcm.situacao.descricao}">Ativo</span>
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Todos Alocados -->
+        <div class="turnos-info-sucesso" th:if="${#lists.isEmpty(gcmsDisponiveis) and (estatisticas.totalGcms > 0)}" style="margin-top: 1.5rem;">
+            <i class="fas fa-check-circle"></i>
+            Todos os GCMs ativos estão alocados nesta equipe.
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        function toggleTodos() {
+            const checkAll = document.getElementById('checkAll');
+            const checks = document.querySelectorAll('.gcm-check');
+            checks.forEach(c => c.checked = checkAll.checked);
+            atualizarSelecao();
+        }
+
+        function selecionarTodos() {
+            const checks = document.querySelectorAll('.gcm-check');
+            const todosMarcados = Array.from(checks).every(c => c.checked);
+            checks.forEach(c => c.checked = !todosMarcados);
+            document.getElementById('checkAll').checked = !todosMarcados;
+            atualizarSelecao();
+        }
+
+        function atualizarSelecao() {
+            const checks = document.querySelectorAll('.gcm-check:checked');
+            const qtd = checks.length;
+            const total = document.querySelectorAll('.gcm-check').length;
+
+            document.getElementById('contador').textContent = qtd;
+            document.getElementById('btnAdicionar').disabled = qtd === 0;
+            document.getElementById('checkAll').checked = qtd === total && total > 0;
+
+            // Atualizar form
+            const form = document.getElementById('formLote');
+            form.querySelectorAll('input[name="gcmIds"]').forEach(el => el.remove());
+
+            checks.forEach(c => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'gcmIds';
+                input.value = c.value;
+                form.appendChild(input);
+            });
+        }
+    </script>
+</body>
+</html>

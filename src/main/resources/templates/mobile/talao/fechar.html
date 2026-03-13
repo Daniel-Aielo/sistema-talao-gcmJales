@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR" class="mobile-view">
+<head th:replace="~{mobile/fragments/layout-mobile :: head('Fechar Talao - Control GCM')}"></head>
+<body class="mobile-body">
+
+<header th:replace="~{mobile/fragments/layout-mobile :: header}"></header>
+<div th:replace="~{mobile/fragments/layout-mobile :: sidebar-overlay}"></div>
+<aside th:replace="~{mobile/fragments/layout-mobile :: sidebar}"></aside>
+
+<main class="mobile-content" id="main-content">
+    <div class="fechar-container">
+        <!-- Cabecalho -->
+        <div class="fechar-header">
+            <a th:href="@{/mobile/talao}" class="btn-voltar">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h2>Fechar Talao</h2>
+        </div>
+
+        <!-- Resumo do Talao -->
+        <div class="talao-resumo">
+            <div class="resumo-numero" th:text="'#' + ${talao.numero}">2024-001</div>
+            <div class="resumo-info">
+                <span class="resumo-natureza" th:text="${talao.natureza.descricao}">Patrulhamento</span>
+                <span class="resumo-local" th:text="${#strings.abbreviate(talao.local, 40)}">Local</span>
+            </div>
+            <div class="resumo-km">
+                <i class="fas fa-tachometer-alt"></i>
+                KM Inicial: <strong th:text="${talao.kmInicial + ' km'}">0 km</strong>
+            </div>
+        </div>
+
+        <!-- Formulario de Fechamento -->
+        <form th:action="@{/mobile/talao/{id}/fechar(id=${talao.id})}" method="post" class="form-fechar">
+
+            <div class="form-group">
+                <label for="kmFinal">
+                    <i class="fas fa-tachometer-alt"></i>
+                    KM Final
+                </label>
+                <input type="number"
+                       id="kmFinal"
+                       name="kmFinal"
+                       class="form-control input-km"
+                       th:attr="min=${talao.kmInicial}"
+                       max="999999"
+                       required
+                       placeholder="Digite o KM final"
+                       inputmode="numeric">
+                <small class="form-hint">
+                    Minimo: <span th:text="${talao.kmInicial}">0</span> km
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="narrativa">
+                    <i class="fas fa-file-alt"></i>
+                    Narrativa (opcional)
+                </label>
+                <textarea id="narrativa"
+                          name="narrativa"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Breve relato do atendimento..."
+                          th:text="${talao.narrativa}"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="encaminhamento">
+                    <i class="fas fa-share"></i>
+                    Encaminhamento (opcional)
+                </label>
+                <div class="chips-encaminhamento">
+                    <button type="button" class="chip" data-value="Sem encaminhamento">Sem encam.</button>
+                    <button type="button" class="chip" data-value="Delegacia">Delegacia</button>
+                    <button type="button" class="chip" data-value="UPA">UPA</button>
+                    <button type="button" class="chip" data-value="PM">PM</button>
+                    <button type="button" class="chip" data-value="SAMU">SAMU</button>
+                </div>
+                <input type="text"
+                       id="encaminhamento"
+                       name="encaminhamento"
+                       class="form-control"
+                       placeholder="Ou digite o encaminhamento..."
+                       th:value="${talao.encaminhamento}">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success btn-fechar-confirmar" id="btnFechar">
+                    <i class="fas fa-check-circle" id="iconFechar"></i>
+                    <i class="fas fa-spinner fa-spin" id="iconLoading" class="d-none"></i>
+                    <span id="txtFechar">Confirmar Fechamento</span>
+                </button>
+                <a th:href="@{/mobile/talao}" class="btn btn-secondary" id="btnCancelar">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<style>
+    .fechar-container {
+        padding: 0;
+    }
+
+    .fechar-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: var(--primary-800);
+        color: white;
+        margin: -1rem -1rem 1rem -1rem;
+    }
+
+    .fechar-header h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .btn-voltar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: rgba(255,255,255,0.1);
+        border-radius: var(--radius-md);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-voltar:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    .talao-resumo {
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--gray-200);
+    }
+
+    .resumo-numero {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary-800);
+        margin-bottom: 0.5rem;
+    }
+
+    .resumo-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .resumo-natureza {
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .resumo-local {
+        font-size: 0.9rem;
+        color: var(--gray-600);
+    }
+
+    .resumo-km {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-top: 0.75rem;
+        border-top: 1px dashed var(--gray-300);
+        color: var(--status-blue);
+        font-size: 0.95rem;
+    }
+
+    .resumo-km strong {
+        font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .form-fechar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-group label i {
+        color: var(--gray-400);
+        width: 18px;
+    }
+
+    .input-km {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 1.5rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 1rem;
+        border: 2px solid var(--gray-300);
+        border-radius: var(--radius-lg);
+    }
+
+    .input-km:focus {
+        border-color: var(--status-green);
+        box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+    }
+
+    .form-hint {
+        display: block;
+        text-align: center;
+        margin-top: 0.5rem;
+        color: var(--gray-500);
+        font-size: 0.9rem;
+    }
+
+    .chips-encaminhamento {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .chip {
+        padding: 0.5rem 0.75rem;
+        background: var(--gray-100);
+        border: 1px solid var(--gray-300);
+        border-radius: 9999px;
+        font-size: 0.85rem;
+        color: var(--gray-700);
+        cursor: pointer;
+        transition: all 150ms ease;
+    }
+
+    .chip:hover {
+        background: var(--gray-200);
+    }
+
+    .chip.selected {
+        background: var(--primary-600);
+        border-color: var(--primary-600);
+        color: white;
+    }
+
+    .form-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--gray-200);
+    }
+
+    .btn-fechar-confirmar {
+        padding: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-success {
+        background: var(--status-green);
+        color: white;
+        border: none;
+        border-radius: var(--radius-lg);
+    }
+
+    .btn-success:hover {
+        background: #14532d;
+    }
+
+    .btn-secondary {
+        background: var(--gray-100);
+        color: var(--gray-700);
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-lg);
+        padding: 0.75rem;
+        text-align: center;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-secondary:hover {
+        background: var(--gray-200);
+    }
+</style>
+
+<script>
+    // Chips de encaminhamento
+    document.querySelectorAll('.chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+            document.getElementById('encaminhamento').value = this.dataset.value;
+        });
+    });
+
+    // Focar no campo KM ao carregar
+    document.getElementById('kmFinal').focus();
+
+    // Validacao KM e Loading
+    const kmInicial = parseInt(document.querySelector('.resumo-km strong').textContent);
+    const form = document.querySelector('.form-fechar');
+    const kmInput = document.getElementById('kmFinal');
+    const btnFechar = document.getElementById('btnFechar');
+    const btnCancelar = document.getElementById('btnCancelar');
+    const iconFechar = document.getElementById('iconFechar');
+    const iconLoading = document.getElementById('iconLoading');
+    const txtFechar = document.getElementById('txtFechar');
+
+    form.addEventListener('submit', function(e) {
+        const kmFinal = parseInt(kmInput.value);
+        if (kmFinal < kmInicial) {
+            e.preventDefault();
+            alert('KM Final nao pode ser menor que KM Inicial (' + kmInicial + ' km)');
+            kmInput.focus();
+            return false;
+        }
+
+        // Mostrar loading
+        btnFechar.disabled = true;
+        btnCancelar.style.pointerEvents = 'none';
+        btnCancelar.style.opacity = '0.5';
+        iconFechar.style.display = 'none';
+        iconLoading.style.display = 'inline-block';
+        txtFechar.textContent = 'Fechando...';
+    });
+</script>
+
+<div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+</body>
+</html>

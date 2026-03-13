@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       lang="pt-BR" class="mobile-view">
@@ -43,7 +43,7 @@
                             <input type="radio" name="tipo" value="SAIDA" checked>
                             <span class="tipo-btn tipo-saida">
                                 <i class="fas fa-sign-out-alt"></i>
-                                Saida
+                                Saída
                             </span>
                         </label>
                         <label class="tipo-option">
@@ -69,7 +69,7 @@
         <!-- Accordion: Parte Externa -->
         <div class="mobile-accordion" data-section="externa">
             <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
-                <span><i class="fas fa-car-side"></i> Parte Externa</span>
+                <span><i data-lucide="car"></i> Parte Externa</span>
                 <div class="accordion-status">
                     <span class="progress-badge" data-section="externa">0/6</span>
                     <i class="fas fa-chevron-down accordion-icon"></i>
@@ -77,7 +77,7 @@
             </button>
             <div class="accordion-content">
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('pneus', 'Pneus', 'externa')}"></div>
-                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('farois', 'Farois', 'externa')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('farois', 'Faróis', 'externa')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('lanternas', 'Lanternas', 'externa')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('retrovisores', 'Retrovisores', 'externa')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('lataria', 'Lataria', 'externa')}"></div>
@@ -88,7 +88,7 @@
         <!-- Accordion: Sinalizacao -->
         <div class="mobile-accordion" data-section="sinalizacao">
             <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
-                <span><i class="fas fa-lightbulb"></i> Sinalizacao</span>
+                <span><i data-lucide="siren"></i> Sinalização</span>
                 <div class="accordion-status">
                     <span class="progress-badge" data-section="sinalizacao">0/2</span>
                     <i class="fas fa-chevron-down accordion-icon"></i>
@@ -103,7 +103,7 @@
         <!-- Accordion: Itens Obrigatorios -->
         <div class="mobile-accordion" data-section="obrigatorios">
             <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
-                <span><i class="fas fa-tools"></i> Itens obrigatorios</span>
+                <span><i data-lucide="clipboard-check"></i> Itens obrigatórios</span>
                 <div class="accordion-status">
                     <span class="progress-badge" data-section="obrigatorios">0/5</span>
                     <i class="fas fa-chevron-down accordion-icon"></i>
@@ -112,7 +112,7 @@
             <div class="accordion-content">
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('estepe', 'Estepe', 'obrigatorios')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('macaco', 'Macaco', 'obrigatorios')}"></div>
-                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('triangulo', 'Triangulo', 'obrigatorios')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('triangulo', 'Triângulo', 'obrigatorios')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('extintor', 'Extintor', 'obrigatorios')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('documentos', 'Documentos', 'obrigatorios')}"></div>
             </div>
@@ -121,7 +121,7 @@
         <!-- Accordion: Interior -->
         <div class="mobile-accordion" data-section="interior">
             <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
-                <span><i class="fas fa-couch"></i> Interior</span>
+                <span><i data-lucide="sparkles"></i> Interior</span>
                 <div class="accordion-status">
                     <span class="progress-badge" data-section="interior">0/4</span>
                     <i class="fas fa-chevron-down accordion-icon"></i>
@@ -131,23 +131,23 @@
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('limpezaInterna', 'Limpeza interna', 'interior')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('limpezaExterna', 'Limpeza externa', 'interior')}"></div>
                 <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('arCondicionado', 'Ar condicionado', 'interior')}"></div>
-                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('radio', 'Radio', 'interior')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('radio', 'Rádio', 'interior')}"></div>
             </div>
         </div>
 
         <!-- Accordion: Niveis -->
         <div class="mobile-accordion" data-section="niveis">
             <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
-                <span><i class="fas fa-oil-can"></i> Niveis</span>
+                <span><i data-lucide="gauge"></i> Níveis</span>
                 <div class="accordion-status">
                     <span class="progress-badge" data-section="niveis">0/3</span>
                     <i class="fas fa-chevron-down accordion-icon"></i>
                 </div>
             </button>
             <div class="accordion-content">
-                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelCombustivel', 'Combustivel', 'niveis')}"></div>
-                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelOleo', 'Oleo', 'niveis')}"></div>
-                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelAgua', 'Agua', 'niveis')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelCombustivel', 'Combustível', 'niveis')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelOleo', 'Óleo', 'niveis')}"></div>
+                <div th:replace="~{mobile/fragments/checklist-fragments :: checklistItem('nivelAgua', 'Água', 'niveis')}"></div>
             </div>
         </div>
 
@@ -161,7 +161,7 @@
                             <input type="radio" name="possuiAvaria" value="false" checked onchange="toggleAvaria(false)">
                             <span class="avaria-btn avaria-nao">
                                 <i class="fas fa-check-circle"></i>
-                                Nao
+                                Não
                             </span>
                         </label>
                         <label class="avaria-option">
@@ -174,9 +174,9 @@
                     </div>
                 </div>
 
-                <div id="avaria-campos" class="avaria-campos" style="display: none;">
+                <div id="avaria-campos" class="avaria-campos d-none">
                     <div class="mobile-form-group">
-                        <label class="mobile-form-label" for="descricaoAvaria">Descricao da avaria</label>
+                        <label class="mobile-form-label" for="descricaoAvaria">Descrição da avaria</label>
                         <textarea id="descricaoAvaria" name="descricaoAvaria" class="mobile-form-textarea"
                                   placeholder="Descreva a avaria encontrada..." maxlength="1000" rows="3"></textarea>
                     </div>
@@ -199,9 +199,9 @@
         <div class="mobile-card mb-3">
             <div class="card-body">
                 <div class="mobile-form-group mb-0">
-                    <label class="mobile-form-label" for="observacoes">Observacoes</label>
+                    <label class="mobile-form-label" for="observacoes">Observações</label>
                     <textarea id="observacoes" name="observacoes" class="mobile-form-textarea"
-                              placeholder="Observacoes adicionais..." maxlength="500" rows="2"></textarea>
+                              placeholder="Observações adicionais..." maxlength="500" rows="2"></textarea>
                 </div>
             </div>
         </div>

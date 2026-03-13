@@ -1,4 +1,5 @@
 package com.demo.MVPGCM.model;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
 
 /**
  * Tipo de equipe dentro de um turno.

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Alertas Efetivo - Control GCM')}"></head>
@@ -169,46 +169,7 @@
         </div>
     </main>
 
-    <style>
-        .alerta-section {
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .alerta-section:last-child {
-            border-bottom: none;
-        }
-
-        .section-title {
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid;
-        }
-
-        .section-danger { border-color: var(--status-red); color: var(--status-red); }
-        .section-warning { border-color: var(--status-orange); color: var(--status-orange); }
-        .section-info { border-color: var(--status-blue); color: var(--status-blue); }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-muted);
-        }
-
-        .empty-state i {
-            font-size: 3rem;
-            color: var(--status-green);
-            margin-bottom: 1rem;
-        }
-
-        .empty-state h3 {
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-        }
-    </style>
+    
 </body>
 </html>
+

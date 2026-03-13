@@ -1,0 +1,282 @@
+/**
+ * Armamento Lista Tática — Control GCM
+ */
+
+/* ==========================================================================
+   1. KPI OPERACIONAIS
+   ========================================================================== */
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #64748b;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.kpi-navy { border-left-color: #1e293b; }
+.kpi-success { border-left-color: #166534; }
+.kpi-warning { border-left-color: #f59e0b; }
+.kpi-danger { border-left-color: #ef4444; }
+
+.kpi-value {
+  font-size: 2.25rem;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: #1e293b;
+  line-height: 1;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-top: 0.5rem;
+  letter-spacing: 1px;
+}
+
+
+/* ==========================================================================
+   3. FILTROS EXPANSÍVEIS (AUDITORIA)
+   ========================================================================== */
+
+.filters-wrapper {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.filters-toggle {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  background: #f8fafc;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.filters-toggle:hover {
+  background: #f1f5f9;
+}
+
+.filters-toggle i.fa-filter {
+  color: var(--primary);
+  font-size: 0.9rem;
+}
+
+.filters-toggle span {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #475569;
+  letter-spacing: 1px;
+}
+
+.filters-toggle .chevron {
+  margin-left: auto;
+  transition: transform 0.3s ease;
+  color: #94a3b8;
+}
+
+.filters-toggle.active .chevron {
+  transform: rotate(180deg);
+}
+
+.filters-content {
+  padding: 1.25rem;
+  border-top: 1px solid #e2e8f0;
+  background: #fff;
+  display: none;
+}
+
+.filters-content.show {
+  display: block;
+}
+
+.filter-badge-count {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 900;
+}
+
+
+/* ==========================================================================
+   4. TABELAS TÁTICAS (LOGBOOK STYLE)
+   ========================================================================== */
+
+.table-tatica {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  margin-top: -10px;
+}
+
+.table-tatica thead tr {
+  background: #1e293b;
+}
+
+.table-tatica th {
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 1rem;
+  text-align: left;
+  border: none;
+}
+
+.table-tatica th:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.table-tatica th:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+.table-tatica tbody tr {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transition: transform 0.15s ease;
+}
+
+.table-tatica td {
+  padding: 1.25rem 1rem;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.9375rem;
+  vertical-align: middle;
+}
+
+.table-tatica td:first-child {
+  border-left: 1px solid #e2e8f0;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.table-tatica td:last-child {
+  border-right: 1px solid #e2e8f0;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background: #f8fafc;
+}
+
+.row-danger { background-color: #fff1f2 !important; }
+.row-warning { background-color: #fffbeb !important; }
+
+
+/* ==========================================================================
+   4. DATA ELEMENTS
+   ========================================================================== */
+
+.arma-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.arma-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cbd5e1;
+  overflow: hidden;
+}
+
+.arma-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.cell-mono {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.id-label {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+
+/* ==========================================================================
+   5. STATUS E BADGES
+   ========================================================================== */
+
+.badge-tatico {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 2px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.badge-operacional { background: #dcfce7; color: #15803d; }
+.badge-operacional .badge-dot { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.5); }
+
+.badge-cautelada { background: #e0f2fe; color: #0369a1; }
+.badge-manutencao { background: #fef3c7; color: #92400e; }
+.badge-inativa { background: #f1f5f9; color: #475569; }
+
+
+/* ==========================================================================
+   6. AÇÕES
+   ========================================================================== */
+
+.actions-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+  transition: all 0.2s ease;
+}
+
+.btn-icon:hover {
+  background: #f1f5f9;
+  color: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}

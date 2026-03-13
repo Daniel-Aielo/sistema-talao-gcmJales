@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Fragment do painel de atenção - atualizado via HTMX polling -->
+<div th:fragment="atencao-panel"
+     id="atencao-necessaria"
+     th:if="${stats['emAberto'] > 0 or (stats['abertosAntigos'] != null and !stats['abertosAntigos'].isEmpty())}"
+     th:hx-get="@{/gestao/taloes/atencao}"
+     hx-trigger="every 60s"
+     hx-swap="outerHTML"
+     class="atencao-panel">
+    <div class="atencao-header">
+        <span class="atencao-title"><i class="fas fa-exclamation-triangle"></i> Atenção Necessária</span>
+        <span class="atencao-count" th:text="${stats['emAberto']}">0</span>
+    </div>
+    <div class="atencao-items">
+        <!-- Talões abertos -->
+        <div class="atencao-item" th:if="${stats['emAberto'] > 0}">
+            <span class="atencao-icon atencao-icon-warning">
+                <i class="fas fa-clock"></i>
+            </span>
+            <span class="atencao-text">
+                <strong th:text="${stats['emAberto']}">0</strong> talão(ões) em aberto aguardando fechamento
+            </span>
+            <a th:href="@{/talao(status=ABERTO)}" class="atencao-link">Ver todos <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <!-- Talões antigos (> 4h) - CRÍTICO -->
+        <div class="atencao-item atencao-item-critical" th:if="${stats['abertosAntigos'] != null and !stats['abertosAntigos'].isEmpty()}">
+            <span class="atencao-icon atencao-icon-danger">
+                <i class="fas fa-exclamation"></i>
+            </span>
+            <span class="atencao-text">
+                <strong th:text="${#lists.size(stats['abertosAntigos'])}">0</strong> talão(ões) aberto(s) há mais de 4 horas
+                <span class="atencao-numeros">
+                    <span th:each="t, stat : ${stats['abertosAntigos']}" th:if="${stat.index < 3}">
+                        <a th:href="@{/talao/{id}(id=${t.id})}" th:text="${t.numero}" class="atencao-numero-link"></a>
+                        <span th:if="${!stat.last and stat.index < 2}"> </span>
+                    </span>
+                    <span th:if="${#lists.size(stats['abertosAntigos']) > 3}">
+                        +<span th:text="${#lists.size(stats['abertosAntigos']) - 3}"></span>
+                    </span>
+                </span>
+            </span>
+        </div>
+        <!-- Padrão de concentração detectado (se houver) -->
+        <div class="atencao-item" th:if="${stats['horaPico'] != null and stats['horaPicoQtd'] > 10}">
+            <span class="atencao-icon atencao-icon-info">
+                <i class="fas fa-chart-line"></i>
+            </span>
+            <span class="atencao-text">
+                Concentração detectada: <strong th:text="${stats['horaPicoQtd']}">0</strong> ocorrências às <strong th:text="${stats['horaPico']}">-</strong>
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Div vazia quando não há alertas (para HTMX poder substituir) -->
+<div th:fragment="atencao-panel"
+     th:unless="${stats['emAberto'] > 0 or (stats['abertosAntigos'] != null and !stats['abertosAntigos'].isEmpty())}"
+     id="atencao-necessaria"
+     th:hx-get="@{/gestao/taloes/atencao}"
+     hx-trigger="every 60s"
+     hx-swap="outerHTML"
+     style="display:none;">
+</div>
+</html>

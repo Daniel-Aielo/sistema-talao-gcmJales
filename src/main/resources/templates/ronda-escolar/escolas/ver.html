@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Escola - Ronda Escolar')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- CABEÇALHO E BREADCRUMB -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar}">Ronda Escolar</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar/escolas}">Escolas</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${escola.nome}">Escola</li>
+            </ol>
+        </nav>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0" th:text="${escola.nome}">Nome da Escola</h2>
+                    <div class="d-flex align-items-center mt-1">
+                        <span class="text-muted text-sm mr-3" th:text="${escola.tipo.descricao}">Tipo</span>
+                        <div class="d-inline-flex align-items-center">
+                            <span class="status-dot" th:classappend="${escola.ativa ? (escola.prioridadeRonda == 3 ? 'bg-danger' : 'bg-success') : 'bg-secondary'}"></span>
+                            <span class="text-xs font-weight-600 uppercase ml-1" 
+                                  th:text="${!escola.ativa ? 'Inativa' : escola.prioridadeDescricao}">Status</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/ronda-escolar/escolas/editar/{id}(id=${escola.id})}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-pencil-alt mr-1"></i> Editar
+                    </a>
+                    <a th:href="@{/ronda-escolar/escolas}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- COLUNA DA ESQUERDA: PERFIL E CONTATOS -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-light py-2">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase">Informações de Contato</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Diretor(a)</label>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-user-tie text-gray-400 mr-2"></i>
+                                <span class="text-sm font-weight-600" th:text="${escola.diretor ?: 'Não informado'}">Nome</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">Telefone</label>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-phone text-gray-400 mr-2"></i>
+                                <span class="text-sm" th:text="${escola.telefone ?: 'Não informado'}">Telefone</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-xs text-muted font-weight-bold uppercase d-block mb-1">E-mail</label>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-envelope text-gray-400 mr-2"></i>
+                                <span class="text-sm text-break" th:text="${escola.email ?: 'Não informado'}">Email</span>
+                            </div>
+                        </div>
+                        <hr class="my-3">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/ronda-escolar/rondas/nova(escolaId=${escola.id})}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-history mr-2"></i> Registrar Ronda
+                            </a>
+                            <a th:if="${escola.temCoordenadas()}"
+                               th:href="${'https://www.google.com/maps/dir//' + escola.latitude + ',' + escola.longitude}"
+                               target="_blank" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-location-arrow mr-2"></i> Navegar no Maps
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light py-2">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase">Dados Operacionais</h3>
+                    </div>
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-xs text-muted">ALUNOS</span>
+                            <span class="text-sm font-weight-600" th:text="${escola.quantidadeAlunos ?: '-'}">0</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-xs text-muted">HORÁRIO</span>
+                            <span class="text-sm" th:text="${escola.horarioFuncionamento ?: '-'}">-</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-xs text-muted">TURNO</span>
+                            <span class="text-sm" th:text="${escola.turnoFuncionamento ?: '-'}">-</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-xs text-muted">VIGILÂNCIA</span>
+                            <span class="text-sm" th:text="${escola.possuiVigilancia ? 'Sim' : 'Não'}">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUNA DA DIREITA: DETALHES E HISTÓRICO -->
+            <div class="col-md-8">
+                <!-- Endereço e Mapa -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0 text-sm font-weight-bold uppercase"><i class="fas fa-map-marker-alt mr-2 text-muted"></i> Localização</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1 font-weight-600" th:text="${escola.endereco ?: 'Endereço não informado'}">Endereço</p>
+                        <p class="text-sm text-muted mb-3">
+                            <span th:text="${escola.bairro}">Bairro</span>
+                            <span th:if="${escola.cep}" th:text="' - CEP: ' + ${escola.cep}">CEP</span>
+                        </p>
+                        <div th:if="${escola.temCoordenadas()}" id="mapa" class="border rounded" style="height: 250px; width: 100%;"></div>
+                        <div th:unless="${escola.temCoordenadas()}" class="alert alert-light border text-center py-4">
+                            <i class="fas fa-map-marked-alt text-muted mb-2 d-block" style="font-size: 1.5rem;"></i>
+                            <span class="text-muted">Coordenadas GPS não cadastradas para esta unidade</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Últimas Rondas -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0 text-sm font-weight-bold uppercase"><i class="fas fa-history mr-2 text-muted"></i> Últimas Rondas</h3>
+                        <a th:href="@{/ronda-escolar/rondas(escolaId=${escola.id})}" class="text-xs text-primary font-weight-bold">Ver Histórico Completo</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="pl-3">DATA / HORA</th>
+                                        <th>GCM / VIATURA</th>
+                                        <th class="text-right pr-3">STATUS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="ronda, stat : ${rondas}" th:if="${stat.index < 5}">
+                                        <td class="font-mono text-xs pl-3">
+                                            <a th:href="@{/ronda-escolar/rondas/ver/{id}(id=${ronda.id})}" th:text="${ronda.dataHoraFormatada}">Data</a>
+                                        </td>
+                                        <td>
+                                            <span class="text-sm" th:text="${ronda.gcm?.nome}">GCM</span>
+                                            <small class="text-muted ml-2" th:text="${ronda.viatura != null ? '(' + ronda.viatura.prefixo + ')' : ''}"></small>
+                                        </td>
+                                        <td class="text-right pr-3">
+                                            <div class="d-inline-flex align-items-center">
+                                                <span class="status-dot" th:classappend="${ronda.status?.name() == 'REALIZADA' ? 'bg-success' : 'bg-warning'}"></span>
+                                                <span class="text-xs font-weight-600 uppercase ml-1" th:text="${ronda.status?.descricao}">Status</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${rondas == null or rondas.isEmpty()}">
+                                        <td colspan="3" class="text-center py-4 text-muted text-sm">Nenhuma ronda registrada</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ocorrências -->
+                <div class="card mb-4" th:if="${ocorrencias != null and !ocorrencias.isEmpty()}">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0 text-sm font-weight-bold uppercase"><i class="fas fa-exclamation-triangle mr-2 text-muted"></i> Ocorrências</h3>
+                        <a th:href="@{/ronda-escolar/ocorrencias(escolaId=${escola.id})}" class="text-xs text-primary font-weight-bold">Ver Todas</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="pl-3">DATA</th>
+                                        <th>TIPO</th>
+                                        <th class="text-right pr-3">GRAVIDADE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="oc, stat : ${ocorrencias}" th:if="${stat.index < 5}">
+                                        <td class="text-xs pl-3" th:text="${oc.dataHoraFormatada}">Data</td>
+                                        <td class="text-sm font-weight-600">
+                                            <a th:href="@{/ronda-escolar/ocorrencias/ver/{id}(id=${oc.id})}" th:text="${oc.tipo?.descricao}">Tipo</a>
+                                        </td>
+                                        <td class="text-right pr-3">
+                                            <span class="gravidade-badge" th:classappend="'gravidade-' + ${#strings.toLowerCase(oc.gravidade?.name() ?: 'LEVE')}"
+                                                  th:text="${oc.gravidade?.descricao}">Gravidade</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observações -->
+                <div class="card mb-4" th:if="${escola.observacoes != null and !escola.observacoes.isEmpty()}">
+                    <div class="card-header bg-light py-2">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase">Observações do Cadastro</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-sm mb-0 text-gray-700" th:text="${escola.observacoes}">Observações</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Mapa Script -->
+    <th:block th:if="${escola.temCoordenadas()}">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var lat = [[${escola.latitude}]];
+                var lng = [[${escola.longitude}]];
+                var map = L.map('mapa', { scrollWheelZoom: false }).setView([lat, lng], 16);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+                L.marker([lat, lng]).addTo(map).bindPopup([[${escola.nome}]]);
+            });
+        </script>
+    </th:block>
+
+    <link rel="stylesheet" th:href="@{/css/gestao-ronda-escolar.css}">
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

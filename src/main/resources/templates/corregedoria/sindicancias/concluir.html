@@ -4,92 +4,169 @@
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-check-circle"></i> Concluir Sindicancia</h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/sindicancias}">Sindicancias</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" th:text="${sindicancia.numero}">SIN-001</a></li>
-                        <li class="breadcrumb-item active">Concluir</li>
-                    </ol>
-                </nav>
-            </div>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Resumo da Sindicancia -->
-        <div class="card mb-3">
-            <div class="card-header">
-                <h5><i class="fas fa-file-alt"></i> Resumo da Sindicancia</h5>
-            </div>
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-2">Numero</dt>
-                    <dd class="col-sm-4" th:text="${sindicancia.numero}">SIN-001</dd>
-
-                    <dt class="col-sm-2">GCM Sindicado</dt>
-                    <dd class="col-sm-4" th:text="${sindicancia.gcmSindicado.matriculaNome}">001 - Nome</dd>
-
-                    <dt class="col-sm-2">Data Instauracao</dt>
-                    <dd class="col-sm-4" th:text="${#temporals.format(sindicancia.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</dd>
-
-                    <dt class="col-sm-2">Prazo Final</dt>
-                    <dd class="col-sm-4" th:text="${#temporals.format(sindicancia.prazoFinal, 'dd/MM/yyyy')}">01/02/2024</dd>
-                </dl>
-                <hr>
-                <strong>Ementa:</strong>
-                <p th:text="${sindicancia.ementa}" style="white-space: pre-wrap;">Ementa...</p>
-            </div>
-        </div>
-
-        <!-- Formulario de Conclusao -->
-        <form th:action="@{/corregedoria/sindicancias/{id}/concluir(id=${sindicancia.id})}" method="post">
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-edit"></i> Relatorio de Conclusao</h5>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div class="gov-page-icon" aria-hidden="true">
+                    <i class="fas fa-check-circle"></i>
                 </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-12">
-                            <label class="form-label">Proposta <span class="text-danger">*</span></label>
-                            <div class="btn-group w-100" role="group">
-                                <input type="radio" class="btn-check" name="proposta" id="arquivar" value="ARQUIVAR" required>
-                                <label class="btn btn-outline-secondary" for="arquivar">
-                                    <i class="fas fa-archive"></i> Arquivar - Sem Irregularidade
-                                </label>
+                <div>
+                    <h1>Concluir Sindicancia</h1>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">/</span>
+                        <a th:href="@{/corregedoria/sindicancias}">Sindicancias</a>
+                        <span class="separator">/</span>
+                        <a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" th:text="${sindicancia.numero}">SIN-001</a>
+                        <span class="separator">/</span>
+                        <span class="current">Concluir</span>
+                    </nav>
+                </div>
+            </div>
+        </header>
 
-                                <input type="radio" class="btn-check" name="proposta" id="pad" value="PAD">
-                                <label class="btn btn-outline-danger" for="pad">
-                                    <i class="fas fa-gavel"></i> Instaurar PAD - Irregularidade Constatada
+        <!-- ================================================================
+             TOOLBAR
+             ================================================================ -->
+        <nav class="gov-toolbar" aria-label="Acoes rapidas">
+            <span class="gov-toolbar-label">Acoes:</span>
+
+            <a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" class="gov-toolbar-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Voltar</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             RESUMO DA SINDICANCIA
+             ================================================================ -->
+        <section class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <i class="fas fa-file-alt" aria-hidden="true"></i>
+                    Resumo da Sindicancia
+                </h2>
+                <span class="gov-badge badge-warning">Em Andamento</span>
+            </header>
+            <div class="gov-card-body">
+                <div class="gov-detail-grid">
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Numero</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.numero}">SIN-001</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Instauracao</dt>
+                            <dd class="gov-dd" th:text="${#temporals.format(sindicancia.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</dd>
+                        </div>
+                    </dl>
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">GCM Sindicado</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.gcmSindicado.matriculaNome}">001 - Nome</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Prazo Final</dt>
+                            <dd class="gov-dd" th:text="${#temporals.format(sindicancia.prazoFinal, 'dd/MM/yyyy')}">01/02/2024</dd>
+                        </div>
+                    </dl>
+                </div>
+                <hr style="border-color: var(--gov-slate-200); margin: 1rem 0;">
+                <div>
+                    <strong style="color: var(--gov-slate-700); font-size: 0.875rem;">Ementa:</strong>
+                    <p class="gov-prose" th:text="${sindicancia.ementa}">Ementa...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             FORMULARIO DE CONCLUSAO
+             ================================================================ -->
+        <form th:action="@{/corregedoria/sindicancias/{id}/concluir(id=${sindicancia.id})}" method="post" class="gov-form">
+            <section class="gov-form-card">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">
+                            <i class="fas fa-edit" style="font-size: 0.75rem;"></i>
+                        </span>
+                        <h2><i class="fas fa-clipboard-check" aria-hidden="true"></i> Relatorio de Conclusao</h2>
+                    </div>
+                    <span class="gov-required-hint"><span class="required-mark">*</span> Campos obrigatorios</span>
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-grid">
+                        <!-- Proposta -->
+                        <div class="gov-form-group col-12">
+                            <label class="gov-label">Proposta <span class="required-mark">*</span></label>
+                            <div class="gov-decision-group">
+                                <label class="gov-decision-option gov-decision-secondary">
+                                    <input type="radio" name="proposta" value="ARQUIVAR" required>
+                                    <span class="gov-decision-content">
+                                        <span class="gov-decision-icon" style="background: var(--gov-slate-100); color: var(--gov-slate-600);">
+                                            <i class="fas fa-archive"></i>
+                                        </span>
+                                        <span class="gov-decision-text">
+                                            <strong>Arquivar</strong>
+                                            <small>Sem Irregularidade</small>
+                                        </span>
+                                    </span>
+                                </label>
+                                <label class="gov-decision-option gov-decision-danger">
+                                    <input type="radio" name="proposta" value="PAD">
+                                    <span class="gov-decision-content">
+                                        <span class="gov-decision-icon">
+                                            <i class="fas fa-gavel"></i>
+                                        </span>
+                                        <span class="gov-decision-text">
+                                            <strong>Instaurar PAD</strong>
+                                            <small>Irregularidade Constatada</small>
+                                        </span>
+                                    </span>
                                 </label>
                             </div>
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label">Conclusao / Relatorio Final <span class="text-danger">*</span></label>
-                            <textarea name="conclusao" class="form-control" rows="10" required minlength="100" maxlength="10000"
+                        <!-- Conclusao -->
+                        <div class="gov-form-group col-12">
+                            <label for="conclusao" class="gov-label">
+                                Conclusao / Relatorio Final <span class="required-mark">*</span>
+                            </label>
+                            <textarea name="conclusao" id="conclusao" class="gov-textarea"
+                                      rows="10" required minlength="100" maxlength="10000"
                                       placeholder="Apresente o relatorio final da sindicancia com as conclusoes alcancadas..."></textarea>
-                            <small class="text-muted">Minimo 100 caracteres. Descreva as diligencias realizadas, provas colhidas e conclusoes.</small>
+                            <div class="gov-field-hint">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                <span>Minimo 100 caracteres. Descreva as diligencias realizadas, provas colhidas e conclusoes.</span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Botoes -->
-            <div class="form-actions mt-3">
-                <a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> Cancelar
+            <!-- ================================================================
+                 FORM ACTIONS
+                 ================================================================ -->
+            <div class="gov-form-actions">
+                <a th:href="@{/corregedoria/sindicancias/{id}(id=${sindicancia.id})}" class="gov-btn gov-btn-secondary">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                    Cancelar
                 </a>
-                <button type="submit" class="btn btn-primary" onclick="return confirm('Confirma a conclusao desta sindicancia? Esta acao nao podera ser desfeita.')">
-                    <i class="fas fa-check"></i> Concluir Sindicancia
+                <button type="submit" class="gov-btn gov-btn-primary"
+                        onclick="return confirm('Confirma a conclusao desta sindicancia? Esta acao nao podera ser desfeita.')">
+                    <i class="fas fa-check" aria-hidden="true"></i>
+                    Concluir Sindicancia
                 </button>
             </div>
         </form>
@@ -97,5 +174,96 @@
 
     <div th:replace="~{fragments/layout :: footer}"></div>
     <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <style>
+        /* Decision Group - Specific for Concluir page */
+        .corregedoria-page .gov-decision-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .corregedoria-page .gov-decision-option {
+            flex: 1;
+            min-width: 200px;
+            cursor: pointer;
+        }
+
+        .corregedoria-page .gov-decision-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .corregedoria-page .gov-decision-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--gov-slate-200);
+            border-radius: var(--gov-radius);
+            transition: all 150ms ease;
+        }
+
+        .corregedoria-page .gov-decision-option:hover .gov-decision-content {
+            border-color: var(--gov-slate-300);
+            background: var(--gov-slate-50);
+        }
+
+        .corregedoria-page .gov-decision-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .corregedoria-page .gov-decision-danger .gov-decision-icon {
+            background: var(--gov-danger-muted);
+            color: var(--gov-danger);
+        }
+
+        .corregedoria-page .gov-decision-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+        }
+
+        .corregedoria-page .gov-decision-text strong {
+            font-size: 0.9375rem;
+            color: var(--gov-slate-800);
+        }
+
+        .corregedoria-page .gov-decision-text small {
+            font-size: 0.75rem;
+            color: var(--gov-slate-500);
+        }
+
+        /* Checked states */
+        .corregedoria-page .gov-decision-secondary input:checked + .gov-decision-content {
+            border-color: var(--gov-slate-600);
+            background: var(--gov-slate-100);
+        }
+
+        .corregedoria-page .gov-decision-danger input:checked + .gov-decision-content {
+            border-color: var(--gov-danger);
+            background: var(--gov-danger-muted);
+        }
+
+        /* Focus states */
+        .corregedoria-page .gov-decision-option input:focus + .gov-decision-content {
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+        }
+
+        @media (max-width: 576px) {
+            .corregedoria-page .gov-decision-group {
+                flex-direction: column;
+            }
+        }
+    </style>
 </body>
 </html>

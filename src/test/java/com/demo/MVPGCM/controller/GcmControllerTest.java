@@ -1,8 +1,13 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.efetivo.controller.GcmController;
+import com.demo.MVPGCM.modules.efetivo.model.SituacaoGcm;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.PostoGcm;
 
 import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.service.GcmService;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
 import com.demo.MVPGCM.service.LoginRateLimitingService;
+import com.demo.MVPGCM.service.UsuarioService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -38,6 +43,9 @@ class GcmControllerTest {
 
     @MockBean
     private LoginRateLimitingService loginRateLimitingService;
+
+    @MockBean
+    private UsuarioService usuarioService;
 
     private Gcm gcm;
     private Gcm gcm2;
@@ -471,36 +479,12 @@ class GcmControllerTest {
     class AlertasTests {
 
         @Test
-        @DisplayName("Deve exibir pagina de alertas")
+        @DisplayName("Deve redirecionar para central de alertas")
         @WithMockUser(roles = "ADMIN")
-        void deveExibirPaginaAlertas() throws Exception {
-            when(gcmService.listarComPorteVencendo()).thenReturn(Arrays.asList(gcm));
-            when(gcmService.listarComCnhVencendo()).thenReturn(Collections.emptyList());
-            when(gcmService.listarComAvaliacaoVencendo()).thenReturn(Collections.emptyList());
-            when(gcmService.listarComTreinamentoTiroVencendo()).thenReturn(Collections.emptyList());
-
+        void deveRedirecionarParaCentralAlertas() throws Exception {
             mockMvc.perform(get("/efetivo/agentes/alertas"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("efetivo/agentes/alertas"))
-                .andExpect(model().attributeExists("porteVencendo"))
-                .andExpect(model().attributeExists("cnhVencendo"))
-                .andExpect(model().attributeExists("avaliacaoVencendo"))
-                .andExpect(model().attributeExists("treinamentoVencendo"));
-        }
-
-        @Test
-        @DisplayName("Deve exibir alertas vazios quando nao houver pendencias")
-        @WithMockUser(roles = "ADMIN")
-        void deveExibirAlertasVazios() throws Exception {
-            when(gcmService.listarComPorteVencendo()).thenReturn(Collections.emptyList());
-            when(gcmService.listarComCnhVencendo()).thenReturn(Collections.emptyList());
-            when(gcmService.listarComAvaliacaoVencendo()).thenReturn(Collections.emptyList());
-            when(gcmService.listarComTreinamentoTiroVencendo()).thenReturn(Collections.emptyList());
-
-            mockMvc.perform(get("/efetivo/agentes/alertas"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("porteVencendo", Collections.emptyList()))
-                .andExpect(model().attribute("cnhVencendo", Collections.emptyList()));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/alertas?categoria=GCM"));
         }
     }
 

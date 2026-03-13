@@ -1,7 +1,22 @@
 package com.demo.MVPGCM.service;
-
-import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.*;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusSindicancia;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusPAD;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusDenuncia;
+import com.demo.MVPGCM.modules.corregedoria.repository.PADAnexoRepository;
+import com.demo.MVPGCM.modules.corregedoria.repository.DepoimentoRepository;
+import com.demo.MVPGCM.modules.corregedoria.repository.SindicanciaRepository;
+import com.demo.MVPGCM.modules.corregedoria.model.Sindicancia;
+import com.demo.MVPGCM.modules.corregedoria.repository.DenunciaRepository;
+import com.demo.MVPGCM.modules.corregedoria.model.PAD;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
+import com.demo.MVPGCM.modules.corregedoria.service.PADService;
+import com.demo.MVPGCM.modules.corregedoria.service.AuditoriaCorregedoriaService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.corregedoria.repository.PADRepository;
+import com.demo.MVPGCM.modules.corregedoria.model.Denuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.Depoimento;
+import com.demo.MVPGCM.modules.corregedoria.model.PADAnexo;
+import com.demo.MVPGCM.model.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       lang="pt-BR" class="mobile-view">
@@ -151,7 +151,7 @@
                             <span>As solicitações devem ser feitas com pelo menos <strong>3 dias úteis</strong> de antecedência.</span>
                         </div>
 
-                        <div id="loading-datas" class="loading-msg" style="display: none;">
+                        <div id="loading-datas" class="loading-msg d-none">
                             <i class="fas fa-spinner fa-spin"></i>
                             <span>Carregando seus dias de serviço...</span>
                         </div>
@@ -160,7 +160,7 @@
                             <!-- Preenchido via JavaScript -->
                         </div>
 
-                        <div id="no-datas" class="empty-msg" style="display: none;">
+                        <div id="no-datas" class="empty-msg d-none">
                             <i class="fas fa-calendar-times"></i>
                             <p>Você não tem dias de serviço disponíveis nesta escala</p>
                         </div>

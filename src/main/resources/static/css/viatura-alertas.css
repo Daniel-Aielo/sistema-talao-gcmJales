@@ -1,0 +1,101 @@
+/**
+ * Viatura Alertas CSS — Control GCM
+ * Estilos EXCLUSIVOS da tela cadastros/viaturas/alertas.html
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER TÁTICO
+   ========================================================================== */
+
+.page-header-alertas {
+  background: linear-gradient(135deg, var(--danger) 0%, #7f1d1d 100%);
+  border-bottom: 3px solid #450a0a;
+  box-shadow: var(--shadow-md);
+  padding: 1.25rem 2rem;
+  margin-bottom: 2rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.page-header-alertas h1 {
+  color: #fff;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+
+/* ==========================================================================
+   2. SEÇÕES DE ALERTA
+   ========================================================================== */
+
+.alert-section-tatico {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.alert-section-header {
+  padding: 1rem 1.5rem;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.alert-section-header h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gray-700);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.alert-section-header.danger h3 i { color: var(--danger); }
+.alert-section-header.warning h3 i { color: var(--warning); }
+.alert-section-header.info h3 i { color: var(--info); }
+
+
+/* ==========================================================================
+   3. ESTADOS DE SUCESSO (SEM ALERTAS)
+   ========================================================================== */
+
+.success-state-tatico {
+  background: #fff;
+  border: 1px solid var(--success);
+  border-radius: var(--radius-md);
+  padding: 3rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.success-state-icon {
+  font-size: 4rem;
+  color: var(--success);
+  margin-bottom: 1.5rem;
+  opacity: 0.8;
+}
+
+.success-state-tatico h3 {
+  color: var(--success);
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.success-state-tatico p {
+  color: var(--gray-500);
+  font-size: 1rem;
+}

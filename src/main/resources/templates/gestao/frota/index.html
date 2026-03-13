@@ -26,262 +26,137 @@
                     <i class="fas fa-sync-alt"></i>
                     Atualizado agora
                 </span>
-                <a th:href="@{/cadastros/viaturas/novo}" class="btn-action">
-                    <i class="fas fa-plus"></i> Nova Viatura
+            </div>
+        </div>
+
+        <!-- ========== ATENÇÃO NECESSÁRIA ========== -->
+        <div id="atencao-necessaria"
+             th:if="${stats['manutencoesAtrasadas'] > 0 or stats['alertasLicenciamento'] > 0 or stats['emManutencao'] > 0}"
+             class="atencao-panel">
+            <div class="atencao-header">
+                <span class="atencao-title"><i class="fas fa-exclamation-triangle"></i> Atenção Necessária</span>
+                <span class="atencao-count" th:text="${(stats['manutencoesAtrasadas'] ?: 0) + (stats['alertasLicenciamento'] ?: 0) + (stats['emManutencao'] ?: 0)}">0</span>
+            </div>
+            <div class="atencao-items">
+                <!-- Viaturas em Manutenção -->
+                <a th:href="@{/cadastros/viaturas(status=EM_MANUTENCAO)}" class="atencao-item atencao-item-clickable" th:if="${stats['emManutencao'] > 0}">
+                    <span class="atencao-icon atencao-icon-warning">
+                        <i class="fas fa-wrench"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${stats['emManutencao']}">0</strong> viatura(s) em manutenção - indisponíveis para operação
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <!-- Manutenções Atrasadas -->
+                <a th:href="@{/manutencoes}" class="atencao-item atencao-item-critical atencao-item-clickable" th:if="${stats['manutencoesAtrasadas'] > 0}">
+                    <span class="atencao-icon atencao-icon-danger">
+                        <i class="fas fa-clock"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${stats['manutencoesAtrasadas']}">0</strong> manutenção(ões) atrasada(s) aguardando conclusão
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <!-- Licenciamentos Vencendo -->
+                <a th:href="@{/alertas}" class="atencao-item atencao-item-critical atencao-item-clickable" th:if="${stats['alertasLicenciamento'] > 0}">
+                    <span class="atencao-icon atencao-icon-danger">
+                        <i class="fas fa-file-alt"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${stats['alertasLicenciamento']}">0</strong> licenciamento(s) vencendo nos próximos 30 dias
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
                 </a>
             </div>
         </div>
 
-        <!-- ========== ALERTAS CRÍTICOS ========== -->
-        <div class="alert-box alert-danger" th:if="${stats['manutencoesAtrasadas'] > 0 or stats['alertasLicenciamento'] > 0}">
-            <div class="alert-icon">
-                <i class="fas fa-exclamation-circle"></i>
-            </div>
-            <div class="alert-content">
-                <strong>Atenção Necessária:</strong>
-                <span th:if="${stats['manutencoesAtrasadas'] > 0}">
-                    <span th:text="${stats['manutencoesAtrasadas']}">0</span> manutenção(ões) atrasada(s)
-                </span>
-                <span th:if="${stats['manutencoesAtrasadas'] > 0 and stats['alertasLicenciamento'] > 0}"> | </span>
-                <span th:if="${stats['alertasLicenciamento'] > 0}">
-                    <span th:text="${stats['alertasLicenciamento']}">0</span> licenciamento(s) vencendo
-                </span>
-            </div>
-            <a th:href="@{/alertas}" class="alert-action">Ver alertas <i class="fas fa-arrow-right"></i></a>
-        </div>
-
-        <!-- ========== SITUAÇÃO DA FROTA ========== -->
-        <section class="section">
+        <!-- ========== SITUAÇÃO DA FROTA (PRINCIPAL) ========== -->
+        <section class="section section-primary">
             <div class="section-header">
                 <h2>Situação da Frota</h2>
             </div>
             <div class="kpi-grid kpi-grid-5">
-                <div class="kpi-card kpi-success">
+                <a th:href="@{/cadastros/viaturas(status=OPERACIONAL)}" class="kpi-card kpi-clickable kpi-success">
                     <div class="kpi-value" th:text="${stats['operacionais']}">0</div>
                     <div class="kpi-label">Operacionais</div>
                     <div class="kpi-detail">
                         <span th:text="${stats['taxaDisponibilidade']}">0</span>% disponibilidade
                     </div>
-                </div>
-                <div class="kpi-card" th:classappend="${stats['emManutencao'] > 0 ? 'kpi-warning' : ''}">
+                </a>
+                <a th:href="@{/cadastros/viaturas(status=EM_MANUTENCAO)}" class="kpi-card kpi-clickable" th:classappend="${stats['emManutencao'] > 0 ? 'kpi-danger' : 'kpi-muted'}">
                     <div class="kpi-value" th:text="${stats['emManutencao']}">0</div>
                     <div class="kpi-label">Em Manutenção</div>
                     <div class="kpi-detail" th:if="${stats['emManutencao'] > 0}">
                         <i class="fas fa-wrench"></i> Indisponíveis
                     </div>
-                </div>
-                <div class="kpi-card kpi-purple">
+                </a>
+                <a th:href="@{/cadastros/viaturas(status=AGUARDANDO_PECA)}" class="kpi-card kpi-clickable kpi-warning">
                     <div class="kpi-value" th:text="${stats['aguardandoPeca']}">0</div>
                     <div class="kpi-label">Aguard. Peça</div>
-                </div>
-                <div class="kpi-card kpi-cyan">
+                </a>
+                <a th:href="@{/cadastros/viaturas(status=RESERVA)}" class="kpi-card kpi-clickable kpi-navy">
                     <div class="kpi-value" th:text="${stats['reserva']}">0</div>
                     <div class="kpi-label">Reserva</div>
-                </div>
-                <div class="kpi-card kpi-neutral">
+                </a>
+                <a th:href="@{/cadastros/viaturas}" class="kpi-card kpi-clickable kpi-navy">
                     <div class="kpi-value" th:text="${stats['totalAtivas']}">0</div>
                     <div class="kpi-label">Total Ativas</div>
                     <div class="kpi-detail" th:if="${stats['baixadas'] > 0}">
                         <span th:text="${stats['baixadas']}">0</span> baixadas
                     </div>
-                </div>
+                </a>
             </div>
         </section>
 
-        <!-- ========== ALERTAS DE DOCUMENTAÇÃO ========== -->
-        <section class="section">
+        <!-- ========== ALERTAS PENDENTES ========== -->
+        <section class="section section-secondary">
             <div class="section-header">
-                <h2>Alertas Pendentes</h2>
+                <h2>Alertas de Documentação</h2>
                 <span class="section-badge">Próximos 30 dias</span>
             </div>
             <div class="kpi-grid kpi-grid-4">
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasLicenciamento'] > 0 ? 'alert-critical' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-file-alt"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasLicenciamento']}">0</div>
-                        <div class="kpi-label-sm">Licenciamento</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasSeguro'] > 0 ? 'alert-warning' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasSeguro']}">0</div>
-                        <div class="kpi-label-sm">Seguro</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasTrocaOleo'] > 0 ? 'alert-warning' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-oil-can"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasTrocaOleo']}">0</div>
-                        <div class="kpi-label-sm">Troca de Óleo</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasRevisao'] > 0 ? 'alert-info' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-clipboard-check"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasRevisao']}">0</div>
-                        <div class="kpi-label-sm">Revisão</div>
-                    </div>
-                </div>
+                <a th:href="@{/alertas}" class="kpi-card kpi-metric kpi-clickable" th:classappend="${stats['alertasLicenciamento'] > 0 ? 'metric-danger' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasLicenciamento']}">0</div>
+                    <div class="kpi-label-sm">Licenciamento</div>
+                </a>
+                <a th:href="@{/alertas}" class="kpi-card kpi-metric kpi-clickable" th:classappend="${stats['alertasSeguro'] > 0 ? 'metric-warning' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasSeguro']}">0</div>
+                    <div class="kpi-label-sm">Seguro</div>
+                </a>
+                <a th:href="@{/alertas}" class="kpi-card kpi-metric kpi-clickable" th:classappend="${stats['alertasTrocaOleo'] > 0 ? 'metric-warning' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasTrocaOleo']}">0</div>
+                    <div class="kpi-label-sm">Troca de Óleo</div>
+                </a>
+                <a th:href="@{/alertas}" class="kpi-card kpi-metric kpi-clickable" th:classappend="${stats['alertasRevisao'] > 0 ? 'metric-info' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasRevisao']}">0</div>
+                    <div class="kpi-label-sm">Revisão</div>
+                </a>
             </div>
         </section>
 
         <!-- ========== CUSTOS DO MÊS ========== -->
-        <section class="section">
+        <section class="section section-secondary">
             <div class="section-header">
                 <h2>Custos Operacionais</h2>
                 <span class="section-badge">Mês atual</span>
             </div>
-            <div class="cost-grid">
-                <!-- Custo Total -->
-                <div class="cost-card cost-main">
-                    <div class="cost-header">
-                        <i class="fas fa-coins"></i>
-                        <span>Custo Total</span>
-                    </div>
-                    <div class="cost-value">
-                        R$ <span th:text="${#numbers.formatDecimal(stats['custoTotalMes'], 1, 'POINT', 2, 'COMMA')}">0,00</span>
-                    </div>
-                    <div class="cost-detail">
-                        Média R$ <span th:text="${#numbers.formatDecimal(stats['custoMedioViatura'], 1, 'POINT', 2, 'COMMA')}">0,00</span>/viatura
-                    </div>
+            <div class="kpi-grid kpi-grid-4">
+                <div class="kpi-card kpi-metric metric-neutral">
+                    <div class="kpi-value-sm">R$ <span th:text="${#numbers.formatDecimal(stats['custoTotalMes'], 1, 'POINT', 2, 'COMMA')}">0,00</span></div>
+                    <div class="kpi-label-sm">Custo Total</div>
                 </div>
-
-                <!-- Abastecimento -->
-                <div class="cost-card">
-                    <div class="cost-header">
-                        <i class="fas fa-gas-pump"></i>
-                        <span>Abastecimento</span>
-                    </div>
-                    <div class="cost-row">
-                        <div>
-                            <div class="cost-value-sm">
-                                R$ <span th:text="${#numbers.formatDecimal(stats['totalGastoMes'], 1, 'POINT', 2, 'COMMA')}">0,00</span>
-                            </div>
-                            <div class="cost-label">Total gasto</div>
-                        </div>
-                        <div>
-                            <div class="cost-value-sm">
-                                <span th:text="${#numbers.formatDecimal(stats['totalLitrosMes'], 1, 'POINT', 0, 'COMMA')}">0</span> L
-                            </div>
-                            <div class="cost-label">Litros</div>
-                        </div>
-                    </div>
-                    <div class="cost-footer" th:if="${stats['precoMedioLitro'] != null}">
-                        Preço médio: R$ <span th:text="${#numbers.formatDecimal(stats['precoMedioLitro'], 1, 'POINT', 2, 'COMMA')}">0,00</span>/L
-                    </div>
+                <div class="kpi-card kpi-metric metric-warning">
+                    <div class="kpi-value-sm">R$ <span th:text="${#numbers.formatDecimal(stats['totalGastoMes'], 1, 'POINT', 2, 'COMMA')}">0,00</span></div>
+                    <div class="kpi-label-sm">Abastecimento</div>
                 </div>
-
-                <!-- Manutenção -->
-                <div class="cost-card">
-                    <div class="cost-header">
-                        <i class="fas fa-wrench"></i>
-                        <span>Manutenção</span>
-                    </div>
-                    <div class="cost-row">
-                        <div>
-                            <div class="cost-value-sm">
-                                R$ <span th:text="${#numbers.formatDecimal(stats['custoManutencaoMes'], 1, 'POINT', 2, 'COMMA')}">0,00</span>
-                            </div>
-                            <div class="cost-label">Custo do mês</div>
-                        </div>
-                        <div>
-                            <div class="cost-value-sm" th:classappend="${stats['manutencoesPendentes'] > 0 ? 'text-warning' : ''}">
-                                <span th:text="${stats['manutencoesPendentes']}">0</span>
-                            </div>
-                            <div class="cost-label">Pendentes</div>
-                        </div>
-                    </div>
-                    <div class="cost-footer">
-                        Ano: R$ <span th:text="${#numbers.formatDecimal(stats['custoManutencaoAno'], 1, 'POINT', 2, 'COMMA')}">0,00</span>
-                    </div>
+                <div class="kpi-card kpi-metric metric-info">
+                    <div class="kpi-value-sm">R$ <span th:text="${#numbers.formatDecimal(stats['custoManutencaoMes'], 1, 'POINT', 2, 'COMMA')}">0,00</span></div>
+                    <div class="kpi-label-sm">Manutenção</div>
                 </div>
-
-                <!-- KM Rodados -->
-                <div class="cost-card">
-                    <div class="cost-header">
-                        <i class="fas fa-road"></i>
-                        <span>Quilometragem</span>
-                    </div>
-                    <div class="cost-row">
-                        <div>
-                            <div class="cost-value-sm">
-                                <span th:text="${#numbers.formatDecimal(stats['totalKmMes'], 0, 'POINT', 0, 'COMMA')}">0</span> km
-                            </div>
-                            <div class="cost-label">Total no mês</div>
-                        </div>
-                        <div>
-                            <div class="cost-value-sm">
-                                <span th:text="${stats['kmMedioViatura']}">0</span> km
-                            </div>
-                            <div class="cost-label">Média/viatura</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========== EVOLUÇÃO DE CUSTOS ========== -->
-        <section class="section">
-            <div class="section-header">
-                <h2>Evolução de Custos</h2>
-                <div class="section-meta">
-                    <span class="section-badge">
-                        Últimos <span th:text="${periodoSelecionado}">6</span> meses
-                    </span>
-                    <span th:if="${stats['evolucaoCustos'] != null}" class="trend-indicator"
-                          th:classappend="${stats['evolucaoCustos']['tendencia'] > 0 ? 'trend-up' : (stats['evolucaoCustos']['tendencia'] < 0 ? 'trend-down' : 'trend-neutral')}">
-                        <i th:class="${stats['evolucaoCustos']['tendencia'] > 0 ? 'fas fa-arrow-up' : (stats['evolucaoCustos']['tendencia'] < 0 ? 'fas fa-arrow-down' : 'fas fa-minus')}"></i>
-                        <span th:text="${#numbers.formatDecimal(T(java.lang.Math).abs(stats['evolucaoCustos']['tendencia']), 1, 'POINT', 0, 'COMMA')}">0</span>% vs média
-                    </span>
-                </div>
-            </div>
-
-            <!-- Médias de Custo -->
-            <div class="avg-grid" th:if="${stats['evolucaoCustos'] != null}">
-                <div class="avg-card avg-total">
-                    <div class="avg-icon"><i class="fas fa-calculator"></i></div>
-                    <div class="avg-data">
-                        <div class="avg-value">R$ <span th:text="${#numbers.formatDecimal(stats['evolucaoCustos']['mediaTotal'], 1, 'POINT', 2, 'COMMA')}">0,00</span></div>
-                        <div class="avg-label">Média Mensal Total</div>
-                    </div>
-                </div>
-                <div class="avg-card avg-fuel">
-                    <div class="avg-icon"><i class="fas fa-gas-pump"></i></div>
-                    <div class="avg-data">
-                        <div class="avg-value">R$ <span th:text="${#numbers.formatDecimal(stats['evolucaoCustos']['mediaAbastecimento'], 1, 'POINT', 2, 'COMMA')}">0,00</span></div>
-                        <div class="avg-label">Média Abastecimento</div>
-                    </div>
-                </div>
-                <div class="avg-card avg-maint">
-                    <div class="avg-icon"><i class="fas fa-wrench"></i></div>
-                    <div class="avg-data">
-                        <div class="avg-value">R$ <span th:text="${#numbers.formatDecimal(stats['evolucaoCustos']['mediaManutencao'], 1, 'POINT', 2, 'COMMA')}">0,00</span></div>
-                        <div class="avg-label">Média Manutenção</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Gráfico de Evolução -->
-            <div class="chart-panel chart-full">
-                <div class="chart-header">
-                    <h3><i class="fas fa-chart-line"></i> Evolução Mensal de Custos</h3>
-                    <div class="chart-legend">
-                        <span class="legend-item legend-fuel"><span class="legend-dot"></span>Abastecimento</span>
-                        <span class="legend-item legend-maint"><span class="legend-dot"></span>Manutenção</span>
-                        <span class="legend-item legend-total"><span class="legend-dot"></span>Total</span>
-                    </div>
-                </div>
-                <div class="chart-body chart-lg">
-                    <canvas id="chartEvolucaoCustos"></canvas>
+                <div class="kpi-card kpi-metric metric-neutral">
+                    <div class="kpi-value-sm"><span th:text="${#numbers.formatDecimal(stats['totalKmMes'], 0, 'POINT', 0, 'COMMA')}">0</span> km</div>
+                    <div class="kpi-label-sm">KM Rodados</div>
                 </div>
             </div>
         </section>
@@ -289,18 +164,28 @@
         <!-- ========== GRÁFICOS ========== -->
         <section class="section">
             <div class="charts-grid">
-                <!-- Custo por Tipo de Manutenção -->
+                <!-- Evolução de Custos -->
+                <div class="chart-panel chart-wide">
+                    <div class="chart-header">
+                        <h3>Evolução de Custos</h3>
+                        <span class="chart-badge">Últimos <span th:text="${periodoSelecionado}">6</span> meses</span>
+                    </div>
+                    <div class="chart-body chart-lg">
+                        <canvas id="chartEvolucaoCustos"></canvas>
+                    </div>
+                </div>
+
+                <!-- Custo por Tipo -->
                 <div class="chart-panel">
                     <div class="chart-header">
                         <h3>Custo por Tipo de Manutenção</h3>
-                        <span class="chart-badge">Ano atual</span>
                     </div>
                     <div class="chart-body chart-md">
                         <canvas id="chartCustoTipo"></canvas>
                     </div>
                 </div>
 
-                <!-- Distribuição de Status -->
+                <!-- Status das Viaturas -->
                 <div class="chart-panel">
                     <div class="chart-header">
                         <h3>Status das Viaturas</h3>
@@ -312,96 +197,148 @@
             </div>
         </section>
 
-        <!-- ========== RANKINGS ========== -->
+        <!-- ========== ANÁLISES DETALHADAS ========== -->
         <section class="section">
             <div class="section-header">
                 <h2>Rankings do Mês</h2>
+                <span class="section-badge">Mês atual</span>
             </div>
             <div class="tables-grid">
-                <!-- Top Consumo (Litros) -->
-                <div class="table-panel panel-orange">
-                    <div class="table-header">
-                        <h3><i class="fas fa-gas-pump"></i> Maior Consumo (Litros)</h3>
+                <!-- Top Consumo -->
+                <div class="table-interactive" th:if="${stats['topConsumo'] != null and !stats['topConsumo'].isEmpty()}">
+                    <div class="table-interactive__header">
+                        <h3 class="table-interactive__title">
+                            <i class="fas fa-gas-pump"></i> Maior Consumo (Litros)
+                            <span class="table-interactive__title-count" th:text="${#lists.size(stats['topConsumo'])}">0</span>
+                        </h3>
                     </div>
-                    <table class="data-table" th:if="${stats['topConsumo'] != null and !stats['topConsumo'].isEmpty()}">
+                    <div class="table-interactive__toolbar">
+                        <div class="table-interactive__search">
+                            <i class="fas fa-search table-interactive__search-icon"></i>
+                            <input type="text" class="table-interactive__search-input" placeholder="Buscar viatura...">
+                        </div>
+                        <span class="table-interactive__results-count"></span>
+                    </div>
+                    <table class="table-interactive__table">
                         <thead>
                             <tr>
-                                <th style="width: 40px;">#</th>
-                                <th>Viatura</th>
-                                <th style="width: 80px;">Litros</th>
+                                <th class="col-rank">#</th>
+                                <th class="sortable">Viatura</th>
+                                <th class="sortable col-quantidade">Litros</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="item, stat : ${stats['topConsumo']}" th:if="${stat.index < 8}">
-                                <td class="rank-cell" th:text="${stat.index + 1}">1</td>
-                                <td>
-                                    <span th:text="${item['prefixo']}">VTR-01</span>
-                                    <small class="text-muted" th:text="${item['placa']}">ABC-1234</small>
+                            <tr th:each="item, stat : ${stats['topConsumo']}" th:if="${stat.index < 10}">
+                                <td class="cell-rank">
+                                    <span class="rank-badge" th:classappend="${stat.index < 3 ? 'rank-' + (stat.index + 1) : ''}" th:text="${stat.index + 1}">1</span>
                                 </td>
-                                <td class="num-cell" th:text="${#numbers.formatDecimal(item['litros'], 1, 'POINT', 0, 'COMMA')}">0</td>
+                                <td>
+                                    <a th:href="@{/cadastros/viaturas/ver/{id}(id=${item['id']})}" class="cell-link cell-link-mono" th:text="${item['prefixo']}">VTR-01</a>
+                                    <small class="cell-subtitle" th:text="${item['placa']}">ABC-1234</small>
+                                </td>
+                                <td class="cell-number" th:text="${#numbers.formatDecimal(item['litros'], 1, 'POINT', 0, 'COMMA')}" th:data-sort-value="${item['litros']}">0</td>
                             </tr>
                         </tbody>
                     </table>
-                    <div th:if="${stats['topConsumo'] == null or stats['topConsumo'].isEmpty()}" class="empty-state">
-                        Sem dados no período
+                </div>
+                <div th:if="${stats['topConsumo'] == null or stats['topConsumo'].isEmpty()}" class="table-interactive">
+                    <div class="table-interactive__header"><h3 class="table-interactive__title"><i class="fas fa-gas-pump"></i> Maior Consumo</h3></div>
+                    <div class="table-interactive__empty">
+                        <div class="table-interactive__empty-icon"><i class="fas fa-gas-pump"></i></div>
+                        <p class="table-interactive__empty-title">Sem dados</p>
+                        <p class="table-interactive__empty-text">Nenhum abastecimento no período</p>
                     </div>
                 </div>
 
-                <!-- Top Gasto (R$) -->
-                <div class="table-panel panel-green">
-                    <div class="table-header">
-                        <h3><i class="fas fa-money-bill-wave"></i> Maior Gasto</h3>
+                <!-- Top Gasto -->
+                <div class="table-interactive" th:if="${stats['topGasto'] != null and !stats['topGasto'].isEmpty()}">
+                    <div class="table-interactive__header">
+                        <h3 class="table-interactive__title">
+                            <i class="fas fa-money-bill-wave"></i> Maior Gasto (R$)
+                            <span class="table-interactive__title-count" th:text="${#lists.size(stats['topGasto'])}">0</span>
+                        </h3>
                     </div>
-                    <table class="data-table" th:if="${stats['topGasto'] != null and !stats['topGasto'].isEmpty()}">
+                    <div class="table-interactive__toolbar">
+                        <div class="table-interactive__search">
+                            <i class="fas fa-search table-interactive__search-icon"></i>
+                            <input type="text" class="table-interactive__search-input" placeholder="Buscar viatura...">
+                        </div>
+                        <span class="table-interactive__results-count"></span>
+                    </div>
+                    <table class="table-interactive__table">
                         <thead>
                             <tr>
-                                <th style="width: 40px;">#</th>
-                                <th>Viatura</th>
-                                <th style="width: 100px;">Valor</th>
+                                <th class="col-rank">#</th>
+                                <th class="sortable">Viatura</th>
+                                <th class="sortable col-valor">Valor</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="item, stat : ${stats['topGasto']}" th:if="${stat.index < 8}">
-                                <td class="rank-cell" th:text="${stat.index + 1}">1</td>
-                                <td>
-                                    <span th:text="${item['prefixo']}">VTR-01</span>
-                                    <small class="text-muted" th:text="${item['placa']}">ABC-1234</small>
+                            <tr th:each="item, stat : ${stats['topGasto']}" th:if="${stat.index < 10}">
+                                <td class="cell-rank">
+                                    <span class="rank-badge" th:classappend="${stat.index < 3 ? 'rank-' + (stat.index + 1) : ''}" th:text="${stat.index + 1}">1</span>
                                 </td>
-                                <td class="num-cell">R$ <span th:text="${#numbers.formatDecimal(item['valor'], 1, 'POINT', 2, 'COMMA')}">0,00</span></td>
+                                <td>
+                                    <a th:href="@{/cadastros/viaturas/ver/{id}(id=${item['id']})}" class="cell-link cell-link-mono" th:text="${item['prefixo']}">VTR-01</a>
+                                    <small class="cell-subtitle" th:text="${item['placa']}">ABC-1234</small>
+                                </td>
+                                <td class="cell-number" th:data-sort-value="${item['valor']}">R$ <span th:text="${#numbers.formatDecimal(item['valor'], 1, 'POINT', 2, 'COMMA')}">0,00</span></td>
                             </tr>
                         </tbody>
                     </table>
-                    <div th:if="${stats['topGasto'] == null or stats['topGasto'].isEmpty()}" class="empty-state">
-                        Sem dados no período
+                </div>
+                <div th:if="${stats['topGasto'] == null or stats['topGasto'].isEmpty()}" class="table-interactive">
+                    <div class="table-interactive__header"><h3 class="table-interactive__title"><i class="fas fa-money-bill-wave"></i> Maior Gasto</h3></div>
+                    <div class="table-interactive__empty">
+                        <div class="table-interactive__empty-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        <p class="table-interactive__empty-title">Sem dados</p>
+                        <p class="table-interactive__empty-text">Nenhum gasto no período</p>
                     </div>
                 </div>
 
-                <!-- Top KM Rodados -->
-                <div class="table-panel panel-blue">
-                    <div class="table-header">
-                        <h3><i class="fas fa-road"></i> Mais KM Rodados</h3>
+                <!-- Top KM -->
+                <div class="table-interactive" th:if="${stats['topKmRodados'] != null and !stats['topKmRodados'].isEmpty()}">
+                    <div class="table-interactive__header">
+                        <h3 class="table-interactive__title">
+                            <i class="fas fa-road"></i> Mais KM Rodados
+                            <span class="table-interactive__title-count" th:text="${#lists.size(stats['topKmRodados'])}">0</span>
+                        </h3>
                     </div>
-                    <table class="data-table" th:if="${stats['topKmRodados'] != null and !stats['topKmRodados'].isEmpty()}">
+                    <div class="table-interactive__toolbar">
+                        <div class="table-interactive__search">
+                            <i class="fas fa-search table-interactive__search-icon"></i>
+                            <input type="text" class="table-interactive__search-input" placeholder="Buscar viatura...">
+                        </div>
+                        <span class="table-interactive__results-count"></span>
+                    </div>
+                    <table class="table-interactive__table">
                         <thead>
                             <tr>
-                                <th style="width: 40px;">#</th>
-                                <th>Viatura</th>
-                                <th style="width: 80px;">KM</th>
+                                <th class="col-rank">#</th>
+                                <th class="sortable">Viatura</th>
+                                <th class="sortable col-quantidade">KM</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="item, stat : ${stats['topKmRodados']}" th:if="${stat.index < 8}">
-                                <td class="rank-cell" th:text="${stat.index + 1}">1</td>
-                                <td>
-                                    <span th:text="${item['prefixo']}">VTR-01</span>
-                                    <small class="text-muted" th:text="${item['placa']}">ABC-1234</small>
+                            <tr th:each="item, stat : ${stats['topKmRodados']}" th:if="${stat.index < 10}">
+                                <td class="cell-rank">
+                                    <span class="rank-badge" th:classappend="${stat.index < 3 ? 'rank-' + (stat.index + 1) : ''}" th:text="${stat.index + 1}">1</span>
                                 </td>
-                                <td class="num-cell" th:text="${#numbers.formatDecimal(item['km'], 0, 'POINT', 0, 'COMMA')}">0</td>
+                                <td>
+                                    <a th:href="@{/cadastros/viaturas/ver/{id}(id=${item['id']})}" class="cell-link cell-link-mono" th:text="${item['prefixo']}">VTR-01</a>
+                                    <small class="cell-subtitle" th:text="${item['placa']}">ABC-1234</small>
+                                </td>
+                                <td class="cell-number" th:text="${#numbers.formatDecimal(item['km'], 0, 'POINT', 0, 'COMMA')}" th:data-sort-value="${item['km']}">0</td>
                             </tr>
                         </tbody>
                     </table>
-                    <div th:if="${stats['topKmRodados'] == null or stats['topKmRodados'].isEmpty()}" class="empty-state">
-                        Sem dados no período
+                </div>
+                <div th:if="${stats['topKmRodados'] == null or stats['topKmRodados'].isEmpty()}" class="table-interactive">
+                    <div class="table-interactive__header"><h3 class="table-interactive__title"><i class="fas fa-road"></i> Mais KM Rodados</h3></div>
+                    <div class="table-interactive__empty">
+                        <div class="table-interactive__empty-icon"><i class="fas fa-road"></i></div>
+                        <p class="table-interactive__empty-title">Sem dados</p>
+                        <p class="table-interactive__empty-text">Nenhum KM registrado no período</p>
                     </div>
                 </div>
             </div>
@@ -409,49 +346,59 @@
 
         <!-- ========== VIATURAS COM PENDÊNCIAS ========== -->
         <section class="section" th:if="${stats['viaturasComAlertas'] != null and !stats['viaturasComAlertas'].isEmpty()}">
-            <div class="section-header">
-                <h2>Viaturas com Pendências</h2>
-                <a th:href="@{/cadastros/viaturas}" class="section-link">Ver todas <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="activity-panel">
-                <table class="data-table">
+            <div class="table-interactive">
+                <div class="table-interactive__header">
+                    <h3 class="table-interactive__title">
+                        <i class="fas fa-exclamation-triangle"></i> Viaturas com Pendências
+                        <span class="table-interactive__title-count" th:text="${#lists.size(stats['viaturasComAlertas'])}">0</span>
+                    </h3>
+                    <div class="table-interactive__actions">
+                        <a th:href="@{/cadastros/viaturas}" class="table-interactive__filter-btn">
+                            Ver todas <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="table-interactive__toolbar">
+                    <div class="table-interactive__search">
+                        <i class="fas fa-search table-interactive__search-icon"></i>
+                        <input type="text" class="table-interactive__search-input" placeholder="Buscar viatura...">
+                    </div>
+                    <span class="table-interactive__results-count"></span>
+                </div>
+                <table class="table-interactive__table">
                     <thead>
                         <tr>
-                            <th style="width: 100px;">Prefixo</th>
-                            <th style="width: 100px;">Placa</th>
-                            <th style="width: 120px;">Status</th>
+                            <th class="col-prefixo">Prefixo</th>
+                            <th class="col-placa">Placa</th>
+                            <th class="col-status">Status</th>
                             <th>Pendências</th>
-                            <th style="width: 80px;">Ações</th>
+                            <th class="col-acao">Ação</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="viatura, stat : ${stats['viaturasComAlertas']}" th:if="${stat.index < 10}">
+                        <tr th:each="viatura, stat : ${stats['viaturasComAlertas']}" th:if="${stat.index < 10}" class="row-warning">
                             <td>
-                                <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}" class="link-primary" th:text="${viatura.prefixo}">VTR-01</a>
+                                <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}" class="cell-link cell-link-mono" th:text="${viatura.prefixo}">VTR-01</a>
                             </td>
                             <td th:text="${viatura.placa}">ABC-1234</td>
                             <td>
                                 <span class="status-badge"
-                                      th:classappend="${viatura.status.name() == 'OPERACIONAL' ? 'status-success' :
-                                                       (viatura.status.name() == 'EM_MANUTENCAO' ? 'status-warning' : 'status-muted')}"
+                                      th:classappend="${viatura.status.name() == 'OPERACIONAL' ? 'status-closed' : 'status-open'}"
                                       th:text="${viatura.status.descricao}">Status</span>
                             </td>
-                            <td class="badges-cell">
-                                <span th:if="${viatura.isLicenciamentoVencido()}" class="badge-tag badge-danger">
+                            <td>
+                                <span th:if="${viatura.isLicenciamentoVencido()}" class="status-badge status-open mr-1">
                                     <i class="fas fa-file-alt"></i> Licenciamento
                                 </span>
-                                <span th:if="${viatura.isSeguroVencido()}" class="badge-tag badge-danger">
+                                <span th:if="${viatura.isSeguroVencido()}" class="status-badge status-open mr-1">
                                     <i class="fas fa-shield-alt"></i> Seguro
                                 </span>
-                                <span th:if="${viatura.isPrecisaTrocaOleo()}" class="badge-tag badge-warning">
+                                <span th:if="${viatura.isPrecisaTrocaOleo()}" class="status-badge status-open mr-1">
                                     <i class="fas fa-oil-can"></i> Óleo
-                                </span>
-                                <span th:if="${viatura.isPrecisaRevisao()}" class="badge-tag badge-info">
-                                    <i class="fas fa-wrench"></i> Revisão
                                 </span>
                             </td>
                             <td>
-                                <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}" class="btn-sm" title="Ver detalhes">
+                                <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}" class="row-action-btn" title="Ver detalhes">
                                     <i class="fas fa-eye"></i>
                                 </a>
                             </td>
@@ -461,81 +408,55 @@
             </div>
         </section>
 
-        <!-- ========== MANUTENÇÕES PRÓXIMAS ========== -->
-        <section class="section" th:if="${stats['proximasManutencoes'] != null and !stats['proximasManutencoes'].isEmpty()}">
-            <div class="section-header">
-                <h2>Manutenções Agendadas</h2>
-                <span class="section-badge">Próximos 7 dias</span>
-            </div>
-            <div class="activity-panel">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 100px;">Data</th>
-                            <th style="width: 100px;">Viatura</th>
-                            <th>Tipo</th>
-                            <th style="width: 100px;">Categoria</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="m : ${stats['proximasManutencoes']}">
-                            <td th:text="${#temporals.format(m.dataPrevisao, 'dd/MM/yyyy')}">01/01/2024</td>
-                            <td th:text="${m.viatura.prefixo}">VTR-01</td>
-                            <td th:text="${m.tipo}">Tipo</td>
-                            <td>
-                                <span class="status-badge"
-                                      th:classappend="${m.categoria == 'PREVENTIVA' ? 'status-info' : 'status-warning'}"
-                                      th:text="${m.categoria}">Categoria</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- ========== HISTÓRICO DE MANUTENÇÕES ========== -->
+        <!-- ========== HISTÓRICO MANUTENÇÕES ========== -->
         <section class="section" th:if="${stats['ultimasManutencoes'] != null and !stats['ultimasManutencoes'].isEmpty()}">
-            <div class="section-header">
-                <h2>Histórico de Manutenções</h2>
-                <a th:href="@{/manutencoes}" class="section-link">Ver todas <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="history-panel">
-                <table class="data-table data-table-striped">
+            <div class="table-interactive">
+                <div class="table-interactive__header">
+                    <h3 class="table-interactive__title">
+                        <i class="fas fa-wrench"></i> Histórico de Manutenções
+                        <span class="table-interactive__title-count" th:text="${#lists.size(stats['ultimasManutencoes'])}">0</span>
+                    </h3>
+                    <div class="table-interactive__actions">
+                        <a th:href="@{/manutencoes}" class="table-interactive__filter-btn">
+                            Ver todas <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="table-interactive__toolbar">
+                    <div class="table-interactive__search">
+                        <i class="fas fa-search table-interactive__search-icon"></i>
+                        <input type="text" class="table-interactive__search-input" placeholder="Buscar...">
+                    </div>
+                    <span class="table-interactive__results-count"></span>
+                </div>
+                <table class="table-interactive__table">
                     <thead>
                         <tr>
-                            <th style="width: 100px;">Data</th>
-                            <th style="width: 100px;">Viatura</th>
-                            <th>Tipo</th>
+                            <th class="col-data sortable">Data</th>
+                            <th class="col-quantidade">Viatura</th>
+                            <th class="sortable">Tipo</th>
                             <th>Descrição</th>
-                            <th style="width: 100px;">Categoria</th>
-                            <th style="width: 100px;">Custo</th>
-                            <th style="width: 80px;">Status</th>
+                            <th class="col-valor sortable">Custo</th>
+                            <th class="col-quantidade">Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="m : ${stats['ultimasManutencoes']}">
-                            <td th:text="${#temporals.format(m.data, 'dd/MM/yyyy')}">01/01/2024</td>
+                            <td th:text="${#temporals.format(m.data, 'dd/MM/yyyy')}" th:data-sort-value="${m.data}">01/01/2024</td>
                             <td>
-                                <a th:href="@{/cadastros/viaturas/ver/{id}(id=${m.viatura.id})}" class="link-primary" th:text="${m.viatura.prefixo}">VTR-01</a>
+                                <a th:href="@{/cadastros/viaturas/ver/{id}(id=${m.viatura.id})}" class="cell-link cell-link-mono" th:text="${m.viatura.prefixo}">VTR-01</a>
                             </td>
-                            <td>
-                                <span class="type-badge" th:text="${m.tipo}">Tipo</span>
+                            <td th:text="${m.tipo}">Tipo</td>
+                            <td class="cell-truncate">
+                                <span th:text="${m.descricao}">Descrição</span>
                             </td>
-                            <td class="desc-cell">
-                                <span th:text="${m.descricao != null and #strings.length(m.descricao) > 50 ? #strings.substring(m.descricao, 0, 50) + '...' : m.descricao}">Descrição</span>
-                            </td>
-                            <td>
-                                <span class="cat-badge"
-                                      th:classappend="${m.categoria == 'PREVENTIVA' ? 'cat-preventiva' : 'cat-corretiva'}"
-                                      th:text="${m.categoria}">Categoria</span>
-                            </td>
-                            <td class="num-cell">
+                            <td class="cell-number" th:data-sort-value="${m.custo ?: 0}">
                                 <span th:if="${m.custo != null}">R$ <span th:text="${#numbers.formatDecimal(m.custo, 1, 'POINT', 2, 'COMMA')}">0,00</span></span>
                                 <span th:if="${m.custo == null}" class="text-muted">-</span>
                             </td>
                             <td>
                                 <span class="status-badge"
-                                      th:classappend="${m.concluida ? 'status-success' : 'status-warning'}"
+                                      th:classappend="${m.concluida ? 'status-closed' : 'status-open'}"
                                       th:text="${m.concluida ? 'Concluída' : 'Pendente'}">Status</span>
                             </td>
                         </tr>
@@ -545,700 +466,7 @@
         </section>
     </main>
 
-    <style>
-        /* ===== PAGE HEADER ===== */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .page-header h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: var(--gray-900);
-            margin: 0 0 0.25rem 0;
-        }
-        .page-header p {
-            color: var(--gray-500);
-            font-size: 0.9rem;
-            margin: 0;
-        }
-        .page-header-actions {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        .update-time {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-        }
-        .update-time i { margin-right: 0.25rem; }
-        .btn-action {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.6rem 1rem;
-            background: var(--primary-700);
-            color: white;
-            border-radius: var(--radius-md);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-        .btn-action:hover { background: var(--primary-600); }
 
-        /* Filter Form */
-        .filter-form {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            border: 1px solid var(--gray-300);
-            border-radius: var(--radius-lg);
-            padding: 0.5rem 1rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }
-        .filter-label {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .filter-label i {
-            margin-right: 0.35rem;
-            color: var(--primary-600);
-        }
-        .filter-select {
-            border: 1px solid var(--gray-300);
-            background: white;
-            font-size: 0.85rem;
-            color: var(--gray-800);
-            font-weight: 600;
-            cursor: pointer;
-            padding: 0.4rem 2rem 0.4rem 0.75rem;
-            border-radius: var(--radius-md);
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.5rem center;
-            min-width: 160px;
-            transition: all 0.2s ease;
-        }
-        .filter-select:hover {
-            border-color: var(--primary-500);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-        .filter-select:focus {
-            outline: none;
-            border-color: var(--primary-500);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-        }
-
-        /* ===== ALERTS ===== */
-        .alert-box {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 1.25rem;
-            border-radius: var(--radius-lg);
-            margin-bottom: 1.5rem;
-        }
-        .alert-box.alert-danger {
-            background: var(--status-red-bg);
-            border: 1px solid var(--status-red);
-        }
-        .alert-danger .alert-icon {
-            color: var(--status-red);
-            font-size: 1.25rem;
-        }
-        .alert-content {
-            flex: 1;
-            font-size: 0.9rem;
-            color: var(--gray-700);
-        }
-        .alert-action {
-            color: var(--primary-700);
-            font-size: 0.85rem;
-            font-weight: 500;
-            text-decoration: none;
-        }
-        .alert-action:hover { text-decoration: underline; }
-
-        /* ===== SECTIONS ===== */
-        .section {
-            margin-bottom: 2rem;
-        }
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        .section-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--gray-700);
-            margin: 0;
-        }
-        .section-badge {
-            font-size: 0.7rem;
-            color: var(--gray-500);
-            background: var(--gray-100);
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            text-transform: uppercase;
-        }
-        .section-link {
-            font-size: 0.8rem;
-            color: var(--primary-600);
-            text-decoration: none;
-        }
-        .section-link:hover { text-decoration: underline; }
-
-        /* ===== KPI CARDS ===== */
-        .kpi-grid {
-            display: grid;
-            gap: 1rem;
-        }
-        .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
-        .kpi-grid-5 { grid-template-columns: repeat(5, 1fr); }
-        .kpi-card {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-            text-align: center;
-            border-top: 4px solid var(--gray-300);
-        }
-        .kpi-card.kpi-warning {
-            border-color: var(--status-yellow);
-            border-top-color: var(--status-yellow);
-            background: var(--status-yellow-bg);
-        }
-        .kpi-card.kpi-success {
-            border-color: var(--status-green);
-            border-top-color: var(--status-green);
-            background: var(--status-green-bg);
-        }
-        .kpi-card.kpi-neutral {
-            border-color: var(--primary-700);
-            border-top-color: var(--primary-700);
-            background: rgba(27, 42, 74, 0.05);
-        }
-        .kpi-card.kpi-purple { border-top-color: #9333EA; }
-        .kpi-card.kpi-cyan { border-top-color: #0891B2; }
-        .kpi-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            line-height: 1;
-        }
-        .kpi-warning .kpi-value { color: var(--status-yellow); }
-        .kpi-success .kpi-value { color: var(--status-green); }
-        .kpi-neutral .kpi-value { color: var(--primary-700); }
-        .kpi-purple .kpi-value { color: #9333EA; }
-        .kpi-cyan .kpi-value { color: #0891B2; }
-        .kpi-label {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 0.5rem;
-        }
-        .kpi-detail {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-            margin-top: 0.5rem;
-        }
-
-        /* KPI Compact */
-        .kpi-compact {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            text-align: left;
-            padding: 1rem 1.25rem;
-        }
-        .kpi-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--gray-100);
-            border-radius: 8px;
-            color: var(--gray-500);
-            font-size: 1rem;
-        }
-        .kpi-icon.icon-orange { background: #FFF7ED; color: #EA580C; }
-        .kpi-icon.icon-green { background: #F0FDF4; color: #16A34A; }
-        .kpi-icon.icon-blue { background: #EFF6FF; color: #2563EB; }
-        .kpi-icon.icon-purple { background: #FAF5FF; color: #9333EA; }
-        .kpi-icon.icon-cyan { background: #ECFEFF; color: #0891B2; }
-        .kpi-value-sm {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--gray-900);
-        }
-        .kpi-label-sm {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-        }
-
-        /* Alert status colors */
-        .alert-critical {
-            border-color: var(--status-red) !important;
-            background: var(--status-red-bg) !important;
-        }
-        .alert-critical .kpi-icon { background: var(--status-red); color: white; }
-        .alert-critical .kpi-value-sm { color: var(--status-red); }
-
-        .alert-warning {
-            border-color: var(--status-yellow) !important;
-            background: var(--status-yellow-bg) !important;
-        }
-        .alert-warning .kpi-icon { background: var(--status-yellow); color: white; }
-        .alert-warning .kpi-value-sm { color: var(--status-yellow); }
-
-        .alert-info {
-            border-color: #3b82f6 !important;
-            background: rgba(59, 130, 246, 0.1) !important;
-        }
-        .alert-info .kpi-icon { background: #3b82f6; color: white; }
-        .alert-info .kpi-value-sm { color: #3b82f6; }
-
-        .alert-ok .kpi-icon { background: var(--status-green); color: white; }
-        .alert-ok .kpi-value-sm { color: var(--status-green); }
-
-        /* ===== COST CARDS ===== */
-        .cost-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr 1fr;
-            gap: 1rem;
-        }
-        .cost-card {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-        }
-        .cost-card.cost-main {
-            background: var(--primary-700);
-            border-color: var(--primary-700);
-            color: white;
-        }
-        .cost-header {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--gray-600);
-            margin-bottom: 0.75rem;
-        }
-        .cost-main .cost-header { color: rgba(255,255,255,0.8); }
-        .cost-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--gray-900);
-        }
-        .cost-main .cost-value { color: white; }
-        .cost-detail {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-            margin-top: 0.5rem;
-        }
-        .cost-main .cost-detail { color: rgba(255,255,255,0.7); }
-        .cost-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-        .cost-value-sm {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--gray-900);
-        }
-        .cost-label {
-            font-size: 0.7rem;
-            color: var(--gray-500);
-            text-transform: uppercase;
-        }
-        .cost-footer {
-            margin-top: 0.75rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--gray-100);
-            font-size: 0.8rem;
-            color: var(--gray-500);
-        }
-        .text-warning { color: var(--status-yellow) !important; }
-
-        /* ===== CHARTS ===== */
-        .charts-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .chart-panel {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-        }
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .chart-header h3 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--gray-700);
-            margin: 0;
-        }
-        .chart-badge {
-            font-size: 0.7rem;
-            color: var(--gray-400);
-        }
-        .chart-body {
-            padding: 1rem 1.25rem;
-        }
-        .chart-md { height: 200px; }
-
-        /* ===== TABLES ===== */
-        .tables-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-        }
-        .table-panel {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            border-top: 3px solid var(--gray-300);
-        }
-        .table-panel.panel-green { border-top-color: #16A34A; }
-        .table-panel.panel-blue { border-top-color: #2563EB; }
-        .table-panel.panel-purple { border-top-color: #9333EA; }
-        .table-panel.panel-orange { border-top-color: #EA580C; }
-        .table-panel.panel-cyan { border-top-color: #0891B2; }
-        .table-header {
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .table-header h3 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--gray-700);
-            margin: 0;
-        }
-        .panel-green .table-header h3 i { color: #16A34A; }
-        .panel-blue .table-header h3 i { color: #2563EB; }
-        .panel-purple .table-header h3 i { color: #9333EA; }
-        .panel-orange .table-header h3 i { color: #EA580C; }
-        .panel-cyan .table-header h3 i { color: #0891B2; }
-        .table-header h3 i {
-            margin-right: 0.5rem;
-            color: var(--gray-400);
-        }
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .data-table th {
-            padding: 0.6rem 1rem;
-            text-align: left;
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            background: var(--gray-50);
-        }
-        .data-table td {
-            padding: 0.6rem 1rem;
-            font-size: 0.85rem;
-            color: var(--gray-700);
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .data-table tr:last-child td { border-bottom: none; }
-        .data-table tr:hover td { background: var(--gray-50); }
-        .rank-cell {
-            font-weight: 600;
-            color: var(--gray-400);
-        }
-        .data-table tr:first-child .rank-cell { color: var(--primary-700); }
-        .num-cell {
-            font-weight: 600;
-            color: var(--gray-900);
-            text-align: right;
-        }
-        .text-muted {
-            color: var(--gray-400);
-            font-size: 0.75rem;
-            display: block;
-        }
-
-        /* ===== ACTIVITY ===== */
-        .activity-panel {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-        }
-        .link-primary {
-            color: var(--primary-700);
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .link-primary:hover { text-decoration: underline; }
-        .status-badge {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-        .status-warning {
-            background: var(--status-yellow-bg);
-            color: var(--status-yellow);
-        }
-        .status-success {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-        }
-        .status-info {
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-        }
-        .status-muted {
-            background: var(--gray-100);
-            color: var(--gray-500);
-        }
-
-        .badges-cell {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.25rem;
-        }
-        .badge-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.7rem;
-            font-weight: 500;
-        }
-        .badge-danger {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-        .badge-warning {
-            background: var(--status-yellow-bg);
-            color: var(--status-yellow);
-        }
-        .badge-info {
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-        }
-
-        .btn-sm {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 6px;
-            background: var(--gray-100);
-            color: var(--gray-600);
-            text-decoration: none;
-        }
-        .btn-sm:hover {
-            background: var(--primary-700);
-            color: white;
-        }
-
-        .empty-state {
-            padding: 2rem;
-            text-align: center;
-            color: var(--gray-400);
-            font-size: 0.9rem;
-        }
-
-        /* ===== EVOLUTION SECTION ===== */
-        .section-meta {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        .trend-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-        }
-        .trend-up {
-            background: #FEF2F2;
-            color: #DC2626;
-        }
-        .trend-down {
-            background: #F0FDF4;
-            color: #16A34A;
-        }
-        .trend-neutral {
-            background: var(--gray-100);
-            color: var(--gray-500);
-        }
-
-        .avg-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-        .avg-card {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 1rem 1.25rem;
-            border-left: 4px solid var(--gray-300);
-        }
-        .avg-card.avg-total { border-left-color: var(--primary-700); }
-        .avg-card.avg-fuel { border-left-color: #F59E0B; }
-        .avg-card.avg-maint { border-left-color: #3B82F6; }
-        .avg-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--gray-100);
-            border-radius: 8px;
-            color: var(--gray-500);
-            font-size: 1rem;
-        }
-        .avg-total .avg-icon { background: rgba(27, 42, 74, 0.1); color: var(--primary-700); }
-        .avg-fuel .avg-icon { background: #FEF3C7; color: #D97706; }
-        .avg-maint .avg-icon { background: #EFF6FF; color: #3B82F6; }
-        .avg-value {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--gray-900);
-        }
-        .avg-label {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            text-transform: uppercase;
-        }
-
-        .chart-full {
-            width: 100%;
-        }
-        .chart-lg { height: 280px; }
-        .chart-legend {
-            display: flex;
-            gap: 1rem;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.75rem;
-            color: var(--gray-600);
-        }
-        .legend-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        .legend-fuel .legend-dot { background: #F59E0B; }
-        .legend-maint .legend-dot { background: #3B82F6; }
-        .legend-total .legend-dot { background: var(--primary-700); }
-
-        /* ===== HISTORY SECTION ===== */
-        .history-panel {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-        }
-        .data-table-striped tbody tr:nth-child(even) {
-            background: var(--gray-50);
-        }
-        .type-badge {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            background: var(--gray-100);
-            color: var(--gray-700);
-        }
-        .cat-badge {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-        .cat-preventiva {
-            background: #EFF6FF;
-            color: #3B82F6;
-        }
-        .cat-corretiva {
-            background: #FEF3C7;
-            color: #D97706;
-        }
-        .desc-cell {
-            max-width: 200px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            color: var(--gray-600);
-            font-size: 0.8rem;
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 1400px) {
-            .kpi-grid-5 { grid-template-columns: repeat(3, 1fr); }
-            .cost-grid { grid-template-columns: repeat(2, 1fr); }
-            .avg-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 1200px) {
-            .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
-            .charts-grid { grid-template-columns: 1fr; }
-            .tables-grid { grid-template-columns: 1fr; }
-            .avg-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 900px) {
-            .kpi-grid-5 { grid-template-columns: repeat(2, 1fr); }
-            .cost-grid { grid-template-columns: 1fr; }
-            .section-meta { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-            .chart-legend { flex-wrap: wrap; gap: 0.5rem; }
-        }
-        @media (max-width: 768px) {
-            .page-header { flex-direction: column; gap: 1rem; }
-            .page-header-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
-            .filter-form { width: 100%; order: -1; margin-bottom: 0.5rem; }
-            .filter-select { flex: 1; min-width: 0; }
-            .data-table { font-size: 0.8rem; }
-            .data-table th, .data-table td { padding: 0.5rem 0.75rem; }
-            .desc-cell { max-width: 120px; }
-        }
-    </style>
 
     <script th:inline="javascript">
         const custoPorTipo = /*[[${stats['custoPorTipoManutencao']}]]*/ [];
@@ -1250,154 +478,126 @@
         };
         const evolucaoCustos = /*[[${stats['evolucaoCustos']}]]*/ null;
 
-        // Aguardar Chart.js carregar (defer)
         window.addEventListener('load', function() {
             if (typeof Chart === 'undefined') {
                 console.error('Chart.js não carregado');
                 return;
             }
 
-        Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
-        Chart.defaults.font.size = 11;
-        Chart.defaults.animation.duration = 0;
-        Chart.defaults.responsive = true;
-        Chart.defaults.maintainAspectRatio = false;
-        Chart.defaults.plugins.legend.display = false;
+            Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+            Chart.defaults.font.size = 11;
+            Chart.defaults.animation.duration = 0;
+            Chart.defaults.responsive = true;
+            Chart.defaults.maintainAspectRatio = false;
+            Chart.defaults.plugins.legend.display = false;
 
-        const colors = {
-            primary: '#1B2A4A',
-            secondary: '#3B82F6',
-            success: '#16A34A',
-            warning: '#D97706',
-            fuel: '#F59E0B',
-            maint: '#3B82F6',
-            gray: '#CBD5E1',
-            palette: ['#3B82F6', '#8B5CF6', '#06B6D4', '#10B981', '#F59E0B', '#EF4444'],
-            status: ['#16A34A', '#D97706', '#9333EA', '#6B7280']
-        };
+            const colors = {
+                primary: '#1e40af',
+                secondary: '#3B82F6',
+                success: '#16A34A',
+                warning: '#D97706',
+                fuel: '#F59E0B',
+                maint: '#3B82F6',
+                status: ['#16A34A', '#DC2626', '#9333EA', '#6B7280']
+            };
 
-        // Gráfico de Evolução de Custos
-        if (evolucaoCustos && evolucaoCustos.mesesFormatados && evolucaoCustos.mesesFormatados.length > 0) {
-            new Chart(document.getElementById('chartEvolucaoCustos'), {
-                type: 'bar',
-                data: {
-                    labels: evolucaoCustos.mesesFormatados,
-                    datasets: [
-                        {
-                            label: 'Abastecimento',
-                            data: evolucaoCustos.abastecimento,
-                            backgroundColor: colors.fuel,
-                            borderRadius: 4,
-                            order: 2
-                        },
-                        {
-                            label: 'Manutenção',
-                            data: evolucaoCustos.manutencao,
-                            backgroundColor: colors.maint,
-                            borderRadius: 4,
-                            order: 2
-                        },
-                        {
-                            label: 'Total',
-                            data: evolucaoCustos.total,
-                            type: 'line',
-                            borderColor: colors.primary,
-                            backgroundColor: 'transparent',
-                            borderWidth: 2,
-                            pointBackgroundColor: colors.primary,
-                            pointRadius: 4,
-                            tension: 0.3,
-                            order: 1
-                        }
-                    ]
-                },
-                options: {
-                    plugins: {
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return context.dataset.label + ': R$ ' +
-                                        parseFloat(context.raw || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2});
-                                }
+            // Evolução de Custos
+            if (evolucaoCustos && evolucaoCustos.mesesFormatados && evolucaoCustos.mesesFormatados.length > 0) {
+                new Chart(document.getElementById('chartEvolucaoCustos'), {
+                    type: 'bar',
+                    data: {
+                        labels: evolucaoCustos.mesesFormatados,
+                        datasets: [
+                            {
+                                label: 'Abastecimento',
+                                data: evolucaoCustos.abastecimento,
+                                backgroundColor: colors.fuel,
+                                borderRadius: 4,
+                                order: 2
+                            },
+                            {
+                                label: 'Manutenção',
+                                data: evolucaoCustos.manutencao,
+                                backgroundColor: colors.maint,
+                                borderRadius: 4,
+                                order: 2
+                            },
+                            {
+                                label: 'Total',
+                                data: evolucaoCustos.total,
+                                type: 'line',
+                                borderColor: colors.primary,
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: colors.primary,
+                                pointRadius: 4,
+                                tension: 0.3,
+                                order: 1
                             }
-                        }
+                        ]
                     },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            stacked: true
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: '#f0f2f5' },
-                            stacked: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return 'R$ ' + value.toLocaleString('pt-BR');
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Custo por Tipo de Manutenção
-        if (custoPorTipo && custoPorTipo.length > 0) {
-            new Chart(document.getElementById('chartCustoTipo'), {
-                type: 'bar',
-                data: {
-                    labels: custoPorTipo.map(d => d.tipo),
-                    datasets: [{
-                        data: custoPorTipo.map(d => d.custo),
-                        backgroundColor: colors.palette,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    scales: {
-                        x: {
-                            beginAtZero: true,
-                            grid: { color: '#f0f2f5' },
-                            ticks: {
-                                callback: function(value) {
-                                    return 'R$ ' + value.toLocaleString('pt-BR');
+                    options: {
+                        plugins: {
+                            legend: { display: true, position: 'bottom', labels: { boxWidth: 12, padding: 15 } },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': R$ ' + parseFloat(context.raw || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                                    }
                                 }
                             }
                         },
-                        y: { grid: { display: false } }
-                    }
-                }
-            });
-        }
-
-        // Status das Viaturas
-        const statusValues = Object.values(statusData).filter(v => v > 0);
-        if (statusValues.length > 0) {
-            new Chart(document.getElementById('chartStatus'), {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(statusData).filter((k, i) => Object.values(statusData)[i] > 0),
-                    datasets: [{
-                        data: statusValues,
-                        backgroundColor: colors.status,
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    cutout: '60%',
-                    plugins: {
-                        legend: {
-                            display: true,
-                            position: 'bottom',
-                            labels: { boxWidth: 10, padding: 8, font: { size: 10 } }
+                        scales: {
+                            x: { grid: { display: false }, stacked: true },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#f0f2f5' },
+                                stacked: true,
+                                ticks: { callback: function(value) { return 'R$ ' + value.toLocaleString('pt-BR'); } }
+                            }
                         }
                     }
-                }
-            });
-        }
-        }); // Fim do window.addEventListener('load')
+                });
+            }
+
+            // Custo por Tipo
+            if (custoPorTipo && custoPorTipo.length > 0) {
+                new Chart(document.getElementById('chartCustoTipo'), {
+                    type: 'bar',
+                    data: {
+                        labels: custoPorTipo.map(d => d.tipo),
+                        datasets: [{
+                            data: custoPorTipo.map(d => d.custo),
+                            backgroundColor: ['#3B82F6', '#8B5CF6', '#06B6D4', '#10B981', '#F59E0B', '#EF4444'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: '#f0f2f5' }, ticks: { callback: function(v) { return 'R$ ' + v.toLocaleString('pt-BR'); } } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // Status
+            const statusValues = Object.values(statusData).filter(v => v > 0);
+            if (statusValues.length > 0) {
+                new Chart(document.getElementById('chartStatus'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(statusData).filter((k, i) => Object.values(statusData)[i] > 0),
+                        datasets: [{ data: statusValues, backgroundColor: colors.status, borderWidth: 0 }]
+                    },
+                    options: {
+                        cutout: '60%',
+                        plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 } } } }
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>

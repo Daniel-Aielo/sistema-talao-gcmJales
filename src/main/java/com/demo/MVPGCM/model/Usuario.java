@@ -1,10 +1,13 @@
 package com.demo.MVPGCM.model;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 @Entity
 @Table(name = "usuarios")
@@ -44,6 +47,8 @@ public class Usuario {
     // Vinculo com GCM (opcional - nem todo usuario e um GCM)
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "gcm_id", unique = true)
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private Gcm gcm;
 
     // Verifica se o usuario esta vinculado a um GCM

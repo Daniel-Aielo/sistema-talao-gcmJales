@@ -1,7 +1,14 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.talao.service.TalaoTemplateService;
+import com.demo.MVPGCM.modules.talao.model.TalaoTemplate;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.frota.service.ViaturaService;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.TalaoTemplateRepository;
+import com.demo.MVPGCM.modules.talao.repository.TalaoTemplateRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

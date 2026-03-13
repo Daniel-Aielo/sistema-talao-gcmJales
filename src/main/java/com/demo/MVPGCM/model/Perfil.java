@@ -1,4 +1,5 @@
 package com.demo.MVPGCM.model;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
 
 public enum Perfil {
     ADMIN("Administrador", "Acesso total ao sistema", 100),

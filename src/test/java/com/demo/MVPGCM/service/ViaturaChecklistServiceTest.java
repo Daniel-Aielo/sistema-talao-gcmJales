@@ -1,8 +1,13 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.frota.service.ViaturaChecklistService;
+import com.demo.MVPGCM.modules.frota.model.ViaturaChecklist;
+import com.demo.MVPGCM.modules.frota.model.TipoChecklist;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.ViaturaChecklistRepository;
-import com.demo.MVPGCM.repository.ViaturaRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaChecklistRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

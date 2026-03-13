@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lotes de Municao - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <style>
+        /* Premium Styles */
+        .page-header-dark {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .page-header-dark h1 {
+            color: #fff;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .page-header-dark h1 i { color: #10b981; }
+        .page-header-dark .subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-header-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+        }
+        .btn-header-primary:hover { transform: translateY(-1px); }
+        .btn-header-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .btn-header-outline:hover { background: rgba(255,255,255,0.1); }
+
+        /* Filter Card */
+        .filter-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .filter-group { flex: 1; min-width: 180px; }
+        .filter-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 0.375rem;
+        }
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #1e293b;
+            background: #fff;
+        }
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        .filter-actions { display: flex; gap: 0.5rem; }
+        .btn-filter {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+        .btn-filter-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+        }
+        .btn-filter-outline {
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            text-decoration: none;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .table-card-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+        .table-card-title i { color: #10b981; }
+        .badge-count {
+            padding: 0.25rem 0.625rem;
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .table-premium {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-premium th {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .table-premium td {
+            padding: 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .table-premium tr:hover { background: #f8fafc; }
+        .table-premium tr.row-danger { background: #fef2f2; }
+        .table-premium tr.row-danger:hover { background: #fee2e2; }
+        .table-premium tr.row-warning { background: #fffbeb; }
+        .table-premium tr.row-warning:hover { background: #fef3c7; }
+
+        /* Cell */
+        .cell-main { font-weight: 600; color: #0f172a; }
+        .cell-sub { font-size: 0.75rem; color: #64748b; }
+        .cell-mono { font-family: monospace; }
+
+        /* Stock Bar */
+        .stock-bar {
+            width: 80px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .stock-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .stock-fill.fill-success { background: #10b981; }
+        .stock-fill.fill-warning { background: #f59e0b; }
+        .stock-fill.fill-danger { background: #ef4444; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-default { background: #f1f5f9; color: #475569; }
+
+        /* Action Buttons */
+        .action-btns { display: flex; gap: 0.5rem; justify-content: flex-end; }
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-action:hover { border-color: #10b981; color: #10b981; background: #ecfdf5; }
+
+        /* Empty State */
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+        .empty-icon i { font-size: 2.5rem; color: #94a3b8; }
+        .empty-title { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
+        .empty-text { font-size: 0.875rem; color: #64748b; margin-bottom: 1.5rem; }
+        .empty-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #10b981;
+            color: #fff;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .empty-action:hover { background: #059669; }
+
+        @media (max-width: 768px) {
+            .page-header-dark { padding: 1.5rem; }
+            .page-header-dark h1 { font-size: 1.25rem; }
+            .filter-form { flex-direction: column; }
+            .filter-group { min-width: 100%; }
+        }
+    </style>
+
+    <main class="main" id="main-content">
+        <!-- Alerts -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Page Header -->
+        <header class="page-header-dark">
+            <h1><i class="fas fa-cubes"></i> Lotes de Municao</h1>
+            <p class="subtitle">Rastreabilidade e controle de validade do estoque de municoes</p>
+            <div class="header-actions">
+                <a th:href="@{/armamento}" class="btn-header btn-header-outline">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a th:href="@{/armamento/municoes}" class="btn-header btn-header-outline">
+                    <i class="fas fa-box"></i> Estoque
+                </a>
+                <a th:href="@{/armamento/municoes/movimentacao}" class="btn-header btn-header-outline">
+                    <i class="fas fa-exchange-alt"></i> Movimentacoes
+                </a>
+                <a th:href="@{/armamento/municoes/lotes/novo}" class="btn-header btn-header-primary">
+                    <i class="fas fa-plus"></i> Novo Lote
+                </a>
+            </div>
+        </header>
+
+        <!-- Filters -->
+        <div class="filter-card">
+            <form th:action="@{/armamento/municoes/lotes}" method="get" class="filter-form">
+                <div class="filter-group">
+                    <label class="filter-label">Calibre</label>
+                    <select name="calibre" class="filter-select">
+                        <option value="">Todos os calibres</option>
+                        <option th:each="c : ${calibres}" th:value="${c}" th:text="${c.descricao}" th:selected="${calibreSelecionado == c}"></option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select name="status" class="filter-select">
+                        <option value="">Todos</option>
+                        <option value="COM_SALDO" th:selected="${statusSelecionado == 'COM_SALDO'}">Com Saldo</option>
+                        <option value="VENCIDO" th:selected="${statusSelecionado == 'VENCIDO'}">Vencido</option>
+                        <option value="VENCENDO" th:selected="${statusSelecionado == 'VENCENDO'}">Vencendo</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-filter btn-filter-primary">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a th:if="${calibreSelecionado != null or statusSelecionado != null}"
+                       th:href="@{/armamento/municoes/lotes}" class="btn-filter btn-filter-outline">
+                        <i class="fas fa-times"></i> Limpar
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <section class="table-card">
+            <header class="table-card-header">
+                <h2 class="table-card-title"><i class="fas fa-cubes"></i> Lotes Cadastrados</h2>
+                <span class="badge-count" th:text="${(lotes != null ? lotes.size() : 0) + ' lotes'}">0</span>
+            </header>
+
+            <!-- Empty State -->
+            <div th:if="${lotes == null or lotes.isEmpty()}" class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-cubes"></i>
+                </div>
+                <h3 class="empty-title">Nenhum Lote Encontrado</h3>
+                <p class="empty-text">Cadastre o primeiro lote de municao para iniciar o controle de estoque.</p>
+                <a th:href="@{/armamento/municoes/lotes/novo}" class="empty-action">
+                    <i class="fas fa-plus"></i> Cadastrar Lote
+                </a>
+            </div>
+
+            <!-- Table -->
+            <div th:unless="${lotes == null or lotes.isEmpty()}" class="overflow-x-auto">
+                <table class="table-premium">
+                    <thead>
+                        <tr>
+                            <th>Identificacao</th>
+                            <th>Calibre / Fabricante</th>
+                            <th>Validade</th>
+                            <th>Qtd. Inicial</th>
+                            <th>Saldo Atual</th>
+                            <th>Status</th>
+                            <th class="cell-actions">Acoes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="lote : ${lotes}" th:classappend="${lote.vencido ? 'row-danger' : (lote.proximoVencer ? 'row-warning' : '')}">
+                            <td>
+                                <div class="cell-main" th:text="${lote.numeroLote}">Lote</div>
+                                <div class="cell-sub cell-mono" th:text="${'#' + lote.id}">ID</div>
+                            </td>
+                            <td>
+                                <div class="cell-main" th:text="${lote.municao.calibre.descricao}">.40</div>
+                                <div class="cell-sub" th:text="${lote.fabricante ?: 'Nao informado'}">Fabricante</div>
+                            </td>
+                            <td>
+                                <div th:if="${lote.dataValidade != null}">
+                                    <div class="cell-main cell-mono" th:text="${#temporals.format(lote.dataValidade, 'dd/MM/yyyy')}">Validade</div>
+                                    <div th:if="${lote.vencido}" class="cell-sub" style="color: #dc2626; font-weight: 600;">Vencido!</div>
+                                </div>
+                                <span th:unless="${lote.dataValidade != null}" class="cell-sub" style="font-style: italic;">Indeterminada</span>
+                            </td>
+                            <td>
+                                <span th:text="${lote.quantidadeInicial + ' un.'}">0</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                    <span class="cell-main" th:classappend="${lote.saldoAtual < 100 ? 'text-danger' : ''}" th:text="${lote.saldoAtual + ' un.'}">0</span>
+                                    <div class="stock-bar">
+                                        <div class="stock-fill"
+                                             th:classappend="${lote.saldoAtual < 100 ? 'fill-danger' : (lote.saldoAtual < 300 ? 'fill-warning' : 'fill-success')}"
+                                             th:style="'width:' + ${T(java.lang.Math).min(lote.saldoAtual / (lote.quantidadeInicial / 100.0), 100)} + '%'"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span th:if="${lote.vencido}" class="badge badge-danger">Vencido</span>
+                                <span th:if="${lote.proximoVencer and !lote.vencido}" class="badge badge-warning">Vencendo</span>
+                                <span th:if="${!lote.temSaldo()}" class="badge badge-default">Esgotado</span>
+                                <span th:if="${lote.temSaldo() and !lote.vencido and !lote.proximoVencer}" class="badge badge-success">OK</span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a th:href="@{/armamento/municoes/lotes/{id}(id=${lote.id})}" class="btn-action" title="Ver Detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a th:href="@{/armamento/municoes/lotes/editar/{id}(id=${lote.id})}" class="btn-action" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

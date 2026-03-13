@@ -286,9 +286,14 @@
 }
 </style>
 
-<script>
+<script th:inline="javascript">
+// Usar contextPath do layout se existir
+if (typeof contextPath === 'undefined') {
+    var contextPath = /*[[@{/}]]*/ '/';
+}
+
 function marcarComoLida(id) {
-    fetch('/mobile/notificacoes/' + id + '/ler', {
+    fetch(contextPath + 'mobile/notificacoes/' + id + '/ler', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -313,7 +318,7 @@ function marcarComoLida(id) {
 }
 
 function marcarTodasComoLidas() {
-    fetch('/mobile/notificacoes/ler-todas', {
+    fetch(contextPath + 'mobile/notificacoes/ler-todas', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'

@@ -1,4 +1,9 @@
 package com.demo.MVPGCM.repository;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.talao.repository.TalaoRepository;
+import com.demo.MVPGCM.modules.talao.model.StatusTalao;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import com.demo.MVPGCM.model.*;
 import org.junit.jupiter.api.BeforeEach;

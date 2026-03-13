@@ -1,10 +1,117 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Nova Troca - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Nova Troca - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/trocas.css}">
+</head>
+<style>
+/* Estilos para seção de reposição */
+.required-badge {
+    background: #dc2626;
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    font-weight: 500;
+}
+
+.reposicao-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.75rem;
+    padding: 1rem 0;
+}
+
+.reposicao-radio {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.reposicao-radio:hover {
+    border-color: var(--primary);
+    background: #f1f5f9;
+}
+
+.reposicao-radio input[type="radio"] {
+    margin-right: 0.5rem;
+}
+
+.reposicao-radio input[type="radio"]:checked + .data-info {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.reposicao-radio:has(input:checked) {
+    border-color: var(--primary);
+    background: #eff6ff;
+}
+
+.reposicao-radio.weekend {
+    background: #fef3c7;
+    border-color: #fcd34d;
+}
+
+.reposicao-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    color: #166534;
+    margin-top: 1rem;
+}
+
+.reposicao-info i {
+    color: #22c55e;
+}
+
+.empty-datas.warning {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+}
+
+.empty-datas.warning i {
+    color: #f59e0b;
+}
+
+#reposicaoSection {
+    border-left: 4px solid #f59e0b;
+    padding-left: 1rem;
+    margin-left: -1rem;
+    background: linear-gradient(to right, #fffbeb, transparent);
+}
+
+#reposicaoSection h3 {
+    color: #92400e;
+}
+</style>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main trocas-page">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Nova Solicitação de Troca</h1>
+                <p>Solicitar troca de plantão com outro GCM</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/trocas}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+
         <!-- Alertas -->
         <div th:if="${erro}" class="alert alert-danger alert-dismissible">
             <i class="fas fa-exclamation-circle"></i>
@@ -13,17 +120,6 @@
         </div>
 
         <div class="card">
-            <div class="card-header">
-                <div class="header-title">
-                    <h2><i class="fas fa-exchange-alt"></i> Nova Solicitacao de Troca</h2>
-                    <span class="subtitle">Solicitar troca de plantao com outro GCM</span>
-                </div>
-                <div class="header-actions">
-                    <a th:href="@{/efetivo/trocas}" class="btn btn-outline">
-                        <i class="fas fa-arrow-left"></i> Voltar
-                    </a>
-                </div>
-            </div>
 
             <div class="card-body">
                 <form th:action="@{/efetivo/trocas/solicitar}" method="post" class="form-troca">
@@ -67,48 +163,61 @@
                                 </select>
                             </div>
                         </div>
-
-                        <!-- Sugestoes baseadas no Banco de Horas -->
-                        <div id="sugestoesContainer" class="sugestoes-container" style="display: none;">
-                            <div class="sugestoes-header">
-                                <i class="fas fa-lightbulb"></i>
-                                <span>Sugestoes baseadas no Banco de Horas:</span>
-                            </div>
-                            <div id="sugestoesLista" class="sugestoes-lista"></div>
-                        </div>
                     </div>
 
                     <div class="form-section">
                         <h3>3. Selecione as Datas</h3>
-                        <p class="section-hint">Selecione um ou mais dias para trocar. Apenas dias de servico do solicitante serao mostrados.</p>
+                        <p class="section-hint">Selecione um ou mais dias para trocar. Apenas dias de serviço do solicitante serão mostrados.</p>
 
                         <div id="datasContainer" class="datas-container">
                             <div class="empty-datas">
                                 <i class="fas fa-calendar-alt"></i>
-                                <p>Selecione a escala e o solicitante para ver os dias disponiveis</p>
+                                <p>Selecione a escala e o solicitante para ver os dias disponíveis</p>
                             </div>
                         </div>
 
-                        <div id="datasResumo" class="datas-resumo" style="display: none;">
+                        <div id="datasResumo" class="datas-resumo d-none">
                             <i class="fas fa-check-circle"></i>
                             <span id="datasCount">0</span> dia(s) selecionado(s)
                         </div>
                     </div>
 
+                    <!-- SEÇÃO 4: Data de Reposição (obrigatória para troca única) -->
+                    <div class="form-section" id="reposicaoSection" style="display: none;">
+                        <h3>4. Data de Reposição <span class="required-badge">Obrigatória</span></h3>
+                        <p class="section-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Selecione o dia de FOLGA em que você irá repor o plantão.
+                            <strong>A reposição deve ocorrer no mesmo mês da troca.</strong>
+                        </p>
+
+                        <div id="reposicaoContainer" class="datas-container">
+                            <div class="loading-datas">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Carregando dias de folga disponíveis...</p>
+                            </div>
+                        </div>
+
+                        <div id="reposicaoInfo" class="reposicao-info d-none">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Reposição agendada para: <strong id="reposicaoData">--</strong></span>
+                        </div>
+                    </div>
+
                     <div class="form-section">
-                        <h3>4. Motivo (opcional)</h3>
+                        <h3>5. Motivo (opcional)</h3>
 
                         <div class="form-group">
                             <label for="motivo">Motivo da troca</label>
                             <textarea id="motivo" name="motivo" class="form-control" rows="3"
-                                      placeholder="Informe o motivo da solicitacao de troca..."></textarea>
+                                      placeholder="Informe o motivo da solicitação de troca..."></textarea>
                         </div>
                     </div>
 
                     <div class="form-actions">
                         <a th:href="@{/efetivo/trocas}" class="btn btn-outline">Cancelar</a>
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-paper-plane"></i> Enviar Solicitacao
+                            <i class="fas fa-paper-plane"></i> Enviar Solicitação
                         </button>
                     </div>
                 </form>
@@ -117,256 +226,28 @@
 
         <!-- Info Box -->
         <div class="info-box">
-            <h4><i class="fas fa-info-circle"></i> Como funciona a troca de plantao</h4>
+            <h4><i class="fas fa-info-circle"></i> Como funciona a troca de plantão</h4>
             <ol>
-                <li><strong>Solicitacao:</strong> O solicitante (ou supervisor) cria a solicitacao informando quem vai substituir.</li>
-                <li><strong>Aceite:</strong> O substituto recebe a solicitacao e decide aceitar ou recusar.</li>
-                <li><strong>Aprovacao:</strong> Se aceita, um supervisor (Inspetor/Comandante) aprova ou rejeita.</li>
-                <li><strong>Efetivacao:</strong> Se aprovada, a escala e automaticamente atualizada.</li>
+                <li><strong>Solicitação:</strong> O solicitante cria a solicitação informando quem vai substituir e <strong>a data de reposição</strong>.</li>
+                <li><strong>Aceite:</strong> O substituto recebe a solicitação e decide aceitar ou recusar.</li>
+                <li><strong>Aprovação:</strong> Se aceita, o Inspetor do turno e depois o Comando aprovam ou rejeitam.</li>
+                <li><strong>Efetivação:</strong> Se aprovada, a escala é atualizada - tanto para a folga quanto para a reposição.</li>
             </ol>
+            <div class="info-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Importante:</strong> A reposição deve ocorrer no mesmo mês da troca. GCM não pode virar o mês devendo horas.
+            </div>
         </div>
     </main>
 
-    <style>
-        .form-troca {
-            max-width: 700px;
-        }
-        .form-section {
-            margin-bottom: 2rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .form-section:last-of-type {
-            border-bottom: none;
-        }
-        .form-section h3 {
-            font-size: 1rem;
-            color: var(--primary-700);
-            margin-bottom: 1rem;
-            font-weight: 600;
-        }
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        @media (max-width: 640px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-        .form-hint {
-            display: block;
-            margin-top: 0.25rem;
-            color: var(--gray-500);
-            font-size: 0.85rem;
-        }
-        .form-actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: flex-end;
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--gray-200);
-        }
-        .info-box {
-            margin-top: 1.5rem;
-            padding: 1.5rem;
-            background: var(--status-blue-bg);
-            border-radius: 8px;
-            border-left: 4px solid var(--status-blue);
-        }
-        .info-box h4 {
-            margin: 0 0 1rem 0;
-            color: var(--status-blue);
-            font-size: 1rem;
-        }
-        .info-box ol {
-            margin: 0;
-            padding-left: 1.25rem;
-        }
-        .info-box li {
-            margin-bottom: 0.5rem;
-            color: var(--gray-700);
-        }
-        .info-box li:last-child {
-            margin-bottom: 0;
-        }
-
-        /* Secao de datas */
-        .section-hint {
-            color: var(--gray-500);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-        .datas-container {
-            border: 1px solid var(--gray-200);
-            border-radius: 8px;
-            padding: 1rem;
-            min-height: 100px;
-            background: var(--gray-50);
-        }
-        .empty-datas {
-            text-align: center;
-            color: var(--gray-400);
-            padding: 1rem;
-        }
-        .empty-datas i {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-            display: block;
-        }
-        .datas-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-            gap: 0.5rem;
-        }
-        .data-checkbox {
-            display: flex;
-            align-items: center;
-            padding: 0.5rem 0.75rem;
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 150ms ease;
-        }
-        .data-checkbox:hover {
-            border-color: var(--primary-400);
-            background: var(--primary-50);
-        }
-        .data-checkbox.selected {
-            border-color: var(--primary-600);
-            background: var(--primary-100);
-        }
-        .data-checkbox.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            background: var(--gray-100);
-        }
-        .data-checkbox input[type="checkbox"] {
-            margin-right: 0.5rem;
-            accent-color: var(--primary-600);
-        }
-        .data-checkbox .data-info {
-            display: flex;
-            flex-direction: column;
-            font-size: 0.9rem;
-        }
-        .data-checkbox .data-dia {
-            font-weight: 600;
-            color: var(--gray-900);
-        }
-        .data-checkbox .data-semana {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            text-transform: capitalize;
-        }
-        .data-checkbox.weekend .data-dia {
-            color: var(--status-blue);
-        }
-        .datas-resumo {
-            margin-top: 1rem;
-            padding: 0.75rem 1rem;
-            background: var(--status-green-bg);
-            border-radius: 6px;
-            color: var(--status-green);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .datas-actions {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 0.75rem;
-        }
-        .datas-actions button {
-            padding: 0.375rem 0.75rem;
-            font-size: 0.85rem;
-            background: white;
-            border: 1px solid var(--gray-300);
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 150ms ease;
-        }
-        .datas-actions button:hover {
-            background: var(--gray-100);
-        }
-        .loading-datas {
-            text-align: center;
-            padding: 1rem;
-            color: var(--gray-500);
-        }
-        .loading-datas i {
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* Sugestoes Banco de Horas */
-        .sugestoes-container {
-            margin-top: 1rem;
-            padding: 1rem;
-            background: var(--status-yellow-bg);
-            border: 1px solid #fbbf24;
-            border-radius: 8px;
-        }
-        .sugestoes-header {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #92400e;
-            font-weight: 500;
-            margin-bottom: 0.75rem;
-        }
-        .sugestoes-header i {
-            color: #f59e0b;
-        }
-        .sugestoes-lista {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .sugestao-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 0.75rem;
-            background: white;
-            border: 1px solid #fbbf24;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 150ms ease;
-        }
-        .sugestao-item:hover {
-            background: #fef3c7;
-            border-color: #f59e0b;
-        }
-        .sugestao-nome {
-            font-weight: 500;
-            color: var(--gray-800);
-        }
-        .sugestao-dias {
-            padding: 0.125rem 0.5rem;
-            background: #f59e0b;
-            color: white;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-    </style>
+    
 
     <script th:inline="javascript">
         const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'];
 
         // Carregar dias quando mudar escala ou solicitante
         document.getElementById('escalaId').addEventListener('change', carregarDias);
-        document.getElementById('solicitanteId').addEventListener('change', function() {
-            carregarDias();
-            carregarSugestoes();
-        });
+        document.getElementById('solicitanteId').addEventListener('change', carregarDias);
 
         function carregarDias() {
             const escalaId = document.getElementById('escalaId').value;
@@ -377,7 +258,7 @@
                 container.innerHTML = `
                     <div class="empty-datas">
                         <i class="fas fa-calendar-alt"></i>
-                        <p>Selecione a escala e o solicitante para ver os dias disponiveis</p>
+                        <p>Selecione a escala e o solicitante para ver os dias disponíveis</p>
                     </div>`;
                 atualizarResumo();
                 return;
@@ -386,10 +267,10 @@
             container.innerHTML = `
                 <div class="loading-datas">
                     <i class="fas fa-spinner fa-spin"></i>
-                    <p>Carregando dias de servico...</p>
+                    <p>Carregando dias de serviço...</p>
                 </div>`;
 
-            // Buscar dias de servico do solicitante via AJAX
+            // Buscar dias de serviço do solicitante via AJAX
             fetch(`/efetivo/trocas/dias-servico?escalaId=${escalaId}&gcmId=${solicitanteId}`)
                 .then(response => response.json())
                 .then(dias => renderizarDias(dias))
@@ -410,7 +291,7 @@
                 container.innerHTML = `
                     <div class="empty-datas">
                         <i class="fas fa-calendar-times"></i>
-                        <p>Nenhum dia de servico encontrado para este GCM nesta escala</p>
+                        <p>Nenhum dia de serviço encontrado para este GCM nesta escala</p>
                     </div>`;
                 return;
             }
@@ -467,16 +348,109 @@
         }
 
         function atualizarResumo() {
-            const selecionados = document.querySelectorAll('#datasContainer input[type="checkbox"]:checked').length;
+            const selecionados = document.querySelectorAll('#datasContainer input[type="checkbox"]:checked');
             const resumo = document.getElementById('datasResumo');
             const count = document.getElementById('datasCount');
+            const reposicaoSection = document.getElementById('reposicaoSection');
 
-            if (selecionados > 0) {
-                count.textContent = selecionados;
+            if (selecionados.length > 0) {
+                count.textContent = selecionados.length;
                 resumo.style.display = 'flex';
+
+                // Mostrar seção de reposição apenas para troca de 1 dia
+                if (selecionados.length === 1) {
+                    reposicaoSection.style.display = 'block';
+                    carregarDiasFolga(selecionados[0].value);
+                } else {
+                    reposicaoSection.style.display = 'none';
+                    limparReposicao();
+                }
             } else {
                 resumo.style.display = 'none';
+                reposicaoSection.style.display = 'none';
+                limparReposicao();
             }
+        }
+
+        // Carregar dias de folga para reposição
+        function carregarDiasFolga(dataTroca) {
+            const escalaId = document.getElementById('escalaId').value;
+            const solicitanteId = document.getElementById('solicitanteId').value;
+            const container = document.getElementById('reposicaoContainer');
+
+            if (!escalaId || !solicitanteId || !dataTroca) {
+                container.innerHTML = '<p class="empty-datas">Selecione uma data de troca primeiro</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="loading-datas">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Carregando dias de folga do mês...</p>
+                </div>`;
+
+            fetch(`/efetivo/trocas/dias-folga-reposicao?escalaId=${escalaId}&gcmId=${solicitanteId}&dataTroca=${dataTroca}`)
+                .then(response => response.json())
+                .then(dias => renderizarDiasFolga(dias))
+                .catch(error => {
+                    console.error('Erro ao carregar dias de folga:', error);
+                    container.innerHTML = `
+                        <div class="empty-datas">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Erro ao carregar dias de folga. Tente novamente.</p>
+                        </div>`;
+                });
+        }
+
+        function renderizarDiasFolga(dias) {
+            const container = document.getElementById('reposicaoContainer');
+
+            if (!dias || dias.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-datas warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Nenhum dia de folga disponível neste mês para reposição.</p>
+                        <small>Verifique se existem folgas programadas no mesmo mês da troca.</small>
+                    </div>`;
+                return;
+            }
+
+            let html = '<div class="reposicao-grid">';
+
+            dias.forEach(dia => {
+                const diaSemanaMap = {
+                    'SUNDAY': 'Dom', 'MONDAY': 'Seg', 'TUESDAY': 'Ter',
+                    'WEDNESDAY': 'Qua', 'THURSDAY': 'Qui', 'FRIDAY': 'Sex', 'SATURDAY': 'Sab'
+                };
+                const diaSemana = diaSemanaMap[dia.diaSemana] || dia.diaSemana;
+                const isWeekend = dia.diaSemana === 'SUNDAY' || dia.diaSemana === 'SATURDAY';
+
+                html += `
+                    <label class="reposicao-radio ${isWeekend ? 'weekend' : ''}">
+                        <input type="radio" name="dataReposicao" value="${dia.data}"
+                               onchange="atualizarReposicaoInfo(this.value, '${dia.dataFormatada}')">
+                        <div class="data-info">
+                            <span class="data-dia">${dia.dataFormatada}</span>
+                            <span class="data-semana">${diaSemana}</span>
+                        </div>
+                    </label>`;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function atualizarReposicaoInfo(data, dataFormatada) {
+            const info = document.getElementById('reposicaoInfo');
+            const dataSpan = document.getElementById('reposicaoData');
+
+            dataSpan.textContent = dataFormatada;
+            info.style.display = 'flex';
+        }
+
+        function limparReposicao() {
+            document.getElementById('reposicaoInfo').style.display = 'none';
+            document.getElementById('reposicaoContainer').innerHTML = '';
         }
 
         // Validar antes de enviar
@@ -485,50 +459,23 @@
             if (selecionados.length === 0) {
                 e.preventDefault();
                 alert('Selecione pelo menos uma data para a troca.');
-            }
-        });
-
-        // Carregar sugestoes de substitutos baseadas no Banco de Horas
-        function carregarSugestoes() {
-            const solicitanteId = document.getElementById('solicitanteId').value;
-            const container = document.getElementById('sugestoesContainer');
-            const lista = document.getElementById('sugestoesLista');
-
-            if (!solicitanteId) {
-                container.style.display = 'none';
                 return;
             }
 
-            fetch(`/efetivo/trocas/sugestoes-substituto?gcmId=${solicitanteId}`)
-                .then(response => response.json())
-                .then(sugestoes => {
-                    if (!sugestoes || sugestoes.length === 0) {
-                        container.style.display = 'none';
-                        return;
-                    }
-
-                    let html = '';
-                    sugestoes.forEach(sug => {
-                        html += `
-                            <div class="sugestao-item" onclick="selecionarSubstituto(${sug.gcmId})" title="${sug.motivo}">
-                                <span class="sugestao-nome">${sug.gcmNome}</span>
-                                <span class="sugestao-dias">${sug.diasDevidos} dia(s)</span>
-                            </div>`;
-                    });
-
-                    lista.innerHTML = html;
-                    container.style.display = 'block';
-                })
-                .catch(error => {
-                    console.error('Erro ao carregar sugestoes:', error);
-                    container.style.display = 'none';
-                });
-        }
-
-        // Selecionar substituto ao clicar na sugestao
-        function selecionarSubstituto(gcmId) {
-            document.getElementById('substitutoId').value = gcmId;
-        }
+            // Se for troca de 1 dia, data de reposição é obrigatória
+            if (selecionados.length === 1) {
+                const reposicaoSelecionada = document.querySelector('input[name="dataReposicao"]:checked');
+                if (!reposicaoSelecionada) {
+                    e.preventDefault();
+                    alert('Selecione a data de reposição. GCM não pode virar o mês devendo horas.');
+                    document.getElementById('reposicaoSection').scrollIntoView({ behavior: 'smooth' });
+                    return;
+                }
+            }
+        });
     </script>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>
+

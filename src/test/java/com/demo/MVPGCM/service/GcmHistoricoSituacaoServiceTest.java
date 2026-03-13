@@ -1,9 +1,11 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.efetivo.service.GcmHistoricoSituacaoService;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmHistoricoSituacaoRepository;
 
-import com.demo.MVPGCM.model.Gcm;
-import com.demo.MVPGCM.model.GcmHistoricoSituacao;
-import com.demo.MVPGCM.model.SituacaoGcm;
-import com.demo.MVPGCM.repository.GcmHistoricoSituacaoRepository;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.GcmHistoricoSituacao;
+import com.demo.MVPGCM.modules.efetivo.model.SituacaoGcm;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmHistoricoSituacaoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

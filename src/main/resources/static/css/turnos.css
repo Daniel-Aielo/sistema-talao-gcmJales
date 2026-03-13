@@ -1,0 +1,1321 @@
+/**
+ * Turnos CSS - Control GCM
+ * SISTEMA TATICO POLICIAL
+ * Gestao de equipes de servico
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Navy (Design System)
+   ========================================================================== */
+
+.turnos-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 10;
+}
+
+.turnos-page .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.turnos-page .page-header-content p {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.turnos-page .page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.turnos-page .btn-header-action {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+    position: relative;
+    z-index: 11;
+}
+
+.turnos-page .btn-header-action:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    color: #fff;
+}
+
+.turnos-page .btn-header-action.btn-header-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+
+/* ==========================================================================
+   2. ALERTAS
+   ========================================================================== */
+
+.turnos-page .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border-left: 4px solid;
+    /* Override global alert styles from talao-lista.css */
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 1;
+    animation: none;
+}
+
+/* Remove o X adicionado via ::after do talao-lista.css */
+.turnos-page .alert::after {
+    display: none;
+    content: none;
+}
+
+.turnos-page .alert-success {
+    background: #f0fdf4;
+    color: #166534;
+    border-left-color: #22c55e;
+}
+
+.turnos-page .alert-danger {
+    background: #fef2f2;
+    color: #991b1b;
+    border-left-color: #ef4444;
+}
+
+.turnos-page .alert-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    opacity: 0.6;
+    color: inherit;
+}
+
+.turnos-page .alert-close:hover {
+    opacity: 1;
+}
+
+
+/* ==========================================================================
+   3. KPIs - Cards com icone e border-left semantico
+   ========================================================================== */
+
+.turnos-page .turnos-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.turnos-page .turnos-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+}
+
+.turnos-page .turnos-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+.turnos-page .turnos-kpi-card.turnos-kpi-success {
+    border-left-color: #10b981;
+}
+
+.turnos-page .turnos-kpi-card.turnos-kpi-warning {
+    border-left-color: #f59e0b;
+}
+
+.turnos-page .turnos-kpi-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.375rem;
+    flex-shrink: 0;
+    background: rgba(30, 41, 59, 0.08);
+    color: var(--primary);
+}
+
+.turnos-page .turnos-kpi-card.turnos-kpi-success .turnos-kpi-icon {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.turnos-page .turnos-kpi-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.turnos-page .turnos-kpi-value {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1;
+    font-family: var(--font-mono, monospace);
+}
+
+.turnos-page .turnos-kpi-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.375rem;
+}
+
+
+/* ==========================================================================
+   4. CARD PRINCIPAL / TABELA
+   ========================================================================== */
+
+.turnos-page .turnos-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.turnos-page .turnos-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #0f172a 100%);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.turnos-page .turnos-card-header h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.turnos-page .turnos-card-header h3 i {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.turnos-page .turnos-table-container {
+    overflow-x: auto;
+}
+
+.turnos-page .turnos-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.turnos-page .turnos-table thead {
+    background: #f8fafc;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.turnos-page .turnos-table th {
+    padding: 0.875rem 1.25rem;
+    text-align: left;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.turnos-page .turnos-table th.th-acoes {
+    text-align: right;
+    width: 160px;
+}
+
+.turnos-page .turnos-table td {
+    padding: 1rem 1.25rem;
+    font-size: 0.9375rem;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.turnos-page .turnos-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.turnos-page .turnos-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.turnos-page .turnos-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.turnos-page .turnos-table tbody tr.row-inativo {
+    opacity: 0.55;
+}
+
+.turnos-page .turnos-table tbody tr.row-inativo:hover {
+    opacity: 0.75;
+}
+
+
+/* ==========================================================================
+   5. CELULAS ESPECIFICAS DA TABELA
+   ========================================================================== */
+
+/* Nome do turno com cor */
+.turnos-page .turno-nome-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.turnos-page .turno-cor-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.turnos-page .turno-nome-cell strong {
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 0.9375rem;
+}
+
+/* Horario */
+.turnos-page .turno-horario-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.turnos-page .turno-horario {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.turnos-page .turno-duracao {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    background: #e2e8f0;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+/* Regime */
+.turnos-page .turno-regime-badge {
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 0.375rem 0.625rem;
+    border-radius: 6px;
+}
+
+/* Setor */
+.turnos-page .turno-setor {
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+/* Status */
+.turnos-page .turno-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+}
+
+.turnos-page .turno-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.turnos-page .turno-status-ativo {
+    color: #059669;
+    background: #ecfdf5;
+}
+
+.turnos-page .turno-status-ativo .turno-status-dot {
+    background: #10b981;
+    animation: pulse-status 2s infinite;
+}
+
+@keyframes pulse-status {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+    50% { opacity: 0.8; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+}
+
+.turnos-page .turno-status-inativo {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+.turnos-page .turno-status-inativo .turno-status-dot {
+    background: #94a3b8;
+}
+
+.turnos-page .text-muted {
+    color: #94a3b8;
+}
+
+
+/* ==========================================================================
+   6. ACOES
+   ========================================================================== */
+
+.turnos-page .td-acoes {
+    text-align: right;
+}
+
+.turnos-page .turno-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem;
+}
+
+.turnos-page .btn-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #64748b;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.turnos-page .btn-acao:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #cbd5e1;
+}
+
+.turnos-page .btn-acao i {
+    font-size: 0.875rem;
+}
+
+.turnos-page .btn-acao-primary:hover {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #3b82f6;
+}
+
+.turnos-page .btn-acao-success:hover {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #10b981;
+}
+
+.turnos-page .btn-acao-warning:hover {
+    background: #fffbeb;
+    color: #d97706;
+    border-color: #f59e0b;
+}
+
+.turnos-page .btn-acao-danger:hover {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #f87171;
+}
+
+.turnos-page .form-inline {
+    display: inline;
+}
+
+
+/* ==========================================================================
+   7. EMPTY STATE
+   ========================================================================== */
+
+.turnos-page .turnos-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+}
+
+.turnos-page .turnos-empty-state .empty-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.turnos-page .turnos-empty-state .empty-icon i {
+    font-size: 2rem;
+    color: #94a3b8;
+}
+
+.turnos-page .turnos-empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.5rem 0;
+}
+
+.turnos-page .turnos-empty-state p {
+    font-size: 0.9375rem;
+    color: #64748b;
+    margin: 0 0 1.5rem 0;
+    max-width: 400px;
+    line-height: 1.5;
+}
+
+.turnos-page .turnos-empty-state .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.25);
+    border: none;
+    cursor: pointer;
+}
+
+.turnos-page .turnos-empty-state .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+}
+
+
+/* ==========================================================================
+   8. FAB MOBILE
+   ========================================================================== */
+
+.turnos-page .turnos-fab {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+    text-decoration: none;
+    z-index: 100;
+    transition: all 0.2s ease;
+}
+
+.turnos-page .turnos-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.45);
+}
+
+
+/* ==========================================================================
+   9. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 992px) {
+    .turnos-page .turnos-kpi-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .turnos-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.25rem 1.5rem;
+        margin: -1rem -1rem 1rem -1rem;
+    }
+
+    .turnos-page .page-header-actions {
+        justify-content: flex-start;
+    }
+
+    .turnos-page .page-header-actions .btn-header-action:not(:first-child) {
+        display: none;
+    }
+
+    .turnos-page .turnos-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .turnos-page .turnos-kpi-card {
+        padding: 1rem 1.25rem;
+    }
+
+    .turnos-page .turnos-kpi-value {
+        font-size: 1.75rem;
+    }
+
+    /* Tabela mobile - cards */
+    .turnos-page .turnos-table thead {
+        display: none;
+    }
+
+    .turnos-page .turnos-table tbody tr {
+        display: block;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #e2e8f0;
+        background: #ffffff;
+    }
+
+    .turnos-page .turnos-table tbody tr:hover {
+        background: #ffffff;
+    }
+
+    .turnos-page .turnos-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .turnos-page .turnos-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: none;
+        font-size: 0.875rem;
+    }
+
+    .turnos-page .turnos-table td::before {
+        content: attr(data-label);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .turnos-page .turnos-table td.td-acoes {
+        justify-content: flex-end;
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .turnos-page .turnos-table td.td-acoes::before {
+        display: none;
+    }
+
+    .turnos-page .turnos-fab {
+        display: flex;
+    }
+
+    .turnos-page .page-header-actions .btn-header-action:last-child {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .turnos-page .turnos-empty-state {
+        padding: 2.5rem 1.5rem;
+    }
+
+    .turnos-page .turnos-empty-state h3 {
+        font-size: 1.125rem;
+    }
+}
+
+
+/* ==========================================================================
+   10. FORMULÁRIO DE TURNO
+   ========================================================================== */
+
+.turnos-page .turnos-form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.turnos-page .turnos-form-body {
+    padding: 2rem;
+}
+
+.turnos-page .turnos-form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.turnos-page .turnos-form-section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.turnos-page .turnos-form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 1.25rem 0;
+}
+
+.turnos-page .turnos-form-section-title i {
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+.turnos-page .turnos-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+.turnos-page .turnos-form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.turnos-page .turnos-form-group-1 {
+    grid-column: span 1;
+}
+
+.turnos-page .turnos-form-group-2 {
+    grid-column: span 1;
+}
+
+.turnos-page .turnos-form-group label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.turnos-page .turnos-form-group label .required {
+    color: #ef4444;
+}
+
+.turnos-page .turnos-form-group .form-control {
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    transition: all 0.15s ease;
+}
+
+.turnos-page .turnos-form-group .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.turnos-page .turnos-form-group .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.turnos-page .turnos-form-group select.form-control {
+    cursor: pointer;
+}
+
+.turnos-page .turnos-form-group input[type="time"] {
+    font-family: var(--font-mono, monospace);
+}
+
+/* Color Picker */
+.turnos-page .turnos-color-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.turnos-page .turnos-color-picker input[type="color"] {
+    width: 52px;
+    height: 44px;
+    padding: 4px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.turnos-page .turnos-color-picker input[type="color"]:hover {
+    border-color: #cbd5e1;
+}
+
+.turnos-page .turnos-color-picker input[type="color"]:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+
+.turnos-page .turnos-color-label {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+}
+
+/* Toggle Switch */
+.turnos-page .turnos-toggle-group {
+    display: flex;
+    align-items: center;
+    height: 44px;
+}
+
+.turnos-page .turnos-toggle-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.turnos-page .turnos-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.turnos-page .turnos-toggle-slider {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    background: #cbd5e1;
+    border-radius: 26px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.turnos-page .turnos-toggle-slider::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.turnos-page .turnos-toggle-input:checked + .turnos-toggle .turnos-toggle-slider {
+    background: #10b981;
+}
+
+.turnos-page .turnos-toggle-input:checked + .turnos-toggle .turnos-toggle-slider::before {
+    transform: translateX(22px);
+}
+
+.turnos-page .turnos-toggle-input:focus + .turnos-toggle .turnos-toggle-slider {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.turnos-page .turnos-toggle-label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+/* Toggle Active State (via JavaScript) */
+.turnos-page .turnos-toggle-slider.active {
+    background: #10b981;
+}
+
+.turnos-page .turnos-toggle-slider.active::before {
+    transform: translateX(22px);
+}
+
+/* Form Hint */
+.turnos-page .turnos-form-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: #f8fafc;
+    border-radius: 8px;
+    border-left: 3px solid #3b82f6;
+}
+
+.turnos-page .turnos-form-hint i {
+    color: #3b82f6;
+    font-size: 0.875rem;
+    margin-top: 0.125rem;
+}
+
+.turnos-page .turnos-form-hint {
+    font-size: 0.8125rem;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+/* Form Actions */
+.turnos-page .turnos-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.turnos-page .btn-form-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #64748b;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+.turnos-page .btn-form-cancel:hover {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+.turnos-page .btn-form-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.25);
+}
+
+.turnos-page .btn-form-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+}
+
+.turnos-page .btn-form-submit i {
+    font-size: 0.875rem;
+}
+
+/* Responsivo Form */
+@media (max-width: 992px) {
+    .turnos-page .turnos-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .turnos-page .turnos-form-group-2 {
+        grid-column: span 1;
+    }
+
+    .turnos-page .turnos-form-group-1 {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .turnos-page .turnos-form-body {
+        padding: 1.5rem;
+    }
+
+    .turnos-page .turnos-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .turnos-page .turnos-form-group-1,
+    .turnos-page .turnos-form-group-2 {
+        grid-column: span 1;
+    }
+
+    .turnos-page .turnos-form-actions {
+        flex-direction: column-reverse;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .turnos-page .btn-form-cancel,
+    .turnos-page .btn-form-submit {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .turnos-page .turnos-form-body {
+        padding: 1.25rem;
+    }
+
+    .turnos-page .turnos-form-section {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .turnos-page .turnos-color-picker {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .turnos-page .turnos-color-picker input[type="color"] {
+        width: 100%;
+    }
+}
+
+
+/* ==========================================================================
+   11. PÁGINA DE GCMS DA EQUIPE
+   ========================================================================== */
+
+/* Header dot colorido */
+.turnos-page .turno-header-dot {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* KPI Grid 4 colunas */
+.turnos-page .turnos-kpi-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 992px) {
+    .turnos-page .turnos-kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .turnos-page .turnos-kpi-grid-4 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* KPI Warning icon */
+.turnos-page .turnos-kpi-card.turnos-kpi-warning .turnos-kpi-icon {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+/* Card badge */
+.turnos-page .turnos-card-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+}
+
+/* Grid de GCMs alocados */
+.turnos-page .turnos-gcm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.turnos-page .turnos-gcm-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.turnos-page .turnos-gcm-card:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.turnos-page .turnos-gcm-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.turnos-page .turnos-gcm-info strong {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.turnos-page .turnos-gcm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.turnos-page .turnos-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.turnos-page .turnos-tag-matricula {
+    background: #e2e8f0;
+    color: #475569;
+    font-family: var(--font-mono, monospace);
+}
+
+.turnos-page .turnos-tag-posto {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.turnos-page .turnos-tag-cnh {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 0.25rem 0.375rem;
+}
+
+.turnos-page .turnos-tag-cnh i {
+    font-size: 0.75rem;
+}
+
+/* Barra de seleção */
+.turnos-page .turnos-selecao-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+}
+
+.turnos-page .turnos-selecao-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+.turnos-page .turnos-selecao-info i {
+    color: #10b981;
+}
+
+.turnos-page .turnos-selecao-info strong {
+    font-family: var(--font-mono, monospace);
+    color: #1e293b;
+}
+
+.turnos-page .turnos-selecao-acoes {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.turnos-page .btn-selecao-todos {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.turnos-page .btn-selecao-todos:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+
+.turnos-page .btn-adicionar-lote {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.turnos-page .btn-adicionar-lote:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.turnos-page .btn-adicionar-lote:disabled {
+    background: #94a3b8;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Matricula na tabela */
+.turnos-page .turno-matricula {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+/* Mensagem de todos alocados */
+.turnos-page .turnos-info-sucesso {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-left: 4px solid #10b981;
+    border-radius: 8px;
+    color: #065f46;
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.turnos-page .turnos-info-sucesso i {
+    color: #10b981;
+    font-size: 1.125rem;
+}
+
+/* Checkbox estilizado */
+.turnos-page .turnos-table input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+/* Responsivo GCMs */
+@media (max-width: 768px) {
+    .turnos-page .turnos-selecao-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .turnos-page .turnos-selecao-acoes {
+        justify-content: space-between;
+    }
+
+    .turnos-page .turnos-gcm-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+    }
+}

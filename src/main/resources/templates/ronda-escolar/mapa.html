@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Mapa - Ronda Escolar')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- CABEÇALHO E BREADCRUMB -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar}">Ronda Escolar</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Mapa Operacional</li>
+            </ol>
+        </nav>
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center py-2">
+                <div>
+                    <h2 class="mb-0 text-sm font-weight-bold uppercase">Mapa de Cobertura Escolar</h2>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="input-group input-group-sm" style="width: auto;">
+                        <span class="input-group-text bg-light text-xs font-weight-bold">DATA</span>
+                        <input type="date" id="dataSelecionada" th:value="${dataSelecionada}" class="form-control form-control-sm">
+                    </div>
+                    <button type="button" onclick="carregarRondas()" class="btn btn-primary btn-sm">
+                        <i class="fas fa-sync-alt mr-1"></i> Atualizar
+                    </button>
+                    <a th:href="@{/ronda-escolar}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- AREA DO MAPA COM SOBREPOSIÇÕES -->
+        <div class="position-relative border rounded overflow-hidden shadow-sm" style="height: calc(100vh - 220px); min-height: 500px;">
+            <!-- O MAPA -->
+            <div id="mapa" class="w-100 h-100"></div>
+
+            <!-- LEGENDA FLUTUANTE -->
+            <div class="position-absolute border bg-white p-2 rounded shadow-sm" style="bottom: 20px; left: 20px; z-index: 1000; min-width: 180px;">
+                <h4 class="text-xs font-weight-bold uppercase border-bottom pb-1 mb-2">Legenda</h4>
+                <div class="d-flex flex-column gap-1">
+                    <div class="d-flex align-items-center text-xs">
+                        <span class="status-dot bg-success mr-2" style="width: 10px; height: 10px;"></span>
+                        <span>Ronda Recente (&lt;7 dias)</span>
+                    </div>
+                    <div class="d-flex align-items-center text-xs">
+                        <span class="status-dot bg-danger mr-2" style="width: 10px; height: 10px;"></span>
+                        <span>Sem Ronda (&gt;7 dias)</span>
+                    </div>
+                    <div class="d-flex align-items-center text-xs">
+                        <span class="status-dot bg-primary mr-2" style="width: 10px; height: 10px;"></span>
+                        <span>Check-in Realizado</span>
+                    </div>
+                    <div class="d-flex align-items-center text-xs">
+                        <span class="status-dot bg-warning mr-2" style="width: 10px; height: 10px;"></span>
+                        <span>Com Ocorrência</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS FLUTUANTES -->
+            <div class="position-absolute d-flex gap-2" style="top: 20px; right: 20px; z-index: 1000;">
+                <div class="bg-white border rounded shadow-sm px-3 py-2 text-center" style="min-width: 100px;">
+                    <span class="d-block text-sm font-weight-bold text-primary" id="totalEscolas">0</span>
+                    <span class="text-xs text-muted uppercase">Escolas</span>
+                </div>
+                <div class="bg-white border rounded shadow-sm px-3 py-2 text-center" style="min-width: 100px;">
+                    <span class="d-block text-sm font-weight-bold text-success" id="rondasHoje">0</span>
+                    <span class="text-xs text-muted uppercase">Rondas</span>
+                </div>
+                <div class="bg-white border border-danger rounded shadow-sm px-3 py-2 text-center" style="min-width: 100px;">
+                    <span class="d-block text-sm font-weight-bold text-danger" id="escolasPendentes">0</span>
+                    <span class="text-xs text-muted uppercase">Pendentes</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script th:inline="javascript">
+        var mapa;
+        var escolasLayer;
+        var rondasLayer;
+        var stats = { escolas: 0, rondas: 0, pendentes: 0 };
+        var contextPath = /*[[@{/}]]*/ '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            mapa = L.map('mapa', { zoomControl: false }).setView([-20.2688, -50.5463], 14);
+            L.control.zoom({ position: 'topleft' }).addTo(mapa);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OSM'
+            }).addTo(mapa);
+
+            escolasLayer = L.layerGroup().addTo(mapa);
+            rondasLayer = L.layerGroup().addTo(mapa);
+
+            carregarEscolas();
+            carregarRondas();
+        });
+
+        function carregarEscolas() {
+            fetch(contextPath + 'ronda-escolar/api/escolas-mapa')
+                .then(response => response.json())
+                .then(escolas => {
+                    escolasLayer.clearLayers();
+                    stats.escolas = escolas.length;
+                    stats.pendentes = 0;
+
+                    escolas.forEach(escola => {
+                        var temRonda = escola.temRondaRecente;
+                        if (!temRonda) stats.pendentes++;
+
+                        var marker = L.circleMarker([escola.latitude, escola.longitude], {
+                            radius: 10,
+                            fillColor: temRonda ? '#10b981' : '#ef4444',
+                            color: '#fff',
+                            weight: 2,
+                            fillOpacity: 0.9
+                        }).bindPopup(
+                            '<div class="text-sm"><strong>' + escola.nome + '</strong><br>' +
+                            '<small>Última Ronda: ' + (escola.ultimaRonda || 'Nenhuma') + '</small><br>' +
+                            '<a href="' + contextPath + 'ronda-escolar/escolas/ver/' + escola.id + '" class="d-block mt-1">Ver Unidade</a></div>'
+                        );
+
+                        escolasLayer.addLayer(marker);
+                    });
+                    atualizarStats();
+                });
+        }
+
+        function carregarRondas() {
+            var data = document.getElementById('dataSelecionada').value;
+            fetch(contextPath + 'ronda-escolar/api/rondas-mapa?data=' + data)
+                .then(response => response.json())
+                .then(rondas => {
+                    rondasLayer.clearLayers();
+                    stats.rondas = rondas.length;
+                    rondas.forEach(ronda => {
+                        var marker = L.marker([ronda.latitude, ronda.longitude]).bindPopup(
+                            '<div class="text-sm"><strong>Ronda #' + ronda.id + '</strong><br>' +
+                            '<small>GCM: ' + ronda.gcm + '</small><br>' +
+                            '<small>Hora: ' + ronda.hora + '</small><br>' +
+                            '<a href="' + contextPath + 'ronda-escolar/rondas/ver/' + ronda.id + '">Ver Detalhes</a></div>'
+                        );
+                        rondasLayer.addLayer(marker);
+                    });
+                    atualizarStats();
+                });
+        }
+
+        function atualizarStats() {
+            document.getElementById('totalEscolas').textContent = stats.escolas;
+            document.getElementById('rondasHoje').textContent = stats.rondas;
+            document.getElementById('escolasPendentes').textContent = stats.pendentes;
+        }
+    </script>
+
+    <link rel="stylesheet" th:href="@{/css/gestao-ronda-escolar.css}">
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

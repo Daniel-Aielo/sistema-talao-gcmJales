@@ -1,4 +1,14 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.efetivo.service.EscalaHistoricoService;
+import com.demo.MVPGCM.modules.efetivo.controller.EscalaController;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.efetivo.model.TipoEscalaItem;
+import com.demo.MVPGCM.modules.efetivo.service.TurnoService;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.efetivo.model.StatusEscala;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.service.EscalaService;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.*;
@@ -270,17 +280,17 @@ class EscalaControllerTest {
 
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
-    @DisplayName("Deve gerar escala com equipes")
-    void deveGerarEscalaComEquipes() throws Exception {
-        when(escalaService.gerarEscalaComEquipes(eq(1L), any(Usuario.class))).thenReturn(30);
+    @DisplayName("Deve gerar escala com GCMs do turno")
+    void deveGerarEscalaComGcmsDoTurno() throws Exception {
+        when(escalaService.gerarEscalaComGcmsDoTurno(eq(1L), any(Usuario.class))).thenReturn(30);
 
-        mockMvc.perform(post("/efetivo/escalas/1/gerar-equipes")
+        mockMvc.perform(post("/efetivo/escalas/1/gerar-turno")
                 .with(csrf()))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/efetivo/escalas/1"))
             .andExpect(flash().attributeExists("mensagem"));
 
-        verify(escalaService, times(1)).gerarEscalaComEquipes(eq(1L), any(Usuario.class));
+        verify(escalaService, times(1)).gerarEscalaComGcmsDoTurno(eq(1L), any(Usuario.class));
     }
 
     private Map<Integer, String> createMesesMap() {

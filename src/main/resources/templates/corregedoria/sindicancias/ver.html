@@ -1,181 +1,295 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-<head th:replace="~{fragments/layout :: head('Sindicancia - Corregedoria')}"></head>
+<head th:replace="~{fragments/layout :: head('Sindicância - Corregedoria')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-search"></i> Sindicancia <span th:text="${sindicancia.numero}">SIN-001</span></h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/sindicancias}">Sindicancias</a></li>
-                        <li class="breadcrumb-item active" th:text="${sindicancia.numero}">SIN-001</li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="btn-group">
-                <a th:if="${sindicancia.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/editar(id=${sindicancia.id})}" class="btn btn-secondary">
-                    <i class="fas fa-edit"></i> Editar
-                </a>
-                <a th:if="${sindicancia.podeProrrogar()}" th:href="@{/corregedoria/sindicancias/{id}/prorrogar(id=${sindicancia.id})}"
-                   class="btn btn-warning" onclick="return confirm('Prorrogar prazo por mais 30 dias?')">
-                    <i class="fas fa-clock"></i> Prorrogar Prazo
-                </a>
-                <a th:if="${sindicancia.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/concluir(id=${sindicancia.id})}" class="btn btn-primary">
-                    <i class="fas fa-check"></i> Concluir
-                </a>
-            </div>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             <span th:text="${mensagem}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Alerta de Prazo -->
-        <div th:if="${sindicancia.isEmAndamento() and sindicancia.diasRestantes <= 5}" class="alert"
-             th:classappend="${sindicancia.diasRestantes < 0 ? 'alert-danger' : 'alert-warning'}">
-            <i class="fas fa-exclamation-triangle"></i>
-            <strong th:if="${sindicancia.diasRestantes < 0}">PRAZO VENCIDO!</strong>
-            <strong th:if="${sindicancia.diasRestantes >= 0}">Atencao ao prazo!</strong>
-            <span th:text="${sindicancia.diasRestantes < 0 ? 'Esta sindicancia esta ' + (sindicancia.diasRestantes * -1) + ' dias atrasada.' : 'Restam apenas ' + sindicancia.diasRestantes + ' dias para conclusao.'}">Prazo</span>
-        </div>
-
-        <div class="grid-2">
-            <!-- Dados da Sindicancia -->
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-file-alt"></i> Dados da Sindicancia</h5>
-                    <span class="badge" th:classappend="'bg-' + ${sindicancia.status.cor}" th:text="${sindicancia.status.descricao}">Status</span>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">&gt;</span>
+                        <a th:href="@{/corregedoria/sindicancias}">Sindicâncias</a>
+                        <span class="separator">&gt;</span>
+                        <span class="current" th:text="${sindicancia.numero}">SIN-001</span>
+                    </nav>
+                    <h1>Sindicância <span th:text="${sindicancia.numero}">SIN-001</span></h1>
                 </div>
-                <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Numero</dt>
-                        <dd class="col-sm-8" th:text="${sindicancia.numero}">SIN-001</dd>
+            </div>
+            <div class="gov-page-actions">
+                <!-- Ação principal -->
+                <a th:if="${sindicancia.isEmAndamento()}"
+                   th:href="@{/corregedoria/sindicancias/{id}/concluir(id=${sindicancia.id})}"
+                   class="gov-btn gov-btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Concluir</span>
+                </a>
+                <!-- Editar -->
+                <a th:if="${sindicancia.isEmAndamento()}"
+                   th:href="@{/corregedoria/sindicancias/{id}/editar(id=${sindicancia.id})}"
+                   class="gov-btn-ghost">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                    <span>Editar</span>
+                </a>
+                <!-- Instaurar PAD - ação de escalonamento -->
+                <a th:if="${sindicancia.podePropor()}"
+                   th:href="@{/corregedoria/pads/nova(sindicanciaId=${sindicancia.id})}"
+                   class="gov-btn gov-btn-danger">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+                    <span>Instaurar PAD</span>
+                </a>
+            </div>
+        </header>
 
-                        <dt class="col-sm-4">Data Instauracao</dt>
-                        <dd class="col-sm-8" th:text="${#temporals.format(sindicancia.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</dd>
+        <!-- ================================================================
+             SECONDARY ACTIONS
+             ================================================================ -->
+        <nav class="gov-secondary-actions" aria-label="Ações secundárias">
+            <a th:href="@{/corregedoria/sindicancias}" class="gov-btn-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Voltar</span>
+            </a>
+            <a th:if="${sindicancia.podeProrrogar()}"
+               th:href="@{/corregedoria/sindicancias/{id}/prorrogar(id=${sindicancia.id})}"
+               class="gov-btn-ghost warning"
+               onclick="return confirm('Prorrogar prazo por mais 30 dias?')">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Prorrogar</span>
+            </a>
+            <a th:if="${sindicancia.podePropor()}"
+               th:href="@{/corregedoria/sindicancias/{id}/arquivar(id=${sindicancia.id})}"
+               class="gov-btn-ghost muted"
+               onclick="return confirm('Arquivar esta sindicância?')">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                <span>Arquivar</span>
+            </a>
+        </nav>
 
-                        <dt class="col-sm-4">Prazo Final</dt>
-                        <dd class="col-sm-8">
-                            <span th:text="${#temporals.format(sindicancia.prazoFinal, 'dd/MM/yyyy')}">01/02/2024</span>
-                            <span th:if="${sindicancia.prorrogada}" class="badge bg-info">Prorrogada</span>
-                        </dd>
+        <!-- ================================================================
+             ALERTA DE PRAZO
+             ================================================================ -->
+        <div th:if="${sindicancia.isEmAndamento() and sindicancia.diasRestantes <= 5}"
+             class="gov-prazo-alert"
+             th:classappend="${sindicancia.diasRestantes < 0 ? 'alert-danger' : 'alert-warning'}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div class="alert-content">
+                <p class="alert-title" th:text="${sindicancia.diasRestantes < 0 ? 'Prazo vencido' : 'Atenção ao prazo'}">Atenção</p>
+                <p class="alert-text" th:text="${sindicancia.diasRestantes < 0 ? 'Esta sindicância está ' + (sindicancia.diasRestantes * -1) + ' dias atrasada.' : 'Restam apenas ' + sindicancia.diasRestantes + ' dias para conclusão.'}">Prazo</p>
+            </div>
+        </div>
 
-                        <dt class="col-sm-4">Dias Restantes</dt>
-                        <dd class="col-sm-8">
-                            <span th:if="${sindicancia.isEmAndamento()}" class="badge"
-                                  th:classappend="${sindicancia.diasRestantes < 0 ? 'bg-danger' : (sindicancia.diasRestantes <= 5 ? 'bg-warning text-dark' : 'bg-success')}"
-                                  th:text="${sindicancia.diasRestantes} + ' dias'">10 dias</span>
-                            <span th:if="${!sindicancia.isEmAndamento()}" class="text-muted">Concluida</span>
-                        </dd>
-
-                        <dt class="col-sm-4">Sindicante</dt>
-                        <dd class="col-sm-8" th:text="${sindicancia.sindicante?.matriculaNome ?: '-'}">001 - Nome</dd>
+        <!-- ================================================================
+             CONTENT GRID
+             ================================================================ -->
+        <div class="gov-detail-grid">
+            <!-- Dados da Sindicância -->
+            <section class="gov-card">
+                <header class="gov-card-header">
+                    <h2 class="gov-card-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        Dados da Sindicância
+                    </h2>
+                    <span class="gov-status-inline"
+                          th:classappend="${sindicancia.status.name() == 'EM_ANDAMENTO' ? 'status-andamento' :
+                                          (sindicancia.status.name() == 'PRORROGADA' ? 'status-prorrogada' :
+                                          (sindicancia.status.name() == 'ARQUIVADA' ? 'status-arquivada' :
+                                          (sindicancia.status.name() == 'CONVERTIDA_EM_PAD' ? 'status-pad' : 'status-default')))}">
+                        <span class="status-dot"></span>
+                        <span th:text="${sindicancia.status.descricao}">Status</span>
+                    </span>
+                </header>
+                <div class="gov-card-body">
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Número</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.numero}">SIN-001</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Instauração</dt>
+                            <dd class="gov-dd" th:text="${#temporals.format(sindicancia.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Prazo Final</dt>
+                            <dd class="gov-dd">
+                                <span th:text="${#temporals.format(sindicancia.prazoFinal, 'dd/MM/yyyy')}">01/02/2024</span>
+                                <span th:if="${sindicancia.prorrogada}" class="gov-tag-prorrogada">Prorrogada</span>
+                            </dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Dias Restantes</dt>
+                            <dd class="gov-dd">
+                                <span th:if="${sindicancia.isEmAndamento()}" class="gov-prazo-inline"
+                                      th:classappend="${sindicancia.diasRestantes < 0 ? 'prazo-atrasado' : (sindicancia.diasRestantes <= 5 ? 'prazo-proximo' : 'prazo-ok')}">
+                                    <span class="prazo-dot"></span>
+                                    <span th:text="${sindicancia.diasRestantes} + ' dias'">10 dias</span>
+                                </span>
+                                <span th:unless="${sindicancia.isEmAndamento()}" class="gov-prazo-none">Concluída</span>
+                            </dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Sindicante</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.sindicante?.matriculaNome ?: '-'}">001 - Nome</dd>
+                        </div>
                     </dl>
                 </div>
-            </div>
+            </section>
 
             <!-- GCM Sindicado -->
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-user-shield"></i> GCM Sindicado</h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Matricula</dt>
-                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.matricula}">001</dd>
-
-                        <dt class="col-sm-4">Nome</dt>
-                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.nome}">Nome do GCM</dd>
-
-                        <dt class="col-sm-4">Posto</dt>
-                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.posto?.descricao ?: '-'}">GCM</dd>
-
-                        <dt class="col-sm-4">Situacao</dt>
-                        <dd class="col-sm-8" th:text="${sindicancia.gcmSindicado.situacao?.descricao ?: '-'}">Ativo</dd>
-                    </dl>
-                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${sindicancia.gcmSindicado.id})}" class="btn btn-sm btn-outline-primary">
-                        <i class="fas fa-history"></i> Ver Historico Disciplinar
+            <section class="gov-card">
+                <header class="gov-card-header">
+                    <h2 class="gov-card-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        GCM Sindicado
+                    </h2>
+                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${sindicancia.gcmSindicado.id})}"
+                       class="gov-card-action">
+                        Ver Histórico
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </a>
+                </header>
+                <div class="gov-card-body">
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Matrícula</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.gcmSindicado.matricula}">001</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Nome</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.gcmSindicado.nome}">Nome do GCM</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Posto</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.gcmSindicado.posto?.descricao ?: '-'}">GCM</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Situação</dt>
+                            <dd class="gov-dd" th:text="${sindicancia.gcmSindicado.situacao?.descricao ?: '-'}">Ativo</dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================================================================
+             EMENTA / OBJETO
+             ================================================================ -->
+        <section class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
+                    Ementa / Objeto
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <p class="gov-prose" th:text="${sindicancia.ementa}">Ementa...</p>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             FATOS APURADOS
+             ================================================================ -->
+        <section th:if="${sindicancia.fatosApurados != null}" class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>
+                    Fatos Apurados
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <p class="gov-prose" th:text="${sindicancia.fatosApurados}">Fatos...</p>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             DENÚNCIA DE ORIGEM
+             ================================================================ -->
+        <section th:if="${sindicancia.denuncia != null}" class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Denúncia de Origem
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <div class="gov-linked-process">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <a th:href="@{/corregedoria/denuncias/{id}(id=${sindicancia.denuncia.id})}"
+                       th:text="${sindicancia.denuncia.protocolo}"
+                       class="gov-link">DEN-001</a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Ementa e Fatos -->
-        <div class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-align-left"></i> Ementa / Objeto</h5>
-            </div>
-            <div class="card-body">
-                <p th:text="${sindicancia.ementa}" style="white-space: pre-wrap;">Ementa...</p>
-            </div>
-        </div>
-
-        <div th:if="${sindicancia.fatosApurados != null}" class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-list"></i> Fatos Apurados</h5>
-            </div>
-            <div class="card-body">
-                <p th:text="${sindicancia.fatosApurados}" style="white-space: pre-wrap;">Fatos...</p>
-            </div>
-        </div>
-
-        <!-- Denuncia de Origem -->
-        <div th:if="${sindicancia.denuncia != null}" class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-envelope-open-text"></i> Denuncia de Origem</h5>
-            </div>
-            <div class="card-body">
-                <a th:href="@{/corregedoria/denuncias/{id}(id=${sindicancia.denuncia.id})}" class="btn btn-outline-primary">
-                    <i class="fas fa-external-link-alt"></i> <span th:text="${sindicancia.denuncia.protocolo}">DEN-001</span>
+        <!-- ================================================================
+             DEPOIMENTOS
+             ================================================================ -->
+        <section class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    Depoimentos
+                </h2>
+                <a th:if="${sindicancia.isEmAndamento()}"
+                   th:href="@{/corregedoria/sindicancias/{id}/depoimento(id=${sindicancia.id})}"
+                   class="gov-btn gov-btn-primary gov-btn-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Novo
                 </a>
-            </div>
-        </div>
-
-        <!-- Depoimentos -->
-        <div class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-comments"></i> Depoimentos</h5>
-                <a th:if="${sindicancia.isEmAndamento()}" th:href="@{/corregedoria/sindicancias/{id}/depoimento(id=${sindicancia.id})}" class="btn btn-sm btn-primary">
-                    <i class="fas fa-plus"></i> Novo Depoimento
-                </a>
-            </div>
-            <div class="card-body">
-                <div th:if="${#lists.isEmpty(depoimentos)}" class="text-center text-muted py-3">
-                    <i class="fas fa-comment-slash fa-2x mb-2"></i>
-                    <p>Nenhum depoimento registrado</p>
+            </header>
+            <div class="gov-card-body p-0">
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(depoimentos)}" class="gov-empty-state">
+                    <svg class="gov-empty-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <h4 class="gov-empty-title">Nenhum depoimento registrado</h4>
+                    <p class="gov-empty-text">Esta sindicância ainda não possui depoimentos.</p>
                 </div>
-                <div th:if="${not #lists.isEmpty(depoimentos)}" class="table-responsive">
-                    <table class="table table-sm">
+
+                <!-- Table -->
+                <div th:unless="${#lists.isEmpty(depoimentos)}" class="gov-table-responsive">
+                    <table class="gov-table">
                         <thead>
                             <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Nome</th>
-                                <th>Resumo</th>
-                                <th>Acoes</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Nome</th>
+                                <th scope="col">Resumo</th>
+                                <th scope="col" class="text-right">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="dep : ${depoimentos}">
-                                <td th:text="${#temporals.format(dep.dataDepoimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
-                                <td>
-                                    <span class="badge bg-secondary" th:text="${dep.tipoDepoente.descricao}">Testemunha</span>
+                                <td data-label="Data" th:text="${#temporals.format(dep.dataDepoimento, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                                <td data-label="Tipo">
+                                    <span class="gov-tag" th:text="${dep.tipoDepoente.descricao}">Testemunha</span>
                                 </td>
-                                <td th:text="${dep.nomeDepoente}">Nome</td>
-                                <td th:text="${#strings.abbreviate(dep.conteudo, 50)}">Resumo...</td>
-                                <td>
-                                    <a th:href="@{/corregedoria/depoimentos/{id}(id=${dep.id})}" class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-eye"></i>
+                                <td data-label="Nome" th:text="${dep.nomeDepoente}">Nome</td>
+                                <td data-label="Resumo" th:text="${#strings.abbreviate(dep.conteudo, 50)}">Resumo...</td>
+                                <td data-label="Ações" class="text-right">
+                                    <a th:href="@{/corregedoria/depoimentos/{id}(id=${dep.id})}"
+                                       class="gov-action-icon"
+                                       title="Ver depoimento">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     </a>
                                 </td>
                             </tr>
@@ -183,102 +297,114 @@
                     </table>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Conclusao -->
-        <div th:if="${sindicancia.conclusao != null}" class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-check-circle"></i> Conclusao</h5>
-            </div>
-            <div class="card-body">
-                <dl class="row">
-                    <dt class="col-sm-3">Data Conclusao</dt>
-                    <dd class="col-sm-9" th:text="${sindicancia.dataConclusao != null ? #temporals.format(sindicancia.dataConclusao, 'dd/MM/yyyy HH:mm') : '-'}">01/02/2024</dd>
-
-                    <dt class="col-sm-3">Responsavel</dt>
-                    <dd class="col-sm-9" th:text="${sindicancia.usuarioConclusao?.nome ?: '-'}">Usuario</dd>
-                </dl>
-                <hr>
-                <p th:text="${sindicancia.conclusao}" style="white-space: pre-wrap;">Conclusao...</p>
-            </div>
-        </div>
-
-        <!-- PAD Vinculado -->
-        <div th:if="${sindicancia.pad != null}" class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-gavel"></i> PAD Vinculado</h5>
-            </div>
-            <div class="card-body">
-                <a th:href="@{/corregedoria/pads/{id}(id=${sindicancia.pad.id})}" class="btn btn-outline-danger">
-                    <i class="fas fa-external-link-alt"></i> <span th:text="${sindicancia.pad.numero}">PAD-001</span>
-                </a>
-                <span class="badge" th:classappend="'bg-' + ${sindicancia.pad.status.cor}" th:text="${sindicancia.pad.status.descricao}">Status</span>
-            </div>
-        </div>
-
-        <!-- Anexos -->
-        <div class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-paperclip"></i> Anexos</h5>
-            </div>
-            <div class="card-body">
-                <div th:if="${#lists.isEmpty(anexos)}" class="text-center text-muted py-3">
-                    <i class="fas fa-folder-open fa-2x mb-2"></i>
-                    <p>Nenhum anexo</p>
-                </div>
-                <ul th:if="${not #lists.isEmpty(anexos)}" class="list-group">
-                    <li th:each="anexo : ${anexos}" class="list-group-item d-flex justify-content-between align-items-center">
-                        <div>
-                            <i th:classappend="${anexo.isImagem() ? 'fas fa-image' : (anexo.isPdf() ? 'fas fa-file-pdf' : 'fas fa-file')}"></i>
-                            <span th:text="${anexo.nomeArquivo}">arquivo.pdf</span>
-                            <small class="text-muted" th:text="${anexo.tamanhoFormatado}">(100 KB)</small>
-                        </div>
-                        <a th:href="@{/corregedoria/sindicancias/anexo/{id}(id=${anexo.id})}" class="btn btn-sm btn-outline-primary" target="_blank">
-                            <i class="fas fa-download"></i>
-                        </a>
-                    </li>
-                </ul>
-
-                <!-- Form para adicionar anexo -->
-                <form th:if="${sindicancia.isEmAndamento()}" th:action="@{/corregedoria/sindicancias/{id}/anexo(id=${sindicancia.id})}" method="post" enctype="multipart/form-data" class="mt-3">
-                    <div class="row g-2">
-                        <div class="col-md-5">
-                            <input type="file" name="arquivo" class="form-control" required />
-                        </div>
-                        <div class="col-md-3">
-                            <select name="tipo" class="form-select" required>
-                                <option value="">Tipo...</option>
-                                <option th:each="t : ${tiposAnexo}" th:value="${t}" th:text="${t.descricao}">Tipo</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <input type="text" name="descricao" class="form-control" placeholder="Descricao" />
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-upload"></i> Enviar
-                            </button>
-                        </div>
+        <!-- ================================================================
+             CONCLUSÃO
+             ================================================================ -->
+        <section th:if="${sindicancia.conclusao != null}" class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Conclusão
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <dl class="gov-dl">
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">Data Conclusão</dt>
+                        <dd class="gov-dd" th:text="${sindicancia.dataConclusao != null ? #temporals.format(sindicancia.dataConclusao, 'dd/MM/yyyy HH:mm') : '-'}">01/02/2024</dd>
                     </div>
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">Responsável</dt>
+                        <dd class="gov-dd" th:text="${sindicancia.usuarioConclusao?.nome ?: '-'}">Usuario</dd>
+                    </div>
+                </dl>
+                <hr class="gov-divider">
+                <p class="gov-prose" th:text="${sindicancia.conclusao}">Conclusão...</p>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PAD VINCULADO
+             ================================================================ -->
+        <section th:if="${sindicancia.pad != null}" class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+                    PAD Vinculado
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <div class="gov-linked-process">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+                    <a th:href="@{/corregedoria/pads/{id}(id=${sindicancia.pad.id})}"
+                       th:text="${sindicancia.pad.numero}"
+                       class="gov-link">PAD-001</a>
+                    <span class="gov-status-inline"
+                          th:classappend="'status-' + ${sindicancia.pad.status.cor}"
+                          th:text="${sindicancia.pad.status.descricao}">Status</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             ANEXOS
+             ================================================================ -->
+        <section class="gov-card">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    Anexos
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(anexos)}" class="gov-empty-state">
+                    <svg class="gov-empty-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <h4 class="gov-empty-title">Nenhum anexo</h4>
+                    <p class="gov-empty-text">Esta sindicância ainda não possui arquivos anexados.</p>
+                </div>
+
+                <!-- Attachment List -->
+                <div th:unless="${#lists.isEmpty(anexos)}" class="gov-attachment-list">
+                    <div th:each="anexo : ${anexos}" class="gov-attachment-item">
+                        <div class="gov-attachment-info">
+                            <svg th:if="${anexo.isImagem()}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            <svg th:if="${anexo.isPdf()}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            <svg th:unless="${anexo.isImagem() or anexo.isPdf()}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+                            <span class="gov-attachment-name" th:text="${anexo.nomeArquivo}">arquivo.pdf</span>
+                            <span class="gov-attachment-size" th:text="${anexo.tamanhoFormatado}">(100 KB)</span>
+                        </div>
+                        <a th:href="@{/corregedoria/sindicancias/anexo/{id}(id=${anexo.id})}"
+                           class="gov-action-icon"
+                           target="_blank"
+                           title="Baixar arquivo">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Upload Form -->
+                <form th:if="${sindicancia.isEmAndamento()}"
+                      th:action="@{/corregedoria/sindicancias/{id}/anexo(id=${sindicancia.id})}"
+                      method="post" enctype="multipart/form-data"
+                      class="gov-upload-form">
+                    <input type="file" name="arquivo" class="gov-input" required />
+                    <select name="tipo" class="gov-select" required>
+                        <option value="">Tipo...</option>
+                        <option th:each="t : ${tiposAnexo}" th:value="${t}" th:text="${t.descricao}">Tipo</option>
+                    </select>
+                    <input type="text" name="descricao" class="gov-input" placeholder="Descrição" />
+                    <button type="submit" class="gov-btn gov-btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Enviar
+                    </button>
                 </form>
             </div>
-        </div>
-
-        <!-- Acoes -->
-        <div class="form-actions mt-3">
-            <a th:href="@{/corregedoria/sindicancias}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i> Voltar
-            </a>
-            <div th:if="${sindicancia.podePropor()}" class="btn-group">
-                <a th:href="@{/corregedoria/sindicancias/{id}/arquivar(id=${sindicancia.id})}" class="btn btn-outline-secondary"
-                   onclick="return confirm('Arquivar esta sindicancia?')">
-                    <i class="fas fa-archive"></i> Arquivar
-                </a>
-                <a th:href="@{/corregedoria/pads/nova(sindicanciaId=${sindicancia.id})}" class="btn btn-danger">
-                    <i class="fas fa-gavel"></i> Instaurar PAD
-                </a>
-            </div>
-        </div>
+        </section>
     </main>
 
     <div th:replace="~{fragments/layout :: footer}"></div>

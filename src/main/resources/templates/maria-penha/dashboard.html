@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Patrulha Maria da Penha - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main" id="main-content">
+        <!-- Cabeçalho -->
+        <div class="mp-header">
+            <div class="mp-header-info">
+                <h1>Patrulha Maria da Penha</h1>
+                <p>Monitoramento e acompanhamento de vítimas de violência doméstica</p>
+            </div>
+            <div class="mp-header-actions">
+                <a th:href="@{/maria-penha/vitimas/nova}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Cadastrar Vítima
+                </a>
+            </div>
+        </div>
+
+        <!-- Mensagens Flash -->
+        <div th:if="${mensagem}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+
+        <!-- Painel de Alertas -->
+        <div th:if="${alertas != null and !alertas.isEmpty()}" class="mp-alerts-panel">
+            <div class="mp-alerts-header">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Situações que Requerem Atenção</span>
+                <span class="mp-alerts-count" th:text="${#lists.size(alertas)}">0</span>
+            </div>
+            <div class="mp-alerts-body">
+                <div th:each="alerta, iterStat : ${alertas}" th:if="${iterStat.index < 5}"
+                     class="mp-alert-row" th:classappend="${alerta['cor']}">
+                    <div class="mp-alert-icon">
+                        <i th:class="'fas fa-' + ${alerta['icone']}"></i>
+                    </div>
+                    <div class="mp-alert-text">
+                        <strong th:text="${alerta['titulo']}">Titulo</strong>
+                        <span th:text="${alerta['mensagem']}">Mensagem</span>
+                    </div>
+                    <a th:href="@{/maria-penha/vitimas/{id}(id=${alerta['vitimaId']})}" class="mp-alert-link">
+                        Verificar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indicadores Principais -->
+        <div class="mp-indicators">
+            <div class="mp-indicator-main">
+                <div class="mp-ind-value" th:text="${kpis?.totalVitimas ?: 0}">0</div>
+                <div class="mp-ind-label">Vítimas em Acompanhamento</div>
+            </div>
+            <div class="mp-indicator-main">
+                <div class="mp-ind-value" th:text="${kpis?.medidasVigentes ?: 0}">0</div>
+                <div class="mp-ind-label">Medidas Protetivas Vigentes</div>
+            </div>
+            <div class="mp-indicator-main">
+                <div class="mp-ind-value" th:text="${kpis?.visitasHoje ?: 0}">0</div>
+                <div class="mp-ind-label">Visitas Realizadas Hoje</div>
+            </div>
+            <div class="mp-indicator-main">
+                <div class="mp-ind-value" th:text="${kpis?.visitasMes ?: 0}">0</div>
+                <div class="mp-ind-label">Visitas no Mês</div>
+            </div>
+        </div>
+
+        <!-- Indicadores Secundarios -->
+        <div class="mp-secondary-ind">
+            <div class="mp-sec-item" th:classappend="${(kpis?.alertasUrgentes ?: 0) > 0 ? 'critical' : ''}">
+                <span class="mp-sec-val" th:text="${kpis?.alertasUrgentes ?: 0}">0</span>
+                <span class="mp-sec-lbl">Visitas Urgentes</span>
+            </div>
+            <div class="mp-sec-item" th:classappend="${(kpis?.medidasProximasVencer ?: 0) > 0 ? 'warning' : ''}">
+                <span class="mp-sec-val" th:text="${kpis?.medidasProximasVencer ?: 0}">0</span>
+                <span class="mp-sec-lbl">Medidas Próximas a Vencer</span>
+            </div>
+            <div class="mp-sec-item" th:classappend="${(kpis?.acompanhamentosPendentes ?: 0) > 0 ? 'warning' : ''}">
+                <span class="mp-sec-val" th:text="${kpis?.acompanhamentosPendentes ?: 0}">0</span>
+                <span class="mp-sec-lbl">Acompanhamentos Pendentes</span>
+            </div>
+            <div class="mp-sec-item">
+                <span class="mp-sec-val" th:text="${kpis?.ocorrenciasMes ?: 0}">0</span>
+                <span class="mp-sec-lbl">Ocorrências no Mês</span>
+            </div>
+            <div class="mp-sec-item" th:classappend="${(kpis?.descumprimentos ?: 0) > 0 ? 'critical' : ''}">
+                <span class="mp-sec-val" th:text="${kpis?.descumprimentos ?: 0}">0</span>
+                <span class="mp-sec-lbl">Descumprimentos</span>
+            </div>
+        </div>
+
+        <!-- Paineis -->
+        <div class="mp-panels">
+            <!-- Vitimas por Prioridade -->
+            <div class="mp-panel">
+                <div class="mp-panel-header">
+                    <h2>Vítimas - Prioridade de Visita</h2>
+                    <a th:href="@{/maria-penha/vitimas}">Ver todas</a>
+                </div>
+                <div class="mp-panel-body">
+                    <table class="mp-table" th:if="${vitimasPrioridade != null and !vitimasPrioridade.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Bairro</th>
+                                <th>Última Visita</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="vitima, stat : ${vitimasPrioridade}" th:if="${stat.index < 8}">
+                                <td>
+                                    <a th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}"
+                                       th:text="${vitima.nome}">Nome</a>
+                                </td>
+                                <td th:text="${vitima.bairro ?: '-'}">-</td>
+                                <td>
+                                    <span th:if="${vitima.dataUltimaVisita != null}"
+                                          th:text="${#temporals.format(vitima.dataUltimaVisita, 'dd/MM/yy')}">-</span>
+                                    <span th:unless="${vitima.dataUltimaVisita != null}" class="mp-muted">Pendente</span>
+                                </td>
+                                <td>
+                                    <span class="mp-status" th:classappend="${vitima.statusVisita}"
+                                          th:text="${vitima.statusVisitaDescricao}">-</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:unless="${vitimasPrioridade != null and !vitimasPrioridade.isEmpty()}" class="mp-empty">
+                        Nenhuma vítima cadastrada
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visitas do Dia -->
+            <div class="mp-panel">
+                <div class="mp-panel-header">
+                    <h2>Visitas Realizadas Hoje</h2>
+                    <a th:href="@{/maria-penha/visitas}">Ver todas</a>
+                </div>
+                <div class="mp-panel-body">
+                    <div th:if="${visitasHoje != null and !visitasHoje.isEmpty()}" class="mp-visits-list">
+                        <div th:each="visita : ${visitasHoje}" class="mp-visit-row">
+                            <span class="mp-visit-time" th:text="${visita.horaFormatada}">00:00</span>
+                            <div class="mp-visit-info">
+                                <span class="mp-visit-vitima" th:text="${visita.vitima.nome}">Vítima</span>
+                                <span class="mp-visit-gcm">
+                                    <i class="fas fa-user-shield"></i>
+                                    <span th:text="${visita.gcm.nome}">GCM</span>
+                                </span>
+                            </div>
+                            <span class="mp-situation" th:classappend="${visita.situacao.name()}"
+                                  th:text="${visita.situacao.descricao}">Situação</span>
+                        </div>
+                    </div>
+                    <div th:unless="${visitasHoje != null and !visitasHoje.isEmpty()}" class="mp-empty">
+                        Nenhuma visita registrada hoje
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ocorrencias Graves -->
+        <div class="mp-panel mp-panel-full" th:if="${ocorrenciasRecentes != null and !ocorrenciasRecentes.isEmpty()}">
+            <div class="mp-panel-header">
+                <h2>Ocorrências Graves Recentes</h2>
+                <a th:href="@{/maria-penha/ocorrencias}">Ver todas</a>
+            </div>
+            <div class="mp-panel-body">
+                <table class="mp-table">
+                    <thead>
+                        <tr>
+                            <th>Data/Hora</th>
+                            <th>Vítima</th>
+                            <th>Tipo</th>
+                            <th>GCM Responsável</th>
+                            <th>Acompanhamento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="oc, stat : ${ocorrenciasRecentes}" th:if="${stat.index < 5}">
+                            <td th:text="${#temporals.format(oc.dataHora, 'dd/MM/yy HH:mm')}">-</td>
+                            <td>
+                                <a th:href="@{/maria-penha/vitimas/{id}(id=${oc.vitima.id})}"
+                                   th:text="${oc.vitima.nome}">Vítima</a>
+                            </td>
+                            <td th:text="${oc.tipo.descricao}">Tipo</td>
+                            <td th:text="${oc.gcm.nome}">GCM</td>
+                            <td>
+                                <span th:if="${oc.acompanhamentoConcluido}" class="mp-acomp done">
+                                    <i class="fas fa-check"></i> Concluído
+                                </span>
+                                <span th:unless="${oc.acompanhamentoConcluido}" class="mp-acomp pending">
+                                    <i class="fas fa-clock"></i> Pendente
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Menu Rápido -->
+        <div class="mp-quick-menu">
+            <a th:href="@{/maria-penha/vitimas}" class="mp-quick-item">
+                <i class="fas fa-users"></i>
+                <span>Vítimas</span>
+            </a>
+            <a th:href="@{/maria-penha/medidas}" class="mp-quick-item">
+                <i class="fas fa-file-contract"></i>
+                <span>Medidas</span>
+            </a>
+            <a th:href="@{/maria-penha/visitas}" class="mp-quick-item">
+                <i class="fas fa-home"></i>
+                <span>Visitas</span>
+            </a>
+            <a th:href="@{/maria-penha/ocorrencias}" class="mp-quick-item">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Ocorrências</span>
+            </a>
+            <a th:href="@{/maria-penha/mapa}" class="mp-quick-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Mapa</span>
+            </a>
+        </div>
+    </main>
+
+
+</body>
+</html>

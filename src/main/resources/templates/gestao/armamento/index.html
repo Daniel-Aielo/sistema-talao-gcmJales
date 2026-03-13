@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Gestão - Armamento')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- ========== HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Gestão de Armamento</h1>
+                <p>Controle de armas, munições e cautelas da corporação</p>
+            </div>
+            <div class="page-header-actions">
+                <span class="update-time">
+                    <i class="fas fa-sync-alt"></i>
+                    Atualizado agora
+                </span>
+            </div>
+        </div>
+
+        <!-- ========== ATENÇÃO NECESSÁRIA ========== -->
+        <div id="atencao-necessaria"
+             th:if="${alertasArmas['total'] > 0 or alertasMunicao['total'] > 0 or cautelasAtrasadas.size() > 0}"
+             class="atencao-panel">
+            <div class="atencao-header">
+                <span class="atencao-title">Atenção Necessária</span>
+                <span class="atencao-count" th:text="${(alertasArmas['total'] ?: 0) + (alertasMunicao['total'] ?: 0) + cautelasAtrasadas.size()}">0</span>
+            </div>
+            <div class="atencao-items">
+                <!-- Armas com registro vencendo -->
+                <a th:href="@{/armamento/alertas}" class="atencao-item atencao-item-critical atencao-item-clickable" th:if="${alertasArmas['total'] > 0}">
+                    <span class="atencao-icon atencao-icon-danger">
+                        <i class="fas fa-id-card"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${alertasArmas['total']}">0</strong> arma(s) com registro vencendo/vencido
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <!-- Estoque baixo -->
+                <a th:href="@{/armamento/municoes/alertas}" class="atencao-item atencao-item-clickable" th:if="${alertasMunicao['estoqueBaixo'] != null and alertasMunicao['estoqueBaixo'] > 0}">
+                    <span class="atencao-icon atencao-icon-warning">
+                        <i class="fas fa-box-open"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${alertasMunicao['estoqueBaixo']}">0</strong> calibre(s) com estoque baixo
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <!-- Lotes vencidos -->
+                <a th:href="@{/armamento/municoes/alertas}" class="atencao-item atencao-item-critical atencao-item-clickable" th:if="${alertasMunicao['lotesVencidos'] != null and alertasMunicao['lotesVencidos'] > 0}">
+                    <span class="atencao-icon atencao-icon-danger">
+                        <i class="fas fa-calendar-times"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${alertasMunicao['lotesVencidos']}">0</strong> lote(s) de municao vencido(s)
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <!-- Cautelas atrasadas -->
+                <a th:href="@{/armamento/cautelas/ativas}" class="atencao-item atencao-item-critical atencao-item-clickable" th:if="${cautelasAtrasadas.size() > 0}">
+                    <span class="atencao-icon atencao-icon-danger">
+                        <i class="fas fa-clock"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${cautelasAtrasadas.size()}">0</strong> cautela(s) com devolucao atrasada
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ========== SITUAÇÃO DO ARMAMENTO (PRINCIPAL) ========== -->
+        <section class="section section-primary">
+            <div class="section-header">
+                <h2>Situação do Armamento</h2>
+            </div>
+            <div class="kpi-grid kpi-grid-5">
+                <a th:href="@{/armamento/armas?status=OPERACIONAL}" class="kpi-card kpi-clickable kpi-success">
+                    <div class="kpi-value" th:text="${stats['operacionais'] ?: 0}">0</div>
+                    <div class="kpi-label">Operacionais</div>
+                    <div class="kpi-detail">Disponíveis p/ uso</div>
+                </a>
+                <a th:href="@{/armamento/cautelas/ativas}" class="kpi-card kpi-clickable kpi-navy">
+                    <div class="kpi-value" th:text="${stats['cautelasAtivas'] ?: 0}">0</div>
+                    <div class="kpi-label">Cautelas Ativas</div>
+                    <div class="kpi-detail">Em posse de GCMs</div>
+                </a>
+                <a th:href="@{/armamento/manutencoes?status=EM_ANDAMENTO}" class="kpi-card kpi-clickable" th:classappend="${stats['manutencoesPendentes'] > 0 ? 'kpi-warning' : 'kpi-muted'}">
+                    <div class="kpi-value" th:text="${stats['manutencoesPendentes'] ?: 0}">0</div>
+                    <div class="kpi-label">Em Manutenção</div>
+                </a>
+                <a th:href="@{/armamento/armas}" class="kpi-card kpi-clickable kpi-navy">
+                    <div class="kpi-value" th:text="${stats['totalArmas'] ?: 0}">0</div>
+                    <div class="kpi-label">Total de Armas</div>
+                    <div class="kpi-detail">Acervo completo</div>
+                </a>
+                <a th:href="@{/armamento/cautelas/ativas}" class="kpi-card kpi-clickable" th:classappend="${stats['cautelasAtrasadas'] != null and stats['cautelasAtrasadas'] > 0 ? 'kpi-danger' : 'kpi-success'}">
+                    <div class="kpi-value" th:text="${stats['cautelasAtrasadas'] ?: 0}">0</div>
+                    <div class="kpi-label">Atrasadas</div>
+                    <div class="kpi-detail" th:if="${stats['cautelasAtrasadas'] == null or stats['cautelasAtrasadas'] == 0}">
+                        <i class="fas fa-check"></i> Tudo em dia
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- ========== ESTOQUE DE MUNIÇÃO ========== -->
+        <section class="section section-secondary">
+            <div class="section-header">
+                <h2>Estoque de Munição</h2>
+                <a th:href="@{/armamento/municoes}" class="section-link">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="kpi-grid kpi-grid-4">
+                <a th:href="@{/armamento/municoes}" class="kpi-card kpi-clickable kpi-metric metric-info">
+                    <div class="kpi-value-sm" th:text="${estatisticasMunicao['saldoTotal'] ?: 0}">0</div>
+                    <div class="kpi-label-sm">Total em Estoque</div>
+                </a>
+                <th:block th:each="entry, stat : ${estatisticasMunicao.saldoPorCalibre}" th:if="${stat.index < 3}">
+                    <div class="kpi-card kpi-metric" th:classappend="${entry.value < 100 ? 'metric-danger' : (entry.value < 300 ? 'metric-warning' : 'metric-success')}">
+                        <div class="kpi-value-sm" th:text="${entry.value}">0</div>
+                        <div class="kpi-label-sm" th:text="${entry.key.descricao}">Calibre</div>
+                    </div>
+                </th:block>
+            </div>
+        </section>
+
+        <!-- ========== ARMAS POR CALIBRE ========== -->
+        <section class="section section-secondary" th:if="${stats['porCalibre'] != null and !stats['porCalibre'].isEmpty()}">
+            <div class="section-header">
+                <h2>Armas por Calibre</h2>
+            </div>
+            <div class="insights-grid">
+                <div th:each="entry : ${stats['porCalibre']}" class="insight-card insight-info">
+                    <div class="insight-value" th:text="${entry.value}">0</div>
+                    <div class="insight-title" th:text="${entry.key}">Calibre</div>
+                    <div class="insight-detail">armas</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== CAUTELAS ATIVAS ========== -->
+        <section class="section" th:if="${cautelasAtivas != null and !cautelasAtivas.isEmpty()}">
+            <div class="table-interactive">
+                <div class="table-interactive__header">
+                    <h3 class="table-interactive__title">
+                        <i class="fas fa-file-signature"></i> Cautelas Ativas
+                        <span class="table-interactive__title-count" th:text="${#lists.size(cautelasAtivas)}">0</span>
+                    </h3>
+                    <div class="table-interactive__actions">
+                        <a th:href="@{/armamento/cautelas/ativas}" class="table-interactive__filter-btn">
+                            Ver todas <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="table-interactive__toolbar">
+                    <div class="table-interactive__search">
+                        <i class="fas fa-search table-interactive__search-icon"></i>
+                        <input type="text" class="table-interactive__search-input" placeholder="Buscar cautela...">
+                    </div>
+                    <span class="table-interactive__results-count"></span>
+                </div>
+                <table class="table-interactive__table">
+                    <thead>
+                        <tr>
+                            <th class="col-arma sortable">Arma</th>
+                            <th class="sortable">GCM</th>
+                            <th class="col-saida sortable">Saida</th>
+                            <th class="col-status-sm">Status</th>
+                            <th class="col-acao">Acao</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cautela, i : ${cautelasAtivas}" th:if="${i.index < 8}"
+                            th:classappend="${cautela.atrasada ? 'row-danger' : ''}">
+                            <td>
+                                <a th:href="@{/armamento/armas/{id}(id=${cautela.arma.id})}" class="cell-link cell-link-mono" th:text="${cautela.arma.identificacao}">Arma</a>
+                            </td>
+                            <td th:text="${cautela.gcm.nomeCompleto}">GCM</td>
+                            <td th:text="${#temporals.format(cautela.dataSaida, 'dd/MM HH:mm')}">Data</td>
+                            <td>
+                                <span th:if="${cautela.atrasada}" class="status-badge status-open">
+                                    Atrasada
+                                </span>
+                                <span th:unless="${cautela.atrasada}" class="status-badge status-closed">
+                                    Ativa
+                                </span>
+                            </td>
+                            <td>
+                                <a th:href="@{/armamento/cautelas/{id}(id=${cautela.id})}" class="row-action-btn" title="Ver detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========== MANUTENÇÕES PENDENTES ========== -->
+        <section class="section" th:if="${manutencoesPendentes != null and !manutencoesPendentes.isEmpty()}">
+            <div class="table-interactive">
+                <div class="table-interactive__header">
+                    <h3 class="table-interactive__title">
+                        <i class="fas fa-wrench"></i> Manutenções Pendentes
+                        <span class="table-interactive__title-count" th:text="${#lists.size(manutencoesPendentes)}">0</span>
+                    </h3>
+                    <div class="table-interactive__actions">
+                        <a th:href="@{/armamento/manutencoes}" class="table-interactive__filter-btn">
+                            Ver todas <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <table class="table-interactive__table">
+                    <thead>
+                        <tr>
+                            <th class="col-arma sortable">Arma</th>
+                            <th class="sortable">Tipo</th>
+                            <th class="col-entrada sortable">Entrada</th>
+                            <th class="col-previsao sortable">Previsao</th>
+                            <th class="col-status-sm">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m, i : ${manutencoesPendentes}" th:if="${i.index < 5}"
+                            th:classappend="${m.atrasada ? 'row-danger' : 'row-warning'}">
+                            <td>
+                                <a th:href="@{/armamento/armas/{id}(id=${m.arma.id})}" class="cell-link cell-link-mono" th:text="${m.arma.identificacao}">Arma</a>
+                            </td>
+                            <td th:text="${m.tipo}">Tipo</td>
+                            <td th:text="${#temporals.format(m.dataEntrada, 'dd/MM/yyyy')}">Data</td>
+                            <td th:text="${m.dataPrevisao != null ? #temporals.format(m.dataPrevisao, 'dd/MM/yyyy') : '-'}">Previsão</td>
+                            <td>
+                                <span th:if="${m.atrasada}" class="status-badge status-open">
+                                    Atrasada
+                                </span>
+                                <span th:unless="${m.atrasada}" class="status-badge status-open">
+                                    Em andamento
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Estado vazio se não há dados -->
+        <section class="section" th:if="${(cautelasAtivas == null or cautelasAtivas.isEmpty()) and (manutencoesPendentes == null or manutencoesPendentes.isEmpty())}">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-check-circle"></i></div>
+                <h3 class="empty-state-title">Sistema Operacional</h3>
+                <p class="empty-state-text">Todas as armas estão no acervo. Nenhuma pendência.</p>
+            </div>
+        </section>
+    </main>
+
+
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,234 @@
+/**
+ * Manutenção Lista Tática — Control GCM
+ * Foco em Contraste Máximo e Zero Inline Styles
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER TÁTICO (Navy)
+   ========================================================================== */
+
+.page-header-tatico {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+  padding: 1.5rem 2rem;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-bottom: 3px solid #0d1421;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  flex-wrap: wrap;
+}
+
+.page-header-tatico h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.page-header-tatico h1 i { color: rgba(255, 255, 255, 0.7); }
+
+.page-header-tatico p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8125rem;
+  margin: 0.25rem 0 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.page-header-tatico .btn-primary,
+.page-header-tatico .btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.75rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.page-header-tatico .btn-primary:hover,
+.page-header-tatico .btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+
+/* ==========================================================================
+   2. TABELA TÁTICA (CONTRATE E ESTRUTURA)
+   ========================================================================== */
+
+.table-tatica {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+  margin-top: -12px;
+}
+
+/* Header com Contraste Máximo */
+.table-tatica thead tr {
+  background: #1e293b; /* Navy Dark */
+}
+
+.table-tatica th {
+  color: #ffffff; /* Texto Branco para leitura perfeita */
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  padding: 1rem;
+  border: none;
+}
+
+.table-tatica th:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.table-tatica th:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+.table-tatica tbody tr {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transition: transform 0.15s ease;
+}
+
+/* Diferenciação Cromática por Status */
+.table-tatica tr.status-concluida { background: #f0fdf4; } /* Verde sutil */
+.table-tatica tr.status-atrasada { background: #fff1f2; } /* Vermelho sutil */
+.table-tatica tr.status-proxima { background: #fffbeb; }  /* Âmbar sutil */
+.table-tatica tr.status-pendente { background: #f8fafc; } /* Cinza técnico para pendentes */
+.table-tatica tr.status-agendada { background: #f0f9ff; } /* Azul sutil */
+
+.table-tatica td {
+  padding: 1.25rem 1rem;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.9375rem;
+  vertical-align: middle;
+}
+
+.table-tatica td:first-child {
+  border-left: 1px solid #e2e8f0;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.table-tatica td:last-child {
+  border-right: 1px solid #e2e8f0;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background: rgba(248, 250, 252, 0.8);
+}
+
+/* Indicadores de Prioridade (Lateral) */
+.table-tatica tr.prio-urgente td:first-child { border-left: 10px solid #dc2626 !important; }
+.table-tatica tr.prio-alta td:first-child { border-left: 10px solid #f59e0b !important; }
+.table-tatica tr.prio-media td:first-child { border-left: 10px solid #3b82f6 !important; }
+.table-tatica tr.prio-baixa td:first-child { border-left: 10px solid #94a3b8 !important; }
+
+
+/* ==========================================================================
+   3. ELEMENTOS DE DADO
+   ========================================================================== */
+
+.viatura-link {
+  color: #1e293b;
+  font-weight: 900;
+  font-size: 1rem;
+  text-decoration: none;
+  background: rgba(255,255,255,0.5);
+  padding: 0.3rem 0.6rem;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 4px;
+}
+
+.valor-destaque {
+  color: #15803d;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  background: #fff;
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #dcfce7;
+}
+
+.data-log {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #475569;
+}
+
+.maintenance-type-group { display: flex; flex-direction: column; gap: 2px; }
+.maintenance-type-main { font-weight: 800; color: #0f172a; }
+.maintenance-category-badge {
+  font-size: 0.65rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 1px 4px;
+  border-radius: 2px;
+  width: fit-content;
+}
+
+
+/* ==========================================================================
+   4. ÁREA DE COMANDO (AÇÕES)
+   ========================================================================== */
+
+.actions-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-action {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  transition: all 0.2s;
+}
+
+.btn-action-view { color: #2563eb; }
+.btn-action-view:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+.btn-action-success { color: #16a34a; }
+.btn-action-success:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+.btn-action-edit { color: #475569; }
+.btn-action-edit:hover { background: #475569; color: #fff; border-color: #475569; }
+
+.btn-action-danger { color: #dc2626; }
+.btn-action-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+
+/* ==========================================================================
+   5. BADGES
+   ========================================================================== */
+
+.badge-tatico {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.badge-concluida { background: #166534; color: #fff; }
+.badge-atrasada { background: #991b1b; color: #fff; }
+.badge-proxima { background: #b45309; color: #fff; }
+.badge-agendada { background: #0369a1; color: #fff; }
+.badge-pendente { background: #475569; color: #fff; }

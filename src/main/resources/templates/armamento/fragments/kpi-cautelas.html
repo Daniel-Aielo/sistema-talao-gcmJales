@@ -1,0 +1,8 @@
+<!-- KPI Cautelas (HTMX Fragment) -->
+<th:block xmlns:th="http://www.thymeleaf.org">
+    <div class="gov-kpi-value" th:text="${stats['cautelasAtivas'] ?: 0}">0</div>
+    <div class="gov-kpi-label">Cautelas Ativas</div>
+    <a th:href="@{/armamento/cautelas/ativas}" class="gov-kpi-link">
+        Ver todas <i class="fas fa-arrow-right"></i>
+    </a>
+</th:block>

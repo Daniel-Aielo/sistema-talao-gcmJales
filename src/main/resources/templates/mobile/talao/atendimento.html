@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       lang="pt-BR" class="mobile-view">
@@ -32,7 +32,7 @@
                     Aberto em <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}">15/02 14:30</span>
                 </span>
             </div>
-            <div class="talao-timer" id="timerContainer" th:data-abertura="${talao.dataHoraAbertura}">
+            <div class="talao-timer" id="timerContainer" th:data-abertura="${#temporals.format(talao.dataHoraAbertura, 'yyyy-MM-dd''T''HH:mm:ss')}">
                 <i class="fas fa-clock"></i>
                 <span id="timerValue">--:--</span>
             </div>
@@ -57,7 +57,7 @@
                 </div>
                 <i class="fas fa-chevron-down section-chevron" id="chevron-secao1"></i>
             </button>
-            <div id="secao1" class="section-content" style="display: none;">
+            <div id="secao1" class="section-content d-none">
                 <form th:action="@{/mobile/talao/{id}/atualizar(id=${talao.id})}" method="post" class="mobile-form">
                     <div class="mobile-form-group">
                         <label class="mobile-form-label">Natureza</label>
@@ -118,7 +118,7 @@
                 </div>
                 <i class="fas fa-chevron-down section-chevron" id="chevron-secao2"></i>
             </button>
-            <div id="secao2" class="section-content" style="display: none;">
+            <div id="secao2" class="section-content d-none">
                 <!-- Lista de guarnicao -->
                 <div id="listaGuarnicao" class="lista-itens">
                     <div th:each="g : ${guarnicao}" th:id="'guarnicao-' + ${g.id}" class="item-card">
@@ -148,7 +148,7 @@
                         <i class="fas fa-plus"></i> Adicionar
                     </button>
                 </div>
-                <div id="msgGuarnicao" class="msg-inline" style="display: none;"></div>
+                <div id="msgGuarnicao" class="msg-inline d-none"></div>
             </div>
         </div>
 
@@ -195,7 +195,7 @@
                 </div>
                 <i class="fas fa-chevron-down section-chevron" id="chevron-secao4"></i>
             </button>
-            <div id="secao4" class="section-content" style="display: none;">
+            <div id="secao4" class="section-content d-none">
                 <!-- Lista de envolvidos -->
                 <div id="listaEnvolvidos" class="lista-itens">
                     <div th:each="e : ${envolvidos}" th:id="'envolvido-' + ${e.id}" class="item-card item-envolvido">
@@ -228,7 +228,7 @@
                         <i class="fas fa-plus"></i> Adicionar
                     </button>
                 </div>
-                <div id="msgEnvolvidos" class="msg-inline" style="display: none;"></div>
+                <div id="msgEnvolvidos" class="msg-inline d-none"></div>
             </div>
         </div>
 
@@ -241,7 +241,7 @@
                 </div>
                 <i class="fas fa-chevron-down section-chevron" id="chevron-secao5"></i>
             </button>
-            <div id="secao5" class="section-content" style="display: none;">
+            <div id="secao5" class="section-content d-none">
                 <form th:action="@{/mobile/talao/{id}/atualizar(id=${talao.id})}" method="post" class="mobile-form">
                     <div class="chips-container">
                         <label class="chip" th:classappend="${talao.encaminhamento != null && talao.encaminhamento.contains('Delegacia')} ? 'chip-ativo' : ''">
@@ -305,7 +305,7 @@
                 </div>
                 <i class="fas fa-chevron-down section-chevron" id="chevron-secao6"></i>
             </button>
-            <div id="secao6" class="section-content" style="display: none;">
+            <div id="secao6" class="section-content d-none">
                 <!-- Lista de anexos -->
                 <div class="lista-anexos" th:if="${anexos != null && !anexos.isEmpty()}">
                     <div th:each="anexo : ${anexos}" class="item-anexo">
@@ -327,11 +327,11 @@
                 <form th:action="@{/talao/{id}/anexo(id=${talao.id})}" method="post" enctype="multipart/form-data" class="anexo-btns">
                     <label class="mobile-btn mobile-btn-secondary mobile-btn-sm">
                         <i class="fas fa-camera"></i> Foto
-                        <input type="file" name="arquivo" accept="image/*" capture="environment" onchange="this.form.submit()" style="display:none;">
+                        <input type="file" name="arquivo" accept="image/*" capture="environment" onchange="this.form.submit()" class="d-none">
                     </label>
                     <label class="mobile-btn mobile-btn-secondary mobile-btn-sm">
                         <i class="fas fa-file-pdf"></i> PDF
-                        <input type="file" name="arquivo" accept=".pdf" onchange="this.form.submit()" style="display:none;">
+                        <input type="file" name="arquivo" accept=".pdf" onchange="this.form.submit()" class="d-none">
                     </label>
                 </form>
             </div>
@@ -882,6 +882,10 @@
 
 <script th:inline="javascript">
 const talaoId = /*[[${talao.id}]]*/ 0;
+// Usar contextPath do layout se existir
+if (typeof contextPath === 'undefined') {
+    var contextPath = /*[[@{/}]]*/ '/';
+}
 
 // Toggle secoes
 function toggleSection(secaoId) {
@@ -903,15 +907,22 @@ function atualizarTimer() {
     if (!container) return;
 
     const timerValue = document.getElementById('timerValue');
-    const abertura = new Date(container.dataset.abertura);
+    const aberturaStr = container.dataset.abertura;
+    // Interpretar a data como horario LOCAL do servidor (Brasilia)
+    // Parsing manual para evitar problemas de timezone entre navegadores
+    const parts = aberturaStr.split(/[-T:]/);
+    const abertura = new Date(parts[0], parts[1]-1, parts[2], parts[3], parts[4], parts[5] || 0);
     const agora = new Date();
     const diffMs = agora - abertura;
-    const diffMin = Math.floor(diffMs / 1000 / 60);
+    // Usar Math.max para nunca mostrar tempo negativo (dessincronizacao de relogio)
+    const diffMin = Math.max(0, Math.floor(diffMs / 1000 / 60));
 
     const horas = Math.floor(diffMin / 60);
     const minutos = diffMin % 60;
 
-    if (horas > 0) {
+    if (diffMin < 1) {
+        timerValue.textContent = 'agora';
+    } else if (horas > 0) {
         timerValue.textContent = horas + 'h ' + minutos.toString().padStart(2, '0') + 'min';
     } else {
         timerValue.textContent = minutos + 'min';
@@ -989,7 +1000,7 @@ function adicionarGuarnicao() {
     formData.append('gcmId', gcmId);
     formData.append('funcao', funcao);
 
-    fetch('/talao/' + talaoId + '/guarnicao/ajax', {
+    fetch(contextPath + 'talao/' + talaoId + '/guarnicao/ajax', {
         method: 'POST',
         body: formData
     })
@@ -1024,7 +1035,7 @@ function adicionarGuarnicao() {
 function removerGuarnicao(id) {
     if (!confirm('Remover este GCM da guarnicao?')) return;
 
-    fetch('/talao/guarnicao/' + id + '/remover/ajax', {
+    fetch(contextPath + 'talao/guarnicao/' + id + '/remover/ajax', {
         method: 'POST'
     })
     .then(response => response.json())
@@ -1071,7 +1082,7 @@ function adicionarEnvolvido() {
     formData.append('rg', rg);
     formData.append('telefone', telefone);
 
-    fetch('/talao/' + talaoId + '/envolvido/ajax', {
+    fetch(contextPath + 'talao/' + talaoId + '/envolvido/ajax', {
         method: 'POST',
         body: formData
     })
@@ -1111,7 +1122,7 @@ function adicionarEnvolvido() {
 function removerEnvolvido(id) {
     if (!confirm('Remover este envolvido?')) return;
 
-    fetch('/talao/envolvido/' + id + '/excluir/ajax', {
+    fetch(contextPath + 'talao/envolvido/' + id + '/excluir/ajax', {
         method: 'POST'
     })
     .then(response => response.json())

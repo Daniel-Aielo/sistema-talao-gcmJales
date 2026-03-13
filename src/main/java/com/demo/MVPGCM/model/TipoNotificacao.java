@@ -1,4 +1,5 @@
 package com.demo.MVPGCM.model;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
 
 /**
  * Tipos de notificacao do sistema.

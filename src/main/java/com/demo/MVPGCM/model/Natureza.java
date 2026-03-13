@@ -24,7 +24,7 @@ public class Natureza {
     @JoinColumn(name = "grupo_id")
     private GrupoNatureza grupo;
 
-    @Pattern(regexp = "^[A-Z]\\d{2,3}$", message = "Codigo deve estar no formato X00 ou X000 (letra + 2 ou 3 digitos)")
+    @Pattern(regexp = "^[A-Za-z]\\d{2,3}$", message = "Codigo deve estar no formato X00 ou X000 (letra + 2 ou 3 digitos)")
     @Column(unique = true, length = 4)
     private String codigo;
 
@@ -65,7 +65,12 @@ public class Natureza {
 
     @PrePersist
     @PreUpdate
-    private void atualizarDescricao() {
+    private void preSave() {
+        // Normalizar codigo para maiusculas
+        if (codigo != null) {
+            this.codigo = codigo.toUpperCase().trim();
+        }
+        // Atualizar descricao
         if (codigo != null && nome != null) {
             this.descricao = codigo + " - " + nome;
         }

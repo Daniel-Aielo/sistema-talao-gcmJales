@@ -1,7 +1,7 @@
 package com.demo.MVPGCM.controller;
 
-import com.demo.MVPGCM.model.Abastecimento;
-import com.demo.MVPGCM.service.AbastecimentoService;
+import com.demo.MVPGCM.modules.frota.model.Abastecimento;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;

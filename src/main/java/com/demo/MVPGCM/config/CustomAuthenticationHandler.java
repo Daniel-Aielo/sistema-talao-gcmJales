@@ -30,7 +30,32 @@ public class CustomAuthenticationHandler implements AuthenticationSuccessHandler
                                         Authentication authentication) throws IOException, ServletException {
         String clientIp = getClientIp(request);
         rateLimitingService.limparTentativas(clientIp);
-        response.sendRedirect(request.getContextPath() + "/gestao/taloes");
+
+        // Detectar se e acesso mobile pelo User-Agent
+        String userAgent = request.getHeader("User-Agent");
+        boolean isMobile = userAgent != null &&
+            (userAgent.toLowerCase().contains("mobile") ||
+             userAgent.toLowerCase().contains("android") ||
+             userAgent.toLowerCase().contains("iphone"));
+
+        // Verificar se usuario e agente (operador de talao)
+        boolean isAgente = authentication.getAuthorities().stream()
+            .anyMatch(auth -> auth.getAuthority().equals("ROLE_AGENTE"));
+
+        // Verificar se ha uma URL salva para redirect
+        String redirectUrl = (String) request.getSession().getAttribute("REDIRECT_URL");
+        if (redirectUrl != null && !redirectUrl.isEmpty()) {
+            request.getSession().removeAttribute("REDIRECT_URL");
+            response.sendRedirect(redirectUrl);
+        } else if (isMobile) {
+            response.sendRedirect(request.getContextPath() + "/mobile");
+        } else if (isAgente) {
+            // Agentes vao direto para a tela operacional de taloes
+            response.sendRedirect(request.getContextPath() + "/talao");
+        } else {
+            // Gestores vao para o dashboard de gestao
+            response.sendRedirect(request.getContextPath() + "/gestao/taloes");
+        }
     }
 
     @Override

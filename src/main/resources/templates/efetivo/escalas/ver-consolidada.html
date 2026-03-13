@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Escala - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main escala-consolidada">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>
+            </svg>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1 th:text="${'Escala ' + consolidada.mesAnoFormatado}">Escala Marco/2026</h1>
+                <p>
+                    <span class="escala-status"
+                          th:classappend="${consolidadaEntity.status.name() == 'PUBLICADA' ? 'escala-status-publicada' : 'escala-status-rascunho'}">
+                        <span class="escala-status-dot"></span>
+                        <span th:text="${consolidadaEntity.status.descricao}">Rascunho</span>
+                    </span>
+                    <span th:text="${' - ' + consolidadaEntity.totalTurnos + ' equipes'}"> - 4 equipes</span>
+                </p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas}" class="btn btn-secondary">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Voltar
+                </a>
+                <!-- Botao Criar Proximo Mes -->
+                <th:block th:unless="${proximoMesJaExiste}">
+                    <form th:action="@{/efetivo/escalas/consolidada/{id}/copiar-proximo-mes(id=${consolidadaEntity.id})}"
+                          method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-secondary"
+                                th:title="${'Criar escala para ' + proximoMesDescricao}">
+                            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" x2="16" y1="2" y2="6"/>
+                                <line x1="8" x2="8" y1="2" y2="6"/>
+                                <line x1="3" x2="21" y1="10" y2="10"/>
+                                <path d="m9 16 3 3 3-3"/>
+                            </svg>
+                            <span th:text="${'Criar ' + proximoMesDescricao}">Criar Abril/2026</span>
+                        </button>
+                    </form>
+                </th:block>
+                <th:block th:if="${consolidadaEntity.podePublicar}">
+                    <form th:action="@{/efetivo/escalas/consolidada/{id}/publicar(id=${consolidadaEntity.id})}"
+                          method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-primary"
+                                onclick="return confirm('Publicar esta escala? Todas as escalas de equipes serão publicadas.')">
+                            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 6 9 17l-5-5"/>
+                            </svg>
+                            Publicar
+                        </button>
+                    </form>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- ESCALAS POR EQUIPE -->
+        <div class="escala-turnos-bar" th:if="${not #lists.isEmpty(consolidadaEntity.escalas)}">
+            <span class="escala-bar-label">Escalas por equipe:</span>
+            <div class="escala-turnos-links">
+                <th:block th:each="escala : ${consolidadaEntity.escalas}">
+                    <a th:href="@{/efetivo/escalas/{id}(id=${escala.id})}"
+                       class="escala-turno-link"
+                       th:style="'border-left-color:' + ${escala.turno.cor}">
+                        <span class="escala-turno-dot" th:style="'background:' + ${escala.turno.cor}"></span>
+                        <span th:text="${escala.turno.nome}">Alfa</span>
+                        <span class="escala-turno-servicos" th:text="${escala.totalServicos} + ' serv.'">0 serv.</span>
+                    </a>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="escala-kpi-grid" th:if="${consolidada != null}">
+            <div class="escala-kpi-card" data-type="servico">
+                <span class="escala-kpi-label">Total Servicos</span>
+                <span class="escala-kpi-value" th:text="${consolidada.totalServicos}">0</span>
+            </div>
+            <div class="escala-kpi-card" data-type="gcms">
+                <span class="escala-kpi-label">GCMs Escalados</span>
+                <span class="escala-kpi-value" th:text="${consolidada.gcmsEscalados}">0</span>
+            </div>
+            <div class="escala-kpi-card" th:attr="data-type=${consolidada.diasComDeficit > 0 ? 'alerta' : 'ok'}">
+                <span class="escala-kpi-label">Dias com Deficit</span>
+                <span class="escala-kpi-value" th:text="${consolidada.diasComDeficit}">0</span>
+            </div>
+            <div class="escala-kpi-card" data-type="ok">
+                <span class="escala-kpi-label">Cobertura Media</span>
+                <span class="escala-kpi-value" th:text="${consolidada.coberturaMedia + '%'}">0%</span>
+            </div>
+        </div>
+
+        <!-- CALENDARIO CONSOLIDADO -->
+        <div class="escala-calendario-section" th:if="${consolidada != null and not #lists.isEmpty(consolidada.dias)}">
+            <!-- Header dos dias da semana -->
+            <div class="escala-calendario-header">
+                <span>DOM</span>
+                <span>SEG</span>
+                <span>TER</span>
+                <span>QUA</span>
+                <span>QUI</span>
+                <span>SEX</span>
+                <span>SAB</span>
+            </div>
+
+            <!-- Grid de dias -->
+            <div class="escala-calendario-grid">
+                <th:block th:each="semana : ${consolidada.semanas}">
+                    <th:block th:each="dia : ${semana}">
+                        <!-- Dia vazio -->
+                        <div th:if="${dia == null}" class="escala-calendario-dia escala-dia-vazio"></div>
+
+                        <!-- Dia com dados -->
+                        <div th:if="${dia != null}" class="escala-calendario-dia"
+                             th:classappend="${dia.classeCss != null ? ('escala-' + dia.classeCss) : ''}"
+                             th:data-data="${dia.data}">
+
+                            <!-- Header do dia -->
+                            <div class="escala-dia-header">
+                                <span class="escala-dia-numero" th:text="${dia.dia}">15</span>
+                                <span class="escala-dia-semana" th:text="${dia.diaSemana}">SEG</span>
+                            </div>
+
+                            <!-- Secao Diurno -->
+                            <div class="escala-horario-secao escala-horario-diurno" th:if="${dia.diurno != null}">
+                                <div class="escala-horario-header">
+                                    <span class="escala-horario-label">DIURNO</span>
+                                    <span class="escala-turno-nome" th:text="${dia.diurno.turnoAtivo?.nome}"
+                                          th:style="'color:' + ${dia.diurno.turnoAtivo?.cor}">ALFA</span>
+                                </div>
+                                <div class="escala-horario-cobertura" th:classappend="${dia.diurno.coberturaClasse}">
+                                    <span class="escala-cobertura-num" th:text="${dia.diurno.cobertura}">6/6</span>
+                                    <svg th:if="${dia.diurno.temDeficit}" class="icon escala-alert-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                                    </svg>
+                                </div>
+                                <div class="escala-gcm-lista-compacta" th:if="${dia.diurno.gcmsEscalados != null and not #lists.isEmpty(dia.diurno.gcmsEscalados)}">
+                                    <th:block th:each="gcm, stat : ${dia.diurno.nomesCompactos}">
+                                        <span th:if="${stat.index < 3}" class="escala-gcm-tag" th:text="${gcm}">Silva</span>
+                                    </th:block>
+                                    <span th:if="${dia.diurno.gcmsEscalados != null and #lists.size(dia.diurno.gcmsEscalados) > 3}" class="escala-gcm-mais"
+                                          th:text="'+' + (${#lists.size(dia.diurno.gcmsEscalados)} - 3)">+3</span>
+                                </div>
+                                <div class="escala-gcm-lista-compacta escala-vazia" th:if="${dia.diurno.gcmsEscalados == null or #lists.isEmpty(dia.diurno.gcmsEscalados)}">
+                                    <span class="escala-sem-agentes">Sem agentes</span>
+                                </div>
+                            </div>
+
+                            <!-- Secao Noturno -->
+                            <div class="escala-horario-secao escala-horario-noturno" th:if="${dia.noturno != null}">
+                                <div class="escala-horario-header">
+                                    <span class="escala-horario-label">NOTURNO</span>
+                                    <span class="escala-turno-nome" th:text="${dia.noturno.turnoAtivo?.nome}"
+                                          th:style="'color:' + ${dia.noturno.turnoAtivo?.cor}">BRAVO</span>
+                                </div>
+                                <div class="escala-horario-cobertura" th:classappend="${dia.noturno.coberturaClasse}">
+                                    <span class="escala-cobertura-num" th:text="${dia.noturno.cobertura}">6/6</span>
+                                    <svg th:if="${dia.noturno.temDeficit}" class="icon escala-alert-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                                    </svg>
+                                </div>
+                                <div class="escala-gcm-lista-compacta" th:if="${dia.noturno.gcmsEscalados != null and not #lists.isEmpty(dia.noturno.gcmsEscalados)}">
+                                    <th:block th:each="gcm, stat : ${dia.noturno.nomesCompactos}">
+                                        <span th:if="${stat.index < 3}" class="escala-gcm-tag" th:text="${gcm}">Souza</span>
+                                    </th:block>
+                                    <span th:if="${dia.noturno.gcmsEscalados != null and #lists.size(dia.noturno.gcmsEscalados) > 3}" class="escala-gcm-mais"
+                                          th:text="'+' + (${#lists.size(dia.noturno.gcmsEscalados)} - 3)">+3</span>
+                                </div>
+                                <div class="escala-gcm-lista-compacta escala-vazia" th:if="${dia.noturno.gcmsEscalados == null or #lists.isEmpty(dia.noturno.gcmsEscalados)}">
+                                    <span class="escala-sem-agentes">Sem agentes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div th:if="${consolidada == null or #lists.isEmpty(consolidada.dias)}" class="escala-empty-state">
+            <svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                <line x1="16" x2="16" y1="2" y2="6"/>
+                <line x1="8" x2="8" y1="2" y2="6"/>
+                <line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+            <h3>Calendario nao disponivel</h3>
+            <p>Nao foi possivel carregar os dados do calendario.</p>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

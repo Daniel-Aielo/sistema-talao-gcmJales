@@ -1,7 +1,12 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.efetivo.service.GcmHistoricoSituacaoService;
+import com.demo.MVPGCM.modules.efetivo.model.SituacaoGcm;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.PostoGcm;
 
 import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.GcmRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -230,7 +235,7 @@ class GcmServiceTest {
         @Test
         @DisplayName("Deve buscar com filtros combinados")
         void deveBuscarComFiltrosCombinados() {
-            when(gcmRepository.buscarComFiltros(true, SituacaoGcm.ATIVO, PostoGcm.GCM, "Operacional", "Silva"))
+            when(gcmRepository.buscarComFiltros(true, SituacaoGcm.ATIVO.name(), PostoGcm.GCM.name(), "Operacional", "Silva"))
                 .thenReturn(Arrays.asList(gcm));
 
             List<Gcm> resultado = gcmService.buscarComFiltros(true, SituacaoGcm.ATIVO, PostoGcm.GCM, "Operacional", "Silva");

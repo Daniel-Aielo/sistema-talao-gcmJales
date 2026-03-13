@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Rondas - Ronda Escolar')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- CABEÇALHO E BREADCRUMB -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar}">Ronda Escolar</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Rondas</li>
+            </ol>
+        </nav>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">Rondas Realizadas</h2>
+                    <span class="text-muted text-sm">Registro histórico de monitoramento escolar</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/ronda-escolar/rondas/nova}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus mr-1"></i> Nova Ronda
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENSAGENS -->
+        <div th:if="${mensagem}" class="alert alert-success mb-4">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger mb-4">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- KPI GRID - PADRÃO OPERACIONAL -->
+        <div class="kpi-grid mb-4" th:if="${kpis != null}">
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${kpis.hoje ?: 0}">0</span>
+                <span class="kpi-label">HOJE</span>
+            </div>
+            <div class="kpi-card kpi-info">
+                <span class="kpi-value" th:text="${kpis.semana ?: 0}">0</span>
+                <span class="kpi-label">ESTA SEMANA</span>
+            </div>
+            <div class="kpi-card kpi-neutral">
+                <span class="kpi-value" th:text="${kpis.mes ?: 0}">0</span>
+                <span class="kpi-label">ESTE MÊS</span>
+            </div>
+            <div class="kpi-card kpi-warning" th:classappend="${(kpis.comOcorrencias ?: 0) > 0 ? 'border-left-warning' : ''}">
+                <span class="kpi-value" th:text="${kpis.comOcorrencias ?: 0}">0</span>
+                <span class="kpi-label">COM OCORRÊNCIAS</span>
+            </div>
+        </div>
+
+        <!-- FILTROS E BUSCA -->
+        <div class="card mb-3">
+            <div class="card-body py-3">
+                <form th:action="@{/ronda-escolar/rondas}" method="get" id="filter-form">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">Todos os status</option>
+                                <option value="REALIZADA" th:selected="${filtroStatus?.name() == 'REALIZADA'}">Realizadas</option>
+                                <option value="PENDENTE" th:selected="${filtroStatus?.name() == 'PENDENTE'}">Pendentes</option>
+                                <option value="CANCELADA" th:selected="${filtroStatus?.name() == 'CANCELADA'}">Canceladas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="escolaId" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">Todas as escolas</option>
+                                <option th:each="e : ${escolas}" th:value="${e.id}" th:text="${e.nome}" th:selected="${filtroEscolaId == e.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" name="dataInicio" th:value="${filtroDataInicio}" class="form-control form-control-sm" placeholder="Início">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" name="dataFim" th:value="${filtroDataFim}" class="form-control form-control-sm" placeholder="Fim">
+                        </div>
+                        <div class="col-md-2 d-flex gap-1">
+                            <button type="submit" class="btn btn-secondary btn-sm flex-fill">
+                                <i class="fas fa-filter"></i>
+                            </button>
+                            <a th:href="@{/ronda-escolar/rondas}" class="btn btn-outline-secondary btn-sm flex-fill" 
+                               th:if="${filtroStatus != null or filtroEscolaId != null or filtroDataInicio != null}">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TABELA DE RESULTADOS -->
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>DATA / HORA</th>
+                                <th>ESCOLA</th>
+                                <th>GCM / VIATURA</th>
+                                <th class="text-center">GPS</th>
+                                <th class="text-center">FOTO</th>
+                                <th class="text-center">STATUS</th>
+                                <th class="text-right pr-4">AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ronda : ${rondas.content}" th:classappend="${ronda.temOcorrencias() ? 'bg-warning-light' : ''}">
+                                <td class="font-mono text-xs">
+                                    <span th:text="${ronda.dataHoraFormatada}">Data</span>
+                                    <small class="d-block text-muted" th:text="${ronda.duracaoFormatada ?: '-'}">Duração</small>
+                                </td>
+                                <td>
+                                    <a th:href="@{/ronda-escolar/rondas/ver/{id}(id=${ronda.id})}"
+                                       class="font-weight-600 text-gray-800"
+                                       th:text="${ronda.escola?.nome ?: 'Não vinculada'}">Escola</a>
+                                </td>
+                                <td>
+                                    <div class="text-sm" th:text="${ronda.gcm?.nome ?: '-'}">GCM</div>
+                                    <small class="text-muted" th:text="${ronda.viatura != null ? 'Viatura: ' + ronda.viatura.prefixo : '-'}">Viatura</small>
+                                </td>
+                                <td class="text-center">
+                                    <i th:if="${ronda.temCoordenadas()}" class="fas fa-map-marker-alt text-success" th:title="${ronda.distanciaFormatada}"></i>
+                                    <i th:unless="${ronda.temCoordenadas()}" class="fas fa-times text-muted opacity-50" title="Sem GPS"></i>
+                                </td>
+                                <td class="text-center">
+                                    <i th:if="${ronda.temFoto()}" class="fas fa-camera text-info" title="Foto registrada"></i>
+                                    <i th:unless="${ronda.temFoto()}" class="fas fa-camera text-muted opacity-30" title="Sem foto"></i>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex align-items-center">
+                                        <span class="status-dot" th:classappend="${ronda.status?.name() == 'REALIZADA' ? 'bg-success' : (ronda.status?.name() == 'CANCELADA' ? 'bg-secondary' : 'bg-warning')}"></span>
+                                        <span class="text-xs font-weight-600 uppercase ml-1" 
+                                              th:text="${ronda.status?.descricao ?: 'Pendente'}">Status</span>
+                                    </div>
+                                    <div th:if="${ronda.temOcorrencias()}" class="mt-1">
+                                        <span class="badge badge-warning text-xs">
+                                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                                            <span th:text="${ronda.totalOcorrencias}">0</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="text-right pr-3">
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/ronda-escolar/rondas/ver/{id}(id=${ronda.id})}"
+                                           class="btn btn-outline-secondary" title="Ver detalhes">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <form th:if="${ronda.status?.name() != 'CANCELADA'}"
+                                              th:action="@{/ronda-escolar/rondas/excluir/{id}(id=${ronda.id})}"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('Tem certeza que deseja excluir esta ronda?');">
+                                            <button type="submit" class="btn btn-outline-danger" title="Excluir">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${rondas.content.isEmpty()}">
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-clock text-muted mb-3 d-block" style="font-size: 2rem;"></i>
+                                    <p class="text-muted">Nenhuma ronda encontrada</p>
+                                    <a th:href="@{/ronda-escolar/rondas/nova}" class="btn btn-primary btn-sm">
+                                        Nova Ronda
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- RODAPÉ DA TABELA / PAGINAÇÃO -->
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2" th:if="${rondas.totalPages > 0}">
+                <span class="text-xs text-muted">
+                    Mostrando <strong th:text="${rondas.number * rondas.size + 1}">1</strong>-
+                    <strong th:text="${rondas.number * rondas.size + rondas.numberOfElements}">10</strong> 
+                    de <strong th:text="${rondas.totalElements}">100</strong> registros
+                </span>
+                
+                <nav th:if="${rondas.totalPages > 1}">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item" th:classappend="${rondas.first ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/ronda-escolar/rondas(page=${rondas.number - 1}, status=${filtroStatus}, escolaId=${filtroEscolaId}, dataInicio=${filtroDataInicio}, dataFim=${filtroDataFim})}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, rondas.totalPages - 1)}"
+                            th:if="${i >= rondas.number - 2 and i <= rondas.number + 2}"
+                            th:classappend="${i == rondas.number ? 'active' : ''}">
+                            <a class="page-link" th:href="@{/ronda-escolar/rondas(page=${i}, status=${filtroStatus}, escolaId=${filtroEscolaId}, dataInicio=${filtroDataInicio}, dataFim=${filtroDataFim})}" th:text="${i + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${rondas.last ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/ronda-escolar/rondas(page=${rondas.number + 1}, status=${filtroStatus}, escolaId=${filtroEscolaId}, dataInicio=${filtroDataInicio}, dataFim=${filtroDataFim})}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </main>
+
+    <!-- FAB MOBILE -->
+    <a th:href="@{/ronda-escolar/rondas/nova}" class="btn-fab d-md-none" title="Nova Ronda">
+        <i class="fas fa-plus"></i>
+    </a>
+
+    <link rel="stylesheet" th:href="@{/css/gestao-ronda-escolar.css}">
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

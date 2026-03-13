@@ -1,0 +1,123 @@
+/**
+ * Gestao Frota CSS — Control GCM
+ * Estilos EXCLUSIVOS da tela gestao/frota/index.html
+ *
+ * Dashboard de gestao de frota/viaturas
+ */
+
+/* ==========================================================================
+   1. TABELAS - COLUNAS COM LARGURA FIXA
+   ========================================================================== */
+
+/* Coluna de ranking */
+.col-rank {
+  width: 44px;
+}
+
+/* Coluna de prefixo/viatura */
+.col-prefixo {
+  width: 100px;
+}
+
+/* Coluna de placa */
+.col-placa {
+  width: 100px;
+}
+
+/* Coluna de status */
+.col-status {
+  width: 120px;
+}
+
+/* Coluna de valor monetario */
+.col-valor {
+  width: 100px;
+}
+
+/* Coluna de KM/litros */
+.col-quantidade {
+  width: 90px;
+}
+
+/* Coluna de data */
+.col-data {
+  width: 100px;
+}
+
+/* Coluna de acao */
+.col-acao {
+  width: 70px;
+}
+
+
+/* ==========================================================================
+   2. SUBTITULO DE CELULA (placa abaixo do prefixo)
+   ========================================================================== */
+
+.cell-subtitle {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--gray-500);
+  font-weight: 400;
+  margin-top: 0.125rem;
+}
+
+
+/* ==========================================================================
+   3. ATENCAO ITEM CLICKABLE
+   ========================================================================== */
+
+.atencao-item-clickable {
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.atencao-item-clickable:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.atencao-action {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2);
+  transition: all 0.15s ease;
+}
+
+.atencao-item-clickable:hover .atencao-action {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, #0a0f1a 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.3);
+}
+
+
+/* ==========================================================================
+   4. KPI MUTED (sem dados)
+   ========================================================================== */
+
+.kpi-muted {
+  border-left-color: var(--gray-300);
+  opacity: 0.7;
+}
+
+
+/* ==========================================================================
+   5. MARGIN HELPER
+   ========================================================================== */
+
+.mr-1 {
+  margin-right: 0.25rem;
+}
+
+.ml-1 {
+  margin-left: 0.25rem;
+}

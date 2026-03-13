@@ -4,154 +4,199 @@
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-search"></i> <span th:text="${sindicancia.id != null ? 'Editar' : 'Nova'}">Nova</span> Sindicancia</h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/sindicancias}">Sindicancias</a></li>
-                        <li class="breadcrumb-item active" th:text="${sindicancia.id != null ? 'Editar' : 'Nova'}">Nova</li>
-                    </ol>
-                </nav>
-            </div>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Denuncia de Origem (se houver) -->
-        <div th:if="${denuncia != null}" class="alert-panel alert-panel-info">
-            <i class="fas fa-link"></i>
-            <div>
-                <strong>Vinculada a denuncia:</strong>
-                <a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}" th:text="${denuncia.protocolo}" style="color: inherit; font-weight: 600;">DEN-001</a>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div class="gov-page-icon" aria-hidden="true">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div>
+                    <h1 th:text="${sindicancia.id != null ? 'Editar Sindicancia' : 'Nova Sindicancia'}">Nova Sindicancia</h1>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">/</span>
+                        <a th:href="@{/corregedoria/sindicancias}">Sindicancias</a>
+                        <span class="separator">/</span>
+                        <span class="current" th:text="${sindicancia.id != null ? 'Editar' : 'Nova'}">Nova</span>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================================================================
+             TOOLBAR
+             ================================================================ -->
+        <nav class="gov-toolbar" aria-label="Acoes rapidas">
+            <span class="gov-toolbar-label">Acoes:</span>
+
+            <a th:href="@{/corregedoria/sindicancias}" class="gov-toolbar-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Voltar</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             DENUNCIA DE ORIGEM (se houver)
+             ================================================================ -->
+        <div th:if="${denuncia != null}" class="gov-alert-banner warning" style="margin-bottom: 1.5rem;">
+            <i class="fas fa-link gov-alert-icon" style="color: var(--gov-warning);"></i>
+            <div class="gov-alert-content">
+                <p class="gov-alert-title" style="color: var(--gov-warning);">Vinculada a denuncia</p>
+                <a th:href="@{/corregedoria/denuncias/{id}(id=${denuncia.id})}"
+                   th:text="${denuncia.protocolo}"
+                   class="gov-link" style="font-weight: 600;">DEN-001</a>
             </div>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="form-progress">
-            <div class="progress-step active" data-step="1">
-                <span class="step-number">1</span>
-                <span class="step-label">Dados Basicos</span>
+        <!-- ================================================================
+             PROGRESS INDICATOR
+             ================================================================ -->
+        <div class="gov-form-progress" role="progressbar" aria-label="Progresso do formulario">
+            <div class="gov-progress-step active" data-step="1">
+                <span class="gov-step-number">1</span>
+                <span class="gov-step-label">Dados Basicos</span>
             </div>
-            <div class="progress-step" data-step="2">
-                <span class="step-number">2</span>
-                <span class="step-label">Fatos e Objeto</span>
+            <div class="gov-progress-step" data-step="2">
+                <span class="gov-step-number">2</span>
+                <span class="gov-step-label">Fatos e Objeto</span>
             </div>
-            <div class="progress-step" data-step="3">
-                <span class="step-number">3</span>
-                <span class="step-label">Finalizacao</span>
+            <div class="gov-progress-step" data-step="3">
+                <span class="gov-step-number">3</span>
+                <span class="gov-step-label">Finalizacao</span>
             </div>
         </div>
 
-        <form th:action="@{/corregedoria/sindicancias/salvar}" method="post" th:object="${sindicancia}" id="form-sindicancia">
+        <!-- ================================================================
+             FORM
+             ================================================================ -->
+        <form th:action="@{/corregedoria/sindicancias/salvar}" method="post" th:object="${sindicancia}"
+              id="form-sindicancia" class="gov-form">
             <input type="hidden" th:field="*{id}" />
             <input type="hidden" th:if="${denuncia != null}" name="denunciaId" th:value="${denuncia.id}" />
 
             <!-- Secao 1: Dados Basicos -->
-            <div class="card form-section" data-section="1">
-                <div class="card-header">
-                    <div class="section-title">
-                        <span class="section-badge">1</span>
-                        <h5><i class="fas fa-user-tie"></i> Dados Basicos</h5>
+            <section class="gov-form-card" data-section="1">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">1</span>
+                        <h2><i class="fas fa-user-tie" aria-hidden="true"></i> Dados Basicos</h2>
                     </div>
-                    <span class="required-hint"><span class="text-danger">*</span> Campos obrigatorios</span>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">GCM Sindicado <span class="text-danger">*</span></label>
-                            <select name="gcmSindicadoId" class="form-select" required th:disabled="${denuncia != null}">
+                    <span class="gov-required-hint"><span class="required-mark">*</span> Campos obrigatorios</span>
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-grid">
+                        <div class="gov-form-group col-md-6">
+                            <label for="gcmSindicadoId" class="gov-label">
+                                GCM Sindicado <span class="required-mark">*</span>
+                            </label>
+                            <select name="gcmSindicadoId" id="gcmSindicadoId" class="gov-select" required
+                                    th:disabled="${denuncia != null}">
                                 <option value="">Selecione o GCM...</option>
                                 <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
                                         th:selected="${(sindicancia.gcmSindicado != null and sindicancia.gcmSindicado.id == g.id) or (denuncia != null and denuncia.gcmDenunciado.id == g.id)}">GCM</option>
                             </select>
                             <input th:if="${denuncia != null}" type="hidden" name="gcmSindicadoId" th:value="${denuncia.gcmDenunciado.id}" />
-                            <div class="field-hint">
-                                <i class="fas fa-info-circle"></i>
+                            <div class="gov-field-hint">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i>
                                 <span>GCM a ser investigado</span>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Sindicante <span class="text-danger">*</span></label>
-                            <select name="sindicanteId" class="form-select" required>
+                        <div class="gov-form-group col-md-6">
+                            <label for="sindicanteId" class="gov-label">
+                                Sindicante <span class="required-mark">*</span>
+                            </label>
+                            <select name="sindicanteId" id="sindicanteId" class="gov-select" required>
                                 <option value="">Selecione o Sindicante...</option>
                                 <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
                                         th:selected="${sindicancia.sindicante != null and sindicancia.sindicante.id == g.id}">GCM</option>
                             </select>
-                            <div class="field-hint">
-                                <i class="fas fa-info-circle"></i>
+                            <div class="gov-field-hint">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i>
                                 <span>GCM responsavel pela conducao da sindicancia</span>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Secao 2: Fatos e Objeto -->
-            <div class="card form-section mt-3" data-section="2">
-                <div class="card-header">
-                    <div class="section-title">
-                        <span class="section-badge">2</span>
-                        <h5><i class="fas fa-file-alt"></i> Fatos e Objeto</h5>
+            <section class="gov-form-card" data-section="2">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">2</span>
+                        <h2><i class="fas fa-file-alt" aria-hidden="true"></i> Fatos e Objeto</h2>
                     </div>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label">Ementa / Objeto <span class="text-danger">*</span></label>
-                            <textarea th:field="*{ementa}" class="form-control" rows="3" required minlength="20" maxlength="1000"
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-grid">
+                        <div class="gov-form-group col-12">
+                            <label for="ementa" class="gov-label">
+                                Ementa / Objeto <span class="required-mark">*</span>
+                            </label>
+                            <textarea th:field="*{ementa}" id="ementa" class="gov-textarea"
+                                      rows="3" required minlength="20" maxlength="1000"
                                       placeholder="Descreva o objeto da sindicancia (ex: Apurar possivel conduta irregular...)"></textarea>
-                            <div class="field-hint">
-                                <i class="fas fa-info-circle"></i>
+                            <div class="gov-field-hint">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i>
                                 <span>Resumo do que sera investigado (min. 20 caracteres)</span>
                             </div>
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label">Fatos Apurados</label>
-                            <textarea th:field="*{fatosApurados}" class="form-control" rows="4" maxlength="5000"
+                        <div class="gov-form-group col-12">
+                            <label for="fatosApurados" class="gov-label">Fatos Apurados</label>
+                            <textarea th:field="*{fatosApurados}" id="fatosApurados" class="gov-textarea"
+                                      rows="4" maxlength="5000"
                                       placeholder="Descreva os fatos a serem apurados..."></textarea>
-                            <div class="field-hint">
-                                <i class="fas fa-info-circle"></i>
+                            <div class="gov-field-hint">
+                                <i class="fas fa-info-circle" aria-hidden="true"></i>
                                 <span>Detalhamento dos fatos que motivaram a sindicancia</span>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Secao 3: Finalizacao -->
-            <div class="card form-section mt-3" data-section="3">
-                <div class="card-header">
-                    <div class="section-title">
-                        <span class="section-badge">3</span>
-                        <h5><i class="fas fa-sticky-note"></i> Finalizacao</h5>
+            <section class="gov-form-card" data-section="3">
+                <header class="gov-form-card-header">
+                    <div class="gov-section-title">
+                        <span class="gov-section-badge">3</span>
+                        <h2><i class="fas fa-sticky-note" aria-hidden="true"></i> Finalizacao</h2>
+                    </div>
+                </header>
+                <div class="gov-form-card-body">
+                    <div class="gov-form-group">
+                        <label for="observacoes" class="gov-label">Observacoes</label>
+                        <textarea th:field="*{observacoes}" id="observacoes" class="gov-textarea"
+                                  rows="3" maxlength="2000"
+                                  placeholder="Observacoes adicionais, informacoes complementares..."></textarea>
                     </div>
                 </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label">Observacoes</label>
-                            <textarea th:field="*{observacoes}" class="form-control" rows="3" maxlength="2000"
-                                      placeholder="Observacoes adicionais, informacoes complementares..."></textarea>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
 
-            <!-- Botoes -->
-            <div class="form-actions mt-4">
-                <a th:href="@{/corregedoria/sindicancias}" class="btn btn-secondary btn-lg">
-                    <i class="fas fa-arrow-left"></i> Cancelar
+            <!-- ================================================================
+                 FORM ACTIONS
+                 ================================================================ -->
+            <div class="gov-form-actions">
+                <a th:href="@{/corregedoria/sindicancias}" class="gov-btn gov-btn-secondary">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                    Cancelar
                 </a>
-                <button type="submit" class="btn btn-primary btn-lg">
-                    <i class="fas fa-save"></i> Salvar Sindicancia
+                <button type="submit" class="gov-btn gov-btn-primary">
+                    <i class="fas fa-save" aria-hidden="true"></i>
+                    Salvar Sindicancia
                 </button>
             </div>
         </form>
@@ -163,8 +208,8 @@
     <script>
         // Update progress bar on scroll
         document.addEventListener('DOMContentLoaded', function() {
-            const sections = document.querySelectorAll('.form-section');
-            const progressSteps = document.querySelectorAll('.progress-step');
+            const sections = document.querySelectorAll('.gov-form-card[data-section]');
+            const progressSteps = document.querySelectorAll('.gov-progress-step');
 
             function updateProgress() {
                 let currentSection = 1;

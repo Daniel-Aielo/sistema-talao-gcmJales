@@ -1,10 +1,12 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
 
-import com.demo.MVPGCM.model.Abastecimento;
-import com.demo.MVPGCM.model.TipoCombustivel;
-import com.demo.MVPGCM.model.Viatura;
-import com.demo.MVPGCM.repository.AbastecimentoRepository;
-import com.demo.MVPGCM.repository.ViaturaRepository;
+import com.demo.MVPGCM.modules.frota.model.Abastecimento;
+import com.demo.MVPGCM.modules.frota.model.TipoCombustivel;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.frota.repository.AbastecimentoRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

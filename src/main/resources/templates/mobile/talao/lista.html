@@ -41,9 +41,12 @@
                     Aberto <span th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}">15/02 14:30</span>
                 </div>
             </div>
-            <div class="card-actions">
+            <div class="card-actions card-actions-dual">
                 <a th:href="@{/mobile/talao/{id}(id=${talao.id})}" class="btn-action btn-primary">
-                    <i class="fas fa-edit"></i> Continuar
+                    <i class="fas fa-edit"></i> Atender
+                </a>
+                <a th:href="@{/mobile/talao/{id}/fechar(id=${talao.id})}" class="btn-action btn-success">
+                    <i class="fas fa-check-circle"></i> Fechar
                 </a>
             </div>
         </div>
@@ -97,6 +100,25 @@
 </a>
 
 <div th:replace="~{mobile/fragments/layout-mobile :: toasts}"></div>
+
+<style>
+    .card-actions-dual {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .card-actions-dual .btn-action {
+        flex: 1;
+        justify-content: center;
+    }
+    .btn-success {
+        background: var(--status-green) !important;
+        color: white !important;
+        border-color: var(--status-green) !important;
+    }
+    .btn-success:hover {
+        background: #14532d !important;
+    }
+</style>
 
 </body>
 </html>

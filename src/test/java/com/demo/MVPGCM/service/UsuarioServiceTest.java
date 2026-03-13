@@ -1,9 +1,9 @@
 package com.demo.MVPGCM.service;
 
-import com.demo.MVPGCM.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 import com.demo.MVPGCM.model.Perfil;
 import com.demo.MVPGCM.model.Usuario;
-import com.demo.MVPGCM.repository.GcmRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
 import com.demo.MVPGCM.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

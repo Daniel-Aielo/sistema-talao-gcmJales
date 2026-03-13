@@ -1,4 +1,8 @@
 package com.demo.MVPGCM.model;
+import com.demo.MVPGCM.modules.corregedoria.model.Sindicancia;
+import com.demo.MVPGCM.modules.corregedoria.model.Denuncia;
+import com.demo.MVPGCM.modules.corregedoria.model.Penalidade;
+import com.demo.MVPGCM.modules.corregedoria.model.PAD;
 
 /**
  * Tipos de entidades que podem ser auditadas no modulo Corregedoria.

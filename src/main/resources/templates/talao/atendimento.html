@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Atendimento - Control GCM')}"></head>
@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 <div class="cab-direita">
-                    <div class="cab-timer" id="timerContainer" th:data-abertura="${talao.dataHoraAbertura}">
+                    <div class="cab-timer" id="timerContainer" th:data-abertura="${#temporals.format(talao.dataHoraAbertura, 'yyyy-MM-dd''T''HH:mm:ss')}">
                         <i class="fas fa-clock"></i>
                         <span id="timerValue">--:--</span>
                     </div>
@@ -91,10 +91,13 @@
                         <div class="campo campo-pequeno">
                             <label>KM Inicial</label>
                             <div class="input-sufixo">
-                                <input type="number" name="kmInicial" class="form-control"
-                                       th:value="${talao.kmInicial}" min="0">
+                                <input type="text" name="kmInicial" id="kmInicialEdit" class="form-control"
+                                       inputmode="numeric" pattern="[0-9]*"
+                                       th:value="${talao.kmInicial}" th:data-km-atual="${talao.viatura.kmAtual}"
+                                       autocomplete="off">
                                 <span>km</span>
                             </div>
+                            <span id="kmEditHint" class="form-hint"></span>
                         </div>
                     </div>
                 </div>
@@ -112,7 +115,7 @@
                 </div>
                 <div class="secao-conteudo">
                     <!-- Mensagem inline -->
-                    <div id="msgGuarnicao" class="msg-inline" style="display: none;"></div>
+                    <div id="msgGuarnicao" class="msg-inline d-none"></div>
                     <!-- Lista de guarnição -->
                     <div class="lista-horizontal" id="listaGuarnicao">
                         <div th:each="g : ${guarnicao}" th:id="'guarnicao-' + ${g.id}" class="item-pessoa">
@@ -181,7 +184,7 @@
                 </div>
                 <div class="secao-conteudo">
                     <!-- Mensagem inline -->
-                    <div id="msgEnvolvidos" class="msg-inline" style="display: none;"></div>
+                    <div id="msgEnvolvidos" class="msg-inline d-none"></div>
                     <!-- Lista de envolvidos -->
                     <div class="lista-envolvidos" id="listaEnvolvidos">
                         <div th:each="e : ${envolvidos}" th:id="'envolvido-' + ${e.id}" class="item-envolvido">
@@ -205,7 +208,7 @@
                     </p>
                 </div>
                 <!-- Alerta de Reincidência -->
-                <div id="alertaReincidencia" class="alerta-reincidencia" style="display: none;">
+                <div id="alertaReincidencia" class="alerta-reincidencia d-none">
                     <div class="alerta-header">
                         <i class="fas fa-exclamation-triangle"></i>
                         <strong>Atencao: Pessoa com historico!</strong>
@@ -317,11 +320,11 @@
                         <form th:action="@{/talao/{id}/anexo(id=${talao.id})}" method="post" enctype="multipart/form-data" class="form-anexo">
                             <label class="btn-anexo">
                                 <i class="fas fa-camera"></i> Adicionar Foto
-                                <input type="file" name="arquivo" accept="image/*" onchange="this.form.submit()" style="display:none;">
+                                <input type="file" name="arquivo" accept="image/*" onchange="this.form.submit()" class="d-none">
                             </label>
                             <label class="btn-anexo">
                                 <i class="fas fa-file-pdf"></i> Adicionar PDF
-                                <input type="file" name="arquivo" accept=".pdf" onchange="this.form.submit()" style="display:none;">
+                                <input type="file" name="arquivo" accept=".pdf" onchange="this.form.submit()" class="d-none">
                             </label>
                         </form>
                     </div>
@@ -339,670 +342,6 @@
         </div>
     </main>
 
-    <style>
-        /* ========== CONTAINER PRINCIPAL ========== */
-        .atendimento-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding-bottom: 100px;
-        }
-
-        /* ========== CABEÇALHO ========== */
-        .atendimento-cabecalho {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            background: var(--primary-900);
-            border-radius: var(--radius-lg);
-            margin-bottom: 1.5rem;
-            color: white;
-        }
-        .cab-esquerda {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        .btn-voltar {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255,255,255,0.1);
-            border-radius: var(--radius-md);
-            color: white;
-            text-decoration: none;
-            transition: background 150ms ease;
-        }
-        .btn-voltar:hover {
-            background: rgba(255,255,255,0.2);
-        }
-        .cab-info h1 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin: 0;
-        }
-        .cab-abertura {
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.7);
-        }
-        .cab-direita {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        .cab-timer {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            background: rgba(255,255,255,0.1);
-            border-radius: var(--radius-md);
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 1.125rem;
-            font-weight: 600;
-        }
-        .cab-timer i {
-            color: rgba(255,255,255,0.7);
-        }
-        .cab-timer.alerta {
-            background: var(--status-yellow);
-            color: #000;
-        }
-        .cab-timer.critico {
-            background: var(--status-red);
-            animation: pulse-timer 1.5s infinite;
-        }
-        @keyframes pulse-timer {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-        .cab-status {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-        .cab-status i {
-            font-size: 0.5rem;
-            color: #4ADE80;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
-        }
-
-        /* ========== SEÇÕES ========== */
-        .secao {
-            background: white;
-            border-radius: var(--radius-lg);
-            margin-bottom: 1rem;
-            border: 1px solid var(--gray-200);
-            overflow: hidden;
-        }
-        .secao-header {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 1rem 1.25rem;
-            background: var(--gray-50);
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .secao-numero {
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--primary-600);
-            color: white;
-            border-radius: 50%;
-            font-size: 0.875rem;
-            font-weight: 700;
-        }
-        .secao-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--gray-900);
-            margin: 0;
-            flex: 1;
-        }
-        .secao-contador {
-            background: var(--gray-200);
-            color: var(--gray-600);
-            padding: 0.125rem 0.5rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .char-count {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .secao-conteudo {
-            padding: 1.25rem;
-        }
-        .secao-adicionar {
-            padding: 1rem 1.25rem;
-            background: var(--gray-50);
-            border-top: 1px solid var(--gray-200);
-        }
-
-        /* ========== CAMPOS ========== */
-        .campos-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
-        }
-        .campo {
-            display: flex;
-            flex-direction: column;
-            gap: 0.375rem;
-        }
-        .campo-largo {
-            grid-column: span 2;
-        }
-        .campo-pequeno {
-            max-width: 150px;
-        }
-        .campo label {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .form-control {
-            padding: 0.75rem 1rem;
-            font-size: 1rem;
-            border: 1px solid var(--gray-300);
-            border-radius: var(--radius-md);
-            transition: border-color 150ms ease, box-shadow 150ms ease;
-        }
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary-600);
-            box-shadow: 0 0 0 3px rgba(36, 55, 95, 0.1);
-        }
-        .input-sufixo {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .input-sufixo span {
-            color: var(--gray-500);
-            font-weight: 500;
-        }
-
-        /* ========== NARRATIVA ========== */
-        .secao-narrativa {
-            border: 2px solid var(--primary-600);
-        }
-        .secao-narrativa .secao-numero {
-            background: var(--primary-900);
-        }
-        .textarea-narrativa {
-            min-height: 200px;
-            resize: vertical;
-            line-height: 1.7;
-            font-size: 1rem;
-        }
-
-        /* ========== LISTAS ========== */
-        .lista-horizontal {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-        .item-pessoa {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.75rem 1rem;
-            background: var(--gray-50);
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-md);
-        }
-        .pessoa-info {
-            display: flex;
-            flex-direction: column;
-        }
-        .pessoa-info strong {
-            font-size: 0.95rem;
-            color: var(--gray-900);
-        }
-        .pessoa-info span {
-            font-size: 0.8rem;
-            color: var(--gray-500);
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .pessoa-funcao {
-            background: var(--status-blue-bg);
-            color: var(--status-blue);
-            padding: 0.125rem 0.375rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.75rem !important;
-            font-weight: 500;
-            margin-top: 0.25rem;
-            display: inline-block;
-            width: fit-content;
-        }
-        .lista-envolvidos {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .item-envolvido {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 0.75rem 1rem;
-            background: var(--gray-50);
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-md);
-        }
-        .tipo-tag {
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.25rem 0.625rem;
-            border-radius: var(--radius-sm);
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-        .tipo-vitima { background: var(--status-blue-bg); color: var(--status-blue); }
-        .tipo-autor { background: var(--status-red-bg); color: var(--status-red); }
-        .tipo-testemunha { background: var(--status-green-bg); color: var(--status-green); }
-        .tipo-condutor { background: var(--status-orange-bg); color: var(--status-orange); }
-        .tipo-outro { background: var(--gray-200); color: var(--gray-600); }
-        .envolvido-dados {
-            flex: 1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.25rem 1rem;
-            align-items: center;
-        }
-        .envolvido-dados strong {
-            font-size: 0.95rem;
-        }
-        .envolvido-dados span {
-            font-size: 0.85rem;
-            color: var(--gray-500);
-        }
-        .lista-anexos {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .item-anexo {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 0.75rem;
-            background: var(--gray-50);
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-md);
-        }
-        .anexo-link {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--gray-700);
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-        .anexo-link:hover {
-            color: var(--primary-600);
-        }
-        .anexo-link i {
-            color: var(--gray-400);
-        }
-        .lista-vazia {
-            color: var(--gray-400);
-            font-size: 0.9rem;
-            text-align: center;
-            padding: 1rem;
-            margin: 0;
-        }
-        .btn-remover {
-            background: transparent;
-            border: none;
-            color: var(--gray-400);
-            cursor: pointer;
-            padding: 0.25rem;
-            font-size: 0.9rem;
-            transition: color 150ms ease;
-        }
-        .btn-remover:hover {
-            color: var(--status-red);
-        }
-        .inline-form {
-            display: inline;
-        }
-
-        /* ========== ADICIONAR INLINE ========== */
-        .adicionar-inline {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-        .adicionar-inline .form-control {
-            padding: 0.5rem 0.75rem;
-            font-size: 0.9rem;
-        }
-        .input-funcao {
-            max-width: 150px;
-        }
-        .adicionar-envolvido {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            align-items: center;
-        }
-        .adicionar-envolvido .form-control {
-            padding: 0.5rem 0.75rem;
-            font-size: 0.9rem;
-            flex: 1;
-            min-width: 120px;
-        }
-        .input-tipo {
-            max-width: 140px;
-            flex: 0 0 140px !important;
-        }
-        .input-doc {
-            max-width: 130px;
-            flex: 0 0 130px !important;
-        }
-        .input-tel {
-            max-width: 130px;
-            flex: 0 0 130px !important;
-        }
-
-        /* ========== ENCAMINHAMENTOS ========== */
-        .encaminhamentos-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.625rem 1rem;
-            background: var(--gray-100);
-            border: 2px solid var(--gray-200);
-            border-radius: 9999px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--gray-600);
-            cursor: pointer;
-            transition: all 150ms ease;
-        }
-        .chip input {
-            display: none;
-        }
-        .chip:hover {
-            background: var(--gray-200);
-        }
-        .chip.chip-ativo,
-        .chip:has(input:checked) {
-            background: var(--status-blue-bg);
-            border-color: var(--status-blue);
-            color: var(--status-blue);
-        }
-        .campo-encaminhamento {
-            margin-top: 0.5rem;
-        }
-
-        /* ========== ANEXOS ========== */
-        .form-anexo {
-            display: flex;
-            gap: 0.75rem;
-        }
-        .btn-anexo {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.625rem 1rem;
-            background: white;
-            border: 1px solid var(--gray-300);
-            border-radius: var(--radius-md);
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--gray-700);
-            cursor: pointer;
-            transition: all 150ms ease;
-        }
-        .btn-anexo:hover {
-            background: var(--gray-50);
-            border-color: var(--primary-600);
-            color: var(--primary-600);
-        }
-
-        /* ========== BOTÃO SALVAR SEÇÃO ========== */
-        .btn-salvar-secao {
-            margin-left: auto;
-        }
-
-        /* ========== MENSAGENS INLINE ========== */
-        .msg-inline {
-            padding: 0.625rem 1rem;
-            border-radius: var(--radius-md);
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            animation: fadeIn 0.3s ease;
-        }
-        .msg-inline.sucesso {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-        }
-        .msg-inline.erro {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeOut {
-            from { opacity: 1; }
-            to { opacity: 0; }
-        }
-
-        /* ========== BARRA DE AÇÕES ========== */
-        .barra-acoes {
-            position: fixed;
-            bottom: 0;
-            left: var(--sidebar-width);
-            right: 0;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 2rem;
-            background: white;
-            border-top: 1px solid var(--gray-200);
-            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
-            z-index: 99;
-        }
-        .btn-outline {
-            background: white;
-            border: 2px solid var(--gray-300);
-            color: var(--gray-700);
-            padding: 0.75rem 1.5rem;
-            font-weight: 500;
-        }
-        .btn-outline:hover {
-            background: var(--gray-50);
-            border-color: var(--gray-400);
-        }
-        .btn-fechar {
-            padding: 0.875rem 2rem;
-            font-size: 1rem;
-            font-weight: 700;
-            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
-        }
-        .btn-fechar:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(21, 128, 61, 0.4);
-        }
-
-        /* ========== ALERTAS ========== */
-        .alert {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.875rem 1rem;
-            border-radius: var(--radius-md);
-            margin-bottom: 1rem;
-            font-size: 0.95rem;
-        }
-        .alert-success {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-        }
-        .alert-error {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-
-        /* ========== ALERTA DE REINCIDÊNCIA ========== */
-        .alerta-reincidencia {
-            position: relative;
-            background: #fef3c7;
-            border: 2px solid #f59e0b;
-            border-radius: var(--radius-md);
-            padding: 1rem;
-            margin: 0 1rem 1rem 1rem;
-            animation: pulsar 0.5s ease;
-        }
-        @keyframes pulsar {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-        .alerta-header {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #92400e;
-            margin-bottom: 0.75rem;
-        }
-        .alerta-header i {
-            font-size: 1.25rem;
-            color: #f59e0b;
-        }
-        .alerta-lista {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .alerta-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.5rem 0.75rem;
-            background: white;
-            border-radius: var(--radius-sm);
-            font-size: 0.9rem;
-        }
-        .alerta-item-data {
-            font-family: 'IBM Plex Mono', monospace;
-            font-weight: 500;
-            color: #92400e;
-        }
-        .alerta-item-natureza {
-            flex: 1;
-            color: var(--gray-700);
-        }
-        .alerta-item-tipo {
-            padding: 0.125rem 0.5rem;
-            background: #fef3c7;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: #92400e;
-        }
-        .alerta-item a {
-            color: var(--primary-600);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .alerta-item a:hover {
-            text-decoration: underline;
-        }
-        .btn-fechar-alerta {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
-            background: transparent;
-            border: none;
-            color: #92400e;
-            cursor: pointer;
-            padding: 0.25rem;
-            opacity: 0.7;
-        }
-        .btn-fechar-alerta:hover {
-            opacity: 1;
-        }
-
-        /* ========== RESPONSIVO ========== */
-        @media (max-width: 768px) {
-            .atendimento-container {
-                padding-bottom: 140px;
-            }
-            .atendimento-cabecalho {
-                flex-direction: column;
-                gap: 1rem;
-                align-items: stretch;
-            }
-            .cab-direita {
-                justify-content: space-between;
-            }
-            .campos-grid {
-                grid-template-columns: 1fr;
-            }
-            .campo-largo {
-                grid-column: span 1;
-            }
-            .campo-pequeno {
-                max-width: 100%;
-            }
-            .adicionar-inline {
-                flex-wrap: wrap;
-            }
-            .adicionar-inline .form-control {
-                flex: 1 1 100%;
-            }
-            .input-funcao {
-                max-width: 100%;
-            }
-            .adicionar-envolvido .form-control {
-                flex: 1 1 100%;
-                max-width: 100% !important;
-            }
-            .input-tipo, .input-doc, .input-tel {
-                flex: 1 1 100% !important;
-            }
-            .barra-acoes {
-                left: 0;
-                flex-direction: column;
-                gap: 0.5rem;
-                padding: 1rem;
-            }
-            .barra-acoes .btn {
-                width: 100%;
-            }
-        }
-    </style>
-
     <script th:inline="javascript">
         // contextPath já definido no layout.html
         const basePath = contextPath.endsWith('/') ? contextPath.slice(0, -1) : contextPath;
@@ -1011,15 +350,22 @@
         function atualizarTimer() {
             const container = document.getElementById('timerContainer');
             const timerValue = document.getElementById('timerValue');
-            const abertura = new Date(container.dataset.abertura);
+            const aberturaStr = container.dataset.abertura;
+            // Interpretar a data como horario LOCAL do servidor (Brasilia)
+            // Parsing manual para evitar problemas de timezone entre navegadores
+            const parts = aberturaStr.split(/[-T:]/);
+            const abertura = new Date(parts[0], parts[1]-1, parts[2], parts[3], parts[4], parts[5] || 0);
             const agora = new Date();
             const diffMs = agora - abertura;
-            const diffMin = Math.floor(diffMs / 1000 / 60);
+            // Usar Math.max para nunca mostrar tempo negativo (dessincronizacao de relogio)
+            const diffMin = Math.max(0, Math.floor(diffMs / 1000 / 60));
 
             const horas = Math.floor(diffMin / 60);
             const minutos = diffMin % 60;
 
-            if (horas > 0) {
+            if (diffMin < 1) {
+                timerValue.textContent = 'agora';
+            } else if (horas > 0) {
                 timerValue.textContent = horas + 'h ' + minutos.toString().padStart(2, '0') + 'min';
             } else {
                 timerValue.textContent = minutos + 'min';
@@ -1036,6 +382,50 @@
 
         atualizarTimer();
         setInterval(atualizarTimer, 30000);
+
+        // ========== AUTOCOMPLETE KM ==========
+        const kmInicialEdit = document.getElementById('kmInicialEdit');
+        const kmEditHint = document.getElementById('kmEditHint');
+        const kmAtualViatura = parseInt(kmInicialEdit?.dataset?.kmAtual) || 0;
+
+        if (kmInicialEdit && kmAtualViatura > 0) {
+            function calcularKmEdit() {
+                const valor = kmInicialEdit.value.replace(/\D/g, '');
+
+                if (valor.length >= 4) {
+                    kmEditHint.innerHTML = '';
+                    kmEditHint.className = 'form-hint';
+                    return;
+                }
+
+                if (valor.length === 3) {
+                    const digitosFinais = parseInt(valor);
+                    let prefixo = Math.floor(kmAtualViatura / 1000);
+                    let kmCalculado = prefixo * 1000 + digitosFinais;
+                    while (kmCalculado < kmAtualViatura - 50) {
+                        kmCalculado += 1000;
+                    }
+                    kmInicialEdit.value = kmCalculado;
+                    kmEditHint.innerHTML = `<i class="fas fa-check-circle"></i> ${kmCalculado.toLocaleString('pt-BR')} km`;
+                    kmEditHint.className = 'form-hint success';
+                    return;
+                }
+
+                if (valor.length > 0) {
+                    kmEditHint.innerHTML = `<i class="fas fa-info-circle"></i> Digite 3 dígitos para autocompletar`;
+                    kmEditHint.className = 'form-hint info';
+                } else {
+                    kmEditHint.innerHTML = '';
+                    kmEditHint.className = 'form-hint';
+                }
+            }
+
+            kmInicialEdit.addEventListener('input', calcularKmEdit);
+            kmInicialEdit.addEventListener('blur', function() {
+                const valor = this.value.replace(/\D/g, '');
+                if (valor) this.value = parseInt(valor);
+            });
+        }
 
         // Contador de caracteres
         const narrativa = document.getElementById('narrativa');

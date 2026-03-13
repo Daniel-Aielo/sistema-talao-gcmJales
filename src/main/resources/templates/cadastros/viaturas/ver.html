@@ -1,323 +1,272 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Viatura - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/viatura-ver.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main" id="main-content">
         <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
 
-        <!-- Cabecalho -->
-        <div class="card">
-            <div class="card-header">
-                <div>
-                    <h2 th:text="${viatura.prefixo + ' - ' + viatura.placa}">Viatura</h2>
-                    <span th:text="${viatura.marca} + ' ' + ${viatura.modelo}" class="text-muted"></span>
+        <!-- Page Header Detalhes -->
+        <div class="page-header-ver">
+            <div class="viatura-title-group">
+                <div class="viatura-icon-large">
+                    <i class="fas fa-car-side"></i>
                 </div>
-                <div class="quick-actions">
-                    <span class="badge badge-lg"
-                          th:text="${viatura.status.descricao}"
-                          th:classappend="${viatura.status.name() == 'OPERACIONAL' ? 'badge-operacional' :
-                                     (viatura.status.name() == 'EM_MANUTENCAO' ? 'badge-manutencao' :
-                                     (viatura.status.name() == 'AGUARDANDO_PECA' ? 'badge-aguardando' :
-                                     (viatura.status.name() == 'RESERVA' ? 'badge-reserva' :
-                                     'badge-inativa')))}"></span>
-                    <a th:href="@{/cadastros/viaturas/editar/{id}(id=${viatura.id})}" class="btn btn-outline-primary btn-sm">
-                        <i class="fas fa-edit"></i> Editar
-                    </a>
-                    <a th:href="@{/cadastros/viaturas}" class="btn btn-outline btn-sm">
-                        <i class="fas fa-arrow-left"></i> Voltar
-                    </a>
+                <div class="viatura-info-header">
+                    <h1 th:text="${viatura.prefixo + ' - ' + viatura.placa}">Viatura</h1>
+                    <p th:text="${(viatura.marca ?: '') + ' ' + (viatura.modelo ?: '')}"></p>
                 </div>
+            </div>
+            <div class="quick-actions">
+                <span class="badge-tatico"
+                      th:classappend="${viatura.status.name() == 'OPERACIONAL' ? 'badge-operacional' :
+                                 (viatura.status.name() == 'EM_MANUTENCAO' ? 'badge-manutencao' :
+                                 (viatura.status.name() == 'AGUARDANDO_PECA' ? 'badge-aguardando' :
+                                 (viatura.status.name() == 'RESERVA' ? 'badge-reserva' :
+                                 'badge-inativa')))}">
+                    <span class="badge-dot"></span>
+                    <span th:text="${viatura.status.descricao}"></span>
+                </span>
+                <a th:href="@{/cadastros/viaturas/editar/{id}(id=${viatura.id})}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a th:href="@{/cadastros/viaturas}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
             </div>
         </div>
 
-        <!-- KPIs da Viatura -->
+        <!-- KPIs da Viatura Táticos -->
         <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-icon icon-blue">
-                    <i class="fas fa-tachometer-alt"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${viatura.kmAtual != null ? #numbers.formatInteger(viatura.kmAtual, 1, 'COMMA') : '-'}">0</span>
-                    <span class="kpi-label">KM Atual</span>
-                </div>
+            <div class="kpi-card kpi-navy">
+                <span class="kpi-value" th:text="${viatura.kmAtual != null ? #numbers.formatInteger(viatura.kmAtual, 1, 'POINT') : '-'}">0</span>
+                <span class="kpi-label">Quilometragem Atual</span>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon icon-green">
-                    <i class="fas fa-road"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${kmRodadosMes != null ? kmRodadosMes : '0'}">0</span>
-                    <span class="kpi-label">KM no Mes</span>
-                </div>
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${kmRodadosMes != null ? kmRodadosMes : '0'}">0</span>
+                <span class="kpi-label">KM Rodados no Mês</span>
             </div>
-            <div th:if="${consumoMedio != null}" class="kpi-card">
-                <div class="kpi-icon icon-orange">
-                    <i class="fas fa-gas-pump"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${#numbers.formatDecimal(consumoMedio, 1, 'COMMA', 1, 'POINT')}">0</span>
-                    <span class="kpi-label">km/L (Media)</span>
-                </div>
+            <div th:if="${consumoMedio != null}" class="kpi-card kpi-warning">
+                <span class="kpi-value" th:text="${#numbers.formatDecimal(consumoMedio, 1, 'POINT', 1, 'POINT')}">0</span>
+                <span class="kpi-label">Consumo Médio (km/L)</span>
             </div>
         </div>
 
-        <!-- Alertas -->
-        <div th:if="${viatura.temAlerta}" class="warning-box warning-box-danger">
+        <!-- Painel de Alertas Tático -->
+        <div th:if="${viatura.temAlerta}" class="warning-box">
             <div class="warning-box-title">
-                <i class="fas fa-exclamation-triangle"></i> Alertas
+                <i class="fas fa-exclamation-triangle"></i> Atenção - Pendências detectadas nesta viatura
             </div>
             <ul>
-                <li th:if="${viatura.licenciamentoVencido}">Licenciamento VENCIDO em <span th:text="${#temporals.format(viatura.vencimentoLicenciamento, 'dd/MM/yyyy')}"></span></li>
-                <li th:if="${viatura.licenciamentoProximoVencer && !viatura.licenciamentoVencido}">Licenciamento vence em <span th:text="${#temporals.format(viatura.vencimentoLicenciamento, 'dd/MM/yyyy')}"></span></li>
-                <li th:if="${viatura.seguroVencido}">Seguro VENCIDO em <span th:text="${#temporals.format(viatura.vencimentoSeguro, 'dd/MM/yyyy')}"></span></li>
-                <li th:if="${viatura.seguroProximoVencer && !viatura.seguroVencido}">Seguro vence em <span th:text="${#temporals.format(viatura.vencimentoSeguro, 'dd/MM/yyyy')}"></span></li>
-                <li th:if="${viatura.precisaTrocaOleo}">Troca de oleo necessaria (KM atual: <span th:text="${viatura.kmAtual}"></span>, Proxima troca: <span th:text="${viatura.kmProximaTrocaOleo}"></span>)</li>
-                <li th:if="${viatura.precisaRevisao}">Revisao necessaria por KM</li>
-                <li th:if="${viatura.revisaoProximaVencer}">Revisao em <span th:text="${#temporals.format(viatura.dataProximaRevisao, 'dd/MM/yyyy')}"></span></li>
+                <li th:if="${viatura.licenciamentoVencido}" class="text-danger">Licenciamento VENCIDO em <span class="text-bold" th:text="${#temporals.format(viatura.vencimentoLicenciamento, 'dd/MM/yyyy')}"></span></li>
+                <li th:if="${viatura.licenciamentoProximoVencer && !viatura.licenciamentoVencido}" class="text-warning">Licenciamento vence em <span class="text-bold" th:text="${#temporals.format(viatura.vencimentoLicenciamento, 'dd/MM/yyyy')}"></span></li>
+                <li th:if="${viatura.seguroVencido}" class="text-danger">Seguro VENCIDO em <span class="text-bold" th:text="${#temporals.format(viatura.vencimentoSeguro, 'dd/MM/yyyy')}"></span></li>
+                <li th:if="${viatura.seguroProximoVencer && !viatura.seguroVencido}" class="text-warning">Seguro vence em <span class="text-bold" th:text="${#temporals.format(viatura.vencimentoSeguro, 'dd/MM/yyyy')}"></span></li>
+                <li th:if="${viatura.precisaTrocaOleo}" class="text-danger">Troca de óleo necessária (Excedido)</li>
+                <li th:if="${viatura.precisaRevisao}" class="text-danger">Revisão obrigatória necessária</li>
             </ul>
         </div>
 
         <div class="info-grid">
             <!-- Dados da Viatura -->
-            <div class="card">
-                <div class="section-header">
-                    <h3><i class="fas fa-car"></i> Informacoes</h3>
+            <div class="card-tatico">
+                <div class="card-tatico-header">
+                    <h3><i class="fas fa-info-circle"></i> Especificações do Veículo</h3>
                 </div>
-                <table class="info-table">
+                <table class="info-table-tatica">
                     <tr>
-                        <td>Prefixo</td>
-                        <td class="text-bold" th:text="${viatura.prefixo}"></td>
+                        <td class="label">Prefixo</td>
+                        <td class="value value-mono" th:text="${viatura.prefixo}"></td>
                     </tr>
                     <tr>
-                        <td>Placa</td>
-                        <td class="data-mono" th:text="${viatura.placa}"></td>
+                        <td class="label">Placa</td>
+                        <td class="value value-mono" th:text="${viatura.placa}"></td>
                     </tr>
                     <tr>
-                        <td>Marca/Modelo</td>
-                        <td th:text="${(viatura.marca ?: '') + ' ' + (viatura.modelo ?: '')}"></td>
+                        <td class="label">Marca / Modelo</td>
+                        <td class="value" th:text="${(viatura.marca ?: '-') + ' ' + (viatura.modelo ?: '')}"></td>
                     </tr>
                     <tr>
-                        <td>Cor</td>
-                        <td th:text="${viatura.cor ?: '-'}"></td>
+                        <td class="label">Cor / Ano</td>
+                        <td class="value" th:text="${(viatura.cor ?: '-') + ' | ' + (viatura.anoFabricacao ?: '-') + '/' + (viatura.anoModelo ?: '-')}"></td>
                     </tr>
                     <tr>
-                        <td>Ano</td>
-                        <td th:text="${viatura.anoFabricacao != null ? viatura.anoFabricacao + '/' + viatura.anoModelo : '-'}"></td>
+                        <td class="label">Chassi</td>
+                        <td class="value value-mono" th:text="${viatura.chassi ?: '-'}"></td>
                     </tr>
                     <tr>
-                        <td>Chassi</td>
-                        <td class="data-mono" th:text="${viatura.chassi ?: '-'}"></td>
-                    </tr>
-                    <tr>
-                        <td>Renavam</td>
-                        <td class="data-mono" th:text="${viatura.renavam ?: '-'}"></td>
-                    </tr>
-                    <tr>
-                        <td>Data Aquisicao</td>
-                        <td th:text="${viatura.dataAquisicao != null ? #temporals.format(viatura.dataAquisicao, 'dd/MM/yyyy') : '-'}"></td>
+                        <td class="label">Renavam</td>
+                        <td class="value value-mono" th:text="${viatura.renavam ?: '-'}"></td>
                     </tr>
                 </table>
             </div>
 
-            <!-- Documentacao e Manutencao -->
-            <div class="card">
-                <div class="section-header">
-                    <h3><i class="fas fa-file-alt"></i> Documentacao e Manutencao</h3>
+            <!-- Manutenção e Documentos -->
+            <div class="card-tatico">
+                <div class="card-tatico-header">
+                    <h3><i class="fas fa-tools"></i> Controle e Manutenção</h3>
                 </div>
-                <table class="info-table">
+                <table class="info-table-tatica">
                     <tr>
-                        <td>Licenciamento</td>
-                        <td th:if="${viatura.vencimentoLicenciamento != null}"
+                        <td class="label">Venc. Licenciamento</td>
+                        <td class="value" th:if="${viatura.vencimentoLicenciamento != null}"
                             th:text="${#temporals.format(viatura.vencimentoLicenciamento, 'dd/MM/yyyy')}"
-                            th:classappend="${viatura.licenciamentoVencido ? 'text-danger text-bold' : (viatura.licenciamentoProximoVencer ? 'text-warning' : '')}"></td>
-                        <td th:unless="${viatura.vencimentoLicenciamento != null}" class="text-muted">-</td>
+                            th:classappend="${viatura.licenciamentoVencido ? 'text-danger' : (viatura.licenciamentoProximoVencer ? 'text-warning' : '')}"></td>
+                        <td class="value text-muted" th:unless="${viatura.vencimentoLicenciamento != null}">Não informado</td>
                     </tr>
                     <tr>
-                        <td>Seguro</td>
-                        <td th:if="${viatura.vencimentoSeguro != null}"
+                        <td class="label">Venc. Seguro</td>
+                        <td class="value" th:if="${viatura.vencimentoSeguro != null}"
                             th:text="${#temporals.format(viatura.vencimentoSeguro, 'dd/MM/yyyy')}"
-                            th:classappend="${viatura.seguroVencido ? 'text-danger text-bold' : (viatura.seguroProximoVencer ? 'text-warning' : '')}"></td>
-                        <td th:unless="${viatura.vencimentoSeguro != null}" class="text-muted">-</td>
+                            th:classappend="${viatura.seguroVencido ? 'text-danger' : (viatura.seguroProximoVencer ? 'text-warning' : '')}"></td>
+                        <td class="value text-muted" th:unless="${viatura.vencimentoSeguro != null}">Não informado</td>
                     </tr>
                     <tr>
-                        <td>Prox. Troca Oleo</td>
-                        <td th:if="${viatura.kmProximaTrocaOleo != null}"
-                            th:text="${viatura.kmProximaTrocaOleo + ' km'}"
-                            th:classappend="${viatura.precisaTrocaOleo ? 'text-danger text-bold' : ''}"
-                            class="data-mono"></td>
-                        <td th:unless="${viatura.kmProximaTrocaOleo != null}" class="text-muted">-</td>
+                        <td class="label">Próxima Troca Óleo</td>
+                        <td class="value value-mono" th:if="${viatura.kmProximaTrocaOleo != null}"
+                            th:text="${#numbers.formatInteger(viatura.kmProximaTrocaOleo, 1, 'POINT') + ' KM'}"
+                            th:classappend="${viatura.precisaTrocaOleo ? 'text-danger' : ''}"></td>
+                        <td class="value text-muted" th:unless="${viatura.kmProximaTrocaOleo != null}">Não definido</td>
                     </tr>
                     <tr>
-                        <td>Prox. Revisao (KM)</td>
-                        <td th:if="${viatura.kmProximaRevisao != null}"
-                            th:text="${viatura.kmProximaRevisao + ' km'}"
-                            th:classappend="${viatura.precisaRevisao ? 'text-danger text-bold' : ''}"
-                            class="data-mono"></td>
-                        <td th:unless="${viatura.kmProximaRevisao != null}" class="text-muted">-</td>
-                    </tr>
-                    <tr>
-                        <td>Prox. Revisao (Data)</td>
-                        <td th:if="${viatura.dataProximaRevisao != null}"
-                            th:text="${#temporals.format(viatura.dataProximaRevisao, 'dd/MM/yyyy')}"
-                            th:classappend="${viatura.revisaoProximaVencer ? 'text-warning' : ''}"></td>
-                        <td th:unless="${viatura.dataProximaRevisao != null}" class="text-muted">-</td>
+                        <td class="label">Próxima Revisão</td>
+                        <td class="value value-mono" th:if="${viatura.kmProximaRevisao != null}"
+                            th:text="${#numbers.formatInteger(viatura.kmProximaRevisao, 1, 'POINT') + ' KM'}"
+                            th:classappend="${viatura.precisaRevisao ? 'text-danger' : ''}"></td>
+                        <td class="value text-muted" th:unless="${viatura.kmProximaRevisao != null}">Não definido</td>
                     </tr>
                 </table>
             </div>
         </div>
 
-        <!-- Acoes Rapidas -->
-        <div class="card">
-            <div class="section-header">
-                <h3><i class="fas fa-bolt"></i> Acoes Rapidas</h3>
+        <!-- Ações Táticas Rápidas -->
+        <div class="card-tatico mb-4">
+            <div class="card-tatico-header">
+                <h3><i class="fas fa-bolt"></i> Ações Rápidas</h3>
             </div>
-            <div class="quick-actions">
-                <a th:href="@{/abastecimentos/novo(viaturaId=${viatura.id})}" class="btn btn-primary btn-sm">
+            <div class="quick-actions-grid">
+                <a th:href="@{/abastecimentos/novo(viaturaId=${viatura.id})}" class="btn-tatico-action btn-tatico-action-primary">
                     <i class="fas fa-gas-pump"></i> + Abastecimento
                 </a>
-                <a th:href="@{/manutencoes/nova(viaturaId=${viatura.id})}" class="btn btn-outline btn-sm">
-                    <i class="fas fa-wrench"></i> + Manutencao
+                <a th:href="@{/manutencoes/nova(viaturaId=${viatura.id})}" class="btn-tatico-action">
+                    <i class="fas fa-wrench"></i> + Manutenção
                 </a>
-                <a th:href="@{/equipamentos/viatura/{id}(id=${viatura.id})}" class="btn btn-outline btn-sm">
+                <a th:href="@{/equipamentos/viatura/{id}(id=${viatura.id})}" class="btn-tatico-action">
                     <i class="fas fa-toolbox"></i> Equipamentos
                 </a>
-                <a th:href="@{/abastecimentos/viatura/{id}(id=${viatura.id})}" class="btn btn-outline btn-sm">
+                <a th:href="@{/abastecimentos/viatura/{id}(id=${viatura.id})}" class="btn-tatico-action">
                     <i class="fas fa-history"></i> Hist. Abastecimentos
                 </a>
-                <a th:href="@{/manutencoes/viatura/{id}(id=${viatura.id})}" class="btn btn-outline btn-sm">
-                    <i class="fas fa-tools"></i> Hist. Manutencoes
+                <a th:href="@{/manutencoes/viatura/{id}(id=${viatura.id})}" class="btn-tatico-action">
+                    <i class="fas fa-tools"></i> Hist. Manutenções
                 </a>
             </div>
         </div>
 
-        <!-- Equipamentos -->
-        <div class="card">
-            <div class="card-header">
-                <h3><i class="fas fa-toolbox"></i> Equipamentos</h3>
-                <a th:href="@{/equipamentos/novo(viaturaId=${viatura.id})}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Equipamento
+        <!-- Listagem de Equipamentos -->
+        <div class="card-tatico mb-4">
+            <div class="card-tatico-header">
+                <h3><i class="fas fa-toolbox"></i> Equipamentos Cautelados</h3>
+                <a th:href="@{/equipamentos/novo(viaturaId=${viatura.id})}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-plus"></i> Novo Item
                 </a>
             </div>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Tipo</th>
-                        <th>Descricao</th>
-                        <th>Patrimonio</th>
-                        <th>Validade</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:if="${equipamentos != null}" th:each="item : ${equipamentos}" th:classappend="${item.temAlerta ? 'row-alert' : ''}">
-                        <td th:text="${item.tipo.descricao}"></td>
-                        <td th:text="${item.descricao}"></td>
-                        <td class="data-mono" th:text="${item.patrimonio != null ? item.patrimonio : '-'}"></td>
-                        <td>
-                            <span th:if="${item.dataValidade != null}" th:text="${#temporals.format(item.dataValidade, 'dd/MM/yyyy')}" th:classappend="${item.vencido ? 'text-danger text-bold' : (item.proximoVencer ? 'text-warning' : '')}"></span>
-                            <span th:if="${item.dataValidade == null}" class="text-muted">-</span>
-                        </td>
-                        <td>
-                            <span th:if="${item.operacional}" class="badge badge-ativo">OK</span>
-                            <span th:unless="${item.operacional}" class="badge badge-danger">Inoperante</span>
-                        </td>
-                    </tr>
-                    <tr th:if="${equipamentos == null or equipamentos.isEmpty()}">
-                        <td colspan="5" class="empty-state">
-                            <div class="empty-state-text">Nenhum equipamento cadastrado</div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Ultimos Abastecimentos -->
-        <div class="card">
-            <div class="card-header">
-                <h3><i class="fas fa-gas-pump"></i> Ultimos Abastecimentos</h3>
-                <a th:href="@{/abastecimentos/viatura/{id}(id=${viatura.id})}" class="btn btn-outline btn-sm">
-                    Ver Todos
-                </a>
-            </div>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Litros</th>
-                        <th>Valor</th>
-                        <th>KM</th>
-                        <th>Posto</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <th:block th:if="${abastecimentos != null and not #lists.isEmpty(abastecimentos)}">
-                        <tr th:each="ab, iterStat : ${abastecimentos}" th:if="${iterStat.index < 5}">
-                            <td th:text="${#temporals.format(ab.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-                            <td class="data-mono text-bold" th:text="${ab.litrosFormatado}"></td>
-                            <td th:text="${ab.valorFormatado}"></td>
-                            <td class="data-mono" th:text="${ab.kmAtual + ' km'}"></td>
-                            <td th:text="${ab.posto ?: '-'}"></td>
+            <div class="table-responsive">
+                <table class="table-tatica-sm">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Descrição</th>
+                            <th>Patrimônio</th>
+                            <th>Validade</th>
+                            <th>Status</th>
                         </tr>
-                    </th:block>
-                    <tr th:if="${abastecimentos == null or #lists.isEmpty(abastecimentos)}">
-                        <td colspan="5" class="empty-state">
-                            <div class="empty-state-text">Nenhum abastecimento registrado</div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Historico de Manutencoes -->
-        <div class="card">
-            <div class="card-header">
-                <h3><i class="fas fa-wrench"></i> Historico de Manutencoes</h3>
-                <a th:href="@{/manutencoes/viatura/{id}(id=${viatura.id})}" class="btn btn-outline btn-sm">
-                    Ver Todas
-                </a>
-            </div>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Tipo</th>
-                        <th>Descricao</th>
-                        <th>Custo</th>
-                        <th>KM</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <th:block th:if="${manutencoes != null and not #lists.isEmpty(manutencoes)}">
-                        <tr th:each="m, iterStat : ${manutencoes}" th:if="${iterStat.index < 5}">
-                            <td th:text="${#temporals.format(m.data, 'dd/MM/yyyy')}"></td>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${equipamentos}">
+                            <td class="text-bold" th:text="${item.tipo.descricao}"></td>
+                            <td th:text="${item.descricao}"></td>
+                            <td class="data-mono" th:text="${item.patrimonio ?: '-'}"></td>
+                            <td th:text="${item.dataValidade != null ? #temporals.format(item.dataValidade, 'dd/MM/yyyy') : '-'}"
+                                th:classappend="${item.vencido ? 'text-danger' : (item.proximoVencer ? 'text-warning' : '')}"></td>
                             <td>
-                                <span class="badge badge-primary" th:text="${m.tipo}"></span>
-                            </td>
-                            <td th:text="${m.descricao != null and m.descricao.length() > 50 ? m.descricao.substring(0, 50) + '...' : (m.descricao ?: '-')}"></td>
-                            <td class="data-mono">
-                                <span th:if="${m.custo != null}" th:text="'R$ ' + ${#numbers.formatDecimal(m.custo, 1, 'COMMA', 2, 'POINT')}"></span>
-                                <span th:unless="${m.custo != null}" class="text-muted">-</span>
-                            </td>
-                            <td class="data-mono">
-                                <span th:if="${m.kmAtual != null}" th:text="${#numbers.formatInteger(m.kmAtual, 1, 'COMMA')} + ' km'"></span>
-                                <span th:unless="${m.kmAtual != null}" class="text-muted">-</span>
-                            </td>
-                            <td>
-                                <span th:if="${m.concluida}" class="badge badge-success">Concluida</span>
-                                <span th:unless="${m.concluida}" class="badge badge-warning">Pendente</span>
+                                <span th:if="${item.operacional}" class="badge-tatico badge-operacional"><span class="badge-dot"></span> OK</span>
+                                <span th:unless="${item.operacional}" class="badge-tatico badge-aguardando"><span class="badge-dot"></span> Inoperante</span>
                             </td>
                         </tr>
-                    </th:block>
-                    <tr th:if="${manutencoes == null or #lists.isEmpty(manutencoes)}">
-                        <td colspan="6" class="empty-state">
-                            <div class="empty-state-text">Nenhuma manutencao registrada</div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                        <tr th:if="${#lists.isEmpty(equipamentos)}">
+                            <td colspan="5" class="text-center py-4 text-muted">Nenhum equipamento registrado nesta viatura.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <!-- Últimos Abastecimentos -->
+            <div class="card-tatico">
+                <div class="card-tatico-header">
+                    <h3><i class="fas fa-gas-pump"></i> Abastecimentos Recentes</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table-tatica-sm">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Litros</th>
+                                <th>KM</th>
+                                <th>Posto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ab, iterStat : ${abastecimentos}" th:if="${iterStat.index < 5}">
+                                <td th:text="${#temporals.format(ab.dataHora, 'dd/MM HH:mm')}"></td>
+                                <td class="data-mono text-bold" th:text="${ab.litrosFormatado}"></td>
+                                <td class="data-mono" th:text="${#numbers.formatInteger(ab.kmAtual, 1, 'POINT')}"></td>
+                                <td th:text="${ab.posto ?: '-'}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(abastecimentos)}">
+                                <td colspan="4" class="text-center py-3 text-muted">Sem registros.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Últimas Manutenções -->
+            <div class="card-tatico">
+                <div class="card-tatico-header">
+                    <h3><i class="fas fa-wrench"></i> Manutenções Recentes</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table-tatica-sm">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Custo</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m, iterStat : ${manutencoes}" th:if="${iterStat.index < 5}">
+                                <td th:text="${#temporals.format(m.data, 'dd/MM/yy')}"></td>
+                                <td th:text="${m.tipo}"></td>
+                                <td class="data-mono" th:text="${m.custo != null ? 'R$ ' + #numbers.formatDecimal(m.custo, 1, 'POINT', 2, 'POINT') : '-'}"></td>
+                                <td>
+                                    <span th:if="${m.concluida}" class="badge-tatico badge-operacional">Concluída</span>
+                                    <span th:unless="${m.concluida}" class="badge-tatico badge-manutencao">Pendente</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(manutencoes)}">
+                                <td colspan="4" class="text-center py-3 text-muted">Sem registros.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </main>
 </body>

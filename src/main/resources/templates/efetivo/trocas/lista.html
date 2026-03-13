@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Trocas de Plantão - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Trocas de Plantão - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/trocas.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main trocas-page">
         <!-- Alertas -->
         <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
             <i class="fas fa-check-circle"></i>
@@ -18,218 +21,212 @@
             <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
         </div>
 
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Trocas de Plantão</h1>
+                <p>Gestão e acompanhamento de solicitações de troca</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-calendar-alt"></i> Escalas
+                </a>
+                <a th:href="@{/efetivo/trocas/nova}" class="btn-header-action">
+                    <i class="fas fa-plus"></i> Nova Troca
+                </a>
+            </div>
+        </div>
+
         <!-- KPIs -->
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-yellow);">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="kpi-info">
-                    <span class="kpi-value" th:text="${estatisticas.pendentes}">0</span>
-                    <span class="kpi-label">PENDENTES</span>
-                </div>
+        <div class="trocas-kpi-grid">
+            <div class="trocas-kpi-card" data-type="pendente">
+                <span class="trocas-kpi-label">Pendentes</span>
+                <span class="trocas-kpi-value" th:text="${estatisticas.pendentes}">0</span>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-blue);">
-                    <i class="fas fa-user-check"></i>
-                </div>
-                <div class="kpi-info">
-                    <span class="kpi-value" th:text="${estatisticas.aguardandoAprovacao}">0</span>
-                    <span class="kpi-label">AGUARDANDO APROVAÇÃO</span>
-                </div>
+            <div class="trocas-kpi-card" data-type="aguardando">
+                <span class="trocas-kpi-label">Aguardando</span>
+                <span class="trocas-kpi-value" th:text="${estatisticas.aguardandoAprovacao}">0</span>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-green);">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <div class="kpi-info">
-                    <span class="kpi-value" th:text="${estatisticas.aprovadas}">0</span>
-                    <span class="kpi-label">APROVADAS</span>
-                </div>
+            <div class="trocas-kpi-card" data-type="aprovada">
+                <span class="trocas-kpi-label">Aprovadas</span>
+                <span class="trocas-kpi-value" th:text="${estatisticas.aprovadas}">0</span>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-red);">
-                    <i class="fas fa-times-circle"></i>
-                </div>
-                <div class="kpi-info">
-                    <span class="kpi-value" th:text="${estatisticas.rejeitadas}">0</span>
-                    <span class="kpi-label">REJEITADAS</span>
-                </div>
+            <div class="trocas-kpi-card" data-type="rejeitada">
+                <span class="trocas-kpi-label">Rejeitadas</span>
+                <span class="trocas-kpi-value" th:text="${estatisticas.rejeitadas}">0</span>
             </div>
         </div>
 
         <!-- Card Principal -->
-        <div class="card">
-            <div class="card-header">
-                <div class="header-title">
-                    <h2><i class="fas fa-exchange-alt"></i> Trocas de Plantão</h2>
-                    <span class="subtitle">
-                        <span th:text="${totalItens}">0</span> registro(s)
-                        <span th:if="${filtroAtivo == 'todas'}"> (últimos 60 dias + pendentes)</span>
-                        <span th:if="${filtroAtivo == 'periodo'}"> em <span th:text="${meses[mesSelecionado]}">Mes</span>/<span th:text="${anoSelecionado}">Ano</span></span>
-                        <span th:if="${filtroAtivo == 'busca'}"> para "<span th:text="${busca}">termo</span>"</span>
-                    </span>
-                </div>
-                <div class="header-actions">
-                    <a th:href="@{/efetivo/escalas}" class="btn btn-outline">
-                        <i class="fas fa-calendar-alt"></i> Escalas
-                    </a>
-                    <a th:href="@{/efetivo/trocas/nova}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Nova Troca
-                    </a>
-                </div>
-            </div>
-
-            <!-- Barra de Filtros -->
-            <div class="filters-wrapper">
-                <button type="button" class="filters-toggle" aria-expanded="false">
+        <div class="trocas-card">
+            <!-- Filtros -->
+            <div class="trocas-filters-wrapper">
+                <button type="button" class="trocas-filters-toggle" onclick="toggleFiltros()" aria-expanded="false">
                     <i class="fas fa-filter"></i>
-                    <span>Filtros</span>
-                    <span class="filters-count" style="display: none;">0</span>
+                    Filtros
                     <i class="fas fa-chevron-down chevron"></i>
                 </button>
-                <div class="filters-content filtros-bar">
-                    <!-- Busca -->
-                    <form th:action="@{/efetivo/trocas}" method="get" class="busca-form">
-                        <div class="input-group">
-                            <input type="text" name="busca" th:value="${busca}"
-                                   placeholder="Buscar por nome do GCM..."
+                <div class="trocas-filtros-section" id="filtrosSection">
+                    <form th:action="@{/efetivo/trocas}" method="get" class="filtros-form">
+                        <!-- Busca -->
+                        <div class="form-group">
+                            <label for="busca" class="form-label">Buscar</label>
+                            <input type="text" name="busca" id="busca" th:value="${busca}"
+                                   placeholder="Nome do GCM..."
                                    class="form-control">
-                            <button type="submit" class="btn btn-outline">
-                                <i class="fas fa-search"></i>
+                        </div>
+                        <!-- Período -->
+                        <div class="form-group">
+                            <label for="mes" class="form-label">Mês</label>
+                            <select name="mes" id="mes" class="form-select">
+                                <option value="">Todos</option>
+                                <option th:each="entry : ${meses}"
+                                        th:value="${entry.key}"
+                                        th:text="${entry.value}"
+                                        th:selected="${mesSelecionado == entry.key}">Mês</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ano" class="form-label">Ano</label>
+                            <select name="ano" id="ano" class="form-select">
+                                <option value="">Todos</option>
+                                <option th:each="a : ${anos}"
+                                        th:value="${a}"
+                                        th:text="${a}"
+                                        th:selected="${anoSelecionado == a}">Ano</option>
+                            </select>
+                        </div>
+                        <div class="form-group form-group-actions">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fas fa-search"></i> Buscar
                             </button>
+                            <a th:if="${busca != null or mesSelecionado != null}"
+                               th:href="@{/efetivo/trocas}" class="btn btn-outline btn-sm">
+                                <i class="fas fa-times"></i> Limpar
+                            </a>
                         </div>
                     </form>
-
-                    <!-- Filtro por Período -->
-                    <form th:action="@{/efetivo/trocas}" method="get" class="periodo-form">
-                        <select name="mes" class="form-control form-select-sm">
-                            <option value="">Mês</option>
-                            <option th:each="entry : ${meses}"
-                                    th:value="${entry.key}"
-                                    th:text="${entry.value}"
-                                    th:selected="${mesSelecionado == entry.key}">Mês</option>
-                        </select>
-                        <select name="ano" class="form-control form-select-sm">
-                            <option value="">Ano</option>
-                            <option th:each="a : ${anos}"
-                                    th:value="${a}"
-                                    th:text="${a}"
-                                    th:selected="${anoSelecionado == a}">Ano</option>
-                        </select>
-                        <button type="submit" class="btn btn-outline btn-sm">
-                            <i class="fas fa-filter"></i> Filtrar
-                        </button>
-                    </form>
-
-                    <!-- Limpar filtros -->
-                    <a th:if="${busca != null or mesSelecionado != null}"
-                       th:href="@{/efetivo/trocas}" class="btn btn-ghost btn-sm">
-                        <i class="fas fa-times"></i> Limpar
-                    </a>
                 </div>
             </div>
 
             <!-- Tabs de Status -->
-            <div class="filtros-nav">
-                <a th:href="@{/efetivo/trocas}" class="filtro-tab"
+            <div class="trocas-tabs">
+                <a th:href="@{/efetivo/trocas}" class="trocas-tab"
                    th:classappend="${filtroAtivo == 'todas' ? 'active' : ''}">
-                    <i class="fas fa-clock"></i> Recentes
+                    <i class="fas fa-clock"></i>
+                    <span>Recentes</span>
                 </a>
-                <a th:href="@{/efetivo/trocas(filtro='pendentes')}" class="filtro-tab"
+                <a th:href="@{/efetivo/trocas(filtro='pendentes')}" class="trocas-tab"
                    th:classappend="${filtroAtivo == 'pendentes' ? 'active' : ''}">
-                    <i class="fas fa-hourglass-half"></i> Pendentes
+                    <i class="fas fa-hourglass-half"></i>
+                    <span>Pendentes</span>
                 </a>
-                <a th:href="@{/efetivo/trocas(filtro='aprovacao')}" class="filtro-tab"
+                <a th:href="@{/efetivo/trocas(filtro='aprovacao')}" class="trocas-tab"
                    th:classappend="${filtroAtivo == 'aprovacao' ? 'active' : ''}">
-                    <i class="fas fa-user-check"></i> Aguardando
+                    <i class="fas fa-user-check"></i>
+                    <span>Aguardando</span>
                 </a>
-                <a th:href="@{/efetivo/trocas(filtro='aprovadas')}" class="filtro-tab"
+                <a th:href="@{/efetivo/trocas(filtro='aprovadas')}" class="trocas-tab"
                    th:classappend="${filtroAtivo == 'aprovadas' ? 'active' : ''}">
-                    <i class="fas fa-check"></i> Aprovadas
+                    <i class="fas fa-check"></i>
+                    <span>Aprovadas</span>
                 </a>
-                <a th:href="@{/efetivo/trocas(filtro='historico')}" class="filtro-tab"
+                <a th:href="@{/efetivo/trocas(filtro='historico')}" class="trocas-tab"
                    th:classappend="${filtroAtivo == 'historico' ? 'active' : ''}">
-                    <i class="fas fa-history"></i> Historico
+                    <i class="fas fa-history"></i>
+                    <span>Histórico</span>
                 </a>
             </div>
 
-            <div class="card-body">
-                <!-- Tabela de Trocas -->
-                <div class="table-container">
-                    <table class="table responsive-table" th:if="${not #lists.isEmpty(trocas)}">
+            <!-- Conteúdo -->
+            <div class="trocas-card-body" th:if="${not #lists.isEmpty(trocas)}">
+                <!-- Info de resultados -->
+                <div class="trocas-results-info">
+                    <span th:text="${totalItens}">0</span> registro(s)
+                    <span th:if="${filtroAtivo == 'todas'}"> (últimos 60 dias + pendentes)</span>
+                    <span th:if="${filtroAtivo == 'periodo'}"> em <span th:text="${meses[mesSelecionado]}">Mês</span>/<span th:text="${anoSelecionado}">Ano</span></span>
+                    <span th:if="${filtroAtivo == 'busca'}"> para "<span th:text="${busca}">termo</span>"</span>
+                </div>
+
+                <!-- Tabela -->
+                <div class="table-responsive">
+                    <table class="trocas-table">
                         <thead>
                             <tr>
                                 <th>DATA</th>
                                 <th>SOLICITANTE</th>
                                 <th>SUBSTITUTO</th>
-                                <th>TURNO</th>
+                                <th>EQUIPE</th>
                                 <th>STATUS</th>
-                                <th>SOLICITADO EM</th>
-                                <th>AÇÕES</th>
+                                <th>SOLICITADO</th>
+                                <th class="th-acoes">AÇÕES</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="troca : ${trocas}">
                                 <td data-label="Data">
-                                    <!-- Data unica -->
-                                    <span th:if="${troca.itens == null or troca.itens.isEmpty()}">
-                                        <strong th:text="${#temporals.format(troca.data, 'dd/MM')}">01/02</strong>
-                                        <small th:text="${troca.data.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).SHORT, new java.util.Locale('pt', 'BR'))}" style="color: var(--gray-500);">Seg</small>
-                                    </span>
-                                    <!-- Multiplas datas -->
-                                    <span th:if="${troca.itens != null and !troca.itens.isEmpty()}" class="multiplas-datas">
-                                        <strong th:text="${troca.totalDias + ' dias'}">3 dias</strong>
-                                        <small style="color: var(--gray-500);" th:text="${troca.datasFormatadas}">01/02, 03/02, 05/02</small>
-                                    </span>
+                                    <div class="troca-data-cell">
+                                        <!-- Data única -->
+                                        <span th:if="${troca.itens == null or troca.itens.isEmpty()}">
+                                            <strong th:text="${#temporals.format(troca.data, 'dd/MM')}">01/02</strong>
+                                            <small th:text="${troca.data.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).SHORT, new java.util.Locale('pt', 'BR'))}">Seg</small>
+                                        </span>
+                                        <!-- Múltiplas datas -->
+                                        <span th:if="${troca.itens != null and !troca.itens.isEmpty()}" class="multiplas-datas">
+                                            <strong th:text="${troca.totalDias + ' dias'}">3 dias</strong>
+                                            <small th:text="${troca.datasFormatadas}">01/02, 03/02</small>
+                                        </span>
+                                    </div>
                                 </td>
                                 <td data-label="Solicitante">
-                                    <div class="gcm-info">
+                                    <div class="gcm-cell">
                                         <strong th:text="${troca.solicitante.nome}">GCM Nome</strong>
                                         <small th:text="${troca.solicitante.matricula}">12345</small>
                                     </div>
                                 </td>
                                 <td data-label="Substituto">
-                                    <div class="gcm-info">
+                                    <div class="gcm-cell">
                                         <strong th:text="${troca.substituto.nome}">GCM Nome</strong>
                                         <small th:text="${troca.substituto.matricula}">12345</small>
                                     </div>
                                 </td>
-                                <td data-label="Turno">
-                                    <span th:text="${troca.escala.turno.nome}">Alfa</span>
+                                <td data-label="Equipe">
+                                    <span class="equipe-badge" th:style="'background:' + ${troca.escala.turno.cor} + '20; color:' + ${troca.escala.turno.cor} + '; border: 1px solid ' + ${troca.escala.turno.cor}">
+                                        <th:block th:text="${troca.escala.turno.nome}">Alfa</th:block>
+                                    </span>
                                 </td>
                                 <td data-label="Status">
-                                    <span class="badge"
-                                          th:classappend="'badge-' + ${troca.status.badge}"
+                                    <span class="status-badge"
+                                          th:classappend="'status-' + ${troca.status.badge}"
                                           th:text="${troca.status.descricao}">Pendente</span>
-                                    <!-- Indicador de prazo do supervisor -->
+                                    <!-- Indicador de prazo -->
                                     <span th:if="${troca.status.name() == 'ACEITA_SUBSTITUTO' and troca.prazoSupervisorProximo and !troca.prazoSupervisorExpirado}"
-                                          class="badge badge-warning prazo-badge" title="Prazo expira em breve">
+                                          class="prazo-indicator prazo-proximo" title="Prazo expira em breve">
                                         <i class="fas fa-clock"></i> <span th:text="${troca.diasRestantesSupervisor}">0</span>d
                                     </span>
                                     <span th:if="${troca.prazoSupervisorExpirado}"
-                                          class="badge badge-danger prazo-badge" title="Prazo expirado para aprovacao">
+                                          class="prazo-indicator prazo-expirado" title="Prazo expirado">
                                         <i class="fas fa-exclamation-triangle"></i> Atrasado
                                     </span>
                                 </td>
-                                <td data-label="Solicitado em">
+                                <td data-label="Solicitado">
                                     <span th:text="${#temporals.format(troca.dataSolicitacao, 'dd/MM HH:mm')}">01/02 10:00</span>
                                 </td>
-                                <td data-label="Ações">
-                                    <div class="btn-group">
-                                        <!-- Ação principal: Ver detalhes -->
+                                <td data-label="Ações" class="td-acoes">
+                                    <div class="acoes-cell">
+                                        <!-- Ação principal -->
                                         <a th:href="@{/efetivo/trocas/{id}(id=${troca.id})}"
                                            class="btn btn-sm"
-                                           th:classappend="${troca.status.name() == 'PENDENTE' or troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'btn-primary' : 'btn-outline'}"
-                                           th:title="${troca.status.name() == 'PENDENTE' ? 'Responder solicitação' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'Avaliar solicitação' : 'Ver detalhes')}">
-                                            <i th:classappend="${troca.status.name() == 'PENDENTE' ? 'fa-reply' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'fa-gavel' : 'fa-eye')}" class="fas"></i>
-                                            <span th:text="${troca.status.name() == 'PENDENTE' ? 'Responder' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'Avaliar' : 'Ver')}">Ver</span>
+                                           th:classappend="${troca.status.name() == 'PENDENTE' or troca.status.name() == 'ACEITA_SUBSTITUTO' or troca.status.name() == 'APROVADA_INSPETOR' ? 'btn-primary' : 'btn-secondary'}"
+                                           th:title="${troca.status.name() == 'PENDENTE' ? 'Responder solicitação' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'Aprovar como Inspetor' : (troca.status.name() == 'APROVADA_INSPETOR' ? 'Aprovar como Comando' : 'Ver detalhes'))}">
+                                            <i th:classappend="${troca.status.name() == 'PENDENTE' ? 'fa-reply' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'fa-user-shield' : (troca.status.name() == 'APROVADA_INSPETOR' ? 'fa-gavel' : 'fa-eye'))}" class="fas"></i>
+                                            <span class="btn-text" th:text="${troca.status.name() == 'PENDENTE' ? 'Responder' : (troca.status.name() == 'ACEITA_SUBSTITUTO' ? 'Inspetor' : (troca.status.name() == 'APROVADA_INSPETOR' ? 'Comando' : 'Ver'))}">Ver</span>
                                         </a>
                                         <!-- Cancelar -->
-                                        <form th:if="${troca.status.name() == 'PENDENTE' or troca.status.name() == 'ACEITA_SUBSTITUTO'}"
-                                              th:action="@{/efetivo/trocas/{id}/cancelar(id=${troca.id})}" method="post" style="display: inline;"
-                                              onsubmit="return confirm('Cancelar esta solicitação?');">
-                                            <button type="submit" class="btn btn-sm btn-outline btn-cancelar" title="Cancelar solicitação">
+                                        <form th:if="${troca.podeCancelar}"
+                                              th:action="@{/efetivo/trocas/{id}/cancelar(id=${troca.id})}" method="post"
+                                              onsubmit="return confirm('Cancelar esta solicitação?')">
+                                            <button type="submit" class="btn btn-sm btn-outline btn-danger-outline" title="Cancelar">
                                                 <i class="fas fa-times"></i>
                                             </button>
                                         </form>
@@ -238,268 +235,65 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
 
-                    <!-- Estado vazio -->
-                    <div th:if="${#lists.isEmpty(trocas)}" class="empty-state">
-                        <i class="fas fa-exchange-alt"></i>
-                        <h3>Nenhuma troca encontrada</h3>
-                        <p th:if="${filtroAtivo == 'todas'}">Não há solicitações de troca recentes. Crie uma nova solicitação para trocar plantão com outro GCM.</p>
-                        <p th:if="${filtroAtivo == 'pendentes'}">Não há trocas aguardando resposta do substituto.</p>
-                        <p th:if="${filtroAtivo == 'aprovacao'}">Não há trocas aguardando aprovação do supervisor.</p>
-                        <p th:if="${filtroAtivo == 'aprovadas'}">Nenhuma troca foi aprovada ainda.</p>
-                        <p th:if="${filtroAtivo == 'historico'}">Nenhuma troca registrada no sistema.</p>
-                        <p th:if="${filtroAtivo == 'periodo'}">Nenhuma troca encontrada para o período selecionado.</p>
-                        <p th:if="${filtroAtivo == 'busca'}">Nenhuma troca encontrada para "<span th:text="${busca}">termo</span>".</p>
-                        <a th:if="${filtroAtivo == 'todas'}" th:href="@{/efetivo/trocas/nova}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Nova Solicitação de Troca
-                        </a>
-                        <a th:if="${filtroAtivo != 'todas' and filtroAtivo != 'busca' and filtroAtivo != 'periodo'}"
-                           th:href="@{/efetivo/trocas}" class="btn btn-outline">
-                            <i class="fas fa-list"></i> Ver Trocas Recentes
-                        </a>
-                        <a th:if="${filtroAtivo == 'busca' or filtroAtivo == 'periodo'}"
-                           th:href="@{/efetivo/trocas}" class="btn btn-outline">
-                            <i class="fas fa-times"></i> Limpar Filtros
-                        </a>
+                <!-- Paginação -->
+                <div th:if="${totalPaginas > 1}" class="trocas-paginacao">
+                    <div class="paginacao-info">
+                        Página <strong th:text="${paginaAtual + 1}">1</strong> de <strong th:text="${totalPaginas}">1</strong>
                     </div>
-
-                    <!-- Paginação -->
-                    <div th:if="${totalPaginas > 1}" class="paginacao">
-                        <div class="paginacao-info">
-                            Página <strong th:text="${paginaAtual + 1}">1</strong> de <strong th:text="${totalPaginas}">1</strong>
-                            (<span th:text="${totalItens}">0</span> registros)
-                        </div>
-                        <div class="paginacao-nav">
-                            <!-- Anterior -->
-                            <a th:if="${temAnterior}"
-                               th:href="@{/efetivo/trocas(filtro=${filtroAtivo != 'todas' and filtroAtivo != 'busca' and filtroAtivo != 'periodo' ? filtroAtivo : null}, mes=${mesSelecionado}, ano=${anoSelecionado}, busca=${busca}, pagina=${paginaAtual - 1})}"
-                               class="btn btn-outline btn-sm">
-                                <i class="fas fa-chevron-left"></i> Anterior
-                            </a>
-                            <span th:unless="${temAnterior}" class="btn btn-outline btn-sm disabled">
-                                <i class="fas fa-chevron-left"></i> Anterior
-                            </span>
-
-                            <!-- Páginas -->
-                            <div class="paginacao-numeros">
-                                <th:block th:each="i : ${#numbers.sequence(0, totalPaginas - 1)}">
-                                    <a th:if="${i == paginaAtual}" class="btn btn-primary btn-sm" th:text="${i + 1}">1</a>
-                                    <a th:if="${i != paginaAtual and (i == 0 or i == totalPaginas - 1 or (i >= paginaAtual - 2 and i <= paginaAtual + 2))}"
-                                       th:href="@{/efetivo/trocas(filtro=${filtroAtivo != 'todas' and filtroAtivo != 'busca' and filtroAtivo != 'periodo' ? filtroAtivo : null}, mes=${mesSelecionado}, ano=${anoSelecionado}, busca=${busca}, pagina=${i})}"
-                                       class="btn btn-outline btn-sm"
-                                       th:text="${i + 1}">1</a>
-                                    <span th:if="${i != paginaAtual and ((i == 1 and paginaAtual > 3) or (i == totalPaginas - 2 and paginaAtual < totalPaginas - 4))}"
-                                          class="paginacao-ellipsis">...</span>
-                                </th:block>
-                            </div>
-
-                            <!-- Próxima -->
-                            <a th:if="${temProxima}"
-                               th:href="@{/efetivo/trocas(filtro=${filtroAtivo != 'todas' and filtroAtivo != 'busca' and filtroAtivo != 'periodo' ? filtroAtivo : null}, mes=${mesSelecionado}, ano=${anoSelecionado}, busca=${busca}, pagina=${paginaAtual + 1})}"
-                               class="btn btn-outline btn-sm">
-                                Próxima <i class="fas fa-chevron-right"></i>
-                            </a>
-                            <span th:unless="${temProxima}" class="btn btn-outline btn-sm disabled">
-                                Próxima <i class="fas fa-chevron-right"></i>
-                            </span>
-                        </div>
+                    <div class="paginacao-nav">
+                        <a th:if="${temAnterior}"
+                           th:href="@{/efetivo/trocas(filtro=${filtroAtivo != 'todas' and filtroAtivo != 'busca' and filtroAtivo != 'periodo' ? filtroAtivo : null}, mes=${mesSelecionado}, ano=${anoSelecionado}, busca=${busca}, pagina=${paginaAtual - 1})}"
+                           class="btn btn-outline btn-sm">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        <span class="paginacao-atual" th:text="${paginaAtual + 1}">1</span>
+                        <a th:if="${temProxima}"
+                           th:href="@{/efetivo/trocas(filtro=${filtroAtivo != 'todas' and filtroAtivo != 'busca' and filtroAtivo != 'periodo' ? filtroAtivo : null}, mes=${mesSelecionado}, ano=${anoSelecionado}, busca=${busca}, pagina=${paginaAtual + 1})}"
+                           class="btn btn-outline btn-sm">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- FAB Mobile -->
-        <a th:href="@{/efetivo/trocas/nova}" class="fab" title="Nova Troca" aria-label="Solicitar nova troca de plantão">
-            <i class="fas fa-plus"></i>
-        </a>
+            <!-- Estado Vazio -->
+            <div th:if="${#lists.isEmpty(trocas)}" class="trocas-empty-state">
+                <i class="fas fa-exchange-alt"></i>
+                <h3>Nenhuma troca encontrada</h3>
+                <p th:if="${filtroAtivo == 'todas'}">Não há solicitações de troca recentes.</p>
+                <p th:if="${filtroAtivo == 'pendentes'}">Não há trocas aguardando resposta do substituto.</p>
+                <p th:if="${filtroAtivo == 'aprovacao'}">Não há trocas aguardando aprovação.</p>
+                <p th:if="${filtroAtivo == 'aprovadas'}">Nenhuma troca foi aprovada ainda.</p>
+                <p th:if="${filtroAtivo == 'historico'}">Nenhuma troca registrada no sistema.</p>
+                <p th:if="${filtroAtivo == 'periodo' or filtroAtivo == 'busca'}">Nenhum resultado para os filtros aplicados.</p>
+                <a th:if="${filtroAtivo == 'todas'}" th:href="@{/efetivo/trocas/nova}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nova Troca
+                </a>
+                <a th:if="${filtroAtivo != 'todas'}" th:href="@{/efetivo/trocas}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Ver Recentes
+                </a>
+            </div>
+        </div>
     </main>
 
-    <style>
-        /* === BARRA DE FILTROS === */
-        .filtros-bar {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem;
-            background: var(--gray-50);
-            border-bottom: 1px solid var(--gray-200);
-            flex-wrap: wrap;
-        }
-        .busca-form {
-            flex: 1;
-            min-width: 200px;
-            max-width: 350px;
-        }
-        .busca-form .input-group {
-            display: flex;
-            gap: 0;
-        }
-        .busca-form .form-control {
-            border-radius: 6px 0 0 6px;
-            border-right: none;
-        }
-        .busca-form .btn {
-            border-radius: 0 6px 6px 0;
-        }
-        .periodo-form {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .form-select-sm {
-            padding: 0.375rem 0.75rem;
-            font-size: 0.875rem;
-            min-width: 100px;
-        }
-        .btn-ghost {
-            background: transparent;
-            border: none;
-            color: var(--gray-500);
-            padding: 0.375rem 0.75rem;
-        }
-        .btn-ghost:hover {
-            color: var(--danger-color);
-            background: var(--gray-100);
-        }
+    <!-- FAB Mobile -->
+    <a th:href="@{/efetivo/trocas/nova}" class="trocas-fab" title="Nova Troca">
+        <i class="fas fa-plus"></i>
+    </a>
 
-        /* === TABS DE STATUS === */
-        .filtros-nav {
-            display: flex;
-            gap: 0;
-            border-bottom: 1px solid var(--gray-200);
-            padding: 0 1rem;
-            overflow-x: auto;
-        }
-        .filtro-tab {
-            padding: 0.75rem 1rem;
-            color: var(--gray-600);
-            text-decoration: none;
-            border-bottom: 2px solid transparent;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.85rem;
-            transition: all 150ms;
-            white-space: nowrap;
-        }
-        .filtro-tab:hover {
-            color: var(--primary-600);
-            background: var(--gray-50);
-        }
-        .filtro-tab.active {
-            color: var(--primary-600);
-            border-bottom-color: var(--primary-600);
-            font-weight: 500;
-        }
+    <div th:replace="~{fragments/layout :: scripts}"></div>
 
-        /* === PAGINACAO === */
-        .paginacao {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            border-top: 1px solid var(--gray-200);
-            background: var(--gray-50);
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        .paginacao-info {
-            font-size: 0.875rem;
-            color: var(--gray-600);
-        }
-        .paginacao-nav {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-        .paginacao-numeros {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            margin: 0 0.5rem;
-        }
-        .paginacao-ellipsis {
-            padding: 0 0.5rem;
-            color: var(--gray-400);
-        }
-        .btn-sm {
-            padding: 0.375rem 0.625rem;
-            font-size: 0.8125rem;
-        }
-        .btn.disabled, .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
+    <script>
+        function toggleFiltros() {
+            const section = document.getElementById('filtrosSection');
+            const toggle = document.querySelector('.trocas-filters-toggle');
+            const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
 
-        /* === TABELA === */
-        .btn-group {
-            display: flex;
-            gap: 0.5rem;
-            align-items: stretch;
+            section.classList.toggle('show');
+            toggle.setAttribute('aria-expanded', !isExpanded);
         }
-        .btn-group form {
-            margin: 0;
-            display: flex;
-        }
-        .btn-group .btn-cancelar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .gcm-info {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.3;
-        }
-        .gcm-info small {
-            color: var(--gray-500);
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.8125rem;
-        }
-        .multiplas-datas {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.3;
-        }
-        .multiplas-datas small {
-            max-width: 150px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* === INDICADORES DE PRAZO === */
-        .prazo-badge {
-            margin-left: 0.375rem;
-            font-size: 0.7rem;
-            padding: 0.2rem 0.4rem;
-            vertical-align: middle;
-        }
-        .prazo-badge i {
-            margin-right: 0.125rem;
-        }
-
-        /* === RESPONSIVO === */
-        @media (max-width: 768px) {
-            .filtros-bar {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .busca-form {
-                max-width: none;
-            }
-            .periodo-form {
-                flex-wrap: wrap;
-            }
-            .paginacao {
-                flex-direction: column;
-                text-align: center;
-            }
-            .paginacao-numeros {
-                display: none;
-            }
-        }
-    </style>
+    </script>
 </body>
 </html>

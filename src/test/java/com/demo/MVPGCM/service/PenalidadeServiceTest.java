@@ -1,4 +1,18 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusSindicancia;
+import com.demo.MVPGCM.modules.corregedoria.model.StatusPAD;
+import com.demo.MVPGCM.modules.corregedoria.model.TipoPenalidade;
+import com.demo.MVPGCM.modules.corregedoria.repository.SindicanciaRepository;
+import com.demo.MVPGCM.modules.corregedoria.model.Sindicancia;
+import com.demo.MVPGCM.modules.corregedoria.model.Penalidade;
+import com.demo.MVPGCM.modules.corregedoria.model.PAD;
+import com.demo.MVPGCM.modules.corregedoria.repository.PenalidadeRepository;
+import com.demo.MVPGCM.modules.corregedoria.service.PenalidadeService;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
+import com.demo.MVPGCM.modules.efetivo.model.SituacaoGcm;
+import com.demo.MVPGCM.modules.corregedoria.service.AuditoriaCorregedoriaService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.corregedoria.repository.PADRepository;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.repository.*;

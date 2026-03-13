@@ -1,7 +1,8 @@
 package com.demo.MVPGCM.service;
-
-import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.TurnoRepository;
+import com.demo.MVPGCM.modules.efetivo.service.TurnoService;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
+import com.demo.MVPGCM.modules.efetivo.model.RegimeTurno;
+import com.demo.MVPGCM.modules.efetivo.repository.TurnoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

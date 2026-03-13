@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Nova Escala - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main escala-consolidada">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>
+            </svg>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Nova Escala</h1>
+                <p>Crie escalas para todas as equipes ativas do mês selecionado</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas}" class="btn btn-secondary">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- FORMULARIO -->
+        <div class="escala-form-container">
+            <form th:action="@{/efetivo/escalas/criar-consolidada}" method="post" class="escala-form">
+
+                <!-- Card Periodo -->
+                <div class="escala-form-card">
+                    <div class="escala-form-card-header">
+                        <div class="escala-form-card-icon">
+                            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" x2="16" y1="2" y2="6"/>
+                                <line x1="8" x2="8" y1="2" y2="6"/>
+                                <line x1="3" x2="21" y1="10" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="escala-form-card-title">
+                            <h3>Período da Escala</h3>
+                            <p>Selecione o mês e ano para criar a escala</p>
+                        </div>
+                    </div>
+                    <div class="escala-form-card-body">
+                        <div class="escala-periodo-grid">
+                            <div class="form-group">
+                                <label for="mes">Mês</label>
+                                <select name="mes" id="mes" required class="form-select">
+                                    <th:block th:each="entry : ${meses}">
+                                        <option th:value="${entry.key}"
+                                                th:text="${entry.value}"
+                                                th:selected="${entry.key == mesAtual}"></option>
+                                    </th:block>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ano">Ano</label>
+                                <select name="ano" id="ano" required class="form-select">
+                                    <th:block th:each="a : ${anos}">
+                                        <option th:value="${a}"
+                                                th:text="${a}"
+                                                th:selected="${a == anoAtual}"></option>
+                                    </th:block>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Configuração de Pares -->
+                <div class="escala-form-card" th:if="${not #lists.isEmpty(turnos)}">
+                    <div class="escala-form-card-header">
+                        <div class="escala-form-card-icon">
+                            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </div>
+                        <div class="escala-form-card-title">
+                            <h3>Configuração de Pares</h3>
+                            <p>Defina quais equipes trabalham juntas no regime 12x36</p>
+                        </div>
+                        <span class="badge badge-success" th:if="${isConfigurada}">Configurado</span>
+                        <span class="badge badge-warning" th:unless="${isConfigurada}">Pendente</span>
+                    </div>
+                    <div class="escala-form-card-body">
+                        <div class="config-pares-grid">
+                            <!-- Par 1 -->
+                            <div class="config-par-section">
+                                <div class="config-par-header">
+                                    <span class="config-par-badge badge-primary">Par 1</span>
+                                    <span class="config-par-desc">Trabalha nos dias ímpares do mês</span>
+                                </div>
+                                <div class="config-par-selects">
+                                    <div class="form-group">
+                                        <label for="turnoDiurnoPar1">Equipe Diurna</label>
+                                        <select name="turnoDiurnoPar1" id="turnoDiurnoPar1" class="form-select config-turno-select"
+                                                data-preview="preview-diurno-par1">
+                                            <option value="" data-cor="">Selecione...</option>
+                                            <th:block th:each="turno : ${turnosDiurnos}">
+                                                <option th:value="${turno.id}"
+                                                        th:data-cor="${turno.cor}"
+                                                        th:data-nome="${turno.nome}"
+                                                        th:data-horario="${turno.horarioFormatado}"
+                                                        th:text="${turno.nome + ' (' + turno.horarioFormatado + ')'}"
+                                                        th:selected="${configuracao.turnoDiurnoPar1 != null and configuracao.turnoDiurnoPar1.id == turno.id}"></option>
+                                            </th:block>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="turnoNoturnoPar1">Equipe Noturna</label>
+                                        <select name="turnoNoturnoPar1" id="turnoNoturnoPar1" class="form-select config-turno-select"
+                                                data-preview="preview-noturno-par1">
+                                            <option value="" data-cor="">Selecione...</option>
+                                            <th:block th:each="turno : ${turnosNoturnos}">
+                                                <option th:value="${turno.id}"
+                                                        th:data-cor="${turno.cor}"
+                                                        th:data-nome="${turno.nome}"
+                                                        th:data-horario="${turno.horarioFormatado}"
+                                                        th:text="${turno.nome + ' (' + turno.horarioFormatado + ')'}"
+                                                        th:selected="${configuracao.turnoNoturnoPar1 != null and configuracao.turnoNoturnoPar1.id == turno.id}"></option>
+                                            </th:block>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- Preview dos turnos selecionados -->
+                                <div class="config-par-preview" id="preview-par1">
+                                    <div class="config-turno-preview" id="preview-diurno-par1"
+                                         th:classappend="${configuracao.turnoDiurnoPar1 != null ? 'active' : ''}"
+                                         th:style="${configuracao.turnoDiurnoPar1 != null ? 'border-left-color:' + configuracao.turnoDiurnoPar1.cor : ''}">
+                                        <span class="preview-dot" th:style="${configuracao.turnoDiurnoPar1 != null ? 'background:' + configuracao.turnoDiurnoPar1.cor : ''}"></span>
+                                        <span class="preview-nome" th:text="${configuracao.turnoDiurnoPar1 != null ? configuracao.turnoDiurnoPar1.nome : 'Diurno'}">Diurno</span>
+                                        <span class="preview-horario" th:text="${configuracao.turnoDiurnoPar1 != null ? configuracao.turnoDiurnoPar1.horarioFormatado : '--'}">--</span>
+                                    </div>
+                                    <div class="config-turno-preview" id="preview-noturno-par1"
+                                         th:classappend="${configuracao.turnoNoturnoPar1 != null ? 'active' : ''}"
+                                         th:style="${configuracao.turnoNoturnoPar1 != null ? 'border-left-color:' + configuracao.turnoNoturnoPar1.cor : ''}">
+                                        <span class="preview-dot" th:style="${configuracao.turnoNoturnoPar1 != null ? 'background:' + configuracao.turnoNoturnoPar1.cor : ''}"></span>
+                                        <span class="preview-nome" th:text="${configuracao.turnoNoturnoPar1 != null ? configuracao.turnoNoturnoPar1.nome : 'Noturno'}">Noturno</span>
+                                        <span class="preview-horario" th:text="${configuracao.turnoNoturnoPar1 != null ? configuracao.turnoNoturnoPar1.horarioFormatado : '--'}">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Par 2 -->
+                            <div class="config-par-section">
+                                <div class="config-par-header">
+                                    <span class="config-par-badge badge-secondary">Par 2</span>
+                                    <span class="config-par-desc">Trabalha nos dias pares do mês</span>
+                                </div>
+                                <div class="config-par-selects">
+                                    <div class="form-group">
+                                        <label for="turnoDiurnoPar2">Equipe Diurna</label>
+                                        <select name="turnoDiurnoPar2" id="turnoDiurnoPar2" class="form-select config-turno-select"
+                                                data-preview="preview-diurno-par2">
+                                            <option value="" data-cor="">Selecione...</option>
+                                            <th:block th:each="turno : ${turnosDiurnos}">
+                                                <option th:value="${turno.id}"
+                                                        th:data-cor="${turno.cor}"
+                                                        th:data-nome="${turno.nome}"
+                                                        th:data-horario="${turno.horarioFormatado}"
+                                                        th:text="${turno.nome + ' (' + turno.horarioFormatado + ')'}"
+                                                        th:selected="${configuracao.turnoDiurnoPar2 != null and configuracao.turnoDiurnoPar2.id == turno.id}"></option>
+                                            </th:block>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="turnoNoturnoPar2">Equipe Noturna</label>
+                                        <select name="turnoNoturnoPar2" id="turnoNoturnoPar2" class="form-select config-turno-select"
+                                                data-preview="preview-noturno-par2">
+                                            <option value="" data-cor="">Selecione...</option>
+                                            <th:block th:each="turno : ${turnosNoturnos}">
+                                                <option th:value="${turno.id}"
+                                                        th:data-cor="${turno.cor}"
+                                                        th:data-nome="${turno.nome}"
+                                                        th:data-horario="${turno.horarioFormatado}"
+                                                        th:text="${turno.nome + ' (' + turno.horarioFormatado + ')'}"
+                                                        th:selected="${configuracao.turnoNoturnoPar2 != null and configuracao.turnoNoturnoPar2.id == turno.id}"></option>
+                                            </th:block>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- Preview dos turnos selecionados -->
+                                <div class="config-par-preview" id="preview-par2">
+                                    <div class="config-turno-preview" id="preview-diurno-par2"
+                                         th:classappend="${configuracao.turnoDiurnoPar2 != null ? 'active' : ''}"
+                                         th:style="${configuracao.turnoDiurnoPar2 != null ? 'border-left-color:' + configuracao.turnoDiurnoPar2.cor : ''}">
+                                        <span class="preview-dot" th:style="${configuracao.turnoDiurnoPar2 != null ? 'background:' + configuracao.turnoDiurnoPar2.cor : ''}"></span>
+                                        <span class="preview-nome" th:text="${configuracao.turnoDiurnoPar2 != null ? configuracao.turnoDiurnoPar2.nome : 'Diurno'}">Diurno</span>
+                                        <span class="preview-horario" th:text="${configuracao.turnoDiurnoPar2 != null ? configuracao.turnoDiurnoPar2.horarioFormatado : '--'}">--</span>
+                                    </div>
+                                    <div class="config-turno-preview" id="preview-noturno-par2"
+                                         th:classappend="${configuracao.turnoNoturnoPar2 != null ? 'active' : ''}"
+                                         th:style="${configuracao.turnoNoturnoPar2 != null ? 'border-left-color:' + configuracao.turnoNoturnoPar2.cor : ''}">
+                                        <span class="preview-dot" th:style="${configuracao.turnoNoturnoPar2 != null ? 'background:' + configuracao.turnoNoturnoPar2.cor : ''}"></span>
+                                        <span class="preview-nome" th:text="${configuracao.turnoNoturnoPar2 != null ? configuracao.turnoNoturnoPar2.nome : 'Noturno'}">Noturno</span>
+                                        <span class="preview-horario" th:text="${configuracao.turnoNoturnoPar2 != null ? configuracao.turnoNoturnoPar2.horarioFormatado : '--'}">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Opção de Inverter Pares -->
+                        <div class="config-inverter-pares">
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="inverterPares" id="inverterPares" value="true"/>
+                                <span class="checkbox-checkmark"></span>
+                                <span class="checkbox-label">
+                                    <strong>Inverter pares neste mês</strong>
+                                    <span class="checkbox-hint">Par 1 trabalha nos dias pares, Par 2 nos ímpares. Use quando o mês anterior terminou em dia ímpar (31, 29, etc).</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Equipes -->
+                <div class="escala-form-card">
+                    <div class="escala-form-card-header">
+                        <div class="escala-form-card-icon escala-icon-turnos">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="escala-form-card-title">
+                            <h3>Equipes</h3>
+                            <p>Escalas individuais serão criadas para cada equipe ativa</p>
+                        </div>
+                        <span class="escala-turnos-count" th:if="${not #lists.isEmpty(turnos)}"
+                              th:text="${#lists.size(turnos)} + ' equipes'">4 equipes</span>
+                    </div>
+                    <div class="escala-form-card-body">
+                        <!-- Lista de Turnos -->
+                        <div class="escala-turnos-grid" th:if="${not #lists.isEmpty(turnos)}">
+                            <th:block th:each="turno : ${turnos}">
+                                <div class="escala-turno-card-form" th:style="'border-left-color:' + ${turno.cor}">
+                                    <span class="escala-turno-cor-dot" th:style="'background:' + ${turno.cor}"></span>
+                                    <div class="escala-turno-details">
+                                        <span class="escala-turno-nome-text" th:text="${turno.nome}">Alfa</span>
+                                        <span class="escala-turno-horario-text">
+                                            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <polyline points="12 6 12 12 16 14"/>
+                                            </svg>
+                                            <span th:text="${turno.horarioInicio} + ' - ' + ${turno.horarioFim}">06:00 - 18:00</span>
+                                        </span>
+                                    </div>
+                                    <span class="escala-turno-regime-badge" th:if="${turno.regime != null}" th:text="${turno.regime.descricao}">12x36</span>
+                                </div>
+                            </th:block>
+                        </div>
+
+                        <!-- Alerta sem turnos -->
+                        <div class="escala-alert-sem-turnos" th:if="${#lists.isEmpty(turnos)}">
+                            <svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                                <line x1="12" x2="12" y1="9" y2="13"/>
+                                <line x1="12" x2="12.01" y1="17" y2="17"/>
+                            </svg>
+                            <h4>Nenhuma equipe cadastrada</h4>
+                            <p>Você precisa cadastrar equipes antes de criar escalas.</p>
+                            <a th:href="@{/efetivo/turnos}" class="btn btn-secondary">
+                                <i class="fas fa-users"></i>
+                                Ir para Equipes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumo e Acoes -->
+                <div class="escala-form-footer" th:if="${not #lists.isEmpty(turnos)}">
+                    <div class="escala-form-summary">
+                        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" x2="8" y1="13" y2="13"/>
+                            <line x1="16" x2="8" y1="17" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        <span>Serão criadas <strong th:text="${#lists.size(turnos)}">4</strong> escalas individuais para o mês selecionado</span>
+                    </div>
+                    <div class="escala-form-actions">
+                        <a th:href="@{/efetivo/escalas}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 6 9 17l-5-5"/>
+                            </svg>
+                            Criar Escala
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Atualiza preview quando muda o select
+        document.querySelectorAll('.config-turno-select').forEach(function(select) {
+            select.addEventListener('change', function() {
+                const previewId = this.dataset.preview;
+                const preview = document.getElementById(previewId);
+                if (!preview) return;
+
+                const option = this.options[this.selectedIndex];
+                const cor = option.dataset.cor || '';
+                const nome = option.dataset.nome || (previewId.includes('diurno') ? 'Diurno' : 'Noturno');
+                const horario = option.dataset.horario || '--';
+
+                if (cor) {
+                    preview.classList.add('active');
+                    preview.style.borderLeftColor = cor;
+                    preview.querySelector('.preview-dot').style.background = cor;
+                } else {
+                    preview.classList.remove('active');
+                    preview.style.borderLeftColor = '';
+                    preview.querySelector('.preview-dot').style.background = '';
+                }
+
+                preview.querySelector('.preview-nome').textContent = nome;
+                preview.querySelector('.preview-horario').textContent = horario;
+            });
+        });
+    });
+    </script>
+</body>
+</html>

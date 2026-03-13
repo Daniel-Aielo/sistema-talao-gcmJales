@@ -1,164 +1,211 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head th:replace="~{fragments/layout :: head('PADs - Corregedoria')}"></head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-gavel"></i> Processos Administrativos Disciplinares</h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item active">PADs</li>
-                    </ol>
-                </nav>
-            </div>
-            <a th:href="@{/corregedoria/pads/nova}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Novo PAD
-            </a>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             <span th:text="${mensagem}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <!-- Filtros Profissionais -->
-        <div class="filters-wrapper">
-            <button type="button" class="filters-toggle" aria-expanded="false">
-                <i class="fas fa-filter"></i>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">&gt;</span>
+                        <span class="current">PADs</span>
+                    </nav>
+                    <h1 class="gov-title-responsive">Processos Administrativos Disciplinares</h1>
+                </div>
+            </div>
+            <div class="gov-page-actions" th:if="${pads != null and not #lists.isEmpty(pads)}">
+                <a th:href="@{/corregedoria/pads/novo}" class="gov-btn gov-btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Novo PAD</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- ================================================================
+             SECONDARY ACTIONS
+             ================================================================ -->
+        <nav class="gov-secondary-actions" aria-label="Ações secundárias">
+            <a th:href="@{/corregedoria}" class="gov-btn-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Voltar</span>
+            </a>
+            <a th:href="@{/corregedoria/pads}" class="gov-btn-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Atualizar</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             FILTERS
+             ================================================================ -->
+        <section class="gov-filters-card" aria-label="Filtros">
+            <button type="button" class="gov-filters-toggle" onclick="toggleFilters(this)" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Filtros</span>
-                <span class="filters-count" style="display: none;">0</span>
-                <i class="fas fa-chevron-down chevron"></i>
+                <span id="filter-count" class="gov-filter-count d-none">0</span>
+                <svg class="gov-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="filters-content">
-                <form th:action="@{/corregedoria/pads}" method="get" class="filter-bar-pro">
-                    <div class="filter-group">
-                        <label>Status</label>
-                        <select name="status" class="form-select">
+            <div class="gov-filters-content d-none">
+                <form th:action="@{/corregedoria/pads}" method="get" class="gov-filters-form">
+                    <div class="gov-filter-group">
+                        <label for="status">Status</label>
+                        <select name="status" id="status" class="gov-select">
                             <option value="">Todos os status</option>
                             <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
                                     th:selected="${statusFiltro != null and statusFiltro == s}">Status</option>
                         </select>
                     </div>
-                    <div class="filter-group">
-                        <label>GCM Acusado</label>
-                        <select name="gcmId" class="form-select">
+                    <div class="gov-filter-group">
+                        <label for="gcmAcusadoId">GCM Acusado</label>
+                        <select name="gcmAcusadoId" id="gcmAcusadoId" class="gov-select">
                             <option value="">Todos os GCMs</option>
                             <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.matriculaNome}"
-                                    th:selected="${gcmIdFiltro != null and gcmIdFiltro == g.id}">GCM</option>
+                                    th:selected="${gcmAcusadoIdFiltro != null and gcmAcusadoIdFiltro == g.id}">GCM</option>
                         </select>
                     </div>
-                    <div class="filter-group">
-                        <label>Ano</label>
-                        <select name="ano" class="form-select">
+                    <div th:if="${anos != null}" class="gov-filter-group">
+                        <label for="ano">Ano</label>
+                        <select name="ano" id="ano" class="gov-select">
                             <option value="">Todos os anos</option>
                             <option th:each="a : ${anos}" th:value="${a}" th:text="${a}"
                                     th:selected="${anoFiltro != null and anoFiltro == a}">2024</option>
                         </select>
                     </div>
-                    <div class="filter-actions">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-filter"></i> Filtrar
+                    <div class="gov-filter-actions">
+                        <button type="submit" class="gov-btn gov-btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <span>Filtrar</span>
                         </button>
-                        <a th:href="@{/corregedoria/pads}" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> Limpar
+                        <a th:href="@{/corregedoria/pads}" class="gov-btn-ghost">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            <span>Limpar</span>
                         </a>
                     </div>
                 </form>
             </div>
-        </div>
+        </section>
 
-        <!-- Summary Bar -->
-        <div class="summary-bar" th:if="${not #lists.isEmpty(pads)}">
-            <span class="summary-text">
+        <!-- ================================================================
+             SUMMARY BAR
+             ================================================================ -->
+        <div th:if="${pads != null and not #lists.isEmpty(pads)}" class="gov-summary-bar">
+            <span class="gov-summary-text">
                 Mostrando <strong th:text="${#lists.size(pads)}">0</strong> PADs
             </span>
-            <div class="summary-stats">
-                <div class="summary-item" th:if="${contEmAndamento != null and contEmAndamento > 0}">
-                    <span class="dot dot-warning"></span>
-                    <span th:text="${contEmAndamento}">0</span> Em Andamento
-                </div>
-                <div class="summary-item" th:if="${contVencidos != null and contVencidos > 0}">
-                    <span class="dot dot-danger"></span>
-                    <span th:text="${contVencidos}">0</span> Vencidos
-                </div>
-                <div class="summary-item" th:if="${contJulgados != null and contJulgados > 0}">
-                    <span class="dot dot-success"></span>
-                    <span th:text="${contJulgados}">0</span> Julgados
-                </div>
-            </div>
         </div>
 
-        <!-- Lista -->
-        <div class="card">
-            <div class="card-body">
-                <div th:if="${#lists.isEmpty(pads)}" class="empty-state">
-                    <i class="fas fa-gavel fa-4x"></i>
-                    <p>Nenhum PAD encontrado</p>
-                    <a th:href="@{/corregedoria/pads/nova}" class="btn btn-primary mt-3">
-                        <i class="fas fa-plus"></i> Instaurar PAD
+        <!-- ================================================================
+             TABLE CARD
+             ================================================================ -->
+        <section class="gov-card">
+            <div class="gov-card-body p-0">
+                <!-- Empty State -->
+                <div th:if="${pads == null or #lists.isEmpty(pads)}" class="gov-empty-state gov-empty-centered">
+                    <svg class="gov-empty-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/>
+                        <path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/>
+                        <circle cx="12" cy="11" r="1"/>
+                        <path d="M17 11h.01"/>
+                        <path d="M7 11h.01"/>
+                    </svg>
+                    <h4 class="gov-empty-title">Nenhum PAD encontrado</h4>
+                    <p class="gov-empty-text">Não há processos administrativos disciplinares registrados.</p>
+                    <a th:href="@{/corregedoria/pads/novo}" class="gov-empty-action">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Instaurar PAD
                     </a>
                 </div>
 
-                <div th:if="${not #lists.isEmpty(pads)}" class="table-responsive">
-                    <table class="table table-hover responsive-table">
+                <!-- Table -->
+                <div th:if="${pads != null and not #lists.isEmpty(pads)}" class="gov-table-responsive">
+                    <table class="gov-table">
                         <thead>
                             <tr>
-                                <th>Numero</th>
-                                <th>Data Instauracao</th>
-                                <th>Status</th>
-                                <th>GCM Acusado</th>
-                                <th>Prazo</th>
-                                <th>Presidente</th>
-                                <th>Acoes</th>
+                                <th scope="col">Número</th>
+                                <th scope="col">Data Instauração</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">GCM Acusado</th>
+                                <th scope="col">Prazo</th>
+                                <th scope="col">Presidente</th>
+                                <th scope="col" class="text-right">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="pad : ${pads}"
-                                th:classappend="${pad.isEmAndamento() and pad.diasRestantes < 0 ? 'urgency-critical' : (pad.isEmAndamento() and pad.diasRestantes <= 10 ? 'urgency-warning' : '')}">
-                                <td data-label="Numero">
-                                    <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" th:text="${pad.numero}" style="font-weight: 600;">PAD-2024-001</a>
+                                th:classappend="${pad.isEmAndamento() and pad.diasRestantes < 0 ? 'row-atrasada' :
+                                                 (pad.isEmAndamento() and pad.diasRestantes <= 10 ? 'row-proxima' :
+                                                 (pad.status.name() == 'JULGADO' or pad.status.name() == 'ARQUIVADO' ? 'row-inativa' : ''))}">
+                                <td data-label="Número">
+                                    <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}"
+                                       th:text="${pad.numero}"
+                                       class="gov-link">PAD-2024-001</a>
                                 </td>
                                 <td data-label="Data" th:text="${#temporals.format(pad.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</td>
                                 <td data-label="Status">
-                                    <span class="badge badge-icon" th:classappend="'bg-' + ${pad.status.cor}">
-                                        <i th:classappend="${pad.status.name() == 'INSTAURADO' ? 'fas fa-folder-open' : (pad.status.name() == 'EM_INSTRUCAO' ? 'fas fa-search' : (pad.status.name() == 'EM_JULGAMENTO' ? 'fas fa-balance-scale' : 'fas fa-check'))}"></i>
+                                    <span class="gov-status-inline"
+                                          th:classappend="${pad.status.name() == 'INSTAURADO' or pad.status.name() == 'EM_INSTRUCAO' ? 'status-andamento' :
+                                                          (pad.status.name() == 'EM_JULGAMENTO' ? 'status-prorrogada' :
+                                                          (pad.status.name() == 'JULGADO' ? 'status-arquivada' : 'status-default'))}">
+                                        <span class="status-dot"></span>
                                         <span th:text="${pad.status.descricao}">Status</span>
                                     </span>
                                 </td>
                                 <td data-label="GCM Acusado">
-                                    <div style="display: flex; flex-direction: column;">
+                                    <div class="gov-cell-stack">
                                         <span th:text="${pad.gcmAcusado.nome}">Nome do GCM</span>
-                                        <small class="text-muted" th:text="'Mat: ' + ${pad.gcmAcusado.matricula}">Mat: 001</small>
+                                        <small th:text="'Mat: ' + ${pad.gcmAcusado.matricula}">Mat: 001</small>
                                     </div>
                                 </td>
                                 <td data-label="Prazo">
-                                    <span th:if="${pad.isEmAndamento()}" class="badge badge-icon"
-                                          th:classappend="${pad.diasRestantes < 0 ? 'bg-danger' : (pad.diasRestantes <= 10 ? 'bg-warning text-dark' : 'bg-success')}">
-                                        <i class="fas fa-clock"></i>
+                                    <span th:if="${pad.isEmAndamento()}" class="gov-prazo-inline"
+                                          th:classappend="${pad.diasRestantes < 0 ? 'prazo-atrasado' : (pad.diasRestantes <= 10 ? 'prazo-proximo' : 'prazo-ok')}">
+                                        <span class="prazo-dot"></span>
                                         <span th:text="${pad.diasRestantes < 0 ? (pad.diasRestantes * -1) + ' dias atrasado' : pad.diasRestantes + ' dias'}">30 dias</span>
                                     </span>
-                                    <span th:if="${!pad.isEmAndamento()}" class="text-muted">-</span>
+                                    <span th:unless="${pad.isEmAndamento()}" class="gov-prazo-none">-</span>
                                 </td>
                                 <td data-label="Presidente" th:text="${pad.presidente?.nome ?: '-'}">Presidente</td>
-                                <td data-label="Acoes">
-                                    <div class="btn-group btn-group-sm">
-                                        <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}" class="btn btn-outline-primary" title="Ver detalhes">
-                                            <i class="fas fa-eye"></i>
+                                <td data-label="Ações" class="text-right">
+                                    <div class="gov-action-group">
+                                        <!-- Visualizar -->
+                                        <a th:href="@{/corregedoria/pads/{id}(id=${pad.id})}"
+                                           class="gov-action-icon"
+                                           title="Ver detalhes">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         </a>
-                                        <a th:if="${pad.isEmAndamento()}" th:href="@{/corregedoria/pads/{id}/editar(id=${pad.id})}" class="btn btn-outline-secondary" title="Editar">
-                                            <i class="fas fa-edit"></i>
+                                        <!-- Editar -->
+                                        <a th:if="${pad.isEmAndamento()}"
+                                           th:href="@{/corregedoria/pads/{id}/editar(id=${pad.id})}"
+                                           class="gov-action-icon"
+                                           title="Editar">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                                         </a>
-                                        <a th:if="${pad.podeJulgar()}" th:href="@{/corregedoria/pads/{id}/julgar(id=${pad.id})}" class="btn btn-outline-danger" title="Julgar">
-                                            <i class="fas fa-gavel"></i>
+                                        <!-- Julgar -->
+                                        <a th:if="${pad.podeJulgar()}"
+                                           th:href="@{/corregedoria/pads/{id}/julgar(id=${pad.id})}"
+                                           class="gov-action-icon action-julgar"
+                                           title="Julgar">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
                                         </a>
                                     </div>
                                 </td>
@@ -166,30 +213,32 @@
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Paginacao Visual -->
-                <div th:if="${not #lists.isEmpty(pads) and #lists.size(pads) > 10}" class="pagination-bar">
-                    <span class="pagination-info">
-                        Mostrando 1-<span th:text="${#lists.size(pads) > 20 ? 20 : #lists.size(pads)}">20</span> de <span th:text="${#lists.size(pads)}">100</span>
-                    </span>
-                    <div class="pagination-controls">
-                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
-                        <button class="page-btn active">1</button>
-                        <button class="page-btn">2</button>
-                        <button class="page-btn">3</button>
-                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
-                    </div>
-                </div>
             </div>
-        </div>
+        </section>
 
-        <!-- FAB Mobile -->
-        <a th:href="@{/corregedoria/pads/nova}" class="fab" title="Novo PAD" aria-label="Instaurar novo PAD">
-            <i class="fas fa-plus"></i>
-        </a>
+        <!-- Modal Container -->
+        <div id="modal-container"></div>
     </main>
+
+    <!-- FAB Mobile -->
+    <a th:href="@{/corregedoria/pads/novo}"
+       class="module-fab"
+       title="Novo PAD"
+       aria-label="Instaurar novo PAD">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </a>
 
     <div th:replace="~{fragments/layout :: footer}"></div>
     <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        function toggleFilters(btn) {
+            const content = btn.nextElementSibling;
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', !isExpanded);
+            content.style.display = isExpanded ? 'none' : 'block';
+            btn.querySelector('.gov-chevron').style.transform = isExpanded ? '' : 'rotate(180deg)';
+        }
+    </script>
 </body>
 </html>

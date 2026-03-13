@@ -1,0 +1,312 @@
+/**
+ * Legibilidade Fix — Control GCM
+ * Correções globais para melhor leitura humana
+ *
+ * Problemas corrigidos:
+ * 1. Fontes muito pequenas em tabelas
+ * 2. Contraste ruim (texto escuro em fundo escuro)
+ * 3. Espaçamentos apertados
+ */
+
+/* ==========================================================================
+   1. TAMANHOS DE FONTE MAIORES
+   ========================================================================== */
+
+/* Body base maior */
+body {
+    font-size: 1rem; /* Era 0.875rem (14px), agora 16px */
+}
+
+/* Tabelas - células maiores e mais legíveis */
+.data-table,
+.table {
+    font-size: 0.9375rem; /* 15px - bom para leitura */
+}
+
+.data-table thead th,
+.table thead th {
+    font-size: 0.8125rem; /* 13px - era 11px, muito pequeno */
+    padding: 1rem 1.25rem; /* Mais espaço */
+    letter-spacing: 0.03em; /* Menos espaçado */
+}
+
+.data-table tbody td,
+.table tbody td {
+    padding: 1rem 1.25rem; /* Mais espaço */
+    font-size: 0.9375rem; /* 15px */
+    line-height: 1.5;
+}
+
+/* Badges maiores */
+.badge {
+    font-size: 0.8125rem; /* Era 0.6875rem (11px), agora 13px */
+    padding: 0.375rem 0.625rem;
+}
+
+/* Status maiores */
+.status {
+    font-size: 0.875rem; /* Era 0.75rem (12px), agora 14px */
+}
+
+/* Labels de formulário */
+.form-label,
+label {
+    font-size: 0.9375rem; /* 15px */
+    font-weight: 600;
+}
+
+/* Inputs maiores */
+.form-input,
+.form-select,
+.form-control {
+    font-size: 1rem; /* 16px - evita zoom no iOS */
+    padding: 0.75rem 1rem;
+    min-height: 48px; /* Mais alto para toque */
+}
+
+/* KPI valores */
+.kpi-value {
+    font-size: 2.25rem; /* Era 2rem */
+}
+
+.kpi-label {
+    font-size: 0.875rem; /* Era 0.75rem */
+}
+
+
+/* ==========================================================================
+   2. CONTRASTE - TEXTO BRANCO EM FUNDOS ESCUROS
+   ========================================================================== */
+
+/* Headers de tabela com fundo navy DEVEM ter texto branco */
+.card-header,
+.card-table .card-header,
+.table-header,
+[class*="-lista"] .card-header {
+    color: #ffffff !important;
+}
+
+.card-header h2,
+.card-header h3,
+.card-header h4,
+.card-header h5,
+.card-header h6,
+.card-header span,
+.card-header a:not(.btn) {
+    color: #ffffff !important;
+}
+
+.card-header i {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Garantir que botões dentro de headers escuros sejam visíveis */
+.card-header .btn-primary {
+    background: #ffffff;
+    color: #1e293b;
+    border-color: #ffffff;
+}
+
+.card-header .btn-primary:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+/* Page headers com fundo escuro */
+.page-header[style*="background"],
+.section-header[style*="background"] {
+    color: #ffffff;
+}
+
+/* Headers de tabela - garantir legibilidade */
+.table thead th,
+.data-table thead th {
+    color: #1e293b; /* Texto escuro em fundo claro */
+    font-weight: 700; /* Mais grosso para melhor leitura */
+}
+
+/* Quando header tem fundo navy/escuro */
+.table thead.thead-dark th,
+.table thead[style*="navy"] th,
+.table thead[style*="#1e293b"] th,
+.table thead[style*="gradient"] th,
+thead[class*="navy"] th,
+thead[class*="dark"] th {
+    color: #ffffff !important;
+}
+
+
+/* ==========================================================================
+   3. PAGE HEADERS - MESMA COR DO SIDEBAR
+   ========================================================================== */
+
+/* Padroniza page-header com a mesma cor do sidebar em páginas de lista/form */
+div[class*="-lista"] .page-header,
+div[class*="-form"] .page-header,
+main[class*="-lista"] .page-header,
+main[class*="-form"] .page-header {
+    background-color: var(--primary-dark); /* #0f172a - igual ao sidebar */
+    color: #ffffff;
+}
+
+div[class*="-lista"] .page-header *,
+div[class*="-form"] .page-header *,
+main[class*="-lista"] .page-header *,
+main[class*="-form"] .page-header * {
+    color: inherit;
+}
+
+/* Botões dentro do page-header */
+div[class*="-lista"] .page-header .btn-header-primary,
+div[class*="-form"] .page-header .btn-header-primary,
+main[class*="-lista"] .page-header .btn-header-primary,
+main[class*="-form"] .page-header .btn-header-primary {
+    background: #ffffff;
+    color: var(--primary-dark);
+}
+
+
+/* ==========================================================================
+   4. HEADERS DE CARD COM FUNDO ESCURO - TEXTO BRANCO
+   ========================================================================== */
+
+/* Força texto branco em qualquer card-header com background navy ou gradient */
+.card-header[style*="1e293b"],
+.card-header[style*="334155"],
+.card-header[style*="gradient"],
+.card-header[class*="navy"],
+.card-header[class*="dark"],
+div[class*="-lista"] .card-header,
+div[class*="-form"] .card-header {
+    color: #ffffff;
+}
+
+div[class*="-lista"] .card-header *,
+div[class*="-form"] .card-header * {
+    color: inherit;
+}
+
+/* Correção específica adicional para páginas de lista */
+.agentes-lista .card-header,
+.natureza-lista .card-header,
+.viatura-lista .card-header,
+.talao-lista .card-header,
+.escala-lista .card-header,
+.manutencao-lista .card-header,
+.abastecimento-lista .card-header,
+.checklist-lista .card-header,
+.equipamento-lista .card-header,
+.armamento-lista .card-header {
+    color: #ffffff;
+}
+
+.agentes-lista .card-header *,
+.natureza-lista .card-header *,
+.viatura-lista .card-header *,
+.talao-lista .card-header *,
+.escala-lista .card-header *,
+.manutencao-lista .card-header *,
+.abastecimento-lista .card-header *,
+.checklist-lista .card-header *,
+.equipamento-lista .card-header *,
+.armamento-lista .card-header * {
+    color: inherit;
+}
+
+
+/* ==========================================================================
+   5. ESPAÇAMENTOS MAIORES
+   ========================================================================== */
+
+/* Mais espaço entre linhas da tabela */
+.table tbody tr,
+.data-table tbody tr {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Mais padding em cells */
+.table td,
+.data-table td {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+/* Cards com mais respiro */
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Filtros com mais espaço */
+.filters-content,
+.filtros-section {
+    padding: 1.5rem;
+}
+
+
+/* ==========================================================================
+   6. ACESSIBILIDADE - FOCO VISÍVEL
+   ========================================================================== */
+
+/* Focus rings mais visíveis */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus,
+.btn:focus {
+    outline: 3px solid rgba(59, 130, 246, 0.5);
+    outline-offset: 2px;
+}
+
+/* Links devem ter underline no hover */
+a:hover {
+    text-decoration: underline;
+}
+
+/* Botões não precisam de underline */
+.btn:hover,
+a.btn:hover {
+    text-decoration: none;
+}
+
+
+/* ==========================================================================
+   7. MOBILE - AINDA MAIOR
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    body {
+        font-size: 1.0625rem; /* 17px no mobile */
+    }
+
+    .table,
+    .data-table {
+        font-size: 1rem;
+    }
+
+    .table td,
+    .data-table td {
+        padding: 1rem 0.75rem;
+    }
+
+    .badge {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .btn {
+        min-height: 52px; /* Maior para dedos */
+        font-size: 1rem;
+    }
+
+    .form-control,
+    .form-input,
+    .form-select {
+        min-height: 52px;
+        font-size: 1.0625rem; /* 17px - evita zoom iOS */
+    }
+
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.375rem; }
+    h3 { font-size: 1.25rem; }
+}

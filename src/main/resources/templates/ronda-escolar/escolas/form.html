@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Cadastro de Escola - Ronda Escolar')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- CABEÇALHO E BREADCRUMB -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar}">Ronda Escolar</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar/escolas}">Escolas</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${escola.id == null ? 'Novo Cadastro' : 'Editar'}">Cadastro</li>
+            </ol>
+        </nav>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0" th:text="${escola.id == null ? 'Cadastrar Nova Escola' : 'Editar Escola'}">Cadastrar Escola</h2>
+                    <span class="text-muted text-sm">Preencha os dados da unidade para o monitoramento</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/ronda-escolar/escolas}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-times mr-1"></i> Cancelar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENSAGENS -->
+        <div th:if="${erro}" class="alert alert-danger mb-4">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- FORMULÁRIO -->
+        <form th:action="@{/ronda-escolar/escolas/salvar}" method="post" th:object="${escola}" id="formEscola" novalidate>
+            <input type="hidden" th:field="*{id}">
+
+            <div class="row g-4">
+                <!-- COLUNA PRINCIPAL -->
+                <div class="col-md-8">
+                    <!-- DADOS BÁSICOS -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light py-2">
+                            <h3 class="mb-0 text-xs font-weight-bold uppercase">Dados da Unidade</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label text-xs font-weight-bold">NOME DA ESCOLA *</label>
+                                    <input type="text" th:field="*{nome}" class="form-control form-control-sm" required maxlength="200" placeholder="Ex: EMEF Professor João da Silva">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-xs font-weight-bold">TIPO *</label>
+                                    <select th:field="*{tipo}" class="form-select form-select-sm" required>
+                                        <option value="">Selecione...</option>
+                                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.descricao}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-xs font-weight-bold">PRIORIDADE DE RONDA</label>
+                                    <select th:field="*{prioridadeRonda}" class="form-select form-select-sm">
+                                        <option value="1">Baixa</option>
+                                        <option value="2">Média</option>
+                                        <option value="3">Alta</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-xs font-weight-bold">RAIO DE VALIDAÇÃO (m)</label>
+                                    <input type="number" th:field="*{raioValidacaoMetros}" class="form-control form-control-sm" min="50" max="1000" step="10" placeholder="250">
+                                    <small class="text-muted text-xs">Limite para check-in (padrão: 250m)</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-xs font-weight-bold">POSSUI VIGILÂNCIA?</label>
+                                    <select th:field="*{possuiVigilancia}" class="form-select form-select-sm">
+                                        <option value="false">Não</option>
+                                        <option value="true">Sim</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ENDEREÇO -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light py-2">
+                            <h3 class="mb-0 text-xs font-weight-bold uppercase">Endereço e Localização</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label text-xs font-weight-bold">CEP</label>
+                                    <input type="text" th:field="*{cep}" class="form-control form-control-sm cep-mask" placeholder="00000-000">
+                                </div>
+                                <div class="col-md-9">
+                                    <label class="form-label text-xs font-weight-bold">LOGRADOURO / NÚMERO *</label>
+                                    <input type="text" th:field="*{endereco}" class="form-control form-control-sm" required placeholder="Rua, número, complemento">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-xs font-weight-bold">BAIRRO</label>
+                                    <input type="text" th:field="*{bairro}" class="form-control form-control-sm" list="bairros-list" placeholder="Bairro">
+                                    <datalist id="bairros-list">
+                                        <option th:each="b : ${bairros}" th:value="${b}"></option>
+                                    </datalist>
+                                </div>
+                            </div>
+                            
+                            <hr class="my-4">
+                            
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label class="form-label text-xs font-weight-bold mb-0">COORDENADAS GPS</label>
+                                        <button type="button" id="btn-gps" class="btn btn-xs btn-outline-primary">
+                                            <i class="fas fa-crosshairs mr-1"></i> Capturar minha posição
+                                        </button>
+                                    </div>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text text-xs">LAT</span>
+                                                <input type="number" step="0.0000001" th:field="*{latitude}" class="form-control font-mono">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text text-xs">LNG</span>
+                                                <input type="number" step="0.0000001" th:field="*{longitude}" class="form-control font-mono">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="mapa-escola" class="border rounded" style="height: 300px; width: 100%;"></div>
+                                    <small class="text-muted mt-2 d-block">Clique no mapa para ajustar a localização exata da escola.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUNA LATERAL -->
+                <div class="col-md-4">
+                    <!-- GESTÃO E CONTATO -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light py-2">
+                            <h3 class="mb-0 text-xs font-weight-bold uppercase">Gestão e Contato</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label text-xs font-weight-bold">DIRETOR(A)</label>
+                                <input type="text" th:field="*{diretor}" class="form-control form-control-sm" placeholder="Nome do responsável">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-xs font-weight-bold">TELEFONE</label>
+                                <input type="tel" th:field="*{telefone}" class="form-control form-control-sm telefone-mask" placeholder="(00) 00000-0000">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-xs font-weight-bold">E-MAIL</label>
+                                <input type="email" th:field="*{email}" class="form-control form-control-sm" placeholder="escola@email.com">
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label text-xs font-weight-bold">ALUNOS</label>
+                                    <input type="number" th:field="*{quantidadeAlunos}" class="form-control form-control-sm" min="0">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label text-xs font-weight-bold">TURNO</label>
+                                    <select th:field="*{turnoFuncionamento}" class="form-select form-select-sm">
+                                        <option value="">Selecione...</option>
+                                        <option value="Manhã">Manhã</option>
+                                        <option value="Tarde">Tarde</option>
+                                        <option value="Noite">Noite</option>
+                                        <option value="Integral">Integral</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OBSERVAÇÕES -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light py-2">
+                            <h3 class="mb-0 text-xs font-weight-bold uppercase">Observações Internas</h3>
+                        </div>
+                        <div class="card-body">
+                            <textarea th:field="*{observacoes}" class="form-control form-control-sm" rows="5" placeholder="Informaçõe relevantes para a guarnição..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- BOTÕES DE AÇÃO -->
+                    <div class="card border-primary shadow-sm">
+                        <div class="card-body">
+                            <button type="submit" class="btn btn-primary w-100 mb-2">
+                                <i class="fas fa-save mr-1"></i> Salvar Escola
+                            </button>
+                            <a th:href="@{/ronda-escolar/escolas}" class="btn btn-outline-secondary w-100">
+                                Cancelar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script th:inline="javascript">
+        var mapa;
+        var marcador;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initMapa();
+            initGPS();
+            initMasks();
+        });
+
+        function initMapa() {
+            var latInput = document.getElementById('latitude');
+            var lngInput = document.getElementById('longitude');
+
+            var latInicial = parseFloat(latInput.value) || -20.2688;
+            var lngInicial = parseFloat(lngInput.value) || -50.5463;
+            var zoomInicial = latInput.value ? 16 : 14;
+
+            mapa = L.map('mapa-escola', { scrollWheelZoom: false }).setView([latInicial, lngInicial], zoomInicial);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OSM'
+            }).addTo(mapa);
+
+            if (latInput.value && lngInput.value) {
+                marcador = L.marker([latInicial, lngInicial], { draggable: true }).addTo(mapa);
+                marcador.on('dragend', function(e) {
+                    var pos = e.target.getLatLng();
+                    latInput.value = pos.lat.toFixed(7);
+                    lngInput.value = pos.lng.toFixed(7);
+                });
+            }
+
+            mapa.on('click', function(e) {
+                latInput.value = e.latlng.lat.toFixed(7);
+                lngInput.value = e.latlng.lng.toFixed(7);
+
+                if (marcador) {
+                    marcador.setLatLng(e.latlng);
+                } else {
+                    marcador = L.marker(e.latlng, { draggable: true }).addTo(mapa);
+                    marcador.on('dragend', function(ev) {
+                        var pos = ev.target.getLatLng();
+                        latInput.value = pos.lat.toFixed(7);
+                        lngInput.value = pos.lng.toFixed(7);
+                    });
+                }
+            });
+        }
+
+        function initGPS() {
+            var btnGPS = document.getElementById('btn-gps');
+            var latInput = document.getElementById('latitude');
+            var lngInput = document.getElementById('longitude');
+
+            btnGPS.addEventListener('click', function() {
+                if (!navigator.geolocation) return;
+
+                btnGPS.disabled = true;
+                btnGPS.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Obtendo...';
+
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        var lat = position.coords.latitude;
+                        var lng = position.coords.longitude;
+
+                        latInput.value = lat.toFixed(7);
+                        lngInput.value = lng.toFixed(7);
+
+                        var latlng = L.latLng(lat, lng);
+                        mapa.setView(latlng, 17);
+
+                        if (marcador) {
+                            marcador.setLatLng(latlng);
+                        } else {
+                            marcador = L.marker(latlng, { draggable: true }).addTo(mapa);
+                        }
+
+                        btnGPS.disabled = false;
+                        btnGPS.innerHTML = '<i class="fas fa-check mr-1"></i> Capturado';
+                        setTimeout(() => { btnGPS.innerHTML = '<i class="fas fa-crosshairs mr-1"></i> Capturar minha posição'; }, 3000);
+                    },
+                    function(error) {
+                        alert('Erro ao obter localização: ' + error.message);
+                        btnGPS.disabled = false;
+                        btnGPS.innerHTML = '<i class="fas fa-crosshairs mr-1"></i> Capturar minha posição';
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            });
+        }
+
+        function initMasks() {
+            // Máscaras simples via JS
+            document.querySelectorAll('.telefone-mask').forEach(el => {
+                el.addEventListener('input', e => {
+                    let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/);
+                    e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+                });
+            });
+            document.querySelectorAll('.cep-mask').forEach(el => {
+                el.addEventListener('input', e => {
+                    let x = e.target.value.replace(/\D/g, '').match(/(\d{0,5})(\d{0,3})/);
+                    e.target.value = x[1] + (x[2] ? '-' + x[2] : '');
+                });
+            });
+        }
+    </script>
+    <link rel="stylesheet" th:href="@{/css/gestao-ronda-escolar.css}">
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

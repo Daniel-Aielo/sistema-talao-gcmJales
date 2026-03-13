@@ -1,6 +1,12 @@
 package com.demo.MVPGCM.service;
-
-import com.demo.MVPGCM.model.*;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.TrocaPlantao;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
+import com.demo.MVPGCM.model.Notificacao;
+import com.demo.MVPGCM.model.TipoNotificacao;
+import com.demo.MVPGCM.model.Usuario;
 import com.demo.MVPGCM.repository.NotificacaoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

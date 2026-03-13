@@ -1,87 +1,84 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Talões - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Talões - Control GCM')}"></th:block>
+    <!-- CSS Exclusivo desta tela -->
+    <link rel="stylesheet" th:href="@{/css/talao-lista.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
     <main id="main-content" class="main" tabindex="-1">
-        <!-- Mensagens com role="alert" para acessibilidade -->
-        <div th:if="${mensagem}" class="alert alert-success" role="alert" aria-live="polite">
-            <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <!-- Mensagens de Feedback -->
+        <div th:if="${mensagem}" class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle"></i>
             <span th:text="${mensagem}"></span>
         </div>
-        <div th:if="${erro}" class="alert alert-error" role="alert" aria-live="assertive">
-            <i class="fas fa-times-circle" aria-hidden="true"></i>
+        <div th:if="${erro}" class="alert alert-error" role="alert">
+            <i class="fas fa-times-circle"></i>
             <span th:text="${erro}"></span>
         </div>
 
-        <!-- Cabeçalho com ação -->
+        <!-- ========== PAGE HEADER ========== -->
         <div class="page-header">
-            <h1><i class="fas fa-clipboard-list"></i> Talões</h1>
-            <a th:href="@{/talao/novo}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Novo Talão
-            </a>
-        </div>
-
-        <!-- KPIs Cards - Apenas para gestores (não agentes) -->
-        <div sec:authorize="hasAnyRole('ADMIN','COMANDANTE','SUBCOMANDANTE','CORREGEDOR','INSPETOR')" class="kpis-container">
-            <div class="kpi-card">
-                <div class="kpi-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${kpis.totalMes}">0</span>
-                    <span class="kpi-label">Talões no Mês</span>
-                </div>
+            <div class="page-header-content">
+                <h1>Talões de Ocorrência</h1>
+                <p>Registro e acompanhamento de atendimentos operacionais</p>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${kpis.mediaTempoAtendimento}">-</span>
-                    <span class="kpi-label">Tempo Médio</span>
-                </div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-icon">
-                    <i class="fas fa-star"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value kpi-text" th:text="${kpis.naturezaMaisFrequente}">-</span>
-                    <span class="kpi-label">Natureza + Frequente</span>
-                </div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-icon">
-                    <i class="fas fa-road"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value"><span th:text="${kpis.totalKmRodados}">0</span> km</span>
-                    <span class="kpi-label">KM Rodados</span>
-                </div>
+            <div class="page-header-actions">
+                <a th:href="@{/talao/novo}" class="btn-header-action">
+                    <i class="fas fa-plus"></i> Novo Talão
+                </a>
             </div>
         </div>
 
-        <!-- Talões em Aberto - Cards -->
-        <div class="section-abertos">
+        <!-- ========== KPIs OPERACIONAIS ========== -->
+        <div sec:authorize="hasAnyRole('ADMIN','COMANDANTE','SUBCOMANDANTE','CORREGEDOR','INSPETOR')" class="kpi-grid kpi-grid-4">
+            <div class="kpi-card kpi-navy">
+                <div class="kpi-value" th:text="${kpis.totalMes}">0</div>
+                <div class="kpi-label">Talões no Mês</div>
+            </div>
+            <div class="kpi-card kpi-info">
+                <div class="kpi-value" th:text="${kpis.mediaTempoAtendimento}">-</div>
+                <div class="kpi-label">Tempo Médio</div>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <div class="kpi-value kpi-value-sm" th:text="${kpis.naturezaMaisFrequente}">-</div>
+                <div class="kpi-label">Natureza + Frequente</div>
+            </div>
+            <div class="kpi-card kpi-success">
+                <div class="kpi-value"><span th:text="${kpis.totalKmRodados}">0</span> <small>km</small></div>
+                <div class="kpi-label">KM Rodados</div>
+            </div>
+        </div>
+
+        <!-- ========== SEÇÃO EM ABERTO ========== -->
+        <section class="section section-primary">
             <div class="section-header">
-                <h2><i class="fas fa-clock"></i> Em Aberto <span class="badge badge-abertos" th:text="${totalAbertos}">0</span></h2>
+                <h2>
+                    <span class="section-dot section-dot-blue"></span>
+                    Em Aberto
+                    <span class="section-count" th:text="${totalAbertos}">0</span>
+                </h2>
             </div>
 
-            <div th:if="${!taloesAbertos.isEmpty()}" class="cards-abertos">
-                <div th:each="talao : ${taloesAbertos}" class="card-talao" th:data-abertura="${talao.dataHoraAbertura}">
+            <div th:if="${!taloesAbertos.isEmpty()}" class="cards-abertos-grid">
+                <div th:each="talao : ${taloesAbertos}"
+                     class="card-talao-aberto"
+                     th:data-abertura="${#temporals.format(talao.dataHoraAbertura, 'yyyy-MM-dd''T''HH:mm:ss')}">
+
                     <div class="card-talao-header">
                         <span class="numero-talao">
                             <span th:text="${talao.numero}"></span>
-                            <i class="fas fa-exclamation-triangle alerta-icon" title="Talão parado há mais de 2 horas!"></i>
+                            <i class="fas fa-exclamation-triangle alerta-icon" title="Atenção: Tempo de resposta elevado!"></i>
                         </span>
-                        <span class="tempo-badge" th:data-abertura="${talao.dataHoraAbertura}">--</span>
+                        <span class="tempo-badge" th:data-abertura="${#temporals.format(talao.dataHoraAbertura, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span>
                     </div>
+
                     <div class="card-talao-body">
-                        <div class="info-row">
-                            <span class="natureza-badge" th:data-natureza="${talao.natureza.descricao}" th:text="${talao.natureza.descricao}"></span>
+                        <div class="info-natureza">
+                            <span class="natureza-tag" th:text="${talao.natureza.descricao}"></span>
                         </div>
                         <div class="info-row">
                             <i class="fas fa-map-marker-alt"></i>
@@ -94,76 +91,67 @@
                             <i class="fas fa-user"></i>
                             <span th:text="${talao.gcmSolicitante.nome}"></span>
                         </div>
-                        <div sec:authorize="hasRole('ADMIN')" class="info-row operador-row">
+                        <div sec:authorize="hasRole('ADMIN')" class="info-row">
                             <i class="fas fa-headset"></i>
                             <span th:text="${talao.operador.nome}"></span>
                         </div>
                     </div>
+
                     <div class="card-talao-actions">
-                        <a th:href="@{/talao/{id}(id=${talao.id})}" class="btn-card btn-atender" title="Atender">
-                            <i class="fas fa-headset"></i> ATENDER
+                        <a th:href="@{/talao/{id}(id=${talao.id})}" class="btn-talao btn-talao-atender">
+                            <i class="fas fa-headset"></i> Atender
+                        </a>
+                        <a th:href="@{/talao/fechar/{id}(id=${talao.id})}" class="btn-talao btn-talao-fechar">
+                            <i class="fas fa-check-circle"></i> Fechar
                         </a>
                     </div>
                 </div>
             </div>
 
-            <p th:if="${taloesAbertos.isEmpty()}" class="empty-message">
-                <i class="fas fa-check-circle"></i> Nenhum talão em aberto.
-            </p>
-        </div>
+            <div th:if="${taloesAbertos.isEmpty()}" class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <span>Nenhum talão em aberto no momento.</span>
+            </div>
+        </section>
 
-        <!-- Histórico -->
-        <div class="card">
-            <div class="card-header">
-                <h2><i class="fas fa-history"></i> Histórico
-                    <span th:if="${operadorSelecionado}" class="filter-label" th:text="${operadorSelecionado}"></span>
+        <!-- ========== HISTÓRICO ========== -->
+        <section class="section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-history"></i>
+                    Histórico de Atendimentos
                 </h2>
-
-                <!-- Busca rápida com HTMX Live Search -->
-                <form th:action="@{/talao}" method="get" class="busca-rapida" id="busca-form">
-                    <input type="text"
-                           name="busca"
-                           id="busca-input"
-                           class="form-control"
-                           placeholder="Buscar nº talão..."
-                           aria-label="Buscar por número do talão"
-                           th:value="${busca}"
-                           th:hx-get="@{/talao}"
-                           hx-trigger="input changed delay:300ms, search"
-                           hx-target="#talao-table-container"
-                           hx-swap="outerHTML"
-                           hx-include="#filtrosForm"
-                           hx-indicator="#search-indicator"
-                           hx-push-url="true">
-                    <span id="search-indicator" class="htmx-indicator" role="status" aria-live="polite">
-                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                        <span class="sr-only">Buscando...</span>
-                    </span>
-                    <button type="submit" class="btn btn-sm"><i class="fas fa-search"></i></button>
-                    <a th:if="${busca}"
-                       th:href="@{/talao}"
-                       class="btn btn-sm btn-limpar"
-                       th:hx-get="@{/talao}"
-                       hx-target="#talao-table-container"
-                       hx-swap="outerHTML"
-                       hx-push-url="true">
-                        <i class="fas fa-times"></i>
-                    </a>
-                </form>
+                <div class="section-header-actions">
+                    <form th:action="@{/talao}" method="get" class="busca-inline" id="busca-form">
+                        <input type="text"
+                               name="busca"
+                               id="busca-input"
+                               class="busca-input"
+                               placeholder="Buscar por número, local ou GCM..."
+                               th:value="${busca}"
+                               th:hx-get="@{/talao}"
+                               hx-trigger="input changed delay:300ms, search"
+                               hx-target="#talao-table-container"
+                               hx-swap="outerHTML"
+                               hx-include="#filtrosForm"
+                               hx-indicator="#search-indicator"
+                               hx-push-url="true">
+                        <button type="submit" class="btn-busca"><i class="fas fa-search"></i></button>
+                    </form>
+                </div>
             </div>
 
-            <!-- Filtros Avançados com HTMX -->
-            <div class="filters-wrapper">
+            <!-- Painel de Filtros Avançados -->
+            <div class="filters-panel">
                 <button type="button" class="filters-toggle" aria-expanded="false" aria-controls="filtros-content">
                     <i class="fas fa-filter"></i>
-                    <span>Filtros</span>
-                    <span class="filters-count" style="display: none;">0</span>
+                    <span>Filtros Avançados</span>
                     <i class="fas fa-chevron-down chevron"></i>
                 </button>
-                <div class="filters-content filtros-container" id="filtros-content">
+                <div class="filters-content" id="filtros-content">
                     <form th:action="@{/talao}"
                           method="get"
-                          class="filtros-form"
+                          class="filters-form"
                           id="filtrosForm"
                           th:hx-get="@{/talao}"
                           hx-trigger="change from:select, change from:input[type='date']"
@@ -172,78 +160,49 @@
                           hx-include="#busca-input"
                           hx-indicator="#filter-indicator"
                           hx-push-url="true">
-                        <div class="filtros-row">
-                            <div class="filtro-group">
-                                <label>Período</label>
-                                <select id="periodoRapido" class="form-control" onchange="aplicarPeriodo(this.value)">
+
+                        <div class="filters-grid">
+                            <div class="filter-group">
+                                <label class="filter-label">Período Rápido</label>
+                                <select id="periodoRapido" class="filter-select" onchange="aplicarPeriodo(this.value)">
                                     <option value="">Personalizado</option>
                                     <option value="hoje">Hoje</option>
                                     <option value="7dias">Últimos 7 dias</option>
                                     <option value="15dias">Últimos 15 dias</option>
                                     <option value="mes">Este mês</option>
-                                    <option value="mesPassado">Mês passado</option>
-                                    <option value="3meses">Últimos 3 meses</option>
                                     <option value="ano">Este ano</option>
                                 </select>
                             </div>
 
-                            <div class="filtro-group">
-                                <label>De / Até</label>
-                                <div class="date-range">
-                                    <input type="date" name="dataInicio" id="dataInicio" class="form-control"
-                                           th:value="${dataInicio}" onchange="limparPeriodoRapido()">
-                                    <span>a</span>
-                                    <input type="date" name="dataFim" id="dataFim" class="form-control"
-                                           th:value="${dataFim}" onchange="limparPeriodoRapido()">
+                            <div class="filter-group">
+                                <label class="filter-label">Intervalo de Datas</label>
+                                <div class="filter-date-range">
+                                    <input type="date" name="dataInicio" id="dataInicio" class="filter-input" th:value="${dataInicio}" onchange="limparPeriodoRapido()">
+                                    <span class="filter-sep">até</span>
+                                    <input type="date" name="dataFim" id="dataFim" class="filter-input" th:value="${dataFim}" onchange="limparPeriodoRapido()">
                                 </div>
                             </div>
 
-                            <div class="filtro-group">
-                                <label>Natureza</label>
-                                <select name="naturezaId" class="form-control">
-                                    <option value="">Todas</option>
-                                    <option th:each="nat : ${naturezas}"
-                                            th:value="${nat.id}"
-                                            th:selected="${naturezaId == nat.id}"
-                                            th:text="${nat.descricao}"></option>
+                            <div class="filter-group">
+                                <label class="filter-label">Natureza</label>
+                                <select name="naturezaId" class="filter-select">
+                                    <option value="">Todas as Naturezas</option>
+                                    <option th:each="nat : ${naturezas}" th:value="${nat.id}" th:selected="${naturezaId == nat.id}" th:text="${nat.codigo + ' - ' + nat.descricao}"></option>
                                 </select>
                             </div>
 
-                            <div class="filtro-group">
-                                <label>Viatura</label>
-                                <select name="viaturaId" class="form-control">
-                                    <option value="">Todas</option>
-                                    <option th:each="viat : ${viaturas}"
-                                            th:value="${viat.id}"
-                                            th:selected="${viaturaId == viat.id}"
-                                            th:text="${viat.prefixo}"></option>
+                            <div class="filter-group">
+                                <label class="filter-label">Viatura</label>
+                                <select name="viaturaId" class="filter-select">
+                                    <option value="">Todas as Viaturas</option>
+                                    <option th:each="viat : ${viaturas}" th:value="${viat.id}" th:selected="${viaturaId == viat.id}" th:text="${viat.prefixo}"></option>
                                 </select>
                             </div>
 
-                            <div sec:authorize="hasRole('ADMIN')" class="filtro-group">
-                                <label>Operador</label>
-                                <select name="operadorId" class="form-control">
-                                    <option value="">Todos</option>
-                                    <option th:each="op : ${operadores}"
-                                            th:value="${op.id}"
-                                            th:selected="${operadorId == op.id}"
-                                            th:text="${op.nome}"></option>
-                                </select>
-                            </div>
-
-                            <div class="filtro-actions">
-                                <button type="submit" class="btn btn-primary btn-sm">
-                                    <i class="fas fa-filter"></i> Filtrar
-                                </button>
-                                <a th:href="@{/talao}"
-                                   class="btn btn-sm"
-                                   th:hx-get="@{/talao}"
-                                   hx-target="#talao-table-container"
-                                   hx-swap="outerHTML"
-                                   hx-push-url="true">Limpar</a>
-                                <span id="filter-indicator" class="htmx-indicator" role="status" aria-live="polite">
-                                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                                    <span>Filtrando...</span>
+                            <div class="filter-actions">
+                                <a th:href="@{/talao}" class="btn-filter btn-filter-secondary">Limpar Filtros</a>
+                                <span id="filter-indicator" class="htmx-indicator">
+                                    <i class="fas fa-spinner fa-spin"></i>
                                 </span>
                             </div>
                         </div>
@@ -251,782 +210,29 @@
                 </div>
             </div>
 
-            <!-- Botões de exportação - Apenas para gestores -->
-            <div sec:authorize="hasAnyRole('ADMIN','COMANDANTE','SUBCOMANDANTE','CORREGEDOR','INSPETOR')" class="export-buttons">
+            <!-- Barra de Exportação -->
+            <div sec:authorize="hasAnyRole('ADMIN','COMANDANTE','SUBCOMANDANTE','CORREGEDOR','INSPETOR')" class="export-bar">
                 <a th:href="@{/talao/exportar/excel(operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim})}"
-                   class="btn btn-export btn-excel">
-                    <i class="fas fa-file-excel"></i> Excel
+                   class="btn-filter btn-export-excel">
+                    <i class="fas fa-file-excel"></i> Exportar Excel
                 </a>
                 <a th:href="@{/talao/exportar/pdf(operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim})}"
-                   class="btn btn-export btn-pdf">
-                    <i class="fas fa-file-pdf"></i> PDF
+                   class="btn-filter btn-export-pdf">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF
                 </a>
             </div>
 
-            <!-- Container HTMX para tabela e paginação -->
+            <!-- Tabela de Dados (HTMX Fragment) -->
             <div th:replace="~{talao/fragments/table-rows :: table-content}"></div>
-        </div>
-        <!-- Botão Flutuante Mobile com acessibilidade -->
-        <a th:href="@{/talao/novo}" class="fab-novo-talao" title="Novo Talão" aria-label="Criar novo talão">
-            <i class="fas fa-plus" aria-hidden="true"></i>
+        </section>
+
+        <!-- Botão Flutuante Mobile -->
+        <a th:href="@{/talao/novo}" class="fab-novo" title="Novo Talão">
+            <i class="fas fa-plus"></i>
         </a>
     </main>
 
-    <style>
-        /* ========== PAGE HEADER ========== */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-        .page-header h1 {
-            font-size: 1.375rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            margin: 0;
-        }
-        .page-header h1 i {
-            margin-right: 0.5rem;
-            color: var(--primary-600);
-        }
-
-        /* ========== KPIs ========== */
-        .kpis-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .kpi-card {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: 1rem 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--gray-200);
-        }
-        .kpi-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            color: var(--primary-600);
-            background: var(--gray-100);
-        }
-        .kpi-content {
-            display: flex;
-            flex-direction: column;
-        }
-        .kpi-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .kpi-value.kpi-text {
-            font-size: 0.875rem;
-            font-family: 'IBM Plex Sans', sans-serif;
-        }
-        .kpi-label {
-            font-size: 1rem;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* ========== SEÇÃO EM ABERTO ========== */
-        .section-abertos {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-            margin-bottom: 1.5rem;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--gray-200);
-            border-left: 4px solid var(--status-blue);
-        }
-        .section-header {
-            margin-bottom: 1rem;
-        }
-        .section-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--gray-900);
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .section-header h2 i {
-            color: var(--status-blue);
-        }
-        .badge-abertos {
-            background: var(--status-blue);
-            color: white;
-            padding: 0.2rem 0.5rem;
-            border-radius: 9999px;
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        /* ========== CARDS DE TALÕES ABERTOS ========== */
-        .cards-abertos {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1rem;
-        }
-        .card-talao {
-            background: var(--gray-50);
-            border-radius: var(--radius-md);
-            border: 1px solid var(--gray-200);
-            overflow: hidden;
-            transition: box-shadow 150ms ease;
-        }
-        .card-talao:hover {
-            box-shadow: var(--shadow-md);
-        }
-        .card-talao-header {
-            background: var(--primary-800);
-            color: white;
-            padding: 0.75rem 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .numero-talao {
-            font-weight: 600;
-            font-size: 0.9rem;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .tempo-badge {
-            background: rgba(255,255,255,0.15);
-            padding: 0.2rem 0.5rem;
-            border-radius: 9999px;
-            font-size: 1rem;
-            font-weight: 500;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .tempo-badge.alerta {
-            background: var(--status-yellow);
-            color: #000;
-        }
-        .tempo-badge.critico {
-            background: var(--status-red);
-            animation: pulse-critico 1.5s ease-in-out infinite;
-        }
-        @keyframes pulse-critico {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.8; transform: scale(1.05); }
-        }
-        .card-talao.critico {
-            border-color: var(--status-red);
-            box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.2);
-        }
-        .card-talao.alerta {
-            border-color: var(--status-yellow);
-        }
-        .alerta-icon {
-            display: none;
-            margin-left: 0.5rem;
-            color: var(--status-red);
-            animation: pulse-critico 1.5s ease-in-out infinite;
-        }
-        .card-talao.critico .alerta-icon {
-            display: inline;
-        }
-        .card-talao-body {
-            padding: 0.75rem 1rem;
-        }
-        .info-row {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 1.05rem;
-            color: var(--gray-700);
-            margin-bottom: 0.4rem;
-        }
-        .info-row i {
-            color: var(--gray-400);
-            width: 16px;
-            text-align: center;
-        }
-        .separator {
-            color: var(--gray-300);
-            margin: 0 0.25rem;
-        }
-        .operador-row {
-            font-size: 1rem;
-            color: var(--gray-500);
-            border-top: 1px dashed var(--gray-200);
-            padding-top: 0.4rem;
-            margin-top: 0.4rem;
-        }
-        .card-talao-actions {
-            display: flex;
-            border-top: 1px solid var(--gray-200);
-            padding: 0.75rem;
-            background: var(--gray-50);
-        }
-        .btn-card {
-            flex: 1;
-            text-align: center;
-            padding: 0.5rem;
-            text-decoration: none;
-            color: var(--gray-500);
-            background: white;
-            border-right: 1px solid var(--gray-200);
-            transition: all 150ms ease;
-            font-size: 1.05rem;
-        }
-        .btn-card:last-child {
-            border-right: none;
-        }
-        .btn-card:hover {
-            background: var(--gray-100);
-            color: var(--gray-700);
-        }
-        .btn-card.btn-atender {
-            background: var(--primary-600) !important;
-            color: white !important;
-            padding: 0.75rem 1.5rem;
-            border-radius: var(--radius-md);
-            font-weight: 600;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            border: none;
-            width: 100%;
-            box-shadow: 0 2px 4px rgba(36, 55, 95, 0.3);
-            transition: all 150ms ease;
-        }
-        .btn-card.btn-atender:hover {
-            background: var(--primary-700) !important;
-            color: white !important;
-            box-shadow: 0 4px 8px rgba(36, 55, 95, 0.4);
-            transform: translateY(-1px);
-        }
-        .btn-card.btn-atender:active {
-            transform: translateY(0);
-        }
-
-        /* ========== BADGES DE NATUREZA ========== */
-        .natureza-badge {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            border-radius: 9999px;
-            font-size: 1rem;
-            font-weight: 500;
-            background: var(--gray-200);
-            color: var(--gray-700);
-        }
-        .natureza-badge[data-natureza*="Patrulhamento"] {
-            background: var(--status-blue-bg);
-            color: var(--status-blue);
-        }
-        .natureza-badge[data-natureza*="Trânsito"],
-        .natureza-badge[data-natureza*="Transito"] {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-        .natureza-badge[data-natureza*="Munícipe"],
-        .natureza-badge[data-natureza*="Municipe"],
-        .natureza-badge[data-natureza*="Auxílio"],
-        .natureza-badge[data-natureza*="Auxilio"] {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-        }
-        .natureza-badge[data-natureza*="Escolar"],
-        .natureza-badge[data-natureza*="Ronda"] {
-            background: var(--status-yellow-bg);
-            color: var(--status-yellow);
-        }
-        .natureza-badge[data-natureza*="Denúncia"],
-        .natureza-badge[data-natureza*="Denuncia"],
-        .natureza-badge[data-natureza*="Averiguação"],
-        .natureza-badge[data-natureza*="Averiguacao"] {
-            background: var(--status-orange-bg);
-            color: var(--status-orange);
-        }
-
-        /* ========== CARD HISTÓRICO ========== */
-        .card {
-            background: white;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--gray-200);
-            margin-bottom: 1.5rem;
-            padding: 0;
-        }
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            background: var(--gray-50);
-            border-bottom: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-        }
-        .card-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--gray-900);
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .card-header h2 i {
-            color: var(--primary-600);
-        }
-        .filter-label {
-            font-weight: normal;
-            color: var(--gray-500);
-            font-size: 0.875rem;
-        }
-        .filter-label::before {
-            content: "- ";
-        }
-
-        /* ========== BUSCA RÁPIDA ========== */
-        .busca-rapida {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-        .busca-rapida .form-control {
-            width: 160px;
-            padding: 0.4rem 0.75rem;
-            font-size: 1.05rem;
-        }
-        .btn-limpar {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-            border-color: transparent;
-        }
-        .btn-limpar:hover {
-            background: #FECACA;
-        }
-
-        /* ========== FILTROS ========== */
-        .filtros-container {
-            padding: 1rem 1.25rem;
-            background: var(--gray-50);
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .filtros-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            align-items: flex-end;
-        }
-        .filtro-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-        .filtro-group label {
-            font-size: 0.95rem;
-            color: var(--gray-500);
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .filtro-group .form-control {
-            padding: 0.4rem 0.75rem;
-            font-size: 1.05rem;
-            min-width: 130px;
-        }
-        .filtro-group select.form-control {
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235C6678' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 8px center;
-            padding-right: 28px;
-            cursor: pointer;
-        }
-        #periodoRapido {
-            min-width: 150px;
-            font-weight: 500;
-        }
-        .date-range {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-        .date-range span {
-            color: var(--gray-400);
-            font-size: 1.05rem;
-        }
-        .date-range input {
-            width: 130px;
-        }
-        .filtro-actions {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        /* ========== EXPORTAÇÃO ========== */
-        .export-buttons {
-            padding: 0.75rem 1.25rem;
-            display: flex;
-            gap: 0.5rem;
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .btn-export {
-            padding: 0.375rem 0.75rem;
-            font-size: 1rem;
-            border-radius: var(--radius-sm);
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 150ms ease;
-        }
-        .btn-excel {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-        }
-        .btn-excel:hover {
-            background: #DCFCE7;
-        }
-        .btn-pdf {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-        .btn-pdf:hover {
-            background: #FECACA;
-        }
-
-        /* ========== TABELA ========== */
-        .table-responsive {
-            overflow-x: auto;
-        }
-        .table {
-            margin: 0;
-            width: 100%;
-        }
-        .table th {
-            background: var(--primary-900);
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 0.75rem 1rem;
-        }
-        .table td {
-            padding: 0.75rem 1rem;
-            vertical-align: middle;
-            border-bottom: 1px solid var(--gray-200);
-            font-size: 0.875rem;
-            color: var(--gray-700);
-        }
-        .table-striped tbody tr:nth-child(odd) {
-            background: var(--gray-100);
-        }
-        .table tbody tr:hover {
-            background: var(--gray-200) !important;
-        }
-        .row-clickable {
-            cursor: pointer;
-        }
-        .tag {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            background: var(--status-blue-bg);
-            color: var(--status-blue);
-            border-radius: var(--radius-sm);
-            font-size: 1rem;
-            font-weight: 500;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .km-info {
-            color: var(--status-green);
-            font-weight: 600;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            padding: 0.25rem 0.5rem;
-            border-radius: 9999px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-        .status-badge i {
-            font-size: 0.7rem;
-        }
-        .status-aberto {
-            background: var(--status-blue-bg);
-            color: var(--status-blue);
-        }
-        .status-fechado {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-        }
-        .actions {
-            white-space: nowrap;
-        }
-        .btn-action {
-            display: inline-block;
-            padding: 0.375rem 0.5rem;
-            font-size: 1rem;
-            border-radius: var(--radius-sm);
-            background: var(--gray-100);
-            color: var(--gray-500);
-            text-decoration: none;
-            transition: all 150ms ease;
-            border: 1px solid var(--gray-200);
-        }
-        .btn-action:hover {
-            background: var(--primary-600);
-            border-color: var(--primary-600);
-            color: white;
-        }
-        .btn-duplicar:hover {
-            background: var(--status-blue);
-            border-color: var(--status-blue);
-            color: white;
-        }
-        .btn-imprimir:hover {
-            background: var(--gray-700);
-            border-color: var(--gray-700);
-            color: white;
-        }
-
-        /* ========== PAGINAÇÃO ========== */
-        .pagination-container {
-            padding: 1rem 1.25rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid var(--gray-200);
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-        .pagination-info {
-            font-size: 0.9rem;
-            color: var(--gray-500);
-        }
-        .pagination {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-        .pagination > span {
-            display: inline-flex;
-        }
-        .page-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 36px;
-            height: 36px;
-            padding: 0 0.75rem;
-            background: var(--gray-50);
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-md);
-            text-decoration: none;
-            color: var(--gray-700);
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: all 150ms ease;
-        }
-        .page-link:hover {
-            background: var(--gray-200);
-        }
-        .page-link.active {
-            background: var(--primary-600);
-            color: white;
-            border-color: var(--primary-600);
-        }
-
-        /* ========== MENSAGENS ========== */
-        .empty-message {
-            text-align: center;
-            color: var(--gray-500);
-            padding: 2.5rem;
-            margin: 0;
-            font-size: 0.9rem;
-        }
-        .empty-message i {
-            color: var(--status-green);
-            margin-right: 0.5rem;
-        }
-
-        .alert {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.875rem 1rem;
-            border-radius: var(--radius-md);
-            margin-bottom: 1rem;
-            font-size: 0.875rem;
-        }
-        .alert-success {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-            border: 1px solid #BBF7D0;
-        }
-        .alert-error {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-            border: 1px solid #FECACA;
-        }
-
-        /* ========== BOTÃO FLUTUANTE MOBILE ========== */
-        .fab-novo-talao {
-            display: none;
-            position: fixed;
-            bottom: 1.5rem;
-            right: 1.5rem;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: var(--primary-600);
-            color: white;
-            font-size: 1.5rem;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.4);
-            text-decoration: none;
-            z-index: 100;
-            transition: all 200ms ease;
-        }
-        .fab-novo-talao:hover {
-            background: var(--primary-700);
-            transform: scale(1.05);
-            box-shadow: 0 6px 16px rgba(30, 58, 138, 0.5);
-        }
-        .fab-novo-talao:active {
-            transform: scale(0.95);
-        }
-        @media (max-width: 768px) {
-            .fab-novo-talao {
-                display: flex;
-            }
-            .page-header .btn-primary {
-                display: none;
-            }
-        }
-    </style>
-
-    <script>
-        function atualizarTempos() {
-            document.querySelectorAll('.tempo-badge').forEach(function(el) {
-                const abertura = new Date(el.dataset.abertura);
-                const agora = new Date();
-                const diff = Math.floor((agora - abertura) / 1000 / 60);
-
-                if (diff < 60) {
-                    el.textContent = diff + ' min';
-                } else {
-                    const horas = Math.floor(diff / 60);
-                    const mins = diff % 60;
-                    el.textContent = horas + 'h ' + mins + 'min';
-                }
-
-                // Alerta visual se muito tempo
-                el.classList.remove('alerta', 'critico');
-                const card = el.closest('.card-talao');
-                if (card) {
-                    card.classList.remove('alerta', 'critico');
-                }
-
-                if (diff > 120) {
-                    el.classList.add('critico');
-                    if (card) card.classList.add('critico');
-                } else if (diff > 60) {
-                    el.classList.add('alerta');
-                    if (card) card.classList.add('alerta');
-                }
-            });
-        }
-
-        atualizarTempos();
-        setInterval(atualizarTempos, 60000);
-
-        // Período rápido
-        function aplicarPeriodo(periodo) {
-            const dataInicio = document.getElementById('dataInicio');
-            const dataFim = document.getElementById('dataFim');
-            const hoje = new Date();
-            let inicio, fim;
-
-            switch(periodo) {
-                case 'hoje':
-                    inicio = fim = formatarData(hoje);
-                    break;
-                case '7dias':
-                    fim = formatarData(hoje);
-                    inicio = formatarData(new Date(hoje.getTime() - 7 * 24 * 60 * 60 * 1000));
-                    break;
-                case '15dias':
-                    fim = formatarData(hoje);
-                    inicio = formatarData(new Date(hoje.getTime() - 15 * 24 * 60 * 60 * 1000));
-                    break;
-                case 'mes':
-                    inicio = formatarData(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
-                    fim = formatarData(hoje);
-                    break;
-                case 'mesPassado':
-                    inicio = formatarData(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1));
-                    fim = formatarData(new Date(hoje.getFullYear(), hoje.getMonth(), 0));
-                    break;
-                case '3meses':
-                    inicio = formatarData(new Date(hoje.getFullYear(), hoje.getMonth() - 2, 1));
-                    fim = formatarData(hoje);
-                    break;
-                case 'ano':
-                    inicio = formatarData(new Date(hoje.getFullYear(), 0, 1));
-                    fim = formatarData(hoje);
-                    break;
-                default:
-                    return;
-            }
-
-            dataInicio.value = inicio;
-            dataFim.value = fim;
-        }
-
-        function formatarData(data) {
-            return data.toISOString().split('T')[0];
-        }
-
-        function limparPeriodoRapido() {
-            document.getElementById('periodoRapido').value = '';
-        }
-
-        // Detectar período selecionado ao carregar
-        function detectarPeriodo() {
-            const dataInicio = document.getElementById('dataInicio').value;
-            const dataFim = document.getElementById('dataFim').value;
-            const select = document.getElementById('periodoRapido');
-            const hoje = new Date();
-
-            if (!dataInicio || !dataFim) return;
-
-            const inicioDate = new Date(dataInicio);
-            const fimDate = new Date(dataFim);
-
-            // Verificar se corresponde a algum período predefinido
-            if (dataInicio === dataFim && dataInicio === formatarData(hoje)) {
-                select.value = 'hoje';
-            } else if (dataInicio === formatarData(new Date(hoje.getFullYear(), hoje.getMonth(), 1)) &&
-                       dataFim === formatarData(hoje)) {
-                select.value = 'mes';
-            }
-            // Deixa como personalizado para outros casos
-        }
-
-        detectarPeriodo();
-    </script>
+    <!-- JS Exclusivo desta tela -->
+    <script th:src="@{/js/talao-lista.js}"></script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+<!-- KPI Operacionais (HTMX Fragment) -->
+<th:block xmlns:th="http://www.thymeleaf.org">
+    <div class="gov-kpi-value" th:text="${stats['operacionais'] ?: 0}">0</div>
+    <div class="gov-kpi-label">Armas Operacionais</div>
+    <a th:href="@{/armamento/armas?status=OPERACIONAL}" class="gov-kpi-link">
+        Ver detalhes <i class="fas fa-arrow-right"></i>
+    </a>
+</th:block>

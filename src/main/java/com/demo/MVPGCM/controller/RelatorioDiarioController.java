@@ -1,9 +1,10 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.talao.model.Talao;
 
-import com.demo.MVPGCM.service.TalaoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoService;
 import com.demo.MVPGCM.service.RelatorioService;
-import com.demo.MVPGCM.service.AbastecimentoService;
-import com.demo.MVPGCM.service.ManutencaoService;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
+import com.demo.MVPGCM.modules.frota.service.ManutencaoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;

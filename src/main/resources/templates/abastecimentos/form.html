@@ -1,141 +1,160 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Abastecimento - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/abastecimento-form.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <div class="card">
-            <div class="card-header">
-                <h2 th:text="${abastecimento.id != null ? 'Editar Abastecimento' : 'Novo Abastecimento'}">Abastecimento</h2>
-                <a th:href="@{/abastecimentos}" class="btn btn-secondary">Voltar</a>
+    <main class="main" id="main-content">
+        <!-- Page Header Tático -->
+        <div class="page-header-form">
+            <h1 th:text="${abastecimento.id != null ? 'Editar Abastecimento: #' + abastecimento.id : 'Novo Registro de Abastecimento'}">Abastecimento</h1>
+            <a th:href="@{/abastecimentos}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+
+        <form th:action="@{/abastecimentos/salvar}" method="post" enctype="multipart/form-data" class="form-tatico">
+            <input type="hidden" th:field="*{abastecimento.id}" />
+
+            <!-- Dados do Veículo e Tempo -->
+            <div class="card-form-tatico">
+                <div class="card-form-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Identificação da Unidade e Período</h3>
+                </div>
+                <div class="card-form-body">
+                    <div class="form-grid-3">
+                        <div class="form-group-tatico">
+                            <label>UNIDADE MÓVEL (VIATURA) *</label>
+                            <select name="viaturaId" id="viaturaId" required class="form-control-technical">
+                                <option value="">SELECIONE...</option>
+                                <option th:each="v : ${viaturas}" th:value="${v.id}"
+                                        th:text="${v.prefixo + ' - ' + v.placa}"
+                                        th:selected="${abastecimento.viatura != null && abastecimento.viatura.id == v.id}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group-tatico">
+                            <label>DATA/HORA DO EVENTO *</label>
+                            <input type="datetime-local" id="dataHora" name="dataHora"
+                                   th:value="${abastecimento.dataHora != null ? #temporals.format(abastecimento.dataHora, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                   required class="form-control-technical" />
+                        </div>
+
+                        <div class="form-group-tatico">
+                            <label>LEITURA HODÔMETRO (KM) *</label>
+                            <input type="number" id="kmAtual" name="kmAtual" min="0"
+                                   th:value="${abastecimento.kmAtual}" required class="form-control-technical"
+                                   placeholder="000000" />
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <form th:action="@{/abastecimentos/salvar}" method="post" enctype="multipart/form-data" class="form">
-                <input type="hidden" th:field="*{abastecimento.id}" />
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="viaturaId">Viatura *</label>
-                        <select name="viaturaId" id="viaturaId" required class="form-control">
-                            <option value="">Selecione...</option>
-                            <option th:each="v : ${viaturas}" th:value="${v.id}"
-                                    th:text="${v.prefixo + ' - ' + v.placa}"
-                                    th:selected="${abastecimento.viatura != null && abastecimento.viatura.id == v.id}"></option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="dataHora">Data/Hora *</label>
-                        <input type="datetime-local" id="dataHora" name="dataHora"
-                               th:value="${abastecimento.dataHora != null ? #temporals.format(abastecimento.dataHora, 'yyyy-MM-dd''T''HH:mm') : ''}"
-                               required class="form-control" />
-                    </div>
+            <!-- Dados de Consumo -->
+            <div class="card-form-tatico">
+                <div class="card-form-header">
+                    <i class="fas fa-gas-pump"></i>
+                    <h3>Especificações de Consumo</h3>
                 </div>
+                <div class="card-form-body">
+                    <div class="form-grid-3">
+                        <div class="form-group-tatico">
+                            <label>TIPO DE COMBUSTÍVEL</label>
+                            <select name="tipoCombustivel" id="tipoCombustivel" class="form-control-technical">
+                                <option th:each="tipo : ${tiposCombustivel}" th:value="${tipo}"
+                                        th:text="${tipo.descricao}"
+                                        th:selected="${abastecimento.tipoCombustivel == tipo}"></option>
+                            </select>
+                        </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="litros">Litros *</label>
-                        <input type="number" id="litros" name="litros" step="0.01" min="0.01"
-                               th:value="${abastecimento.litros}" required class="form-control"
-                               placeholder="Ex: 45.50" />
+                        <div class="form-group-tatico">
+                            <label>VOLUME (LITROS) *</label>
+                            <input type="number" id="litros" name="litros" step="0.01" min="0.01"
+                                   th:value="${abastecimento.litros}" required class="form-control-technical"
+                                   placeholder="0.00" />
+                        </div>
+
+                        <div class="form-group-tatico">
+                            <label>VALOR TOTAL (R$)</label>
+                            <input type="number" id="valorTotal" name="valorTotal" step="0.01" min="0"
+                                   th:value="${abastecimento.valorTotal}" class="form-control-technical"
+                                   placeholder="0.00" />
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="valorTotal">Valor Total (R$)</label>
-                        <input type="number" id="valorTotal" name="valorTotal" step="0.01" min="0"
-                               th:value="${abastecimento.valorTotal}" class="form-control"
-                               placeholder="Ex: 280.00" />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="kmAtual">KM Atual *</label>
-                        <input type="number" id="kmAtual" name="kmAtual" min="0"
-                               th:value="${abastecimento.kmAtual}" required class="form-control"
-                               placeholder="Hodometro atual" />
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="tipoCombustivel">Tipo de Combustivel</label>
-                        <select name="tipoCombustivel" id="tipoCombustivel" class="form-control">
-                            <option th:each="tipo : ${tiposCombustivel}" th:value="${tipo}"
-                                    th:text="${tipo.descricao}"
-                                    th:selected="${abastecimento.tipoCombustivel == tipo}"></option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="posto">Posto</label>
+                    <div class="form-group-tatico mt-3">
+                        <label>POSTO / ESTAÇÃO DE SERVIÇO</label>
                         <input type="text" id="posto" name="posto"
-                               th:value="${abastecimento.posto}" class="form-control"
-                               placeholder="Nome do posto" />
+                               th:value="${abastecimento.posto}" class="form-control-technical"
+                               placeholder="NOME DO ESTABELECIMENTO" />
                     </div>
                 </div>
+            </div>
 
-                <div class="form-row">
-                    <div class="form-group" style="flex: 1;">
-                        <label for="fotoFile">Foto do Comprovante (Cupom Fiscal)</label>
-                        <input type="file" id="fotoFile" name="fotoFile"
-                               accept="image/*" class="form-control"
-                               onchange="previewImage(this)" />
-                        <small class="text-muted">Formatos aceitos: JPG, PNG (max 5MB) - A imagem sera comprimida automaticamente</small>
-
-                        <!-- Preview da imagem -->
-                        <div id="imagePreview" class="image-preview" style="display: none; margin-top: 0.5rem;">
-                            <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 150px; border-radius: 4px; border: 1px solid var(--gray-300);" />
-                            <button type="button" class="btn btn-outline btn-sm" onclick="removeImage()" style="margin-left: 0.5rem;">
-                                <i class="fas fa-times"></i> Remover
+            <!-- Documentação e Observações -->
+            <div class="card-form-tatico">
+                <div class="card-form-header">
+                    <i class="fas fa-camera"></i>
+                    <h3>Comprovação Documental</h3>
+                </div>
+                <div class="card-form-body">
+                    <div class="upload-box">
+                        <label for="fotoFile" class="d-block mb-3 text-bold">Digitalizar Comprovante Fiscal</label>
+                        <input type="file" id="fotoFile" name="fotoFile" accept="image/*" class="form-control d-none" onchange="previewImage(this)" />
+                        
+                        <div id="btnSelectContainer">
+                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('fotoFile').click()">
+                                <i class="fas fa-upload"></i> Selecionar Imagem
                             </button>
                         </div>
 
-                        <!-- Foto existente (modo edicao) -->
-                        <div th:if="${abastecimento.temFoto()}" class="existing-photo" style="margin-top: 0.5rem;">
-                            <p class="text-muted">Foto atual:</p>
-                            <img th:src="@{/api/imagens/abastecimento/{id}(id=${abastecimento.id})}" alt="Comprovante atual"
-                                 style="max-width: 200px; max-height: 150px; border-radius: 4px; border: 1px solid var(--gray-300);" />
+                        <p class="text-xs text-muted mt-3">FORMATOS SUPORTADOS: JPG, PNG | TAMANHO MÁXIMO: 5MB</p>
+
+                        <!-- Sistema de Preview -->
+                        <div id="imagePreview" class="preview-container d-none">
+                            <img id="previewImg" src="" alt="Preview" class="preview-img" />
+                            <button type="button" class="btn btn-sm btn-danger mt-3" onclick="removeImage()">
+                                <i class="fas fa-trash-alt"></i> Remover Captura
+                            </button>
+                        </div>
+
+                        <!-- Foto Existente -->
+                        <div th:if="${abastecimento.temFoto()}" id="existingPhoto" class="preview-container">
+                            <p class="text-xs text-muted">DOCUMENTO ATUALMENTE ARQUIVADO:</p>
+                            <img th:src="@{/api/imagens/abastecimento/{id}(id=${abastecimento.id})}" alt="Comprovante" class="preview-img" />
                         </div>
                     </div>
-                </div>
 
-                <div class="form-group">
-                    <label for="observacao">Observacao</label>
-                    <textarea id="observacao" name="observacao" rows="2" class="form-control"
-                              th:text="${abastecimento.observacao}" placeholder="Observacoes adicionais"></textarea>
+                    <div class="form-group-tatico mt-4">
+                        <label>NOTAS OPERACIONAIS</label>
+                        <textarea id="observacao" name="observacao" rows="3" class="form-control-technical"
+                                  th:text="${abastecimento.observacao}" placeholder="OBSERVAÇÕES ADICIONAIS..."></textarea>
+                    </div>
                 </div>
+            </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Salvar</button>
-                    <a th:href="@{/abastecimentos}" class="btn btn-secondary">Cancelar</a>
-                </div>
-            </form>
-        </div>
+            <!-- Barra de Ações (Foco no Registro) -->
+            <div class="form-actions-bar">
+                <a th:href="@{/abastecimentos}" class="btn-cmd btn-cmd-secondary">Cancelar</a>
+                <button type="submit" class="btn-cmd btn-cmd-primary">
+                    <i class="fas fa-check-circle"></i> Salvar Abastecimento
+                </button>
+            </div>
+        </form>
     </main>
 
     <script>
-        // Calcular preco por litro automaticamente
-        document.getElementById('valorTotal').addEventListener('input', calcularPreco);
-        document.getElementById('litros').addEventListener('input', calcularPreco);
-
-        function calcularPreco() {
-            const litros = parseFloat(document.getElementById('litros').value) || 0;
-            const valor = parseFloat(document.getElementById('valorTotal').value) || 0;
-            if (litros > 0 && valor > 0) {
-                const preco = (valor / litros).toFixed(3);
-                // Mostrar em algum lugar se quiser
-            }
-        }
-
-        // Preview de imagem
         function previewImage(input) {
             const preview = document.getElementById('imagePreview');
+            const existing = document.getElementById('existingPhoto');
             const img = document.getElementById('previewImg');
+            const btnSelect = document.getElementById('btnSelectContainer');
 
             if (input.files && input.files[0]) {
-                // Validar tamanho (5MB max)
                 if (input.files[0].size > 5 * 1024 * 1024) {
-                    alert('Arquivo muito grande! Tamanho maximo: 5MB');
+                    alert('Arquivo muito grande! Máximo permitido: 5MB');
                     input.value = '';
                     return;
                 }
@@ -143,8 +162,10 @@
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     img.src = e.target.result;
-                    preview.style.display = 'flex';
-                    preview.style.alignItems = 'center';
+                    preview.classList.add('show');
+                    preview.classList.remove('d-none');
+                    btnSelect.classList.add('d-none');
+                    if(existing) existing.classList.add('d-none');
                 };
                 reader.readAsDataURL(input.files[0]);
             }
@@ -153,8 +174,19 @@
         function removeImage() {
             const input = document.getElementById('fotoFile');
             const preview = document.getElementById('imagePreview');
-            input.value = '';
-            preview.style.display = 'none';
+            const existing = document.getElementById('existingPhoto');
+            const btnSelect = document.getElementById('btnSelectContainer');
+            const img = document.getElementById('previewImg');
+            
+            input.value = ''; 
+            img.src = ''; 
+            preview.classList.remove('show');
+            preview.classList.add('d-none');
+            btnSelect.classList.remove('d-none');
+            
+            if(existing) {
+                existing.classList.remove('d-none');
+            }
         }
     </script>
 </body>

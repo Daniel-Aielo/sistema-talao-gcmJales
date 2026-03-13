@@ -1,271 +1,211 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Checklist - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/checklist-ver.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <div class="card">
-            <div class="card-header">
-                <h2>
-                    <i class="fas fa-clipboard-check"></i> Checklist
-                    <span class="badge" th:classappend="'badge-' + ${checklist.statusGeralBadge}" th:text="${checklist.statusGeral}"></span>
-                </h2>
-                <div class="quick-actions">
-                    <a th:href="@{/checklists/viatura/{id}(id=${checklist.viatura.id})}" class="btn btn-outline btn-sm">
-                        <i class="fas fa-car"></i> Ver Viatura
+    <main class="main" id="main-content">
+        <!-- Page Header Detalhes -->
+        <div class="page-header-ver">
+            <div class="checklist-title-group">
+                <div class="checklist-icon-large">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="checklist-info-header">
+                    <h1 th:text="${checklist.viatura.prefixo + ' - ' + checklist.viatura.placa}">Checklist</h1>
+                    <p th:text="${checklist.tipo.descricao + ' | ' + #temporals.format(checklist.dataHora, 'dd/MM/yyyy HH:mm')}"></p>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <span class="badge-tatico" th:classappend="'badge-' + ${checklist.statusGeralBadge}">
+                    <span class="badge-dot"></span>
+                    <span th:text="${checklist.statusGeral}"></span>
+                </span>
+                <a th:href="@{/checklists/exportar/pdf/{id}(id=${checklist.id})}" class="btn btn-outline-danger">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF
+                </a>
+                <a th:href="@{/checklists}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- Resumo Rápido -->
+        <div class="kpi-mini-grid">
+            <div class="kpi-mini-card">
+                <span class="kpi-mini-value data-mono" th:text="${#numbers.formatInteger(checklist.kmRegistrado, 1, 'POINT')}">0</span>
+                <span class="kpi-mini-label">KM Registrado</span>
+            </div>
+            <div class="kpi-mini-card" th:if="${checklist.contarProblemas() > 0}">
+                <span class="kpi-mini-value text-danger" th:text="${checklist.contarProblemas()}">0</span>
+                <span class="kpi-mini-label">Problemas</span>
+            </div>
+            <div class="kpi-mini-card" th:if="${checklist.contarAtencao() > 0}">
+                <span class="kpi-mini-value text-warning" th:text="${checklist.contarAtencao()}">0</span>
+                <span class="kpi-mini-label">Pontos de Atenção</span>
+            </div>
+            <div class="kpi-mini-card" th:if="${checklist.possuiAvaria}">
+                <span class="kpi-mini-value text-danger"><i class="fas fa-car-crash"></i></span>
+                <span class="kpi-mini-label">Avaria Detectada</span>
+            </div>
+            <div class="kpi-mini-card" th:if="${checklist.contarProblemas() == 0 and checklist.contarAtencao() == 0 and !checklist.possuiAvaria}">
+                <span class="kpi-mini-value text-success"><i class="fas fa-check-circle"></i></span>
+                <span class="kpi-mini-label">Estado: OK</span>
+            </div>
+        </div>
+
+        <!-- Itens do Checklist -->
+        <div class="checklist-result-grid">
+            <!-- Módulo 1 -->
+            <div class="result-card">
+                <div class="result-card-header">
+                    <i class="fas fa-car"></i>
+                    <h4>Módulo 1: Lataria e Visibilidade</h4>
+                </div>
+                <div class="result-list">
+                    <div class="result-item">
+                        <span class="label">Frente</span>
+                        <span class="badge-tatico" th:classappend="${checklist.frente != null ? 'badge-' + checklist.frente.badgeClass : 'badge-secondary'}" th:text="${checklist.frente != null ? checklist.frente.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Traseira</span>
+                        <span class="badge-tatico" th:classappend="${checklist.tras != null ? 'badge-' + checklist.tras.badgeClass : 'badge-secondary'}" th:text="${checklist.tras != null ? checklist.tras.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Lado Direito</span>
+                        <span class="badge-tatico" th:classappend="${checklist.direita != null ? 'badge-' + checklist.direita.badgeClass : 'badge-secondary'}" th:text="${checklist.direita != null ? checklist.direita.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Lado Esquerdo</span>
+                        <span class="badge-tatico" th:classappend="${checklist.esquerda != null ? 'badge-' + checklist.esquerda.badgeClass : 'badge-secondary'}" th:text="${checklist.esquerda != null ? checklist.esquerda.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Teto</span>
+                        <span class="badge-tatico" th:classappend="${checklist.teto != null ? 'badge-' + checklist.teto.badgeClass : 'badge-secondary'}" th:text="${checklist.teto != null ? checklist.teto.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Faróis e Lanternas</span>
+                        <span class="badge-tatico" th:classappend="${checklist.farois != null ? 'badge-' + checklist.farois.badgeClass : 'badge-secondary'}" th:text="${checklist.farois != null ? checklist.farois.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Retrovisores e Vidros</span>
+                        <span class="badge-tatico" th:classappend="${checklist.retrovisores != null ? 'badge-' + checklist.retrovisores.badgeClass : 'badge-secondary'}" th:text="${checklist.retrovisores != null ? checklist.retrovisores.descricao : 'N/V'}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Módulo 2 -->
+            <div class="result-card">
+                <div class="result-card-header">
+                    <i class="fas fa-cog"></i>
+                    <h4>Módulo 2: Rodagem e Mecânica</h4>
+                </div>
+                <div class="result-list">
+                    <div class="result-item">
+                        <span class="label">Pneus (Sulcos/Estado)</span>
+                        <span class="badge-tatico" th:classappend="${checklist.pneus != null ? 'badge-' + checklist.pneus.badgeClass : 'badge-secondary'}" th:text="${checklist.pneus != null ? checklist.pneus.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Estepe e Calibragem</span>
+                        <span class="badge-tatico" th:classappend="${checklist.estepe != null ? 'badge-' + checklist.estepe.badgeClass : 'badge-secondary'}" th:text="${checklist.estepe != null ? checklist.estepe.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Nível Óleo Motor</span>
+                        <span class="badge-tatico" th:classappend="${checklist.nivelOleo != null ? 'badge-' + checklist.nivelOleo.badgeClass : 'badge-secondary'}" th:text="${checklist.nivelOleo != null ? checklist.nivelOleo.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Nível Água (Arrefec.)</span>
+                        <span class="badge-tatico" th:classappend="${checklist.nivelAgua != null ? 'badge-' + checklist.nivelAgua.badgeClass : 'badge-secondary'}" th:text="${checklist.nivelAgua != null ? checklist.nivelAgua.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Nível de Combustível</span>
+                        <span class="badge-tatico" th:classappend="${checklist.nivelCombustivel != null ? 'badge-' + checklist.nivelCombustivel.badgeClass : 'badge-secondary'}" th:text="${checklist.nivelCombustivel != null ? checklist.nivelCombustivel.descricao : 'N/V'}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Módulo 3 -->
+            <div class="result-card">
+                <div class="result-card-header">
+                    <i class="fas fa-broadcast-tower"></i>
+                    <h4>Módulo 3: Sistemas Táticos</h4>
+                </div>
+                <div class="result-list">
+                    <div class="result-item">
+                        <span class="label">Giroflex e Strobos</span>
+                        <span class="badge-tatico" th:classappend="${checklist.giroflex != null ? 'badge-' + checklist.giroflex.badgeClass : 'badge-secondary'}" th:text="${checklist.giroflex != null ? checklist.giroflex.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Sirene e P.A.</span>
+                        <span class="badge-tatico" th:classappend="${checklist.sirene != null ? 'badge-' + checklist.sirene.badgeClass : 'badge-secondary'}" th:text="${checklist.sirene != null ? checklist.sirene.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Rádio Comunicador</span>
+                        <span class="badge-tatico" th:classappend="${checklist.radio != null ? 'badge-' + checklist.radio.badgeClass : 'badge-secondary'}" th:text="${checklist.radio != null ? checklist.radio.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Ar Condicionado (Climatiz.)</span>
+                        <span class="badge-tatico" th:classappend="${checklist.arCondicionado != null ? 'badge-' + checklist.arCondicionado.badgeClass : 'badge-secondary'}" th:text="${checklist.arCondicionado != null ? checklist.arCondicionado.descricao : 'N/V'}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Módulo 4 -->
+            <div class="result-card">
+                <div class="result-card-header">
+                    <i class="fas fa-hand-holding-medical"></i>
+                    <h4>Módulo 4: Emergência e Higiene</h4>
+                </div>
+                <div class="result-list">
+                    <div class="result-item">
+                        <span class="label">Macaco/Triâng./Chave</span>
+                        <span class="badge-tatico" th:classappend="${checklist.macaco != null ? 'badge-' + checklist.macaco.badgeClass : 'badge-secondary'}" th:text="${checklist.macaco != null ? checklist.macaco.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Extintor de Incêndio</span>
+                        <span class="badge-tatico" th:classappend="${checklist.extintor != null ? 'badge-' + checklist.extintor.badgeClass : 'badge-secondary'}" th:text="${checklist.extintor != null ? checklist.extintor.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Higienização Interna</span>
+                        <span class="badge-tatico" th:classappend="${checklist.limpezaInterna != null ? 'badge-' + checklist.limpezaInterna.badgeClass : 'badge-secondary'}" th:text="${checklist.limpezaInterna != null ? checklist.limpezaInterna.descricao : 'N/V'}"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Limpeza Externa</span>
+                        <span class="badge-tatico" th:classappend="${checklist.limpezaExterna != null ? 'badge-' + checklist.limpezaExterna.badgeClass : 'badge-secondary'}" th:text="${checklist.limpezaExterna != null ? checklist.limpezaExterna.descricao : 'N/V'}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Avaria -->
+        <th:block th:if="${checklist.possuiAvaria}">
+            <div class="avaria-box">
+                <h3><i class="fas fa-car-crash"></i> Avaria Registrada no Veículo</h3>
+                <p class="mb-3" th:text="${checklist.descricaoAvaria}"></p>
+                <th:block th:if="${checklist.temFoto()}">
+                    <a th:href="@{/checklists/foto/{id}(id=${checklist.id})}" target="_blank" class="btn btn-primary btn-sm">
+                        <i class="fas fa-image"></i> Visualizar Evidência Fotográfica
                     </a>
-                    <a th:href="@{/checklists}" class="btn btn-secondary btn-sm">Voltar</a>
-                </div>
+                </th:block>
             </div>
+        </th:block>
 
-            <!-- Informacoes Basicas -->
-            <div class="info-grid">
-                <div class="info-section">
-                    <h3 class="section-title"><i class="fas fa-info-circle"></i> Informacoes</h3>
-                    <div class="info-row">
-                        <span class="info-label">Viatura:</span>
-                        <span class="info-value text-bold" th:text="${checklist.viatura.prefixoPlaca}"></span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Tipo:</span>
-                        <span class="info-value">
-                            <span class="badge"
-                                  th:classappend="${checklist.tipo.name() == 'SAIDA' ? 'badge-info' : (checklist.tipo.name() == 'RETORNO' ? 'badge-success' : 'badge-warning')}"
-                                  th:text="${checklist.tipo.descricao}"></span>
-                        </span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Data/Hora:</span>
-                        <span class="info-value" th:text="${#temporals.format(checklist.dataHora, 'dd/MM/yyyy HH:mm')}"></span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">KM Registrado:</span>
-                        <span class="info-value data-mono" th:text="${#numbers.formatInteger(checklist.kmRegistrado, 1, 'COMMA')} + ' km'"></span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Responsavel:</span>
-                        <span class="info-value" th:text="${checklist.responsavel.nome}"></span>
-                    </div>
-                </div>
-
-                <div class="info-section">
-                    <h3 class="section-title"><i class="fas fa-chart-pie"></i> Resumo</h3>
-                    <div class="stats-mini">
-                        <div class="stat-mini" th:if="${checklist.contarProblemas() > 0}">
-                            <span class="stat-number text-danger" th:text="${checklist.contarProblemas()}"></span>
-                            <span class="stat-label">Problemas</span>
-                        </div>
-                        <div class="stat-mini" th:if="${checklist.contarAtencao() > 0}">
-                            <span class="stat-number text-warning" th:text="${checklist.contarAtencao()}"></span>
-                            <span class="stat-label">Atencao</span>
-                        </div>
-                        <div class="stat-mini" th:if="${checklist.possuiAvaria}">
-                            <span class="stat-number text-danger">!</span>
-                            <span class="stat-label">Avaria</span>
-                        </div>
-                        <div class="stat-mini" th:if="${checklist.contarProblemas() == 0 and checklist.contarAtencao() == 0 and !checklist.possuiAvaria}">
-                            <span class="stat-number text-success"><i class="fas fa-check-circle"></i></span>
-                            <span class="stat-label">Tudo OK</span>
-                        </div>
-                    </div>
-                </div>
+        <!-- Observações -->
+        <th:block th:if="${checklist.observacoes != null and !checklist.observacoes.isEmpty()}">
+            <div class="card-tatico p-4 mb-4">
+                <h3 class="section-title mb-3" style="font-size: 0.9375rem; font-weight: 700; text-transform: uppercase; color: var(--gray-700);">
+                    <i class="fas fa-comment-alt mr-2"></i> Observações Técnicas
+                </h3>
+                <p th:text="${checklist.observacoes}" class="text-muted" style="line-height: 1.6;"></p>
             </div>
+        </th:block>
 
-            <!-- Itens do Checklist -->
-            <h3 class="section-title"><i class="fas fa-list-check"></i> Itens Verificados</h3>
-            <div class="checklist-result-grid">
-                <!-- Parte Externa -->
-                <div class="checklist-category">
-                    <h4><i class="fas fa-car-side"></i> Parte Externa</h4>
-                    <div class="checklist-items">
-                        <div class="checklist-result-item">
-                            <span>Pneus</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.pneus.badgeClass}" th:text="${checklist.pneus.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Farois</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.farois.badgeClass}" th:text="${checklist.farois.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Lanternas</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.lanternas.badgeClass}" th:text="${checklist.lanternas.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Retrovisores</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.retrovisores.badgeClass}" th:text="${checklist.retrovisores.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Lataria</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.lataria.badgeClass}" th:text="${checklist.lataria.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Vidros</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.vidros.badgeClass}" th:text="${checklist.vidros.descricao}"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sinalizacao -->
-                <div class="checklist-category">
-                    <h4><i class="fas fa-bullhorn"></i> Sinalizacao</h4>
-                    <div class="checklist-items">
-                        <div class="checklist-result-item">
-                            <span>Giroflex</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.giroflex.badgeClass}" th:text="${checklist.giroflex.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Sirene</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.sirene.badgeClass}" th:text="${checklist.sirene.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Radio</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.radio.badgeClass}" th:text="${checklist.radio.descricao}"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Itens Obrigatorios -->
-                <div class="checklist-category">
-                    <h4><i class="fas fa-first-aid"></i> Itens Obrigatorios</h4>
-                    <div class="checklist-items">
-                        <div class="checklist-result-item">
-                            <span>Estepe</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.estepe.badgeClass}" th:text="${checklist.estepe.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Macaco</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.macaco.badgeClass}" th:text="${checklist.macaco.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Triangulo</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.triangulo.badgeClass}" th:text="${checklist.triangulo.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Extintor</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.extintor.badgeClass}" th:text="${checklist.extintor.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Documentos</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.documentos.badgeClass}" th:text="${checklist.documentos.descricao}"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Interior -->
-                <div class="checklist-category">
-                    <h4><i class="fas fa-broom"></i> Interior/Limpeza</h4>
-                    <div class="checklist-items">
-                        <div class="checklist-result-item">
-                            <span>Limpeza Interna</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.limpezaInterna.badgeClass}" th:text="${checklist.limpezaInterna.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Limpeza Externa</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.limpezaExterna.badgeClass}" th:text="${checklist.limpezaExterna.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Ar Condicionado</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.arCondicionado.badgeClass}" th:text="${checklist.arCondicionado.descricao}"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Niveis -->
-                <div class="checklist-category">
-                    <h4><i class="fas fa-tachometer-alt"></i> Niveis</h4>
-                    <div class="checklist-items">
-                        <div class="checklist-result-item">
-                            <span>Combustivel</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.nivelCombustivel.badgeClass}" th:text="${checklist.nivelCombustivel.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Oleo</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.nivelOleo.badgeClass}" th:text="${checklist.nivelOleo.descricao}"></span>
-                        </div>
-                        <div class="checklist-result-item">
-                            <span>Agua</span>
-                            <span class="badge" th:classappend="'badge-' + ${checklist.nivelAgua.badgeClass}" th:text="${checklist.nivelAgua.descricao}"></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Avaria -->
-            <th:block th:if="${checklist.possuiAvaria}">
-                <div class="alert alert-danger" style="margin-top: 1.5rem;">
-                    <h3 class="section-title text-danger" style="margin: 0 0 0.5rem 0;">
-                        <i class="fas fa-car-crash"></i> Avaria Registrada
-                    </h3>
-                    <p th:text="${checklist.descricaoAvaria}" style="margin: 0.5rem 0;"></p>
-                    <th:block th:if="${checklist.temFoto()}">
-                        <a th:href="@{/checklists/foto/{id}(id=${checklist.id})}" target="_blank" class="btn btn-outline btn-sm" style="margin-top: 0.5rem;">
-                            <i class="fas fa-image"></i> Ver Foto da Avaria
-                        </a>
-                    </th:block>
-                </div>
-            </th:block>
-
-            <!-- Observacoes -->
-            <th:block th:if="${checklist.observacoes != null and !checklist.observacoes.isEmpty()}">
-                <h3 class="section-title"><i class="fas fa-comment"></i> Observacoes</h3>
-                <p th:text="${checklist.observacoes}" class="text-muted"></p>
-            </th:block>
-
+        <!-- Rodapé do Checklist -->
+        <div class="text-muted text-sm mt-4 text-center">
+            <p>Responsável pela Inspeção: <span class="text-bold" th:text="${checklist.responsavel.nome}"></span></p>
+            <p>Este documento é um registro eletrônico oficial do sistema Control GCM.</p>
         </div>
     </main>
-
-    <style>
-        .stats-mini {
-            display: flex;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-        }
-        .stat-mini {
-            text-align: center;
-        }
-        .stat-mini .stat-number {
-            font-size: 2rem;
-            font-weight: 700;
-            display: block;
-        }
-        .stat-mini .stat-label {
-            font-size: 0.85rem;
-            color: var(--gray-500);
-        }
-        .checklist-result-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-        .checklist-category {
-            background: var(--gray-50);
-            border-radius: var(--radius-md);
-            padding: 1rem;
-        }
-        .checklist-category h4 {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--primary-700);
-            margin-bottom: 0.75rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .checklist-items {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .checklist-result-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.25rem 0;
-        }
-        .checklist-result-item span:first-child {
-            color: var(--gray-600);
-        }
-    </style>
 </body>
 </html>

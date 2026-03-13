@@ -1,476 +1,185 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Manutenções - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/manutencao-lista.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main" id="main-content">
         <!-- Mensagens -->
         <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
         <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
 
-        <!-- Título e ações -->
-        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <!-- Page Header Tático -->
+        <div class="page-header-tatico">
             <div>
-                <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--gray-900); margin: 0;">
-                    Manutenções
-                    <span th:if="${viatura}" th:text="' - ' + ${viatura.prefixo}" style="color: var(--primary-600);"></span>
-                    <span th:if="${filtroAgendadas}" style="color: var(--status-blue);"> - Agendadas</span>
-                    <span th:if="${filtroAtrasadas}" style="color: var(--status-red);"> - Atrasadas</span>
-                </h1>
-                <p style="color: var(--gray-500); font-size: 0.875rem; margin: 0.25rem 0 0 0;">
-                    Gestão de manutenções preventivas e corretivas da frota
-                </p>
+                <h1><i class="fas fa-tools"></i> Log de Manutenções</h1>
+                <p th:if="${viatura}" th:text="'HISTÓRICO TÉCNICO: ' + ${viatura.prefixoPlaca}">CONTROLE DE MANUTENÇÃO</p>
+                <p th:unless="${viatura}">GESTAO DE PRONTIDÃO DA FROTA OPERACIONAL</p>
             </div>
-            <div style="display: flex; gap: 0.75rem;">
-                <a th:href="@{/manutencoes/agendar}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+            <div class="quick-actions">
+                <a th:href="@{/manutencoes/agendar}" class="btn btn-secondary">
                     <i class="fas fa-calendar-plus"></i> Agendar
                 </a>
-                <a th:href="@{/manutencoes/nova}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-plus"></i> Nova Manutenção
+                <a th:href="@{/manutencoes/nova}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Registrar Serviço
                 </a>
             </div>
         </div>
 
-        <!-- KPIs -->
-        <div class="kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;" th:if="${kpis != null}">
-            <!-- Pendentes -->
-            <div class="kpi-card" th:classappend="${kpis.totalPendentes > 0 ? 'kpi-warning' : ''}">
-                <div class="kpi-icon" style="background: var(--status-yellow-bg); color: var(--status-yellow);">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-valor" th:text="${kpis.totalPendentes}">0</span>
-                    <span class="kpi-label">PENDENTES</span>
-                </div>
+        <!-- KPIs Táticos -->
+        <div class="kpi-grid" th:if="${kpis != null}">
+            <div class="kpi-card kpi-warning">
+                <span class="kpi-value" th:text="${kpis.totalPendentes}">0</span>
+                <span class="kpi-label">Serviços Pendentes</span>
             </div>
-
-            <!-- Atrasadas -->
-            <a th:href="@{/manutencoes/atrasadas}" style="text-decoration: none;">
-                <div class="kpi-card" th:classappend="${kpis.totalAtrasadas > 0 ? 'kpi-danger' : ''}">
-                    <div class="kpi-icon" style="background: var(--status-red-bg); color: var(--status-red);">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-valor" th:text="${kpis.totalAtrasadas}">0</span>
-                        <span class="kpi-label">ATRASADAS</span>
-                    </div>
+            <a th:href="@{/manutencoes/atrasadas}" class="no-underline">
+                <div class="kpi-card kpi-danger">
+                    <span class="kpi-value" th:text="${kpis.totalAtrasadas}">0</span>
+                    <span class="kpi-label">Alertas de Atraso</span>
                 </div>
             </a>
-
-            <!-- Próximas 7 dias -->
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-orange-bg); color: var(--status-orange);">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-valor" th:text="${kpis.totalProximas}">0</span>
-                    <span class="kpi-label">PRÓX. 7 DIAS</span>
-                </div>
+            <div class="kpi-card kpi-info">
+                <span class="kpi-value" th:text="${kpis.totalProximas}">0</span>
+                <span class="kpi-label">Próximos 07 Dias</span>
             </div>
-
-            <!-- Concluídas -->
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-green-bg); color: var(--status-green);">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-valor" th:text="${kpis.totalConcluidas}">0</span>
-                    <span class="kpi-label">CONCLUÍDAS</span>
-                </div>
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${kpis.totalConcluidas}">0</span>
+                <span class="kpi-label">Serviços Concluídos</span>
             </div>
-
-            <!-- Custo do Mês -->
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-blue-bg); color: var(--status-blue);">
-                    <i class="fas fa-dollar-sign"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-valor" style="font-size: 1.5rem;" th:text="'R$ ' + ${#numbers.formatDecimal(kpis.custoMes, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
-                    <span class="kpi-label">CUSTO MÊS</span>
-                </div>
-            </div>
-
-            <!-- Custo do Ano -->
-            <div class="kpi-card">
-                <div class="kpi-icon" style="background: #F3E8FF; color: #7C3AED;">
-                    <i class="fas fa-chart-line"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-valor" style="font-size: 1.5rem;" th:text="'R$ ' + ${#numbers.formatDecimal(kpis.custoAno, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
-                    <span class="kpi-label">CUSTO ANO</span>
-                </div>
+            <div class="kpi-card kpi-navy">
+                <span class="kpi-value" th:text="'R$ ' + ${#numbers.formatDecimal(kpis.custoMes, 1, 'POINT', 0, 'POINT')}">R$ 0</span>
+                <span class="kpi-label">Custo Mensal</span>
             </div>
         </div>
 
-        <!-- Alertas de Atrasadas/Próximas -->
-        <th:block th:if="${atrasadas != null and !atrasadas.isEmpty()}">
-            <div class="alert-box" style="background: var(--status-red-bg); border: 1px solid var(--status-red); border-radius: 6px; padding: 1rem; margin-bottom: 1rem;">
-                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
-                    <i class="fas fa-exclamation-circle" style="color: var(--status-red); font-size: 1.25rem;"></i>
-                    <strong style="color: var(--status-red);">Manutenções Atrasadas</strong>
-                </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                    <a th:each="m : ${atrasadas}" th:href="@{/manutencoes/ver/{id}(id=${m.id})}"
-                       style="background: white; border: 1px solid var(--status-red); border-radius: 4px; padding: 0.25rem 0.75rem; font-size: 0.875rem; color: var(--status-red); text-decoration: none;">
-                        <span th:text="${m.viatura.prefixo}"></span> -
-                        <span th:text="${m.tipo}"></span>
-                        (<span th:text="${#temporals.format(m.dataPrevisao, 'dd/MM')}"></span>)
-                    </a>
-                </div>
-            </div>
-        </th:block>
-
-        <!-- Filtros -->
-        <div class="card" style="margin-bottom: 1.5rem;">
-            <div class="card-header" style="padding: 1rem; cursor: pointer;" onclick="toggleFiltros()">
-                <h3 style="font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-filter"></i> Filtros
-                    <span th:if="${temFiltros}" class="badge" style="background: var(--primary-600); color: white; font-size: 0.75rem;">Ativos</span>
-                </h3>
-                <i class="fas fa-chevron-down" id="filtros-icon"></i>
-            </div>
-            <div id="filtros-content" th:style="${temFiltros} ? 'display: block;' : 'display: none;'" style="padding: 1rem; border-top: 1px solid var(--gray-200);">
-                <form th:action="@{/manutencoes}" method="get">
-                    <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
-                        <div class="form-group">
-                            <label for="viaturaId">Viatura</label>
-                            <select id="viaturaId" name="viaturaId" class="form-control">
-                                <option value="">Todas</option>
-                                <option th:each="v : ${viaturas}" th:value="${v.id}" th:text="${v.prefixo + ' - ' + v.placa}"
-                                        th:selected="${filtroViaturaId != null and filtroViaturaId == v.id}"></option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="tipo">Tipo</label>
-                            <select id="tipo" name="tipo" class="form-control">
-                                <option value="">Todos</option>
-                                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"
-                                        th:selected="${filtroTipo != null and filtroTipo == t}"></option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="categoria">Categoria</label>
-                            <select id="categoria" name="categoria" class="form-control">
-                                <option value="">Todas</option>
-                                <option th:each="c : ${categorias}" th:value="${c}" th:text="${c}"
-                                        th:selected="${filtroCategoria != null and filtroCategoria == c}"></option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="status">Status</label>
-                            <select id="status" name="status" class="form-control">
-                                <option value="">Todos</option>
-                                <option value="pendente" th:selected="${filtroStatus == 'pendente'}">Pendente</option>
-                                <option value="concluida" th:selected="${filtroStatus == 'concluida'}">Concluída</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="dataInicio">Data Início</label>
-                            <input type="date" id="dataInicio" name="dataInicio" class="form-control"
-                                   th:value="${filtroDataInicio}">
-                        </div>
-                        <div class="form-group">
-                            <label for="dataFim">Data Fim</label>
-                            <input type="date" id="dataFim" name="dataFim" class="form-control"
-                                   th:value="${filtroDataFim}">
-                        </div>
+        <!-- Filtros (Expandível) -->
+        <div class="filters-wrapper">
+            <button type="button" class="filters-toggle" id="btnToggleFilters">
+                <i class="fas fa-filter"></i>
+                <span>Filtros de Auditoria Técnica</span>
+                <span th:if="${temFiltros}" class="filter-badge-count">ATIVO</span>
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="filters-content" id="filtersContent" th:classappend="${temFiltros ? 'show' : ''}">
+                <form th:action="@{/manutencoes}" method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="text-xs text-muted mb-1">UNIDADE MÓVEL</label>
+                        <select name="viaturaId" class="form-control-technical py-2">
+                            <option value="">TODAS AS VIATURAS</option>
+                            <option th:each="v : ${viaturas}" th:value="${v.id}" th:text="${v.prefixo}"
+                                    th:selected="${filtroViaturaId == v.id}"></option>
+                        </select>
                     </div>
-                    <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-search"></i> Filtrar
-                        </button>
-                        <a th:href="@{/manutencoes}" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> Limpar
-                        </a>
+                    <div class="col-md-3">
+                        <label class="text-xs text-muted mb-1">CATEGORIA</label>
+                        <select name="categoria" class="form-control-technical py-2">
+                            <option value="">TODAS AS CATEGORIAS</option>
+                            <option th:each="c : ${categorias}" th:value="${c}" th:text="${c}"
+                                    th:selected="${filtroCategoria == c}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-xs text-muted mb-1">DATA INICIAL</label>
+                        <input type="date" name="dataInicio" class="form-control-technical py-2" th:value="${filtroDataInicio}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-xs text-muted mb-1">DATA FINAL</label>
+                        <input type="date" name="dataFim" class="form-control-technical py-2" th:value="${filtroDataFim}">
+                    </div>
+                    <div class="col-md-12 d-flex justify-content-end gap-2">
+                        <a th:href="@{/manutencoes}" class="btn btn-secondary">LIMPAR</a>
+                        <button type="submit" class="btn btn-primary">APLICAR FILTROS</button>
                     </div>
                 </form>
             </div>
         </div>
 
         <!-- Tabela de Manutenções -->
-        <div class="card">
-            <div class="card-header">
-                <h2 style="font-size: 1.125rem;">
-                    Histórico de Manutenções
-                    <span th:if="${manutencoes != null}" style="color: var(--gray-500); font-weight: 400;">
-                        (<span th:text="${manutencoes.size()}">0</span> registros)
-                    </span>
-                </h2>
-                <div style="display: flex; gap: 0.5rem;">
-                    <a th:href="@{/manutencoes}" class="btn btn-sm"
-                       th:classappend="${filtroAgendadas != true and filtroAtrasadas != true and !temFiltros} ? 'btn-primary' : 'btn-secondary'">
-                        <i class="fas fa-list"></i> Todas
-                    </a>
-                    <a th:href="@{/manutencoes/agendadas}" class="btn btn-sm"
-                       th:classappend="${filtroAgendadas == true} ? 'btn-primary' : 'btn-secondary'">
-                        <i class="fas fa-calendar"></i> Agendadas
-                    </a>
-                    <a th:href="@{/manutencoes/atrasadas}" class="btn btn-sm"
-                       th:classappend="${filtroAtrasadas == true} ? 'btn-danger' : 'btn-secondary'">
-                        <i class="fas fa-exclamation-triangle"></i> Atrasadas
-                    </a>
-                </div>
-            </div>
-
+        <div class="card-table">
             <div class="table-responsive">
-                <table class="table responsive-table" th:if="${manutencoes != null and !manutencoes.isEmpty()}">
+                <table class="table-tatica">
                     <thead>
                         <tr>
-                            <th>Data</th>
+                            <th>Data / Prev.</th>
                             <th>Viatura</th>
-                            <th>Tipo</th>
-                            <th>Categoria</th>
-                            <th>Descrição</th>
-                            <th>Custo</th>
+                            <th>Serviço / Categoria</th>
+                            <th>Descrição Técnica</th>
+                            <th>Custo Total</th>
                             <th>KM</th>
-                            <th>Prioridade</th>
-                            <th>Status</th>
-                            <th style="text-align: center;">Ações</th>
+                            <th>Status Operacional</th>
+                            <th class="text-end">Comandos</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="m : ${manutencoes}">
-                            <td data-label="Data" style="white-space: nowrap;">
-                                <span th:if="${m.data != null}" th:text="${#temporals.format(m.data, 'dd/MM/yyyy')}"></span>
-                                <span th:if="${m.data == null and m.dataPrevisao != null}" style="color: var(--status-blue);">
-                                    <i class="fas fa-calendar-alt"></i>
-                                    <span th:text="${#temporals.format(m.dataPrevisao, 'dd/MM/yyyy')}"></span>
+                        <tr th:each="m : ${manutencoes}" 
+                            th:classappend="${'prio-' + #strings.toLowerCase(m.prioridade) + ' status-' + #strings.toLowerCase(m.statusAgendamento)}">
+                            <td class="data-log">
+                                <span th:if="${m.data != null}" th:text="${#temporals.format(m.data, 'dd/MM/yy')}"></span>
+                                <span th:if="${m.data == null and m.dataPrevisao != null}" class="text-primary">
+                                    <i class="fas fa-calendar-day"></i> <span th:text="${#temporals.format(m.dataPrevisao, 'dd/MM/yy')}"></span>
                                 </span>
                             </td>
-                            <td data-label="Viatura">
-                                <a th:href="@{/manutencoes/viatura/{id}(id=${m.viatura.id})}"
-                                   style="color: var(--primary-600); font-weight: 600; text-decoration: none;"
-                                   th:text="${m.viatura.prefixo}"></a>
+                            <td>
+                                <a th:href="@{/manutencoes/viatura/{id}(id=${m.viatura.id})}" 
+                                   class="viatura-link" th:text="${m.viatura.prefixo}"></a>
                             </td>
-                            <td data-label="Tipo" th:text="${m.tipo}"></td>
-                            <td data-label="Categoria">
-                                <span class="badge" th:classappend="${m.categoria == 'PREVENTIVA'} ? 'badge-info' : 'badge-warning'"
-                                      th:text="${m.categoria}"></span>
+                            <td>
+                                <div class="maintenance-type-group">
+                                    <span class="maintenance-type-main" th:text="${m.tipo}"></span>
+                                    <span class="maintenance-category-badge" th:text="${m.categoria}"></span>
+                                </div>
                             </td>
-                            <td data-label="Descricao" th:text="${m.descricao != null ? #strings.abbreviate(m.descricao, 40) : '-'}"></td>
-                            <td data-label="Custo" style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">
-                                <span th:if="${m.custo != null}" th:text="'R$ ' + ${#numbers.formatDecimal(m.custo, 1, 'POINT', 2, 'COMMA')}"></span>
-                                <span th:if="${m.custo == null}">-</span>
+                            <td th:text="${m.descricao != null ? #strings.abbreviate(m.descricao, 50) : '—'}"></td>
+                            <td>
+                                <span th:if="${m.custo != null}" class="valor-destaque" 
+                                      th:text="'R$ ' + ${#numbers.formatDecimal(m.custo, 1, 'POINT', 2, 'COMMA')}"></span>
+                                <span th:unless="${m.custo != null}" class="text-muted">—</span>
                             </td>
-                            <td data-label="KM" style="font-family: 'IBM Plex Mono', monospace;">
-                                <span th:if="${m.kmAtual != null}" th:text="${#numbers.formatInteger(m.kmAtual, 3, 'POINT')} + ' km'"></span>
-                                <span th:if="${m.kmAtual == null}">-</span>
+                            <td class="data-mono" th:text="${m.kmAtual != null ? #numbers.formatInteger(m.kmAtual, 1, 'POINT') : '—'}"></td>
+                            <td>
+                                <span class="badge-tatico" th:classappend="'badge-' + ${#strings.toLowerCase(m.statusAgendamento)}" th:text="${m.statusAgendamento}"></span>
                             </td>
-                            <td data-label="Prioridade">
-                                <span class="badge"
-                                      th:classappend="${m.prioridade == 'URGENTE'} ? 'badge-danger' :
-                                                       (${m.prioridade == 'ALTA'} ? 'badge-warning' :
-                                                       (${m.prioridade == 'MEDIA'} ? 'badge-info' : 'badge-secondary'))"
-                                      th:text="${m.prioridade}"></span>
+                            <td class="text-end">
+                                <div class="actions-group justify-content-end">
+                                    <a th:href="@{/manutencoes/ver/{id}(id=${m.id})}" class="btn-action btn-action-view" title="Auditoria Técnica"><i class="fas fa-search"></i></a>
+                                    <a th:unless="${m.concluida}" th:href="@{/manutencoes/concluir/{id}(id=${m.id})}" class="btn-action btn-action-success" title="Finalizar Serviço"><i class="fas fa-check"></i></a>
+                                    <a th:href="@{/manutencoes/editar/{id}(id=${m.id})}" class="btn-action btn-action-edit" title="Editar Registro"><i class="fas fa-pencil-alt"></i></a>
+                                    <form th:action="@{/manutencoes/excluir/{id}(id=${m.id})}" method="post" class="d-inline" onsubmit="return confirm('Confirmar exclusão definitiva do registro de manutenção?')">
+                                        <button type="submit" class="btn-action btn-action-danger" title="Remover"><i class="fas fa-trash-alt"></i></button>
+                                    </form>
+                                </div>
                             </td>
-                            <td data-label="Status">
-                                <th:block th:switch="${m.statusAgendamento}">
-                                    <span th:case="'CONCLUIDA'" class="badge badge-fechado">Concluída</span>
-                                    <span th:case="'ATRASADA'" class="badge badge-danger" style="animation: pulse 1.5s infinite;">Atrasada</span>
-                                    <span th:case="'PROXIMA'" class="badge badge-warning">Próxima</span>
-                                    <span th:case="'AGENDADA'" class="badge badge-info">Agendada</span>
-                                    <span th:case="*" class="badge badge-aberto">Pendente</span>
-                                </th:block>
-                            </td>
-                            <td data-label="Acoes" class="actions" style="white-space: nowrap; text-align: center;">
-                                <a th:href="@{/manutencoes/ver/{id}(id=${m.id})}"
-                                   class="btn btn-sm btn-outline-primary" title="Ver detalhes">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                <a th:unless="${m.concluida}"
-                                   th:href="@{/manutencoes/concluir/{id}(id=${m.id})}"
-                                   class="btn btn-sm btn-outline-success" title="Concluir">
-                                    <i class="fas fa-check"></i>
-                                </a>
-                                <a th:if="${m.concluida}"
-                                   th:href="@{/manutencoes/reabrir/{id}(id=${m.id})}"
-                                   class="btn btn-sm btn-outline-warning" title="Reabrir">
-                                    <i class="fas fa-undo"></i>
-                                </a>
-                                <a th:href="@{/manutencoes/editar/{id}(id=${m.id})}"
-                                   class="btn btn-sm btn-outline-secondary" title="Editar">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <form th:action="@{/manutencoes/excluir/{id}(id=${m.id})}" method="post" style="display:inline;" onsubmit="return confirm('Excluir esta manutenção?')">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(manutencoes)}">
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fas fa-wrench fa-3x mb-3 opacity-20"></i>
+                                <p>Nenhum registro de manutenção encontrado no sistema.</p>
                             </td>
                         </tr>
                     </tbody>
-                    <tfoot th:if="${custoTotal != null and custoTotal.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
-                        <tr style="background: var(--gray-100); font-weight: 600;">
-                            <td colspan="5" style="text-align: right;">Total dos registros exibidos:</td>
-                            <td style="font-family: 'IBM Plex Mono', monospace; color: var(--primary-600);"
-                                th:text="'R$ ' + ${#numbers.formatDecimal(custoTotal, 1, 'POINT', 2, 'COMMA')}"></td>
-                            <td colspan="4"></td>
-                        </tr>
-                    </tfoot>
                 </table>
             </div>
-
-            <p th:if="${manutencoes == null or manutencoes.isEmpty()}"
-               style="text-align: center; color: var(--gray-500); padding: 3rem;">
-                <i class="fas fa-wrench" style="font-size: 2rem; margin-bottom: 1rem; display: block; opacity: 0.5;"></i>
-                Nenhuma manutenção encontrada.
-                <br>
-                <a th:href="@{/manutencoes/nova}" style="color: var(--primary-600);">Registrar nova manutenção</a>
-            </p>
-        </div>
-
-        <!-- Link Voltar -->
-        <div style="margin-top: 1rem;" th:if="${viatura}">
-            <a th:href="@{/cadastros/viaturas}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i> Voltar para Viaturas
-            </a>
         </div>
 
         <!-- FAB Mobile -->
-        <a th:href="@{/manutencoes/nova}" class="fab" title="Nova Manutencao" aria-label="Registrar nova manutencao">
+        <a th:href="@{/manutencoes/nova}" class="fab-tatico d-md-none" title="Nova Manutencao">
             <i class="fas fa-plus"></i>
         </a>
     </main>
 
-    <style>
-        .kpi-card {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: 6px;
-            padding: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            box-shadow: var(--shadow-sm);
-            transition: all 150ms ease;
-        }
-        .kpi-card:hover {
-            box-shadow: var(--shadow-md);
-        }
-        .kpi-card.kpi-danger {
-            border-left: 4px solid var(--status-red);
-        }
-        .kpi-card.kpi-warning {
-            border-left: 4px solid var(--status-yellow);
-        }
-        .kpi-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            flex-shrink: 0;
-        }
-        .kpi-content {
-            display: flex;
-            flex-direction: column;
-        }
-        .kpi-valor {
-            font-size: 1.875rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            line-height: 1.2;
-        }
-        .kpi-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .badge-info {
-            background: var(--status-blue-bg);
-            color: var(--status-blue);
-        }
-        .badge-warning {
-            background: var(--status-yellow-bg);
-            color: var(--status-yellow);
-        }
-        .badge-danger {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-        .badge-secondary {
-            background: var(--gray-200);
-            color: var(--gray-700);
-        }
-        .btn-outline-primary {
-            border: 1px solid var(--primary-600);
-            color: var(--primary-600);
-            background: transparent;
-        }
-        .btn-outline-primary:hover {
-            background: var(--primary-600);
-            color: white;
-        }
-        .btn-outline-success {
-            border: 1px solid var(--status-green);
-            color: var(--status-green);
-            background: transparent;
-        }
-        .btn-outline-success:hover {
-            background: var(--status-green);
-            color: white;
-        }
-        .btn-outline-warning {
-            border: 1px solid var(--status-yellow);
-            color: var(--status-yellow);
-            background: transparent;
-        }
-        .btn-outline-warning:hover {
-            background: var(--status-yellow);
-            color: white;
-        }
-        .btn-outline-secondary {
-            border: 1px solid var(--gray-400);
-            color: var(--gray-600);
-            background: transparent;
-        }
-        .btn-outline-secondary:hover {
-            background: var(--gray-200);
-        }
-        .btn-outline-danger {
-            border: 1px solid var(--status-red);
-            color: var(--status-red);
-            background: transparent;
-        }
-        .btn-outline-danger:hover {
-            background: var(--status-red);
-            color: white;
-        }
-        .btn-danger {
-            background: var(--status-red);
-            color: white;
-            border: 1px solid var(--status-red);
-        }
-        .btn-danger:hover {
-            background: #991b1b;
-            border-color: #991b1b;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
-    </style>
-
     <script>
-        function toggleFiltros() {
-            const content = document.getElementById('filtros-content');
-            const icon = document.getElementById('filtros-icon');
-            if (content.style.display === 'none') {
-                content.style.display = 'block';
-                icon.classList.remove('fa-chevron-down');
-                icon.classList.add('fa-chevron-up');
-            } else {
-                content.style.display = 'none';
-                icon.classList.remove('fa-chevron-up');
-                icon.classList.add('fa-chevron-down');
+        document.addEventListener('DOMContentLoaded', function() {
+            const btnToggle = document.getElementById('btnToggleFilters');
+            const content = document.getElementById('filtersContent');
+            if (btnToggle && content) {
+                btnToggle.addEventListener('click', () => {
+                    btnToggle.classList.toggle('active');
+                    content.classList.toggle('show');
+                });
             }
-        }
+        });
     </script>
 </body>
 </html>

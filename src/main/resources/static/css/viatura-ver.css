@@ -1,0 +1,186 @@
+/**
+ * Viatura Detalhes CSS — Control GCM
+ * Estilos EXCLUSIVOS da tela cadastros/viaturas/ver.html
+ */
+
+/* ==========================================================================
+   1. GRID DE INFORMAÇÕES
+   ========================================================================== */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card-tatico {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-tatico-header {
+  padding: 1rem 1.25rem;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-200);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-tatico-header h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gray-700);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.card-tatico-header h3 i {
+  color: var(--primary);
+  width: 16px;
+}
+
+
+/* ==========================================================================
+   3. TABELA DE INFORMAÇÕES (KEY-VALUE)
+   ========================================================================== */
+
+.info-table-tatica {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.info-table-tatica tr {
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.info-table-tatica tr:last-child {
+  border-bottom: none;
+}
+
+.info-table-tatica td {
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.info-table-tatica .label {
+  color: var(--gray-500);
+  font-weight: 600;
+  width: 40%;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+}
+
+.info-table-tatica .value {
+  color: var(--gray-800);
+  font-weight: 700;
+  text-align: right;
+  font-size: 0.9375rem;
+}
+
+.info-table-tatica .value-mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.5px;
+}
+
+
+/* ==========================================================================
+   4. HISTÓRICO E EQUIPAMENTOS
+   ========================================================================== */
+
+.table-tatica-sm {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.table-tatica-sm th {
+  background: var(--gray-50);
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.table-tatica-sm td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.table-tatica-sm tr:hover td {
+  background: var(--gray-50);
+}
+
+
+/* ==========================================================================
+   5. BOTÕES DE AÇÃO RÁPIDA
+   ========================================================================== */
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.btn-tatico-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--gray-700);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  transition: all 0.15s ease;
+  text-align: center;
+  min-height: 100px; /* Garante altura igual para todos */
+}
+
+.btn-tatico-action i {
+  font-size: 1.25rem;
+  color: var(--primary);
+}
+
+.btn-tatico-action:hover {
+  border-color: var(--primary);
+  background: var(--gray-50);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  color: var(--primary);
+}
+
+.btn-tatico-action-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+  border: none;
+}
+
+.btn-tatico-action-primary i {
+  color: #fff;
+}
+
+.btn-tatico-action-primary:hover {
+  background: var(--primary-dark);
+  color: #fff;
+}

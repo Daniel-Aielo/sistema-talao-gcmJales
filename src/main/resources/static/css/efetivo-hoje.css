@@ -1,0 +1,794 @@
+/**
+ * Efetivo Hoje CSS - Control GCM
+ * Dashboard de atividade do efetivo no dia atual
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Navy var(--primary-dark) como cor do topbar (igual sidebar)
+ * - border-left semantico nos KPIs
+ * - Fontes legiveis (min 13px)
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Mesma cor do sidebar
+   ========================================================================== */
+
+.efetivo-hoje .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+}
+
+.efetivo-hoje .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.efetivo-hoje .page-header-content p {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.efetivo-hoje .page-header-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Botões no header navy */
+.efetivo-hoje .btn-header-action {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+}
+
+.efetivo-hoje .btn-header-action:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    color: #fff;
+}
+
+.efetivo-hoje .btn-header-action.btn-header-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+
+/* ==========================================================================
+   2. KPIs - Cards com border-left semantico
+   ========================================================================== */
+
+.efetivo-hoje .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.efetivo-hoje .kpi-card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-left: 4px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.efetivo-hoje .kpi-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Cores semanticas */
+.efetivo-hoje .kpi-card.kpi-primary { border-left-color: #3b82f6; }
+.efetivo-hoje .kpi-card.kpi-success { border-left-color: #10b981; }
+.efetivo-hoje .kpi-card.kpi-warning { border-left-color: #f59e0b; }
+.efetivo-hoje .kpi-card.kpi-info { border-left-color: #6366f1; }
+
+.efetivo-hoje .kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.efetivo-hoje .kpi-card.kpi-primary .kpi-icon { background: #eff6ff; color: #3b82f6; }
+.efetivo-hoje .kpi-card.kpi-success .kpi-icon { background: #ecfdf5; color: #10b981; }
+.efetivo-hoje .kpi-card.kpi-warning .kpi-icon { background: #fffbeb; color: #f59e0b; }
+.efetivo-hoje .kpi-card.kpi-info .kpi-icon { background: #eef2ff; color: #6366f1; }
+
+.efetivo-hoje .kpi-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.efetivo-hoje .kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.efetivo-hoje .kpi-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 0.25rem;
+}
+
+
+/* ==========================================================================
+   3. TURNO ATUAL - Card em destaque
+   ========================================================================== */
+
+.efetivo-hoje .turno-atual-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #10b981;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.efetivo-hoje .turno-atual-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-bottom: 1px solid #a7f3d0;
+}
+
+.efetivo-hoje .turno-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.efetivo-hoje .turno-info .turno-cor {
+    width: 12px;
+    height: 40px;
+    border-radius: 4px;
+    background: #10b981;
+}
+
+.efetivo-hoje .turno-info h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.efetivo-hoje .turno-info h3 strong {
+    color: #059669;
+}
+
+.efetivo-hoje .turno-horario {
+    font-size: 0.9375rem;
+    color: #64748b;
+}
+
+.efetivo-hoje .turno-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.efetivo-hoje .turno-badge.badge-success {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.efetivo-hoje .agentes-turno-atual {
+    padding: 1.25rem;
+}
+
+.efetivo-hoje .agentes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+}
+
+.efetivo-hoje .agente-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.efetivo-hoje .agente-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.efetivo-hoje .agente-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.efetivo-hoje .agente-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.efetivo-hoje .agente-nome {
+    display: block;
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.efetivo-hoje .agente-matricula {
+    font-size: 0.8125rem;
+    color: #64748b;
+    font-family: var(--font-mono, monospace);
+}
+
+.efetivo-hoje .agente-status {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.375rem 0.625rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+}
+
+.efetivo-hoje .agente-status.status-disponivel {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.efetivo-hoje .agente-status.status-atendendo {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.efetivo-hoje .empty-mini {
+    text-align: center;
+    padding: 2rem;
+    color: #64748b;
+    font-size: 0.9375rem;
+}
+
+
+/* ==========================================================================
+   4. ALERT INFO
+   ========================================================================== */
+
+.efetivo-hoje .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.efetivo-hoje .alert-info {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+
+.efetivo-hoje .alert i {
+    font-size: 1.125rem;
+}
+
+
+/* ==========================================================================
+   5. DASHBOARD GRID - Cards
+   ========================================================================== */
+
+.efetivo-hoje .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.efetivo-hoje .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.efetivo-hoje .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #0a0f1a 100%);
+}
+
+.efetivo-hoje .card-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.efetivo-hoje .card-header h3 i {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.efetivo-hoje .card-header .badge {
+    font-size: 0.8125rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-weight: 600;
+}
+
+.efetivo-hoje .card-header .badge-primary {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.efetivo-hoje .card-header .badge-warning {
+    background: #fbbf24;
+    color: #78350f;
+}
+
+.efetivo-hoje .card-header .text-muted {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.8125rem;
+}
+
+.efetivo-hoje .card-body {
+    padding: 1.25rem;
+}
+
+
+/* ==========================================================================
+   6. TURNOS LISTA
+   ========================================================================== */
+
+.efetivo-hoje .turnos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.efetivo-hoje .turno-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.efetivo-hoje .turno-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.efetivo-hoje .turno-item-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.efetivo-hoje .turno-cor-mini {
+    width: 8px;
+    height: 24px;
+    border-radius: 4px;
+    background: #3b82f6;
+}
+
+.efetivo-hoje .turno-item-info strong {
+    font-size: 0.9375rem;
+    color: #1e293b;
+}
+
+.efetivo-hoje .turno-gcms {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.efetivo-hoje .gcm-chip {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: default;
+    transition: all 0.15s ease;
+}
+
+.efetivo-hoje .gcm-chip:hover {
+    background: #e2e8f0;
+}
+
+.efetivo-hoje .gcm-chip.chip-atendendo {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+
+
+/* ==========================================================================
+   7. ATENDIMENTOS LISTA
+   ========================================================================== */
+
+.efetivo-hoje .atendimentos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.efetivo-hoje .atendimento-item {
+    padding: 0.875rem 1rem;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+}
+
+.efetivo-hoje .atend-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.efetivo-hoje .atend-numero {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #92400e;
+    font-family: var(--font-mono, monospace);
+}
+
+.efetivo-hoje .atend-header .badge-warning {
+    background: #f59e0b;
+    color: #ffffff;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.efetivo-hoje .atend-info {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: #78350f;
+    margin-bottom: 0.375rem;
+}
+
+.efetivo-hoje .atend-info i {
+    margin-right: 0.25rem;
+    opacity: 0.7;
+}
+
+.efetivo-hoje .atend-natureza {
+    font-size: 0.8125rem;
+    color: #92400e;
+    font-weight: 500;
+}
+
+
+/* ==========================================================================
+   8. STATS GRID
+   ========================================================================== */
+
+.efetivo-hoje .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.efetivo-hoje .stat-item {
+    text-align: center;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.efetivo-hoje .stat-value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.efetivo-hoje .stat-label {
+    display: block;
+    font-size: 0.8125rem;
+    color: #64748b;
+    margin-top: 0.375rem;
+}
+
+
+/* ==========================================================================
+   9. RANKING
+   ========================================================================== */
+
+.efetivo-hoje .ranking-section h4 {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 0 0 0.75rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.efetivo-hoje .ranking-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.efetivo-hoje .ranking-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.efetivo-hoje .ranking-pos {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.efetivo-hoje .ranking-item:first-child .ranking-pos {
+    background: #f59e0b;
+}
+
+.efetivo-hoje .ranking-item:nth-child(2) .ranking-pos {
+    background: #94a3b8;
+}
+
+.efetivo-hoje .ranking-item:nth-child(3) .ranking-pos {
+    background: #cd7f32;
+}
+
+.efetivo-hoje .ranking-nome {
+    flex: 1;
+    font-size: 0.9375rem;
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.efetivo-hoje .ranking-count {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #3b82f6;
+}
+
+
+/* ==========================================================================
+   10. MOVIMENTOS LISTA
+   ========================================================================== */
+
+.efetivo-hoje .movimentos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.efetivo-hoje .movimento-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    font-size: 0.9375rem;
+}
+
+.efetivo-hoje .mov-time {
+    font-family: var(--font-mono, monospace);
+    font-weight: 600;
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.efetivo-hoje .mov-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.efetivo-hoje .mov-badge.mov-aberto {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.efetivo-hoje .mov-badge.mov-fechado {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.efetivo-hoje .mov-numero {
+    font-family: var(--font-mono, monospace);
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.efetivo-hoje .mov-gcm {
+    flex: 1;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* ==========================================================================
+   11. EMPTY STATE
+   ========================================================================== */
+
+.efetivo-hoje .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #94a3b8;
+}
+
+.efetivo-hoje .empty-state i {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+.efetivo-hoje .empty-state p {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+
+/* ==========================================================================
+   12. BADGES GLOBAIS
+   ========================================================================== */
+
+.efetivo-hoje .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.efetivo-hoje .badge-secondary {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+
+/* ==========================================================================
+   13. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .efetivo-hoje .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .efetivo-hoje .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .efetivo-hoje .page-header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+        margin: -1rem -1rem 1rem -1rem;
+    }
+
+    .efetivo-hoje .page-header .header-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .efetivo-hoje .page-header .btn-outline {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .efetivo-hoje .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .efetivo-hoje .kpi-value {
+        font-size: 1.75rem;
+    }
+
+    .efetivo-hoje .agentes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .efetivo-hoje .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .efetivo-hoje .turno-atual-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+    }
+}

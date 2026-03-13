@@ -1,4 +1,5 @@
 package com.demo.MVPGCM.config;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Escalas Extras - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main escalas-extras-page">
+        <!-- Alertas -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Escalas Extras</h1>
+                <p>Gestão de escalas extraordinárias</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-calendar-alt"></i> Escalas
+                </a>
+                <a th:href="@{/efetivo/escalas-extras/nova}" class="btn-header-action" sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                    <i class="fas fa-plus"></i> Nova Escala Extra
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="ee-kpi-grid">
+            <div class="ee-kpi-card" data-type="planejada">
+                <span class="ee-kpi-label">Planejadas</span>
+                <span class="ee-kpi-value" th:text="${estatisticas.planejadas}">0</span>
+            </div>
+            <div class="ee-kpi-card" data-type="publicada">
+                <span class="ee-kpi-label">Publicadas</span>
+                <span class="ee-kpi-value" th:text="${estatisticas.publicadas}">0</span>
+            </div>
+            <div class="ee-kpi-card" data-type="andamento">
+                <span class="ee-kpi-label">Em Andamento</span>
+                <span class="ee-kpi-value" th:text="${estatisticas.emAndamento}">0</span>
+            </div>
+            <div class="ee-kpi-card" data-type="concluida">
+                <span class="ee-kpi-label">Concluídas</span>
+                <span class="ee-kpi-value" th:text="${estatisticas.concluidas}">0</span>
+            </div>
+        </div>
+
+        <!-- Card Principal -->
+        <div class="ee-card">
+            <!-- Filtros -->
+            <div class="ee-filters-wrapper">
+                <button type="button" class="ee-filters-toggle" onclick="toggleFiltros()" aria-expanded="false">
+                    <i class="fas fa-filter"></i>
+                    Filtros
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="ee-filtros-section" id="filtrosSection">
+                    <form th:action="@{/efetivo/escalas-extras}" method="get">
+                        <div class="form-group">
+                            <label class="form-label">Busca</label>
+                            <input type="text" name="busca" th:value="${busca}"
+                                   placeholder="Nome da escala extra..."
+                                   class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="">Todos</option>
+                                <option th:each="s : ${statusOpcoes}"
+                                        th:value="${s.name()}"
+                                        th:text="${s.descricao}"
+                                        th:selected="${statusSelecionado == s.name()}">Status</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tipo</label>
+                            <select name="tipo" class="form-select">
+                                <option value="">Todos</option>
+                                <option th:each="t : ${tipoOpcoes}"
+                                        th:value="${t.name()}"
+                                        th:text="${t.descricao}"
+                                        th:selected="${tipoSelecionado == t.name()}">Tipo</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                        <a th:if="${busca != null or statusSelecionado != null or tipoSelecionado != null}"
+                           th:href="@{/efetivo/escalas-extras}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-times"></i> Limpar
+                        </a>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Grid de Escalas Extras -->
+            <div class="ee-card-body" th:if="${not #lists.isEmpty(escalasExtras)}">
+                <div class="ee-grid">
+                    <th:block th:each="escala : ${escalasExtras}">
+                        <div class="ee-item-card">
+                            <!-- Header -->
+                            <div class="ee-item-header">
+                                <div class="ee-item-info">
+                                    <span class="ee-item-nome" th:text="${escala.nome}">Nome da Escala Extra</span>
+                                    <span class="ee-item-tipo">
+                                        <i class="fas fa-tag"></i>
+                                        <span th:text="${escala.tipo.descricao}">Evento</span>
+                                    </span>
+                                </div>
+                                <span class="ee-status"
+                                      th:classappend="'ee-status-' + ${escala.status.name().toLowerCase()}">
+                                    <span class="ee-status-dot"></span>
+                                    <span th:text="${escala.status.descricao}">Status</span>
+                                </span>
+                            </div>
+
+                            <!-- Body -->
+                            <div class="ee-item-body">
+                                <div class="ee-item-detail">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>
+                                        <strong th:text="${#temporals.format(escala.dataInicio, 'dd/MM/yyyy')}">01/02/2026</strong>
+                                        <span th:if="${escala.dataFim != escala.dataInicio}">
+                                            a <strong th:text="${#temporals.format(escala.dataFim, 'dd/MM/yyyy')}">05/02/2026</strong>
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="ee-item-detail" th:if="${escala.horarioInicio != null}">
+                                    <i class="fas fa-clock"></i>
+                                    <span th:text="${escala.horarioFormatado}">08:00 - 18:00</span>
+                                </div>
+                                <div class="ee-item-detail" th:if="${escala.local != null}">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span th:text="${#strings.abbreviate(escala.local, 40)}">Local do evento</span>
+                                </div>
+                            </div>
+
+                            <!-- Stats -->
+                            <div class="ee-item-stats">
+                                <div class="ee-item-stat">
+                                    <span class="ee-item-stat-value" th:text="${escala.totalConvocados}">0</span>
+                                    <span class="ee-item-stat-label">Escalados</span>
+                                </div>
+                                <div class="ee-item-stat">
+                                    <span class="ee-item-stat-value text-success" th:text="${escala.confirmados}">0</span>
+                                    <span class="ee-item-stat-label">Confirmados</span>
+                                </div>
+                                <div class="ee-item-stat">
+                                    <span class="ee-item-stat-value text-warning" th:text="${escala.pendentes}">0</span>
+                                    <span class="ee-item-stat-label">Pendentes</span>
+                                </div>
+                            </div>
+
+                            <!-- Acoes -->
+                            <div class="ee-item-actions">
+                                <a th:href="@{/efetivo/escalas-extras/{id}(id=${escala.id})}"
+                                   class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-eye"></i> Ver
+                                </a>
+                                <a th:if="${escala.status.name() == 'PLANEJADA'}"
+                                   th:href="@{/efetivo/escalas-extras/{id}/editar(id=${escala.id})}"
+                                   class="btn btn-primary btn-sm"
+                                   sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                            </div>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(escalasExtras)}" class="ee-empty-state">
+                <i class="fas fa-calendar-plus"></i>
+                <h3>Nenhuma escala extra encontrada</h3>
+                <p th:if="${busca != null or statusSelecionado != null or tipoSelecionado != null}">
+                    Não há escalas extras com os filtros selecionados.
+                </p>
+                <p th:if="${busca == null and statusSelecionado == null and tipoSelecionado == null}">
+                    Não há escalas extras cadastradas. Comece criando uma nova.
+                </p>
+                <a th:href="@{/efetivo/escalas-extras/nova}" class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+                    <i class="fas fa-plus"></i> Nova Escala Extra
+                </a>
+            </div>
+
+            <!-- Paginação -->
+            <div th:if="${totalPaginas > 1}" class="ee-paginacao">
+                <div class="paginacao-info">
+                    Página <strong th:text="${paginaAtual + 1}">1</strong> de <strong th:text="${totalPaginas}">1</strong>
+                    (<span th:text="${totalItens}">0</span> registros)
+                </div>
+                <div class="paginacao-nav">
+                    <a th:if="${temAnterior}"
+                       th:href="@{/efetivo/escalas-extras(status=${statusSelecionado}, tipo=${tipoSelecionado}, busca=${busca}, pagina=${paginaAtual - 1})}"
+                       class="btn btn-secondary btn-sm">
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </a>
+                    <span th:unless="${temAnterior}" class="btn btn-secondary btn-sm disabled">
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </span>
+                    <a th:if="${temProxima}"
+                       th:href="@{/efetivo/escalas-extras(status=${statusSelecionado}, tipo=${tipoSelecionado}, busca=${busca}, pagina=${paginaAtual + 1})}"
+                       class="btn btn-secondary btn-sm">
+                        Próxima <i class="fas fa-chevron-right"></i>
+                    </a>
+                    <span th:unless="${temProxima}" class="btn btn-secondary btn-sm disabled">
+                        Próxima <i class="fas fa-chevron-right"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAB Mobile -->
+        <a th:href="@{/efetivo/escalas-extras/nova}" class="ee-fab" title="Nova Escala Extra" sec:authorize="hasAnyRole('ADMIN', 'COMANDANTE', 'SUBCOMANDANTE', 'INSPETOR')">
+            <i class="fas fa-plus"></i>
+        </a>
+    </main>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        function toggleFiltros() {
+            const section = document.getElementById('filtrosSection');
+            const toggle = document.querySelector('.ee-filters-toggle');
+            const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+
+            section.classList.toggle('show');
+            toggle.setAttribute('aria-expanded', !isExpanded);
+        }
+    </script>
+</body>
+</html>

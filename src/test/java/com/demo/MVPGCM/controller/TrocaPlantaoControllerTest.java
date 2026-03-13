@@ -1,8 +1,21 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.efetivo.controller.TrocaPlantaoController;
+import com.demo.MVPGCM.modules.efetivo.service.BancoHorasService;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.efetivo.model.TipoEscalaItem;
+import com.demo.MVPGCM.modules.efetivo.service.TrocaPlantaoService;
+import com.demo.MVPGCM.modules.efetivo.model.TrocaPlantao;
+import com.demo.MVPGCM.modules.efetivo.model.EscalaItem;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.efetivo.model.StatusEscala;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.StatusTroca;
+import com.demo.MVPGCM.modules.efetivo.service.EscalaService;
 
 import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.EscalaItemRepository;
-import com.demo.MVPGCM.repository.TrocaPlantaoRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaItemRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.TrocaPlantaoRepository;
 import com.demo.MVPGCM.service.*;
 // LoginRateLimitingService e importado junto com os outros services pelo asterisco
 import org.junit.jupiter.api.BeforeEach;
@@ -296,7 +309,7 @@ class TrocaPlantaoControllerTest {
         @DisplayName("Deve criar solicitacao de troca")
         void deveCriarSolicitacaoTroca() throws Exception {
             when(usuarioService.buscarPorLogin("operador")).thenReturn(Optional.of(usuario));
-            when(trocaService.solicitar(eq(1L), eq(1L), eq(2L), any(LocalDate.class), eq("Motivo"), eq(usuario)))
+            when(trocaService.solicitar(eq(1L), eq(1L), eq(2L), any(LocalDate.class), any(), eq("Motivo"), eq(usuario)))
                 .thenReturn(troca);
 
             mockMvc.perform(post("/efetivo/trocas/solicitar")
@@ -310,7 +323,7 @@ class TrocaPlantaoControllerTest {
                 .andExpect(redirectedUrl("/efetivo/trocas"))
                 .andExpect(flash().attributeExists("mensagem"));
 
-            verify(trocaService).solicitar(eq(1L), eq(1L), eq(2L), any(LocalDate.class), eq("Motivo"), eq(usuario));
+            verify(trocaService).solicitar(eq(1L), eq(1L), eq(2L), any(LocalDate.class), any(), eq("Motivo"), eq(usuario));
         }
 
         @Test
@@ -341,7 +354,7 @@ class TrocaPlantaoControllerTest {
         @DisplayName("Deve tratar erro ao criar solicitacao")
         void deveTratarErroAoCriarSolicitacao() throws Exception {
             when(usuarioService.buscarPorLogin("operador")).thenReturn(Optional.of(usuario));
-            when(trocaService.solicitar(anyLong(), anyLong(), anyLong(), any(), any(), any()))
+            when(trocaService.solicitar(anyLong(), anyLong(), anyLong(), any(), any(), any(), any()))
                 .thenThrow(new RuntimeException("GCM ja tem troca nesta data"));
 
             mockMvc.perform(post("/efetivo/trocas/solicitar")

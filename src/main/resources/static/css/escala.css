@@ -1,0 +1,2298 @@
+/**
+ * Escala CSS - Control GCM
+ * CSS Unificado para todas as telas de escalas
+ *
+ * Seguindo: .claude/Skill/frontend-rules.md
+ * - Navy #1e293b como cor primaria
+ * - border-radius max 8px
+ * - Lucide SVG icons (stroke monocromatico)
+ * - Status: dot 7px + texto
+ * - KPI: border-left semantico
+ * - Zero !important
+ * - Zero gradientes
+ */
+
+/* ==========================================================================
+   1. VARIAVEIS DO MODULO ESCALA
+   ========================================================================== */
+
+.escala-lista,
+.escala-ver,
+.escala-editar,
+.escala-consolidada {
+    --escala-bg: #ffffff;
+    --escala-border: #e2e8f0;
+    --escala-border-hover: #cbd5e1;
+
+    /* Calendario */
+    --cal-header-bg: var(--primary);
+    --dia-bg: #ffffff;
+    --dia-hover: #f8fafc;
+    --dia-fds-bg: #fafafa;
+    --dia-deficit-bg: #fef2f2;
+    --dia-deficit-border: #fecaca;
+    --dia-ok-bg: #f0fdf4;
+
+    /* Tipos de item */
+    --item-servico: var(--primary);
+    --item-folga: var(--gray-500);
+    --item-ferias: #0891b2;
+    --item-licenca: #7c3aed;
+    --item-falta: var(--danger);
+
+    /* Cobertura */
+    --cobertura-ok: #16a34a;
+    --cobertura-baixa: #dc2626;
+
+    /* Turnos */
+    --diurno-bg: #fefce8;
+    --diurno-border: #facc15;
+    --noturno-bg: #eff6ff;
+    --noturno-border: #3b82f6;
+}
+
+
+/* ==========================================================================
+   2. PAGE HEADER - Padrao para todas as telas de escala
+   ========================================================================== */
+
+.escala-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.escala-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.escala-btn-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--gray-100);
+    color: var(--gray-500);
+    text-decoration: none;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+}
+
+.escala-btn-back:hover {
+    background: var(--gray-200);
+    color: var(--primary);
+}
+
+.escala-header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.escala-header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+}
+
+.escala-turno-indicator {
+    width: 4px;
+    height: 28px;
+    border-radius: 2px;
+    background: var(--gray-500);
+    flex-shrink: 0;
+}
+
+.escala-header-title-row h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.escala-header-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.escala-header-meta {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.escala-header-meta strong {
+    color: var(--gray-600);
+}
+
+.escala-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+
+/* ==========================================================================
+   3. STATUS PILLS - Com dot semantico
+   ========================================================================== */
+
+.escala-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escala-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.escala-status-rascunho {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.escala-status-publicada {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.escala-badge-regime {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    background: var(--gray-100);
+    color: var(--gray-600);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+
+/* ==========================================================================
+   4. KPI GRID - Border-left semantico
+   ========================================================================== */
+
+.escala-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.875rem;
+    margin-bottom: 1.25rem;
+}
+
+.escala-kpi-card {
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-left: 4px solid var(--gray-400);
+}
+
+.escala-kpi-card[data-type="servico"] { border-left-color: var(--primary); }
+.escala-kpi-card[data-type="folga"] { border-left-color: var(--gray-500); }
+.escala-kpi-card[data-type="gcms"] { border-left-color: #0891b2; }
+.escala-kpi-card[data-type="ok"] { border-left-color: var(--success); }
+.escala-kpi-card[data-type="alerta"] {
+    border-left-color: var(--danger);
+    background: var(--danger-light);
+}
+
+.escala-kpi-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.escala-kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    line-height: 1.1;
+}
+
+.escala-kpi-card[data-type="alerta"] .escala-kpi-value {
+    color: var(--danger);
+}
+
+.escala-kpi-total {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--gray-400);
+}
+
+
+/* ==========================================================================
+   5. CARD PADRAO
+   ========================================================================== */
+
+.escala-card {
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.escala-card + .escala-card {
+    margin-top: 1rem;
+}
+
+.escala-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.escala-card-header h3 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escala-card-header h3 svg {
+    width: 15px;
+    height: 15px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.escala-card-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escala-card-body {
+    padding: 1rem;
+}
+
+.escala-card-body.p-0 {
+    padding: 0;
+}
+
+
+/* ==========================================================================
+   6. CALENDARIO - Grid base
+   ========================================================================== */
+
+.escala-calendario-section {
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.escala-calendario-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--primary);
+}
+
+.escala-calendario-header span {
+    padding: 0.625rem 0.5rem;
+    text-align: center;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.escala-calendario-header span:first-child,
+.escala-calendario-header span:last-child {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.escala-calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.escala-calendario-dia {
+    min-height: 90px;
+    border-right: 1px solid var(--escala-border);
+    border-bottom: 1px solid var(--escala-border);
+    background: var(--dia-bg);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.15s ease;
+}
+
+.escala-calendario-dia:nth-child(7n) {
+    border-right: none;
+}
+
+.escala-calendario-dia:hover:not(.escala-dia-vazio) {
+    background: var(--dia-hover);
+}
+
+.escala-calendario-dia.escala-dia-vazio {
+    background: var(--gray-50);
+    min-height: 40px;
+}
+
+.escala-calendario-dia.escala-dia-fds {
+    background: var(--dia-fds-bg);
+}
+
+.escala-calendario-dia.escala-dia-deficit {
+    background: var(--dia-deficit-bg);
+}
+
+.escala-calendario-dia.escala-dia-ok {
+    background: var(--dia-ok-bg);
+}
+
+/* Header do dia */
+.escala-dia-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid var(--escala-border);
+    background: rgba(0, 0, 0, 0.015);
+}
+
+.escala-dia-info {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.escala-dia-numero {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    min-width: 18px;
+}
+
+.escala-dia-fds .escala-dia-numero {
+    color: var(--gray-500);
+}
+
+.escala-dia-cobertura {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.escala-dia-cobertura.cobertura-ok {
+    background: var(--success-light);
+    color: var(--cobertura-ok);
+}
+
+.escala-dia-cobertura.cobertura-baixa {
+    background: var(--danger-light);
+    color: var(--cobertura-baixa);
+}
+
+/* Itens do dia */
+.escala-dia-itens {
+    flex: 1;
+    padding: 0.375rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1875rem;
+    overflow-y: auto;
+    max-height: 100px;
+}
+
+.escala-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0.25rem 0.375rem;
+    background: var(--gray-100);
+    border-radius: 3px;
+    border-left: 2px solid var(--item-servico);
+    font-size: 0.6875rem;
+    transition: all 0.15s ease;
+}
+
+.escala-item:hover {
+    background: var(--gray-200);
+}
+
+.escala-item.escala-tipo-servico { border-left-color: var(--item-servico); }
+.escala-item.escala-tipo-folga { border-left-color: var(--item-folga); background: var(--gray-50); }
+.escala-item.escala-tipo-ferias { border-left-color: var(--item-ferias); background: #ecfeff; }
+.escala-item.escala-tipo-licenca { border-left-color: var(--item-licenca); background: #f5f3ff; }
+.escala-item.escala-tipo-falta { border-left-color: var(--item-falta); background: var(--danger-light); }
+
+/* Compatibilidade com tipo sem prefixo */
+.escala-item.tipo-servico { border-left-color: var(--item-servico); }
+.escala-item.tipo-folga { border-left-color: var(--item-folga); background: var(--gray-50); }
+.escala-item.tipo-ferias { border-left-color: var(--item-ferias); background: #ecfeff; }
+.escala-item.tipo-licenca { border-left-color: var(--item-licenca); background: #f5f3ff; }
+.escala-item.tipo-falta { border-left-color: var(--item-falta); background: var(--danger-light); }
+
+.escala-item-nome {
+    font-weight: 500;
+    color: var(--gray-700);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* ==========================================================================
+   7. BOTOES ESPECIFICOS DE ESCALA
+   ========================================================================== */
+
+.escala-btn-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    border: 1px solid var(--gray-300);
+    color: var(--gray-400);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.escala-btn-add:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.escala-btn-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: transparent;
+    border: none;
+    color: var(--gray-400);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.15s ease;
+    opacity: 0;
+}
+
+.escala-item:hover .escala-btn-delete {
+    opacity: 1;
+}
+
+.escala-btn-delete:hover {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+
+/* ==========================================================================
+   8. SIDEBAR
+   ========================================================================== */
+
+.escala-container {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.escala-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Busca de GCM */
+.escala-search-wrapper {
+    position: relative;
+    margin-bottom: 0.75rem;
+}
+
+.escala-search-wrapper .search-icon {
+    position: absolute;
+    left: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400);
+    pointer-events: none;
+}
+
+.escala-search-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem 0.5rem 2rem;
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    background: var(--gray-50);
+    transition: all 0.15s ease;
+}
+
+.escala-search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 2px rgba(30, 41, 59, 0.1);
+}
+
+/* Lista de GCMs */
+.escala-gcm-lista {
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.escala-gcm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.625rem;
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.escala-gcm-item:hover {
+    background: var(--gray-100);
+    border-color: var(--escala-border);
+}
+
+.escala-gcm-nome {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.escala-gcm-matricula {
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+    font-weight: 500;
+    background: var(--gray-200);
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   9. LEGENDA
+   ========================================================================== */
+
+.escala-legenda-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.escala-legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+}
+
+.escala-legenda-cor {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.escala-legenda-cor.leg-servico { background: var(--primary); }
+.escala-legenda-cor.leg-folga { background: var(--gray-500); }
+.escala-legenda-cor.leg-ferias { background: #0891b2; }
+.escala-legenda-cor.leg-licenca { background: #7c3aed; }
+.escala-legenda-cor.leg-falta { background: var(--danger); }
+
+
+/* ==========================================================================
+   10. DRAWER LATERAL
+   ========================================================================== */
+
+.escala-drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    z-index: 998;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.25s ease;
+}
+
+.escala-drawer-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.escala-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 100vh;
+    background: #ffffff;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+}
+
+.escala-drawer.active {
+    transform: translateX(0);
+}
+
+.escala-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: var(--primary);
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.escala-drawer-header h5 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.escala-drawer-header h5 svg {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.escala-drawer-close,
+.escala-btn-close-drawer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.escala-drawer-close:hover,
+.escala-btn-close-drawer:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+/* Drawer de Gerar Escala */
+.escala-drawer-gerar {
+    max-width: 420px;
+}
+
+.escala-gerar-opcao {
+    padding: 1rem;
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    margin-bottom: 0.875rem;
+}
+
+.escala-opcao-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.875rem;
+}
+
+.escala-opcao-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.escala-opcao-icon.escala-opcao-rapida {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.escala-opcao-icon.escala-opcao-manual {
+    background: var(--primary-light, #e2e8f0);
+    color: var(--primary);
+}
+
+.escala-opcao-info h6 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.escala-opcao-info p {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.escala-opcao-stats {
+    margin-bottom: 0.75rem;
+    padding: 0.625rem;
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+}
+
+.escala-stat-item {
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+}
+
+.escala-stat-item strong {
+    color: var(--gray-900);
+}
+
+.escala-gerar-separador {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.escala-gerar-separador::before,
+.escala-gerar-separador::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--escala-border);
+}
+
+.escala-gerar-separador span {
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    text-transform: uppercase;
+}
+
+/* Selecao de GCMs */
+.escala-gcm-selecao {
+    margin-bottom: 1rem;
+}
+
+.escala-selecao-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.625rem;
+}
+
+.escala-checkbox-all {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    color: var(--gray-700);
+}
+
+.escala-checkbox-all input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+}
+
+.escala-contador-selecionados {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.escala-gcm-lista-selecao {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+}
+
+.escala-gcm-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--escala-border);
+    transition: background 0.15s ease;
+}
+
+.escala-gcm-checkbox:last-child {
+    border-bottom: none;
+}
+
+.escala-gcm-checkbox:hover {
+    background: var(--gray-50);
+}
+
+.escala-gcm-checkbox input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+}
+
+.escala-gcm-checkbox-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 0.5rem;
+}
+
+/* Limpar escala */
+.escala-gerar-limpar {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--escala-border);
+}
+
+.escala-limpar-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: var(--warning-light);
+    border-radius: var(--radius-md);
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--warning);
+}
+
+.escala-limpar-aviso svg {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.escala-limpar-aviso strong {
+    color: var(--gray-900);
+}
+
+/* Info box */
+.escala-info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    background: #eff6ff;
+    border-radius: var(--radius-md);
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: #1d4ed8;
+}
+
+.escala-info-box svg {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: #3b82f6;
+}
+
+/* Empty mini (sidebar) */
+.escala-empty-mini {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--gray-400);
+    font-size: 0.8125rem;
+}
+
+/* Header right area (dia) */
+.escala-dia-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* Cobertura baixa */
+.escala-cobertura-baixa {
+    background: var(--danger-light);
+    color: var(--cobertura-baixa);
+}
+
+/* Content wrapper (alias para container) */
+.escala-content-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+/* Form delete inline */
+.escala-form-delete {
+    display: inline-flex;
+}
+
+/* Barra de turnos (consolidada) */
+.escala-turnos-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.escala-bar-label {
+    font-weight: 500;
+    color: var(--gray-500);
+    font-size: 0.8125rem;
+}
+
+.escala-turnos-links {
+    display: flex;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+}
+
+.escala-turno-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    background: var(--gray-50);
+    border: 1px solid var(--escala-border);
+    border-left: 3px solid var(--gray-500);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    color: var(--gray-700);
+    transition: all 0.15s ease;
+}
+
+.escala-turno-link:hover {
+    background: var(--gray-100);
+    border-color: var(--escala-border-hover);
+}
+
+.escala-turno-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.escala-turno-servicos {
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+}
+
+/* GCM lista compacta (consolidada) */
+.escala-gcm-lista-compacta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+}
+
+.escala-gcm-lista-compacta.escala-vazia {
+    justify-content: center;
+}
+
+.escala-gcm-tag {
+    font-size: 0.625rem;
+    padding: 0.125rem 0.375rem;
+    background: var(--gray-200);
+    color: var(--gray-600);
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.escala-gcm-mais {
+    font-size: 0.625rem;
+    padding: 0.125rem 0.375rem;
+    background: var(--gray-300);
+    color: var(--gray-700);
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+.escala-sem-agentes {
+    font-size: 0.625rem;
+    color: var(--gray-400);
+    font-style: italic;
+}
+
+/* Turno nome (consolidada) */
+.escala-turno-nome {
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Cobertura num */
+.escala-cobertura-num {
+    font-weight: 600;
+}
+
+/* Alert icon */
+.escala-alert-icon {
+    color: var(--danger);
+}
+
+/* Dia semana */
+.escala-dia-semana {
+    font-size: 0.625rem;
+    color: var(--gray-400);
+    text-transform: uppercase;
+}
+
+/* ==========================================================================
+   22. FORM CONSOLIDADA (Nova Escala)
+   ========================================================================== */
+
+.escala-form-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.escala-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.escala-form-card {
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.escala-form-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem 1.25rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--escala-border);
+}
+
+.escala-form-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--primary);
+    border-radius: var(--radius-md);
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.escala-form-card-icon.escala-icon-turnos {
+    background: #3b82f6;
+}
+
+.escala-form-card-title {
+    flex: 1;
+}
+
+.escala-form-card-title h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem 0;
+}
+
+.escala-form-card-title p {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+    margin: 0;
+}
+
+.escala-turnos-count {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.25rem 0.625rem;
+    background: var(--primary);
+    color: #ffffff;
+    border-radius: var(--radius-full);
+}
+
+.escala-form-card-body {
+    padding: 1.25rem;
+}
+
+/* Periodo Grid */
+.escala-periodo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+/* ==========================================================================
+   CONFIGURACAO DE PARES
+   ========================================================================== */
+
+.config-pares-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.config-par-section {
+    background: var(--gray-50);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+}
+
+.config-par-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--escala-border);
+}
+
+.config-par-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.config-par-badge.badge-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.config-par-badge.badge-secondary {
+    background: var(--gray-500);
+    color: white;
+}
+
+.config-par-desc {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.config-par-selects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.config-par-preview {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--escala-border);
+}
+
+.config-turno-preview {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    background: white;
+    border: 1px solid var(--escala-border);
+    border-left: 3px solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    opacity: 0.5;
+    transition: all 0.2s ease;
+}
+
+.config-turno-preview.active {
+    opacity: 1;
+    background: var(--gray-50);
+}
+
+.config-turno-preview .preview-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gray-300);
+    flex-shrink: 0;
+}
+
+.config-turno-preview .preview-nome {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-700);
+}
+
+.config-turno-preview .preview-horario {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-left: auto;
+}
+
+.config-inverter-pares {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--escala-border);
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+    padding: 0.875rem 1rem;
+    background: var(--gray-50);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    transition: all 0.15s ease;
+}
+
+.checkbox-container:hover {
+    background: var(--gray-100);
+    border-color: var(--primary);
+}
+
+.checkbox-container input[type="checkbox"] {
+    display: none;
+}
+
+.checkbox-checkmark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--gray-400);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    margin-top: 2px;
+}
+
+.checkbox-container input:checked + .checkbox-checkmark {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.checkbox-container input:checked + .checkbox-checkmark::after {
+    content: '';
+    width: 6px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.checkbox-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.checkbox-label strong {
+    font-size: 0.875rem;
+    color: var(--gray-800);
+}
+
+.checkbox-hint {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    line-height: 1.4;
+}
+
+/* Turnos Grid no form */
+.escala-turnos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.875rem;
+}
+
+.escala-turno-card-form {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--gray-50);
+    border: 1px solid var(--escala-border);
+    border-left: 4px solid var(--gray-500);
+    border-radius: var(--radius-md);
+    transition: all 0.15s ease;
+}
+
+.escala-turno-card-form:hover {
+    background: var(--gray-100);
+}
+
+.escala-turno-cor-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.escala-turno-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.escala-turno-nome-text {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.escala-turno-horario-text {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.escala-turno-horario-text svg {
+    color: var(--gray-400);
+}
+
+.escala-turno-regime-badge {
+    font-size: 0.625rem;
+    font-weight: 600;
+    padding: 0.1875rem 0.5rem;
+    background: #ffffff;
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-sm);
+    color: var(--gray-500);
+    white-space: nowrap;
+}
+
+/* Alerta sem turnos */
+.escala-alert-sem-turnos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: var(--warning-light);
+    border-radius: var(--radius-md);
+}
+
+.escala-alert-sem-turnos svg {
+    color: var(--warning);
+    margin-bottom: 0.75rem;
+}
+
+.escala-alert-sem-turnos h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #92400e;
+    margin: 0 0 0.375rem 0;
+}
+
+.escala-alert-sem-turnos p {
+    font-size: 0.875rem;
+    color: #a16207;
+    margin: 0 0 1.25rem 0;
+}
+
+/* Form Footer */
+.escala-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+}
+
+.escala-form-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+.escala-form-summary svg {
+    color: #3b82f6;
+    flex-shrink: 0;
+}
+
+.escala-form-summary strong {
+    color: var(--gray-900);
+}
+
+.escala-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+/* Form Responsivo */
+@media (max-width: 768px) {
+    .escala-periodo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .config-pares-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .config-par-selects {
+        grid-template-columns: 1fr;
+    }
+
+    .config-par-preview {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .escala-turnos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-form-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .escala-form-summary {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .escala-form-actions {
+        justify-content: stretch;
+    }
+
+    .escala-form-actions .btn {
+        flex: 1;
+    }
+}
+
+.escala-drawer-body {
+    flex: 1;
+    padding: 1.25rem;
+    overflow-y: auto;
+}
+
+.escala-drawer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem;
+    background: var(--gray-50);
+    border-top: 1px solid var(--escala-border);
+    flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   11. EMPTY STATE
+   ========================================================================== */
+
+.escala-empty-state {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.escala-empty-state svg {
+    width: 48px;
+    height: 48px;
+    color: var(--gray-300);
+    margin-bottom: 0.875rem;
+}
+
+.escala-empty-state h3 {
+    font-size: 1rem;
+    color: var(--gray-900);
+    margin: 0 0 0.375rem 0;
+}
+
+.escala-empty-state p {
+    color: var(--gray-500);
+    margin: 0 0 1.25rem 0;
+    font-size: 0.9375rem;
+}
+
+.escala-empty-state .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+}
+
+.escala-empty-state .btn .icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   12. ESCALAS AGRUPADAS (Lista)
+   ========================================================================== */
+
+.escala-grupos {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+}
+
+.escala-mes-grupo {
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.escala-mes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--escala-border);
+}
+
+.escala-mes-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    font-size: 0.9375rem;
+}
+
+.escala-mes-titulo svg {
+    width: 16px;
+    height: 16px;
+    color: var(--gray-500);
+}
+
+.escala-mes-contador {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    background: var(--gray-200);
+    padding: 0.1875rem 0.5rem;
+    border-radius: 3px;
+}
+
+.escala-lista-items {
+    padding: 0.875rem;
+}
+
+.escala-lista-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-md);
+    gap: 0.875rem;
+    transition: all 0.15s ease;
+    margin-bottom: 0.625rem;
+}
+
+.escala-lista-item:last-child {
+    margin-bottom: 0;
+}
+
+.escala-lista-item:hover {
+    border-color: var(--escala-border-hover);
+    background: var(--gray-50);
+}
+
+.escala-lista-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.escala-lista-turno {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escala-turno-cor {
+    width: 3px;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--gray-500);
+}
+
+.escala-lista-turno strong {
+    font-size: 0.9375rem;
+    color: var(--gray-900);
+}
+
+.escala-lista-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+}
+
+.escala-lista-meta span {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.escala-lista-acoes {
+    display: flex;
+    gap: 0.375rem;
+}
+
+
+/* ==========================================================================
+   13. CONSOLIDADA - Cards de turno
+   ========================================================================== */
+
+.escala-consolidada-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.escala-turno-card {
+    background: var(--escala-bg);
+    border: 1px solid var(--escala-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all 0.15s ease;
+}
+
+.escala-turno-card:hover {
+    border-color: var(--escala-border-hover);
+    box-shadow: var(--shadow-sm);
+}
+
+.escala-turno-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--escala-border);
+    border-left: 4px solid var(--gray-500);
+}
+
+.escala-turno-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.escala-turno-nome {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.escala-turno-horario {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.escala-turno-card-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--escala-border);
+}
+
+.escala-turno-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.escala-turno-stat-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.escala-turno-stat-label {
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+    text-transform: uppercase;
+}
+
+.escala-turno-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+
+/* ==========================================================================
+   14. HORARIO SECOES (Diurno/Noturno)
+   ========================================================================== */
+
+.escala-horario-secao {
+    flex: 1;
+    padding: 0.5rem 0.625rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.escala-horario-diurno {
+    background: var(--diurno-bg);
+    border-bottom: 2px solid var(--diurno-border);
+}
+
+.escala-horario-noturno {
+    background: var(--noturno-bg);
+}
+
+.escala-horario-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.escala-horario-label {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.escala-horario-cobertura {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.escala-horario-cobertura.cobertura-ok {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.escala-horario-cobertura.cobertura-alerta {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.escala-horario-cobertura.cobertura-deficit {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+
+/* ==========================================================================
+   15. WORKFLOW STEPS (Lista)
+   ========================================================================== */
+
+.escala-workflow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--primary);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.25rem;
+}
+
+.escala-workflow-step {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 1rem;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    min-width: 160px;
+}
+
+.escala-workflow-step.active {
+    border-color: rgba(34, 197, 94, 0.4);
+    background: rgba(34, 197, 94, 0.15);
+}
+
+.escala-workflow-number {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    flex-shrink: 0;
+}
+
+.escala-workflow-step.active .escala-workflow-number {
+    background: rgba(34, 197, 94, 0.4);
+    color: #ffffff;
+}
+
+.escala-workflow-content strong {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.9);
+    display: block;
+}
+
+.escala-workflow-content span {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.escala-workflow-arrow {
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 0.875rem;
+    padding: 0 0.25rem;
+}
+
+
+/* ==========================================================================
+   16. FAB MOBILE
+   ========================================================================== */
+
+.escala-fab {
+    display: none;
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    box-shadow: var(--shadow-lg);
+    text-decoration: none;
+    z-index: 100;
+    transition: all 0.2s;
+}
+
+.escala-fab:hover {
+    transform: scale(1.05);
+    background: var(--primary-dark);
+}
+
+
+/* ==========================================================================
+   17. MODAL DE CONFIRMACAO
+   ========================================================================== */
+
+.escala-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 1rem;
+}
+
+.escala-modal-overlay.active {
+    display: flex;
+}
+
+.escala-modal-box {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    box-shadow: var(--shadow-xl);
+}
+
+.escala-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem 1.125rem;
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.escala-modal-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escala-modal-close {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1.375rem;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+.escala-modal-close:hover {
+    color: #ffffff;
+}
+
+.escala-modal-body {
+    padding: 1.125rem;
+}
+
+.escala-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    padding: 0.875rem 1.125rem;
+    background: var(--gray-50);
+    border-top: 1px solid var(--escala-border);
+}
+
+
+/* ==========================================================================
+   18. FILTROS
+   ========================================================================== */
+
+.escala-filters-wrapper {
+    border-bottom: 1px solid var(--escala-border);
+}
+
+.escala-filters-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.125rem;
+    background: var(--gray-50);
+    border: none;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    transition: all 0.2s;
+}
+
+.escala-filters-toggle:hover {
+    background: var(--gray-100);
+    color: var(--gray-600);
+}
+
+.escala-filters-toggle .chevron {
+    margin-left: auto;
+    transition: transform 0.2s;
+}
+
+.escala-filters-toggle[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+.escala-filters-count {
+    background: var(--primary);
+    color: white;
+    font-size: 0.6875rem;
+    padding: 0.125rem 0.4375rem;
+    border-radius: 1rem;
+    font-weight: 600;
+}
+
+.escala-filtros-section {
+    display: none;
+    padding: 1rem 1.125rem;
+    background: var(--gray-50);
+    border-top: 1px solid var(--escala-border);
+}
+
+.escala-filtros-section.show {
+    display: block;
+}
+
+
+/* ==========================================================================
+   19. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .escala-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .escala-container,
+    .escala-content-wrapper {
+        grid-template-columns: 1fr 260px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .escala-container,
+    .escala-content-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .escala-calendario-dia {
+        min-height: 80px;
+    }
+
+    .escala-workflow {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.875rem;
+    }
+
+    .escala-workflow-step {
+        width: 100%;
+    }
+
+    .escala-workflow-arrow {
+        transform: rotate(90deg);
+        padding: 0.125rem 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .escala-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .escala-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .escala-kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.625rem;
+    }
+
+    .escala-kpi-card {
+        padding: 0.875rem;
+    }
+
+    .escala-kpi-value {
+        font-size: 1.25rem;
+    }
+
+    .escala-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-calendario-section {
+        overflow-x: auto;
+    }
+
+    .escala-calendario-grid {
+        min-width: 560px;
+    }
+
+    .escala-calendario-header {
+        min-width: 560px;
+    }
+
+    .escala-fab {
+        display: flex;
+    }
+
+    .escala-drawer {
+        max-width: 100%;
+    }
+
+    .escala-workflow {
+        display: none;
+    }
+
+    .escala-lista-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .escala-lista-acoes {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .escala-header-title-row h1 {
+        font-size: 1.125rem;
+    }
+
+    .escala-header-actions .btn span {
+        display: none;
+    }
+
+    .escala-header-actions .btn {
+        padding: 0.5rem;
+    }
+
+    .escala-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-kpi-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .escala-legenda-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-consolidada-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================================================
+   20. PRINT
+   ========================================================================== */
+
+@media print {
+    .escala-header-actions,
+    .escala-btn-back,
+    .escala-fab,
+    .escala-drawer,
+    .escala-drawer-overlay,
+    .escala-workflow {
+        display: none;
+    }
+
+    .escala-container {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-calendario-dia {
+        min-height: 60px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .escala-kpi-card {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+
+/* ==========================================================================
+   21. SCROLLBARS
+   ========================================================================== */
+
+.escala-dia-itens::-webkit-scrollbar,
+.escala-gcm-lista::-webkit-scrollbar,
+.escala-drawer-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.escala-dia-itens::-webkit-scrollbar-track,
+.escala-gcm-lista::-webkit-scrollbar-track,
+.escala-drawer-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.escala-dia-itens::-webkit-scrollbar-thumb,
+.escala-gcm-lista::-webkit-scrollbar-thumb,
+.escala-drawer-body::-webkit-scrollbar-thumb {
+    background: var(--gray-300);
+    border-radius: 2px;
+}
+
+.escala-dia-itens::-webkit-scrollbar-thumb:hover,
+.escala-gcm-lista::-webkit-scrollbar-thumb:hover,
+.escala-drawer-body::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-400);
+}

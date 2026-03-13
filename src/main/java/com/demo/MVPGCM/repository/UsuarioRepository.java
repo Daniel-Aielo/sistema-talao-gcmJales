@@ -1,6 +1,6 @@
 package com.demo.MVPGCM.repository;
 
-import com.demo.MVPGCM.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 import com.demo.MVPGCM.model.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

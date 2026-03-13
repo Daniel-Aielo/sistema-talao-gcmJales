@@ -1,0 +1,336 @@
+/**
+ * Natureza Form CSS - Control GCM
+ * Formulário de cadastro/edição de natureza
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Navy #1e293b como cor primária
+ * - border-radius max 8px
+ * - Formulários com blocos numerados
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Light (Design System)
+   ========================================================================== */
+
+.natureza-form .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--gray-200);
+    flex-wrap: wrap;
+}
+
+.natureza-form .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.natureza-form .page-header-content h1 i,
+.natureza-form .page-header-content h1 svg {
+    color: var(--primary);
+}
+
+.natureza-form .page-header-content .subtitle {
+    color: var(--gray-500);
+    font-size: 0.875rem;
+    margin: 0.25rem 0 0 0;
+}
+
+.natureza-form .page-header-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+
+/* ==========================================================================
+   2. CARD DO FORMULÁRIO
+   ========================================================================== */
+
+.natureza-form .form-card {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+
+/* ==========================================================================
+   3. SEÇÕES DO FORMULÁRIO - Blocos numerados
+   ========================================================================== */
+
+.natureza-form .form-section {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.natureza-form .form-section:last-of-type {
+    border-bottom: none;
+}
+
+.natureza-form .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.natureza-form .section-number {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.natureza-form .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin: 0;
+}
+
+.natureza-form .section-subtitle {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+    margin: 0.125rem 0 0 0;
+}
+
+
+/* ==========================================================================
+   4. CAMPOS DO FORMULÁRIO
+   ========================================================================== */
+
+.natureza-form .form-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.natureza-form .form-row:last-child {
+    margin-bottom: 0;
+}
+
+.natureza-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.natureza-form .form-group.flex-1 {
+    flex: 1;
+}
+
+.natureza-form .form-group label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray-700);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.natureza-form .form-group label .required {
+    color: #dc2626;
+    margin-left: 0.125rem;
+}
+
+.natureza-form .form-control {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.9375rem;
+    color: var(--gray-900);
+    background: #fff;
+    transition: all 0.15s ease;
+}
+
+.natureza-form .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.natureza-form .form-control::placeholder {
+    color: var(--gray-400);
+}
+
+.natureza-form .form-control.input-codigo {
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 1.125rem;
+    text-align: center;
+    letter-spacing: 0.1em;
+}
+
+.natureza-form select.form-control {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6,9 12,15 18,9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+}
+
+
+/* ==========================================================================
+   5. PRÉVIA DO CÓDIGO
+   ========================================================================== */
+
+.natureza-form .preview-section {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+}
+
+.natureza-form .preview-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+}
+
+.natureza-form .preview-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.natureza-form .preview-badge .preview-codigo {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+}
+
+.natureza-form .preview-badge .preview-separador {
+    opacity: 0.5;
+}
+
+.natureza-form .preview-badge .preview-nome {
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   6. AÇÕES DO FORMULÁRIO
+   ========================================================================== */
+
+.natureza-form .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-top: 1px solid var(--gray-200);
+}
+
+.natureza-form .btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+
+.natureza-form .btn-primary {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #fff;
+    border-color: #1e293b;
+    box-shadow: 0 2px 4px rgba(30, 41, 59, 0.2);
+}
+
+.natureza-form .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(30, 41, 59, 0.25);
+}
+
+.natureza-form .btn-secondary {
+    background: #fff;
+    color: var(--gray-700);
+    border-color: var(--gray-300);
+}
+
+.natureza-form .btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+}
+
+
+/* ==========================================================================
+   7. DICA DE AJUDA
+   ========================================================================== */
+
+.natureza-form .help-text {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-top: 0.25rem;
+}
+
+.natureza-form .help-text i {
+    margin-right: 0.25rem;
+}
+
+
+/* ==========================================================================
+   8. SELEÇÃO DE GRUPO COM PREVIEW
+   ========================================================================== */
+
+.natureza-form .grupo-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+
+/* ==========================================================================
+   9. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .natureza-form .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .natureza-form .form-row {
+        flex-direction: column;
+    }
+
+    .natureza-form .form-actions {
+        flex-direction: column;
+    }
+
+    .natureza-form .form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

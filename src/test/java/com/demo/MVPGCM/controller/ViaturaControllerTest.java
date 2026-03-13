@@ -1,14 +1,16 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.frota.controller.ViaturaController;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
-import com.demo.MVPGCM.model.StatusViatura;
-import com.demo.MVPGCM.model.Viatura;
-import com.demo.MVPGCM.model.ViaturaEquipamento;
-import com.demo.MVPGCM.service.AbastecimentoService;
+import com.demo.MVPGCM.modules.frota.model.StatusViatura;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.frota.model.ViaturaEquipamento;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
 import com.demo.MVPGCM.service.LoginRateLimitingService;
-import com.demo.MVPGCM.service.ManutencaoService;
+import com.demo.MVPGCM.modules.frota.service.ManutencaoService;
 import com.demo.MVPGCM.service.UsuarioService;
-import com.demo.MVPGCM.service.ViaturaEquipamentoService;
-import com.demo.MVPGCM.service.ViaturaService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaEquipamentoService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;

@@ -14,336 +14,216 @@
             </div>
             <div class="page-header-actions">
                 <!-- Filtro de Período para Alertas -->
-                <form th:action="@{/gestao/efetivo}" method="get" class="filter-form">
+                <div class="filter-form">
                     <label for="periodo" class="filter-label"><i class="fas fa-calendar-alt"></i> Alertas</label>
-                    <select name="periodo" id="periodo" class="filter-select" onchange="this.form.submit()">
+                    <select name="periodo" id="periodo" class="filter-select"
+                            th:hx-get="@{/gestao/efetivo}"
+                            hx-target="main"
+                            hx-swap="innerHTML"
+                            hx-push-url="true">
                         <option value="7" th:selected="${periodoSelecionado == 7}">Próximos 7 dias</option>
                         <option value="15" th:selected="${periodoSelecionado == 15}">Próximos 15 dias</option>
                         <option value="30" th:selected="${periodoSelecionado == 30}">Próximos 30 dias</option>
                         <option value="60" th:selected="${periodoSelecionado == 60}">Próximos 60 dias</option>
                         <option value="90" th:selected="${periodoSelecionado == 90}">Próximos 90 dias</option>
                     </select>
-                </form>
+                </div>
                 <span class="update-time">
                     <i class="fas fa-sync-alt"></i>
                     Atualizado agora
                 </span>
-                <a th:href="@{/efetivo/agentes/novo}" class="btn-action">
-                    <i class="fas fa-plus"></i> Novo Agente
+            </div>
+        </div>
+
+        <!-- ========== ATENÇÃO NECESSÁRIA ========== -->
+        <div id="atencao-necessaria"
+             th:if="${stats['alertasCriticos'] > 0 or stats['totalAfastados'] > 0 or stats['totalAlertas'] > 0}"
+             class="atencao-panel">
+            <div class="atencao-header">
+                <span class="atencao-title"><i class="fas fa-exclamation-triangle"></i> Atenção Necessária</span>
+                <span class="atencao-count" th:text="${(stats['alertasCriticos'] ?: 0) + (stats['totalAfastados'] ?: 0)}">0</span>
+            </div>
+            <div class="atencao-items">
+                <!-- Documentos Vencendo Urgente -->
+                <a th:href="@{/alertas(categoria=GCM)}" class="atencao-item atencao-item-critical atencao-item-clickable" th:if="${stats['alertasCriticos'] > 0}">
+                    <span class="atencao-icon atencao-icon-danger">
+                        <i class="fas fa-file-alt"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${stats['alertasCriticos']}">0</strong> documento(s) vencendo nos próximos 7 dias - URGENTE
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <!-- Agentes Afastados -->
+                <a th:href="@{/efetivo/agentes(situacao=AFASTADO)}" class="atencao-item atencao-item-clickable" th:if="${stats['totalAfastados'] > 0}">
+                    <span class="atencao-icon atencao-icon-warning">
+                        <i class="fas fa-user-clock"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${stats['totalAfastados']}">0</strong> agente(s) afastado(s) - indisponíveis para operação
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <!-- Total com Alertas -->
+                <a th:href="@{/alertas(categoria=GCM)}" class="atencao-item atencao-item-clickable" th:if="${stats['totalAlertas'] > 0 and stats['alertasCriticos'] == 0}">
+                    <span class="atencao-icon atencao-icon-info">
+                        <i class="fas fa-bell"></i>
+                    </span>
+                    <span class="atencao-text">
+                        <strong th:text="${stats['totalAlertas']}">0</strong> agente(s) com pendências de documentação
+                    </span>
+                    <span class="atencao-action">Ver <i class="fas fa-arrow-right"></i></span>
                 </a>
             </div>
         </div>
 
-        <!-- ========== ALERTAS CRÍTICOS ========== -->
-        <div class="alert-box alert-danger" th:if="${stats['alertasCriticos'] > 0}">
-            <div class="alert-icon">
-                <i class="fas fa-exclamation-circle"></i>
-            </div>
-            <div class="alert-content">
-                <strong>Atenção Urgente:</strong>
-                <span th:text="${stats['alertasCriticos']}">0</span> documento(s) vencendo nos próximos 7 dias
-            </div>
-            <a th:href="@{/efetivo/agentes/alertas}" class="alert-action">Ver detalhes <i class="fas fa-arrow-right"></i></a>
-        </div>
-
-        <!-- ========== SITUAÇÃO DO EFETIVO ========== -->
-        <section class="section">
+        <!-- ========== SITUAÇÃO DO EFETIVO (PRINCIPAL) ========== -->
+        <section class="section section-primary">
             <div class="section-header">
                 <h2>Situação do Efetivo</h2>
             </div>
             <div class="kpi-grid kpi-grid-5">
-                <div class="kpi-card kpi-neutral">
+                <a th:href="@{/efetivo/agentes}" class="kpi-card kpi-clickable kpi-navy">
                     <div class="kpi-value" th:text="${stats['totalAtivos']}">0</div>
                     <div class="kpi-label">Total Ativos</div>
-                </div>
-                <div class="kpi-card kpi-success">
+                </a>
+                <a th:href="@{/efetivo/agentes(situacao=ATIVO)}" class="kpi-card kpi-clickable kpi-success">
                     <div class="kpi-value" th:text="${stats['disponiveis']}">0</div>
                     <div class="kpi-label">Disponíveis</div>
                     <div class="kpi-detail">
                         <span th:text="${stats['taxaDisponibilidade']}">0</span>% do efetivo
                     </div>
-                </div>
-                <div class="kpi-card kpi-purple">
+                </a>
+                <a th:href="@{/efetivo/agentes(armado=true)}" class="kpi-card kpi-clickable kpi-purple">
                     <div class="kpi-value" th:text="${stats['armados']}">0</div>
                     <div class="kpi-label">Com Porte</div>
                     <div class="kpi-detail">
                         <span th:text="${stats['taxaArmados']}">0</span>% armados
                     </div>
-                </div>
-                <div class="kpi-card" th:classappend="${stats['totalAfastados'] > 0 ? 'kpi-warning' : ''}">
+                </a>
+                <a th:href="@{/efetivo/agentes(situacao=AFASTADO)}" class="kpi-card kpi-clickable" th:classappend="${stats['totalAfastados'] > 0 ? 'kpi-warning' : 'kpi-muted'}">
                     <div class="kpi-value" th:text="${stats['totalAfastados']}">0</div>
                     <div class="kpi-label">Afastados</div>
                     <div class="kpi-detail" th:if="${stats['totalAfastados'] > 0}">
                         <i class="fas fa-user-clock"></i> Indisponíveis
                     </div>
-                </div>
-                <div class="kpi-card" th:classappend="${stats['totalAlertas'] > 0 ? 'kpi-danger' : 'kpi-success'}">
+                </a>
+                <a th:href="@{/alertas(categoria=GCM)}" class="kpi-card kpi-clickable" th:classappend="${stats['totalAlertas'] > 0 ? 'kpi-danger' : 'kpi-success'}">
                     <div class="kpi-value" th:text="${stats['totalAlertas']}">0</div>
                     <div class="kpi-label">Com Alertas</div>
                     <div class="kpi-detail" th:if="${stats['totalAlertas'] == 0}">
                         <i class="fas fa-check"></i> Tudo em dia
                     </div>
-                </div>
+                </a>
             </div>
         </section>
 
         <!-- ========== ATIVIDADE EM TEMPO REAL ========== -->
-        <section class="section">
+        <section class="section section-secondary">
             <div class="section-header">
                 <h2><i class="fas fa-broadcast-tower pulse-icon"></i> Atividade em Tempo Real</h2>
                 <span class="section-badge live-badge"><i class="fas fa-circle"></i> AO VIVO</span>
             </div>
-
-            <!-- KPIs de Atividade -->
-            <div class="activity-kpi-grid">
-                <div class="activity-kpi-card activity-kpi-primary">
-                    <div class="activity-kpi-icon">
-                        <i class="fas fa-user-check"></i>
-                    </div>
-                    <div class="activity-kpi-content">
-                        <div class="activity-kpi-value" th:text="${stats['totalNoTurnoAtual'] != null ? stats['totalNoTurnoAtual'] : 0}">0</div>
-                        <div class="activity-kpi-label">Em Serviço Agora</div>
-                        <div class="activity-kpi-detail" th:if="${stats['turnoAtual'] != null}">
-                            Turno: <span th:text="${stats['turnoAtual'].nome}">-</span>
-                        </div>
-                        <div class="activity-kpi-detail" th:if="${stats['turnoAtual'] == null}">
-                            Nenhum turno ativo
-                        </div>
+            <div class="kpi-grid kpi-grid-4">
+                <div class="kpi-card kpi-metric metric-info">
+                    <div class="kpi-value-sm" th:text="${stats['totalNoTurnoAtual'] != null ? stats['totalNoTurnoAtual'] : 0}">0</div>
+                    <div class="kpi-label-sm">Em Serviço Agora</div>
+                    <div class="kpi-detail-sm" th:if="${stats['turnoAtual'] != null}">
+                        Turno: <span th:text="${stats['turnoAtual'].nome}">-</span>
                     </div>
                 </div>
-
-                <div class="activity-kpi-card activity-kpi-warning">
-                    <div class="activity-kpi-icon">
-                        <i class="fas fa-headset"></i>
-                    </div>
-                    <div class="activity-kpi-content">
-                        <div class="activity-kpi-value" th:text="${stats['totalEmAtendimento'] != null ? stats['totalEmAtendimento'] : 0}">0</div>
-                        <div class="activity-kpi-label">Ocorrências em Andamento</div>
-                        <div class="activity-kpi-detail">
-                            <span th:text="${stats['totalAtendendoAgora'] != null ? stats['totalAtendendoAgora'] : 0}">0</span> agente(s) atendendo
-                        </div>
+                <div class="kpi-card kpi-metric metric-warning">
+                    <div class="kpi-value-sm" th:text="${stats['totalEmAtendimento'] != null ? stats['totalEmAtendimento'] : 0}">0</div>
+                    <div class="kpi-label-sm">Ocorrências Andamento</div>
+                    <div class="kpi-detail-sm">
+                        <span th:text="${stats['totalAtendendoAgora'] != null ? stats['totalAtendendoAgora'] : 0}">0</span> atendendo
                     </div>
                 </div>
-
-                <div class="activity-kpi-card activity-kpi-success">
-                    <div class="activity-kpi-icon">
-                        <i class="fas fa-car"></i>
-                    </div>
-                    <div class="activity-kpi-content">
-                        <div class="activity-kpi-value" th:text="${stats['viaturasEmOperacao'] != null ? stats['viaturasEmOperacao'] : 0}">0</div>
-                        <div class="activity-kpi-label">Viaturas em Operação</div>
-                        <div class="activity-kpi-detail">Em deslocamento ou cena</div>
-                    </div>
+                <div class="kpi-card kpi-metric metric-success">
+                    <div class="kpi-value-sm" th:text="${stats['viaturasEmOperacao'] != null ? stats['viaturasEmOperacao'] : 0}">0</div>
+                    <div class="kpi-label-sm">Viaturas Operação</div>
                 </div>
-
-                <div class="activity-kpi-card activity-kpi-info">
-                    <div class="activity-kpi-icon">
-                        <i class="fas fa-clipboard-check"></i>
-                    </div>
-                    <div class="activity-kpi-content">
-                        <div class="activity-kpi-value" th:text="${stats['totalAtendimentosHoje'] != null ? stats['totalAtendimentosHoje'] : 0}">0</div>
-                        <div class="activity-kpi-label">Atendimentos Hoje</div>
-                        <div class="activity-kpi-detail">
-                            <span th:text="${stats['fechadosHoje'] != null ? stats['fechadosHoje'] : 0}">0</span> finalizados
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Ocorrências em Andamento -->
-            <div class="activity-panels" th:if="${stats['taloesEmAberto'] != null and !stats['taloesEmAberto'].isEmpty()}">
-                <div class="activity-panel panel-live">
-                    <div class="panel-header">
-                        <h3><i class="fas fa-exclamation-circle"></i> Ocorrências em Andamento</h3>
-                        <span class="panel-count" th:text="${#lists.size(stats['taloesEmAberto'])}">0</span>
-                    </div>
-                    <div class="panel-body">
-                        <div class="occurrence-list">
-                            <div th:each="talao : ${stats['taloesEmAberto']}" class="occurrence-item">
-                                <div class="occurrence-info">
-                                    <div class="occurrence-number">
-                                        <a th:href="@{/talao/{id}(id=${talao.id})}" th:text="${talao.numero}">TAL-001</a>
-                                    </div>
-                                    <div class="occurrence-nature" th:text="${talao.natureza != null ? talao.natureza.descricao : '-'}">Natureza</div>
-                                </div>
-                                <div class="occurrence-team">
-                                    <span class="team-agent" th:if="${talao.gcmSolicitante != null}">
-                                        <i class="fas fa-user"></i> <span th:text="${talao.gcmSolicitante.nome}">Agente</span>
-                                    </span>
-                                    <span class="team-vehicle" th:if="${talao.viatura != null}">
-                                        <i class="fas fa-car"></i> <span th:text="${talao.viatura.prefixo}">VTR-01</span>
-                                    </span>
-                                </div>
-                                <div class="occurrence-time">
-                                    <i class="fas fa-clock"></i>
-                                    <span th:text="${#temporals.format(talao.dataHoraAbertura, 'HH:mm')}">00:00</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Ranking de Atividade Hoje -->
-                <div class="activity-panel" th:if="${stats['rankingAtividadeHoje'] != null and !stats['rankingAtividadeHoje'].isEmpty()}">
-                    <div class="panel-header">
-                        <h3><i class="fas fa-trophy"></i> Atividade do Dia</h3>
-                    </div>
-                    <div class="panel-body">
-                        <div class="ranking-list">
-                            <div th:each="item, stat : ${stats['rankingAtividadeHoje']}" th:if="${stat.index < 5}" class="ranking-item">
-                                <span class="ranking-position" th:text="${stat.index + 1}">1</span>
-                                <span class="ranking-name" th:text="${item['nome']}">Agente</span>
-                                <span class="ranking-value"><span th:text="${item['atendimentos']}">0</span> atend.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Agentes Escalados no Turno Atual -->
-            <div class="scheduled-section" th:if="${stats['agentesNoTurnoAtual'] != null and !stats['agentesNoTurnoAtual'].isEmpty()}">
-                <div class="scheduled-header">
-                    <h4>
-                        <i class="fas fa-calendar-check"></i>
-                        Escalados no Turno
-                        <span th:if="${stats['turnoAtual'] != null}" th:text="${stats['turnoAtual'].nome}">-</span>
-                        <span th:if="${stats['turnoAtual'] != null}" class="turno-horario" th:text="'(' + ${stats['turnoAtual'].getHorarioFormatado()} + ')'">-</span>
-                    </h4>
-                </div>
-                <div class="agents-grid">
-                    <div th:each="item : ${stats['agentesNoTurnoAtual']}" class="agent-card">
-                        <div class="agent-avatar">
-                            <span th:text="${#strings.substring(item.gcm.nome, 0, 1)}">A</span>
-                        </div>
-                        <div class="agent-info">
-                            <div class="agent-name" th:text="${item.gcm.nome}">Nome do Agente</div>
-                            <div class="agent-post" th:if="${item.gcm.posto != null}" th:text="${item.gcm.posto.descricao}">Posto</div>
-                        </div>
+                <div class="kpi-card kpi-metric metric-neutral">
+                    <div class="kpi-value-sm" th:text="${stats['totalAtendimentosHoje'] != null ? stats['totalAtendimentosHoje'] : 0}">0</div>
+                    <div class="kpi-label-sm">Atendimentos Hoje</div>
+                    <div class="kpi-detail-sm">
+                        <span th:text="${stats['fechadosHoje'] != null ? stats['fechadosHoje'] : 0}">0</span> finalizados
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- ========== DETALHAMENTO DE AFASTADOS ========== -->
-        <section class="section" th:if="${stats['totalAfastados'] > 0}">
+        <section class="section section-secondary" th:if="${stats['totalAfastados'] > 0}">
             <div class="section-header">
                 <h2>Detalhamento de Afastados</h2>
             </div>
             <div class="kpi-grid kpi-grid-4">
-                <div class="kpi-card kpi-compact">
-                    <div class="kpi-icon icon-yellow">
-                        <i class="fas fa-user-clock"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['afastados']}">0</div>
-                        <div class="kpi-label-sm">Afastados</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact">
-                    <div class="kpi-icon icon-red">
-                        <i class="fas fa-notes-medical"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['licencaMedica']}">0</div>
-                        <div class="kpi-label-sm">Licença Médica</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact">
-                    <div class="kpi-icon icon-green">
-                        <i class="fas fa-umbrella-beach"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['ferias']}">0</div>
-                        <div class="kpi-label-sm">Férias</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact">
-                    <div class="kpi-icon icon-blue">
-                        <i class="fas fa-exchange-alt"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['cedidos']}">0</div>
-                        <div class="kpi-label-sm">Cedidos</div>
-                    </div>
-                </div>
+                <a th:href="@{/efetivo/agentes(situacao=AFASTADO)}" class="kpi-card kpi-clickable kpi-metric metric-warning">
+                    <div class="kpi-value-sm" th:text="${stats['afastados']}">0</div>
+                    <div class="kpi-label-sm">Afastados</div>
+                </a>
+                <a th:href="@{/efetivo/agentes(situacao=LICENCA_MEDICA)}" class="kpi-card kpi-clickable kpi-metric metric-danger">
+                    <div class="kpi-value-sm" th:text="${stats['licencaMedica']}">0</div>
+                    <div class="kpi-label-sm">Licença Médica</div>
+                </a>
+                <a th:href="@{/efetivo/agentes(situacao=FERIAS)}" class="kpi-card kpi-clickable kpi-metric metric-success">
+                    <div class="kpi-value-sm" th:text="${stats['ferias']}">0</div>
+                    <div class="kpi-label-sm">Férias</div>
+                </a>
+                <a th:href="@{/efetivo/agentes(situacao=CEDIDO)}" class="kpi-card kpi-clickable kpi-metric metric-info">
+                    <div class="kpi-value-sm" th:text="${stats['cedidos']}">0</div>
+                    <div class="kpi-label-sm">Cedidos</div>
+                </a>
             </div>
         </section>
 
         <!-- ========== ALERTAS DE DOCUMENTAÇÃO ========== -->
-        <section class="section">
+        <section class="section section-secondary">
             <div class="section-header">
                 <h2>Alertas de Documentação</h2>
                 <span class="section-badge">Próximos <span th:text="${periodoSelecionado}">30</span> dias</span>
             </div>
             <div class="kpi-grid kpi-grid-4">
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasCnh'] > 0 ? 'alert-critical' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-id-card"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasCnh']}">0</div>
-                        <div class="kpi-label-sm">CNH</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasPorte'] > 0 ? 'alert-warning' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-gun"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasPorte']}">0</div>
-                        <div class="kpi-label-sm">Porte de Arma</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasAvaliacao'] > 0 ? 'alert-warning' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasAvaliacao']}">0</div>
-                        <div class="kpi-label-sm">Aval. Psicológica</div>
-                    </div>
-                </div>
-                <div class="kpi-card kpi-compact" th:classappend="${stats['alertasTreinamento'] > 0 ? 'alert-info' : 'alert-ok'}">
-                    <div class="kpi-icon">
-                        <i class="fas fa-bullseye"></i>
-                    </div>
-                    <div class="kpi-data">
-                        <div class="kpi-value-sm" th:text="${stats['alertasTreinamento']}">0</div>
-                        <div class="kpi-label-sm">Treinamento Tiro</div>
-                    </div>
-                </div>
+                <a th:href="@{/alertas(categoria=GCM)}" class="kpi-card kpi-clickable kpi-metric" th:classappend="${stats['alertasCnh'] > 0 ? 'metric-danger' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasCnh']}">0</div>
+                    <div class="kpi-label-sm">CNH</div>
+                </a>
+                <a th:href="@{/alertas(categoria=GCM)}" class="kpi-card kpi-clickable kpi-metric" th:classappend="${stats['alertasPorte'] > 0 ? 'metric-danger' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasPorte']}">0</div>
+                    <div class="kpi-label-sm">Porte de Arma</div>
+                </a>
+                <a th:href="@{/alertas(categoria=GCM)}" class="kpi-card kpi-clickable kpi-metric" th:classappend="${stats['alertasAvaliacao'] > 0 ? 'metric-warning' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasAvaliacao']}">0</div>
+                    <div class="kpi-label-sm">Aval. Psicológica</div>
+                </a>
+                <a th:href="@{/alertas(categoria=GCM)}" class="kpi-card kpi-clickable kpi-metric" th:classappend="${stats['alertasTreinamento'] > 0 ? 'metric-info' : 'metric-success'}">
+                    <div class="kpi-value-sm" th:text="${stats['alertasTreinamento']}">0</div>
+                    <div class="kpi-label-sm">Treinamento Tiro</div>
+                </a>
             </div>
         </section>
 
         <!-- ========== INSIGHTS ========== -->
-        <section class="section" th:if="${stats['maiorLotacao'] != null or stats['postoPredominante'] != null}">
+        <section class="section section-secondary" th:if="${stats['maiorLotacao'] != null or stats['postoPredominante'] != null}">
             <div class="section-header">
                 <h2>Visão Geral</h2>
             </div>
             <div class="insights-grid">
-                <div class="insight-card" th:if="${stats['maiorLotacao'] != null}">
-                    <div class="insight-icon insight-blue"><i class="fas fa-building"></i></div>
-                    <div class="insight-content">
-                        <div class="insight-title">Maior Lotação</div>
-                        <div class="insight-value" th:text="${stats['maiorLotacao']}">-</div>
-                        <div class="insight-detail"><span th:text="${stats['maiorLotacaoQtd']}">0</span> agentes</div>
-                    </div>
+                <div class="insight-card insight-info" th:if="${stats['maiorLotacao'] != null}">
+                    <div class="insight-title">Maior Lotação</div>
+                    <div class="insight-value" th:text="${stats['maiorLotacao']}">-</div>
+                    <div class="insight-detail"><span th:text="${stats['maiorLotacaoQtd']}">0</span> agentes</div>
                 </div>
-                <div class="insight-card" th:if="${stats['postoPredominante'] != null}">
-                    <div class="insight-icon insight-purple"><i class="fas fa-medal"></i></div>
-                    <div class="insight-content">
-                        <div class="insight-title">Posto Predominante</div>
-                        <div class="insight-value" th:text="${stats['postoPredominante']}">-</div>
-                        <div class="insight-detail"><span th:text="${stats['postoPredominanteQtd']}">0</span> agentes</div>
-                    </div>
+                <div class="insight-card insight-warning" th:if="${stats['postoPredominante'] != null}">
+                    <div class="insight-title">Posto Predominante</div>
+                    <div class="insight-value" th:text="${stats['postoPredominante']}">-</div>
+                    <div class="insight-detail"><span th:text="${stats['postoPredominanteQtd']}">0</span> agentes</div>
                 </div>
-                <div class="insight-card">
-                    <div class="insight-icon insight-cyan"><i class="fas fa-users"></i></div>
-                    <div class="insight-content">
-                        <div class="insight-title">Média por Lotação</div>
-                        <div class="insight-value" th:text="${stats['mediaAgentesLotacao']}">0</div>
-                        <div class="insight-detail">agentes/unidade</div>
-                    </div>
+                <div class="insight-card insight-info">
+                    <div class="insight-title">Média por Lotação</div>
+                    <div class="insight-value" th:text="${stats['mediaAgentesLotacao']}">0</div>
+                    <div class="insight-detail">agentes/unidade</div>
                 </div>
             </div>
         </section>
@@ -385,51 +265,65 @@
 
         <!-- ========== AGENTES COM PENDÊNCIAS ========== -->
         <section class="section" th:if="${stats['gcmsComAlertas'] != null and !stats['gcmsComAlertas'].isEmpty()}">
-            <div class="section-header">
-                <h2>Agentes com Pendências</h2>
-                <a th:href="@{/efetivo/agentes/alertas}" class="section-link">Ver todos <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="activity-panel">
-                <table class="data-table">
+            <div class="table-interactive">
+                <div class="table-interactive__header">
+                    <h3 class="table-interactive__title">
+                        <i class="fas fa-exclamation-triangle"></i> Agentes com Pendências
+                        <span class="table-interactive__title-count" th:text="${#lists.size(stats['gcmsComAlertas'])}">0</span>
+                    </h3>
+                    <div class="table-interactive__actions">
+                        <a th:href="@{/alertas(categoria=GCM)}" class="table-interactive__filter-btn">
+                            Ver todos <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="table-interactive__toolbar">
+                    <div class="table-interactive__search">
+                        <i class="fas fa-search table-interactive__search-icon"></i>
+                        <input type="text" class="table-interactive__search-input" placeholder="Buscar agente...">
+                    </div>
+                    <span class="table-interactive__results-count"></span>
+                </div>
+                <table class="table-interactive__table">
                     <thead>
                         <tr>
-                            <th style="width: 100px;">Matrícula</th>
-                            <th>Nome</th>
-                            <th style="width: 120px;">Posto</th>
-                            <th style="width: 120px;">Situação</th>
+                            <th class="col-matricula sortable">Matrícula</th>
+                            <th class="sortable">Nome</th>
+                            <th class="col-posto sortable">Posto</th>
+                            <th class="col-situacao">Situação</th>
                             <th>Pendências</th>
-                            <th style="width: 80px;">Ações</th>
+                            <th class="col-acao">Ação</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="gcm, stat : ${stats['gcmsComAlertas']}" th:if="${stat.index < 10}">
+                        <tr th:each="gcm, stat : ${stats['gcmsComAlertas']}" th:if="${stat.index < 10}" class="row-warning">
                             <td>
-                                <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}" class="link-primary" th:text="${gcm.matricula}">12345</a>
+                                <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}" class="cell-link cell-link-mono" th:text="${gcm.matricula}">12345</a>
                             </td>
                             <td th:text="${gcm.nome}">Nome do Agente</td>
                             <td th:text="${gcm.posto?.descricao}">Posto</td>
                             <td>
                                 <span class="status-badge"
-                                      th:classappend="${gcm.situacao?.name() == 'ATIVO' ? 'status-success' :
-                                                       (gcm.situacao?.name() == 'AFASTADO' or gcm.situacao?.name() == 'LICENCA_MEDICA' ? 'status-warning' : 'status-muted')}"
+                                      th:classappend="${gcm.situacao?.name() == 'ATIVO' ? 'status-closed' :
+                                                       (gcm.situacao?.name() == 'AFASTADO' or gcm.situacao?.name() == 'LICENCA_MEDICA' ? 'status-open' : 'status-open')}"
                                       th:text="${gcm.situacao?.descricao}">Situação</span>
                             </td>
-                            <td class="badges-cell">
-                                <span th:if="${gcm.isCnhVencida()}" class="badge-tag badge-danger">
+                            <td>
+                                <span th:if="${gcm.isCnhVencida()}" class="status-badge status-open mr-1">
                                     <i class="fas fa-id-card"></i> CNH
                                 </span>
-                                <span th:if="${gcm.isPorteVencido()}" class="badge-tag badge-danger">
+                                <span th:if="${gcm.isPorteVencido()}" class="status-badge status-open mr-1">
                                     <i class="fas fa-gun"></i> Porte
                                 </span>
-                                <span th:if="${gcm.isAvaliacaoPsicologicaVencida()}" class="badge-tag badge-warning">
-                                    <i class="fas fa-brain"></i> Aval. Psic.
+                                <span th:if="${gcm.isAvaliacaoPsicologicaVencida()}" class="status-badge status-open mr-1">
+                                    <i class="fas fa-brain"></i> Psic.
                                 </span>
-                                <span th:if="${gcm.isTreinamentoTiroVencido()}" class="badge-tag badge-info">
+                                <span th:if="${gcm.isTreinamentoTiroVencido()}" class="status-badge status-open mr-1">
                                     <i class="fas fa-bullseye"></i> Tiro
                                 </span>
                             </td>
                             <td>
-                                <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}" class="btn-sm" title="Ver detalhes">
+                                <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}" class="row-action-btn" title="Ver detalhes">
                                     <i class="fas fa-eye"></i>
                                 </a>
                             </td>
@@ -439,928 +333,106 @@
             </div>
         </section>
 
-        <!-- ========== ALERTAS DETALHADOS ========== -->
-        <section class="section" th:if="${alertasGcm != null and !alertasGcm.isEmpty()}">
-            <div class="section-header">
-                <h2>Alertas do Sistema</h2>
-            </div>
-            <div class="activity-panel">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 100px;">Tipo</th>
-                            <th>Descrição</th>
-                            <th style="width: 150px;">Agente</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="alerta, stat : ${alertasGcm}" th:if="${stat.index < 10}">
-                            <td>
-                                <span class="status-badge"
-                                      th:classappend="${alerta.tipo.name() == 'CRITICO' ? 'status-danger' :
-                                                       (alerta.tipo.name() == 'URGENTE' ? 'status-warning' : 'status-info')}"
-                                      th:text="${alerta.tipo.descricao}">Tipo</span>
-                            </td>
-                            <td>
-                                <a th:href="${alerta.linkAcao}" class="link-primary" th:text="${alerta.titulo}">Descrição</a>
-                                <div th:if="${alerta.descricao}" class="text-muted" th:text="${alerta.descricao}"></div>
-                            </td>
-                            <td th:text="${alerta.entidadeTipo}">Agente</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
         <!-- Estado vazio se não há alertas -->
         <section class="section" th:if="${(stats['gcmsComAlertas'] == null or stats['gcmsComAlertas'].isEmpty()) and (alertasGcm == null or alertasGcm.isEmpty())}">
-            <div class="empty-state-large">
-                <i class="fas fa-check-circle"></i>
-                <h3>Tudo em Dia</h3>
-                <p>Nenhum agente com pendências de documentação</p>
+            <div class="empty-state empty-state-success">
+                <div class="empty-state-icon"><i class="fas fa-check-circle"></i></div>
+                <h3 class="empty-state-title">Tudo em Dia</h3>
+                <p class="empty-state-text">Nenhum agente com pendências de documentação</p>
             </div>
         </section>
     </main>
-
-    <style>
-        /* ===== PAGE HEADER ===== */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .page-header h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: var(--gray-900);
-            margin: 0 0 0.25rem 0;
-        }
-        .page-header p {
-            color: var(--gray-500);
-            font-size: 0.9rem;
-            margin: 0;
-        }
-        .page-header-actions {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        .update-time {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-        }
-        .update-time i { margin-right: 0.25rem; }
-        .btn-action {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.6rem 1rem;
-            background: var(--primary-700);
-            color: white;
-            border-radius: var(--radius-md);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-        .btn-action:hover { background: var(--primary-600); }
-
-        /* Filter Form */
-        .filter-form {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            border: 1px solid var(--gray-300);
-            border-radius: var(--radius-lg);
-            padding: 0.5rem 1rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }
-        .filter-label {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .filter-label i {
-            margin-right: 0.35rem;
-            color: var(--primary-600);
-        }
-        .filter-select {
-            border: 1px solid var(--gray-300);
-            background: white;
-            font-size: 0.85rem;
-            color: var(--gray-800);
-            font-weight: 600;
-            cursor: pointer;
-            padding: 0.4rem 2rem 0.4rem 0.75rem;
-            border-radius: var(--radius-md);
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.5rem center;
-            min-width: 160px;
-            transition: all 0.2s ease;
-        }
-        .filter-select:hover {
-            border-color: var(--primary-500);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-        .filter-select:focus {
-            outline: none;
-            border-color: var(--primary-500);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-        }
-
-        /* ===== ATIVIDADE EM TEMPO REAL ===== */
-        .pulse-icon {
-            color: var(--status-green);
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        .live-badge {
-            background: var(--status-red) !important;
-            color: white !important;
-            animation: pulse 1.5s infinite;
-        }
-        .live-badge i {
-            font-size: 0.5rem;
-            margin-right: 0.35rem;
-        }
-
-        .activity-kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .activity-kpi-card {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-            border-left: 4px solid var(--gray-300);
-        }
-        .activity-kpi-card.activity-kpi-primary { border-left-color: var(--primary-700); }
-        .activity-kpi-card.activity-kpi-warning { border-left-color: #F59E0B; }
-        .activity-kpi-card.activity-kpi-success { border-left-color: #16A34A; }
-        .activity-kpi-card.activity-kpi-info { border-left-color: #3B82F6; }
-
-        .activity-kpi-icon {
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--gray-100);
-            border-radius: 12px;
-            font-size: 1.25rem;
-            color: var(--gray-500);
-        }
-        .activity-kpi-primary .activity-kpi-icon { background: rgba(27, 42, 74, 0.1); color: var(--primary-700); }
-        .activity-kpi-warning .activity-kpi-icon { background: #FEF3C7; color: #D97706; }
-        .activity-kpi-success .activity-kpi-icon { background: #D1FAE5; color: #059669; }
-        .activity-kpi-info .activity-kpi-icon { background: #DBEAFE; color: #2563EB; }
-
-        .activity-kpi-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            line-height: 1;
-        }
-        .activity-kpi-label {
-            font-size: 0.8rem;
-            color: var(--gray-600);
-            font-weight: 500;
-            margin-top: 0.25rem;
-        }
-        .activity-kpi-detail {
-            font-size: 0.75rem;
-            color: var(--gray-400);
-            margin-top: 0.25rem;
-        }
-
-        .activity-panels {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .activity-panel {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-        }
-        .activity-panel.panel-live {
-            border-color: var(--status-red);
-            border-width: 2px;
-        }
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            background: var(--gray-50);
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .panel-header h3 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--gray-700);
-            margin: 0;
-        }
-        .panel-header h3 i {
-            margin-right: 0.5rem;
-            color: var(--gray-400);
-        }
-        .panel-live .panel-header h3 i { color: var(--status-red); }
-        .panel-count {
-            background: var(--status-red);
-            color: white;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.25rem 0.6rem;
-            border-radius: 10px;
-        }
-        .panel-body {
-            padding: 1rem 1.25rem;
-        }
-
-        .occurrence-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-        .occurrence-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 0.75rem;
-            background: var(--gray-50);
-            border-radius: var(--radius-md);
-            border-left: 3px solid var(--status-yellow);
-        }
-        .occurrence-info { flex: 1; }
-        .occurrence-number a {
-            font-weight: 700;
-            color: var(--primary-700);
-            text-decoration: none;
-        }
-        .occurrence-number a:hover { text-decoration: underline; }
-        .occurrence-nature {
-            font-size: 0.8rem;
-            color: var(--gray-600);
-        }
-        .occurrence-team {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-            font-size: 0.8rem;
-            color: var(--gray-600);
-        }
-        .occurrence-team i { width: 16px; color: var(--gray-400); }
-        .occurrence-time {
-            font-size: 0.8rem;
-            color: var(--gray-500);
-            font-weight: 600;
-        }
-        .occurrence-time i { margin-right: 0.25rem; }
-
-        .ranking-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .ranking-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.5rem;
-        }
-        .ranking-item:not(:last-child) {
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .ranking-position {
-            width: 24px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--gray-100);
-            color: var(--gray-600);
-            font-size: 0.75rem;
-            font-weight: 700;
-            border-radius: 50%;
-        }
-        .ranking-item:first-child .ranking-position {
-            background: #FEF3C7;
-            color: #D97706;
-        }
-        .ranking-name {
-            flex: 1;
-            font-size: 0.85rem;
-            color: var(--gray-700);
-        }
-        .ranking-value {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--primary-700);
-        }
-
-        .scheduled-section {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-        }
-        .scheduled-header h4 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--gray-700);
-            margin: 0 0 1rem 0;
-        }
-        .scheduled-header h4 i {
-            margin-right: 0.5rem;
-            color: var(--primary-600);
-        }
-        .turno-horario {
-            font-weight: 400;
-            color: var(--gray-500);
-        }
-
-        .agents-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 0.75rem;
-        }
-        .agent-card {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.75rem;
-            background: var(--gray-50);
-            border-radius: var(--radius-md);
-            border: 1px solid var(--gray-100);
-        }
-        .agent-avatar {
-            width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--primary-700);
-            color: white;
-            font-weight: 600;
-            font-size: 0.9rem;
-            border-radius: 50%;
-        }
-        .agent-name {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--gray-800);
-        }
-        .agent-post {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-        }
-
-        /* ===== ALERTS ===== */
-        .alert-box {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 1.25rem;
-            border-radius: var(--radius-lg);
-            margin-bottom: 1.5rem;
-        }
-        .alert-box.alert-danger {
-            background: var(--status-red-bg);
-            border: 1px solid var(--status-red);
-        }
-        .alert-danger .alert-icon {
-            color: var(--status-red);
-            font-size: 1.25rem;
-        }
-        .alert-content {
-            flex: 1;
-            font-size: 0.9rem;
-            color: var(--gray-700);
-        }
-        .alert-action {
-            color: var(--primary-700);
-            font-size: 0.85rem;
-            font-weight: 500;
-            text-decoration: none;
-        }
-        .alert-action:hover { text-decoration: underline; }
-
-        /* ===== SECTIONS ===== */
-        .section {
-            margin-bottom: 2rem;
-        }
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        .section-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--gray-700);
-            margin: 0;
-        }
-        .section-badge {
-            font-size: 0.7rem;
-            color: var(--gray-500);
-            background: var(--gray-100);
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            text-transform: uppercase;
-        }
-        .section-link {
-            font-size: 0.8rem;
-            color: var(--primary-600);
-            text-decoration: none;
-        }
-        .section-link:hover { text-decoration: underline; }
-
-        /* ===== KPI CARDS ===== */
-        .kpi-grid {
-            display: grid;
-            gap: 1rem;
-        }
-        .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
-        .kpi-grid-5 { grid-template-columns: repeat(5, 1fr); }
-        .kpi-card {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-            text-align: center;
-            border-top: 4px solid var(--gray-300);
-        }
-        .kpi-card.kpi-warning {
-            border-color: var(--status-yellow);
-            border-top-color: var(--status-yellow);
-            background: var(--status-yellow-bg);
-        }
-        .kpi-card.kpi-success {
-            border-color: var(--status-green);
-            border-top-color: var(--status-green);
-            background: var(--status-green-bg);
-        }
-        .kpi-card.kpi-danger {
-            border-color: var(--status-red);
-            border-top-color: var(--status-red);
-            background: var(--status-red-bg);
-        }
-        .kpi-card.kpi-neutral {
-            border-color: var(--primary-700);
-            border-top-color: var(--primary-700);
-            background: rgba(27, 42, 74, 0.05);
-        }
-        .kpi-card.kpi-purple { border-top-color: #9333EA; }
-        .kpi-card.kpi-blue { border-top-color: #3B82F6; }
-        .kpi-card.kpi-cyan { border-top-color: #0891B2; }
-        .kpi-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            line-height: 1;
-        }
-        .kpi-warning .kpi-value { color: var(--status-yellow); }
-        .kpi-success .kpi-value { color: var(--status-green); }
-        .kpi-danger .kpi-value { color: var(--status-red); }
-        .kpi-neutral .kpi-value { color: var(--primary-700); }
-        .kpi-purple .kpi-value { color: #9333EA; }
-        .kpi-blue .kpi-value { color: #3B82F6; }
-        .kpi-cyan .kpi-value { color: #0891B2; }
-        .kpi-label {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 0.5rem;
-        }
-        .kpi-detail {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-            margin-top: 0.5rem;
-        }
-
-        /* KPI Compact */
-        .kpi-compact {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            text-align: left;
-            padding: 1rem 1.25rem;
-        }
-        .kpi-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--gray-100);
-            border-radius: 8px;
-            color: var(--gray-500);
-            font-size: 1rem;
-        }
-        .icon-yellow { background: var(--status-yellow); color: white; }
-        .icon-red { background: var(--status-red); color: white; }
-        .icon-green { background: var(--status-green); color: white; }
-        .icon-blue { background: #3b82f6; color: white; }
-        .icon-purple { background: #9333EA; color: white; }
-        .icon-cyan { background: #0891B2; color: white; }
-        .icon-orange { background: #EA580C; color: white; }
-        .kpi-value-sm {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--gray-900);
-        }
-        .kpi-label-sm {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-        }
-
-        /* Alert status colors */
-        .alert-critical {
-            border-color: var(--status-red) !important;
-            background: var(--status-red-bg) !important;
-        }
-        .alert-critical .kpi-icon { background: var(--status-red); color: white; }
-        .alert-critical .kpi-value-sm { color: var(--status-red); }
-
-        .alert-warning {
-            border-color: var(--status-yellow) !important;
-            background: var(--status-yellow-bg) !important;
-        }
-        .alert-warning .kpi-icon { background: var(--status-yellow); color: white; }
-        .alert-warning .kpi-value-sm { color: var(--status-yellow); }
-
-        .alert-info {
-            border-color: #3b82f6 !important;
-            background: rgba(59, 130, 246, 0.1) !important;
-        }
-        .alert-info .kpi-icon { background: #3b82f6; color: white; }
-        .alert-info .kpi-value-sm { color: #3b82f6; }
-
-        .alert-ok .kpi-icon { background: var(--status-green); color: white; }
-        .alert-ok .kpi-value-sm { color: var(--status-green); }
-
-        /* ===== INSIGHTS ===== */
-        .insights-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-        }
-        .insight-card {
-            display: flex;
-            align-items: flex-start;
-            gap: 1rem;
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-        }
-        .insight-icon {
-            width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--primary-700);
-            border-radius: 8px;
-            color: white;
-            font-size: 0.9rem;
-        }
-        .insight-icon.insight-orange { background: #EA580C; }
-        .insight-icon.insight-blue { background: #2563EB; }
-        .insight-icon.insight-green { background: #16A34A; }
-        .insight-icon.insight-purple { background: #9333EA; }
-        .insight-icon.insight-cyan { background: #0891B2; }
-        .insight-title {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            text-transform: uppercase;
-        }
-        .insight-value {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--gray-900);
-            margin: 0.25rem 0;
-        }
-        .insight-detail {
-            font-size: 0.8rem;
-            color: var(--gray-400);
-        }
-
-        /* ===== CHARTS ===== */
-        .charts-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .chart-panel {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-        }
-        .chart-wide {
-            grid-column: span 2;
-        }
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .chart-header h3 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--gray-700);
-            margin: 0;
-        }
-        .chart-body {
-            padding: 1rem 1.25rem;
-        }
-        .chart-md { height: 200px; }
-        .chart-lg { height: 280px; }
-
-        /* ===== TABLES ===== */
-        .activity-panel {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-        }
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .data-table th {
-            padding: 0.6rem 1rem;
-            text-align: left;
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: var(--gray-500);
-            text-transform: uppercase;
-            background: var(--gray-50);
-        }
-        .data-table td {
-            padding: 0.6rem 1rem;
-            font-size: 0.85rem;
-            color: var(--gray-700);
-            border-bottom: 1px solid var(--gray-100);
-        }
-        .data-table tr:last-child td { border-bottom: none; }
-        .data-table tr:hover td { background: var(--gray-50); }
-
-        .link-primary {
-            color: var(--primary-700);
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .link-primary:hover { text-decoration: underline; }
-
-        .status-badge {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-        .status-warning {
-            background: var(--status-yellow-bg);
-            color: var(--status-yellow);
-        }
-        .status-success {
-            background: var(--status-green-bg);
-            color: var(--status-green);
-        }
-        .status-danger {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-        .status-info {
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-        }
-        .status-muted {
-            background: var(--gray-100);
-            color: var(--gray-500);
-        }
-
-        .badges-cell {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.25rem;
-        }
-        .badge-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.7rem;
-            font-weight: 500;
-        }
-        .badge-danger {
-            background: var(--status-red-bg);
-            color: var(--status-red);
-        }
-        .badge-warning {
-            background: var(--status-yellow-bg);
-            color: var(--status-yellow);
-        }
-        .badge-info {
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-        }
-
-        .btn-sm {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 6px;
-            background: var(--gray-100);
-            color: var(--gray-600);
-            text-decoration: none;
-        }
-        .btn-sm:hover {
-            background: var(--primary-700);
-            color: white;
-        }
-
-        .text-muted {
-            color: var(--gray-400);
-            font-size: 0.8rem;
-        }
-
-        .empty-state-large {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            padding: 3rem;
-            text-align: center;
-            color: var(--status-green);
-        }
-        .empty-state-large i {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-        .empty-state-large h3 {
-            margin: 0 0 0.5rem 0;
-            font-size: 1.25rem;
-        }
-        .empty-state-large p {
-            margin: 0;
-            color: var(--gray-500);
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 1400px) {
-            .kpi-grid-5 { grid-template-columns: repeat(3, 1fr); }
-            .insights-grid { grid-template-columns: 1fr; }
-            .activity-kpi-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 1200px) {
-            .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
-            .charts-grid { grid-template-columns: 1fr; }
-            .chart-wide { grid-column: span 1; }
-            .activity-panels { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 900px) {
-            .kpi-grid-5 { grid-template-columns: repeat(2, 1fr); }
-            .agents-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 768px) {
-            .page-header { flex-direction: column; gap: 1rem; }
-            .page-header-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
-            .filter-form { width: 100%; order: -1; margin-bottom: 0.5rem; }
-            .filter-select { flex: 1; min-width: 0; }
-            .activity-kpi-grid { grid-template-columns: 1fr; }
-            .activity-kpi-card { padding: 1rem; }
-            .agents-grid { grid-template-columns: 1fr; }
-            .occurrence-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-            .occurrence-team { flex-direction: row; gap: 1rem; }
-        }
-    </style>
 
     <script th:inline="javascript">
         const porSituacaoMap = /*[[${stats['porSituacao']}]]*/ {};
         const porPostoMap = /*[[${stats['porPosto']}]]*/ {};
         const porLotacaoMap = /*[[${stats['porLotacao']}]]*/ {};
 
-        // Aguardar Chart.js carregar (defer)
         window.addEventListener('load', function() {
             if (typeof Chart === 'undefined') {
                 console.error('Chart.js não carregado');
                 return;
             }
 
-        Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
-        Chart.defaults.font.size = 11;
-        Chart.defaults.animation.duration = 0;
-        Chart.defaults.responsive = true;
-        Chart.defaults.maintainAspectRatio = false;
-        Chart.defaults.plugins.legend.display = false;
+            Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+            Chart.defaults.font.size = 11;
+            Chart.defaults.animation.duration = 0;
+            Chart.defaults.responsive = true;
+            Chart.defaults.maintainAspectRatio = false;
+            Chart.defaults.plugins.legend.display = false;
 
-        const colors = {
-            primary: '#1B2A4A',
-            secondary: '#3B82F6',
-            success: '#16A34A',
-            warning: '#D97706',
-            gray: '#CBD5E1',
-            situacao: ['#16A34A', '#F59E0B', '#EF4444', '#3B82F6', '#8B5CF6', '#6B7280'],
-            posto: ['#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#C084FC', '#E9D5FF'],
-            lotacao: ['#0EA5E9', '#14B8A6', '#10B981', '#22C55E', '#84CC16', '#EAB308']
-        };
+            const colors = {
+                primary: '#1e293b',
+                secondary: '#334155',
+                situacao: ['#16A34A', '#F59E0B', '#EF4444', '#3B82F6', '#8B5CF6', '#6B7280'],
+                posto: ['#1e293b', '#334155', '#475569', '#64748b', '#94a3b8', '#cbd5e1'],
+                lotacao: ['#1e40af', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe']
+            };
 
-        // Gráfico Por Situação (Doughnut)
-        if (Object.keys(porSituacaoMap).length > 0) {
-            new Chart(document.getElementById('chartSituacao'), {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(porSituacaoMap),
-                    datasets: [{
-                        data: Object.values(porSituacaoMap),
-                        backgroundColor: colors.situacao.slice(0, Object.keys(porSituacaoMap).length),
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    cutout: '60%',
-                    plugins: {
-                        legend: {
-                            display: true,
-                            position: 'bottom',
-                            labels: { boxWidth: 10, padding: 6, font: { size: 10 } }
+            // Gráfico Por Situação
+            if (Object.keys(porSituacaoMap).length > 0) {
+                new Chart(document.getElementById('chartSituacao'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(porSituacaoMap),
+                        datasets: [{
+                            data: Object.values(porSituacaoMap),
+                            backgroundColor: colors.situacao.slice(0, Object.keys(porSituacaoMap).length),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        cutout: '60%',
+                        plugins: {
+                            legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 } } }
                         }
                     }
-                }
-            });
-        }
+                });
+            }
 
-        // Gráfico Por Posto (Barras Horizontais)
-        if (Object.keys(porPostoMap).length > 0) {
-            new Chart(document.getElementById('chartPosto'), {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(porPostoMap),
-                    datasets: [{
-                        data: Object.values(porPostoMap),
-                        backgroundColor: colors.posto,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    scales: {
-                        x: { beginAtZero: true, grid: { color: '#f0f2f5' } },
-                        y: { grid: { display: false } }
+            // Gráfico Por Posto
+            if (Object.keys(porPostoMap).length > 0) {
+                new Chart(document.getElementById('chartPosto'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(porPostoMap),
+                        datasets: [{
+                            data: Object.values(porPostoMap),
+                            backgroundColor: colors.posto,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: '#e2e8f0', borderDash: [3, 3] } },
+                            y: { grid: { display: false } }
+                        }
                     }
-                }
-            });
-        }
+                });
+            }
 
-        // Gráfico Por Lotação (Barras)
-        if (Object.keys(porLotacaoMap).length > 0) {
-            const lotacaoLen = Object.keys(porLotacaoMap).length;
-            new Chart(document.getElementById('chartLotacao'), {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(porLotacaoMap),
-                    datasets: [{
-                        data: Object.values(porLotacaoMap),
-                        backgroundColor: colors.lotacao.slice(0, lotacaoLen),
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: '#f0f2f5' } },
-                        x: { grid: { display: false } }
+            // Gráfico Por Lotação
+            if (Object.keys(porLotacaoMap).length > 0) {
+                new Chart(document.getElementById('chartLotacao'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(porLotacaoMap),
+                        datasets: [{
+                            data: Object.values(porLotacaoMap),
+                            backgroundColor: colors.lotacao,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0', borderDash: [3, 3] } },
+                            x: { grid: { display: false } }
+                        }
                     }
-                }
-            });
-        }
-        }); // Fim do window.addEventListener('load')
+                });
+            }
+        });
     </script>
 </body>
 </html>

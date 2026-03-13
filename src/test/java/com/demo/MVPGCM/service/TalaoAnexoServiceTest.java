@@ -1,11 +1,12 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.talao.service.TalaoAnexoService;
 
-import com.demo.MVPGCM.model.Talao;
-import com.demo.MVPGCM.model.TalaoAnexo;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.talao.model.TalaoAnexo;
 import com.demo.MVPGCM.model.Usuario;
-import com.demo.MVPGCM.model.StatusTalao;
-import com.demo.MVPGCM.repository.TalaoAnexoRepository;
-import com.demo.MVPGCM.repository.TalaoRepository;
+import com.demo.MVPGCM.modules.talao.model.StatusTalao;
+import com.demo.MVPGCM.modules.talao.repository.TalaoAnexoRepository;
+import com.demo.MVPGCM.modules.talao.repository.TalaoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

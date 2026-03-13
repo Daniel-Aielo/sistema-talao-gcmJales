@@ -1,227 +1,186 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Viaturas - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/viatura-lista.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main" id="main-content">
+        <!-- Toast / Mensagem -->
         <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
 
-        <!-- KPIs -->
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-icon icon-green">
-                    <i class="fas fa-car"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${estatisticas.operacionais}">0</span>
-                    <span class="kpi-label">Operacionais</span>
-                </div>
+        <!-- Page Header Tático -->
+        <div class="page-header-tatico">
+            <div>
+                <h1><i class="fas fa-car-side"></i> Gestão de Viaturas</h1>
+                <p>Monitoramento e controle da frota operacional</p>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon icon-orange">
-                    <i class="fas fa-wrench"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${estatisticas.emManutencao}">0</span>
-                    <span class="kpi-label">Em Manutencao</span>
-                </div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-icon icon-blue">
-                    <i class="fas fa-clipboard-list"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${estatisticas.totalAtivas}">0</span>
-                    <span class="kpi-label">Total Ativas</span>
-                </div>
-            </div>
-            <div th:if="${alertas.total > 0}" class="kpi-card kpi-alert">
-                <div class="kpi-icon icon-red">
-                    <i class="fas fa-exclamation-triangle"></i>
-                </div>
-                <div class="kpi-content">
-                    <span class="kpi-value" th:text="${alertas.total}">0</span>
-                    <span class="kpi-label">Alertas</span>
-                </div>
+            <div class="quick-actions">
+                <a th:href="@{/cadastros/viaturas/novo}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nova Viatura
+                </a>
             </div>
         </div>
 
-        <!-- Painel de Alertas -->
+        <!-- KPIs Táticos -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${estatisticas.operacionais}">0</span>
+                <span class="kpi-label">Operacionais</span>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <span class="kpi-value" th:text="${estatisticas.emManutencao}">0</span>
+                <span class="kpi-label">Em Manutenção</span>
+            </div>
+            <div class="kpi-card kpi-navy">
+                <span class="kpi-value" th:text="${estatisticas.totalAtivas}">0</span>
+                <span class="kpi-label">Total Ativas</span>
+            </div>
+            <div th:if="${alertas.total > 0}" class="kpi-card kpi-danger">
+                <span class="kpi-value" th:text="${alertas.total}">0</span>
+                <span class="kpi-label">Alertas Críticos</span>
+            </div>
+        </div>
+
+        <!-- Painel de Atenção Tático -->
         <div th:if="${alertas.total > 0}" class="warning-box">
             <div class="warning-box-title">
-                <i class="fas fa-exclamation-circle"></i> Atencao - Pendencias detectadas
+                <i class="fas fa-exclamation-triangle"></i> Atenção - Pendências operacionais detectadas
             </div>
             <ul>
                 <li th:if="${alertas.licenciamento > 0}">
-                    <a th:href="@{/cadastros/viaturas/alertas}" th:text="${alertas.licenciamento + ' licenciamento(s) vencido(s) ou proximo(s) do vencimento'}"></a>
+                    <a th:href="@{/cadastros/viaturas/alertas}">
+                        <span th:text="${alertas.licenciamento + ' licenciamento(s) vencido(s) ou próximo(s) do vencimento'}"></span>
+                    </a>
                 </li>
                 <li th:if="${alertas.seguro > 0}">
-                    <a th:href="@{/cadastros/viaturas/alertas}" th:text="${alertas.seguro + ' seguro(s) vencido(s) ou proximo(s) do vencimento'}"></a>
+                    <a th:href="@{/cadastros/viaturas/alertas}">
+                        <span th:text="${alertas.seguro + ' seguro(s) vencido(s) ou próximo(s) do vencimento'}"></span>
+                    </a>
                 </li>
                 <li th:if="${alertas.trocaOleo > 0}">
-                    <a th:href="@{/cadastros/viaturas/alertas}" th:text="${alertas.trocaOleo + ' viatura(s) necessitando troca de oleo'}"></a>
+                    <a th:href="@{/cadastros/viaturas/alertas}">
+                        <span th:text="${alertas.trocaOleo + ' viatura(s) necessitando troca de óleo'}"></span>
+                    </a>
                 </li>
                 <li th:if="${alertas.revisao > 0}">
-                    <a th:href="@{/cadastros/viaturas/alertas}" th:text="${alertas.revisao + ' viatura(s) necessitando revisao'}"></a>
+                    <a th:href="@{/cadastros/viaturas/alertas}">
+                        <span th:text="${alertas.revisao + ' viatura(s) necessitando revisão'}"></span>
+                    </a>
                 </li>
             </ul>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h2>Viaturas</h2>
-                <div class="quick-actions">
-                    <a th:href="@{/abastecimentos}" class="btn btn-outline btn-sm">
-                        <i class="fas fa-gas-pump"></i> Abastecimentos
-                    </a>
-                    <a th:href="@{/equipamentos}" class="btn btn-outline btn-sm">
-                        <i class="fas fa-toolbox"></i> Equipamentos
-                    </a>
-                    <a th:href="@{/cadastros/viaturas/novo}" class="btn btn-primary btn-sm">
-                        <i class="fas fa-plus"></i> Nova Viatura
-                    </a>
-                </div>
+        <!-- Barra de Filtros Tática -->
+        <div class="filters-wrapper">
+            <button type="button" class="filters-toggle" onclick="this.nextElementSibling.classList.toggle('d-none')">
+                <i class="fas fa-filter"></i>
+                <span>Filtros de Pesquisa</span>
+                <i class="fas fa-chevron-down ms-auto"></i>
+            </button>
+            <div class="filters-content">
+                <form th:action="@{/cadastros/viaturas}" method="get" class="filter-bar">
+                    <div class="filter-group">
+                        <label for="busca">Palavra-chave</label>
+                        <input type="text" id="busca" name="busca" class="form-control"
+                               placeholder="Prefixo ou placa..." th:value="${buscaAtual}">
+                    </div>
+                    <div class="filter-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="">Todos os Status</option>
+                            <option th:each="s : ${statusDisponiveis}"
+                                    th:value="${s}"
+                                    th:text="${s.descricao}"
+                                    th:selected="${statusSelecionado == s}"></option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="ativo">Situação</label>
+                        <select id="ativo" name="ativo" class="form-control">
+                            <option value="">Todas as Situações</option>
+                            <option value="true" th:selected="${ativoSelecionado == true}">Ativas</option>
+                            <option value="false" th:selected="${ativoSelecionado == false}">Inativas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Filtrar
+                        </button>
+                    </div>
+                </form>
             </div>
+        </div>
 
-            <!-- Barra de Filtros -->
-            <div class="filters-wrapper">
-                <button type="button" class="filters-toggle" aria-expanded="false">
-                    <i class="fas fa-filter"></i>
-                    <span>Filtros</span>
-                    <span class="filters-count" style="display: none;">0</span>
-                    <i class="fas fa-chevron-down chevron"></i>
-                </button>
-                <div class="filters-content">
-                    <form th:action="@{/cadastros/viaturas}" method="get" class="filter-bar">
-                        <div class="filter-group">
-                            <label for="busca">Buscar</label>
-                            <input type="text" id="busca" name="busca" class="form-control form-control-sm"
-                                   placeholder="Prefixo ou placa..." th:value="${buscaAtual}">
-                        </div>
-                        <div class="filter-group">
-                            <label for="status">Status</label>
-                            <select id="status" name="status" class="form-control form-control-sm">
-                                <option value="">Todos</option>
-                                <option th:each="s : ${statusDisponiveis}"
-                                        th:value="${s}"
-                                        th:text="${s.descricao}"
-                                        th:selected="${statusSelecionado == s}"></option>
-                            </select>
-                        </div>
-                        <div class="filter-group">
-                            <label for="ativo">Situacao</label>
-                            <select id="ativo" name="ativo" class="form-control form-control-sm">
-                                <option value="">Todas</option>
-                                <option value="true" th:selected="${ativoSelecionado == true}">Ativas</option>
-                                <option value="false" th:selected="${ativoSelecionado == false}">Inativas</option>
-                            </select>
-                        </div>
-                        <div class="filter-group">
-                            <label>&nbsp;</label>
-                            <button type="submit" class="btn btn-primary btn-sm">
-                                <i class="fas fa-search"></i> Filtrar
-                            </button>
-                        </div>
-                        <div class="filter-group" th:if="${statusSelecionado != null or ativoSelecionado != null or (buscaAtual != null and !buscaAtual.isEmpty())}">
-                            <label>&nbsp;</label>
-                            <a th:href="@{/cadastros/viaturas}" class="btn btn-outline btn-sm">
-                                <i class="fas fa-times"></i> Limpar
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <table class="table responsive-table">
+        <!-- Tabela Tática -->
+        <div class="table-responsive">
+            <table class="table-tatica">
                 <thead>
                     <tr>
                         <th>Prefixo</th>
                         <th>Placa</th>
-                        <th>Modelo</th>
+                        <th>Modelo / Marca</th>
                         <th>KM Atual</th>
-                        <th>KM Mes</th>
                         <th>Status</th>
                         <th>Alertas</th>
-                        <th>Acoes</th>
+                        <th class="text-end">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="viatura : ${viaturas}"
-                        th:class="${viatura.temAlerta ? 'row-alert' : ''}">
-                        <td data-label="Prefixo">
+                    <tr th:each="viatura : ${viaturas}" th:classappend="${viatura.contadorAlertas > 0 ? 'row-warning' : ''}">
+                        <td class="text-bold">
                             <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}"
-                               th:text="${viatura.prefixo}" class="text-bold"></a>
+                               th:text="${viatura.prefixo}"></a>
                         </td>
-                        <td data-label="Placa" class="data-mono" th:text="${viatura.placa}"></td>
-                        <td data-label="Modelo" th:text="${viatura.marca != null ? viatura.marca + ' ' + viatura.modelo : viatura.modelo}"></td>
-                        <td data-label="KM Atual" class="data-mono">
+                        <td class="data-mono" th:text="${viatura.placa}"></td>
+                        <td th:text="${(viatura.marca ?: '') + ' ' + (viatura.modelo ?: '')}"></td>
+                        <td class="data-mono">
                             <span th:if="${viatura.kmAtual != null}"
-                                  th:text="${#numbers.formatInteger(viatura.kmAtual, 1, 'COMMA')} + ' km'"
-                                  class="text-bold"></span>
+                                  th:text="${#numbers.formatInteger(viatura.kmAtual, 1, 'POINT')} + ' KM'"></span>
                             <span th:unless="${viatura.kmAtual != null}" class="text-muted">-</span>
                         </td>
-                        <td data-label="KM Mes" class="data-mono">
-                            <span th:if="${kmRodadosMes.containsKey(viatura.id)}"
-                                  th:text="${kmRodadosMes.get(viatura.id)} + ' km'"></span>
-                            <span th:unless="${kmRodadosMes.containsKey(viatura.id)}" class="text-muted">0 km</span>
-                        </td>
-                        <td data-label="Status">
-                            <span class="badge"
-                                  th:text="${viatura.status.descricao}"
+                        <td>
+                            <span class="badge-tatico"
                                   th:classappend="${viatura.status.name() == 'OPERACIONAL' ? 'badge-operacional' :
                                              (viatura.status.name() == 'EM_MANUTENCAO' ? 'badge-manutencao' :
                                              (viatura.status.name() == 'AGUARDANDO_PECA' ? 'badge-aguardando' :
                                              (viatura.status.name() == 'RESERVA' ? 'badge-reserva' :
-                                             'badge-inativa')))}"></span>
-                            <span th:unless="${viatura.ativo}" class="badge badge-inativa">Inativa</span>
+                                             'badge-inativa')))}">
+                                <span class="badge-dot"></span>
+                                <span th:text="${viatura.status.descricao}"></span>
+                            </span>
                         </td>
-                        <td data-label="Alertas">
+                        <td>
                             <span th:if="${viatura.contadorAlertas > 0}"
-                                  class="badge badge-danger"
-                                  th:text="${viatura.contadorAlertas}"
+                                  class="badge-tatico badge-inativa text-danger"
                                   th:title="${(viatura.licenciamentoVencido ? 'Licenciamento vencido. ' : '') +
                                              (viatura.seguroVencido ? 'Seguro vencido. ' : '') +
-                                             (viatura.precisaTrocaOleo ? 'Troca de oleo necessaria. ' : '') +
-                                             (viatura.precisaRevisao ? 'Revisao necessaria.' : '')}"></span>
-                            <span th:if="${viatura.contadorAlertas == 0}" class="text-muted">-</span>
+                                             (viatura.precisaTrocaOleo ? 'Troca de óleo necessária. ' : '') +
+                                             (viatura.precisaRevisao ? 'Revisão necessária.' : '')}">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span th:text="${viatura.contadorAlertas}"></span>
+                            </span>
+                            <span th:if="${viatura.contadorAlertas == 0}" class="text-muted">Sem pendências</span>
                         </td>
-                        <td data-label="Acoes" class="actions" style="white-space: nowrap;">
-                            <div style="display: inline-flex; align-items: center; gap: 0.375rem;">
+                        <td class="text-end">
+                            <div class="actions-group justify-content-end">
                                 <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}"
-                                   class="btn btn-outline-primary btn-sm" title="Ver detalhes">
+                                   class="btn-icon btn-icon-primary" title="Ver detalhes">
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 <a th:href="@{/cadastros/viaturas/editar/{id}(id=${viatura.id})}"
-                                   class="btn btn-outline btn-sm" title="Editar">
+                                   class="btn-icon" title="Editar">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <div class="status-dropdown">
-                                    <button class="btn btn-outline btn-sm" title="Alterar Status">
-                                        <i class="fas fa-exchange-alt"></i>
-                                    </button>
-                                    <div class="status-dropdown-content">
-                                        <a th:each="s : ${statusDisponiveis}"
-                                           th:if="${viatura.status != s}"
-                                           th:href="@{/cadastros/viaturas/status/{id}(id=${viatura.id}, status=${s})}"
-                                           th:text="${s.descricao}"></a>
-                                    </div>
-                                </div>
                             </div>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(viaturas)}">
-                        <td colspan="8" class="empty-state">
-                            <div class="empty-state-icon"><i class="fas fa-car"></i></div>
-                            <div class="empty-state-text">Nenhuma viatura cadastrada</div>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <!-- FAB Mobile -->
-        <a th:href="@{/cadastros/viaturas/novo}" class="fab" title="Nova Viatura" aria-label="Cadastrar nova viatura">
+        <!-- FAB Tático -->
+        <a th:href="@{/cadastros/viaturas/novo}" class="fab-tatico d-md-none" title="Nova Viatura">
             <i class="fas fa-plus"></i>
         </a>
     </main>

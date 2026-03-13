@@ -1,8 +1,25 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.talao.service.TalaoEnvolvidoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoGuarnicaoService;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.frota.model.Abastecimento;
+import com.demo.MVPGCM.modules.efetivo.service.TrocaPlantaoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaChecklistService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaService;
+import com.demo.MVPGCM.modules.talao.service.TalaoAnexoService;
+import com.demo.MVPGCM.modules.efetivo.service.TurnoService;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.talao.model.StatusTalao;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
+import com.demo.MVPGCM.modules.efetivo.service.EscalaService;
 
 import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.EscalaItemRepository;
-import com.demo.MVPGCM.repository.EscalaRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaItemRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaRepository;
 import com.demo.MVPGCM.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

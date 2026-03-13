@@ -1,65 +1,93 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Equipamentos da Viatura - Control GCM')}"></head>
+<link rel="stylesheet" th:href="@{/css/equipamento-lista.css}">
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
+    <main class="main" id="main-content">
         <div th:if="${mensagem}" class="alert alert-success" th:text="${mensagem}"></div>
 
-        <div class="card">
-            <div class="card-header">
-                <h2 th:text="'Equipamentos - ' + ${viatura.prefixoPlaca}">Equipamentos</h2>
-                <div>
-                    <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}" class="btn btn-secondary">Voltar</a>
-                    <a th:href="@{/equipamentos/novo(viaturaId=${viatura.id})}" class="btn btn-primary">Novo Equipamento</a>
-                </div>
+        <!-- Page Header Tático -->
+        <div class="page-header-tatico">
+            <div>
+                <h1 th:text="'Equipamentos — Unidade: ' + ${viatura.prefixo}">Equipamentos</h1>
+                <p th:text="'IDENTIFICAÇÃO: ' + ${viatura.placa} + ' | ' + ${viatura.marca} + ' ' + ${viatura.modelo}">DETALHES DA VIATURA</p>
             </div>
+            <div class="quick-actions">
+                <a th:href="@{/equipamentos}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-boxes"></i> Inventário Geral
+                </a>
+                <a th:href="@{/cadastros/viaturas/ver/{id}(id=${viatura.id})}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Voltar à Viatura
+                </a>
+                <a th:href="@{/equipamentos/novo(viaturaId=${viatura.id})}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Novo Item
+                </a>
+            </div>
+        </div>
 
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Tipo</th>
-                        <th>Descricao</th>
-                        <th>Patrimonio</th>
-                        <th>N. Serie</th>
-                        <th>Instalacao</th>
-                        <th>Validade</th>
-                        <th>Status</th>
-                        <th>Acoes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <th:block th:if="${equipamentos != null and !equipamentos.isEmpty()}">
-                        <tr th:each="equip : ${equipamentos}" th:style="${equip.temAlerta ? 'background-color: #fff3e0;' : ''}">
-                            <td th:text="${equip.tipo.descricao}"></td>
-                            <td th:text="${equip.descricao}"></td>
-                            <td th:text="${equip.patrimonio != null ? equip.patrimonio : '-'}"></td>
-                            <td th:text="${equip.numeroSerie != null ? equip.numeroSerie : '-'}"></td>
-                            <td th:text="${equip.dataInstalacao != null ? #temporals.format(equip.dataInstalacao, 'dd/MM/yyyy') : '-'}"></td>
-                            <td>
-                                <span th:if="${equip.dataValidade != null}" th:text="${#temporals.format(equip.dataValidade, 'dd/MM/yyyy')}" th:class="${equip.vencido ? 'badge badge-danger' : (equip.proximoVencer ? 'badge badge-warning' : '')}"></span>
-                                <span th:if="${equip.dataValidade == null}">-</span>
+        <div class="card-table">
+            <div class="table-responsive">
+                <table class="table-tatica">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Descrição</th>
+                            <th>Patrimônio</th>
+                            <th>N. Série</th>
+                            <th>Instalação</th>
+                            <th>Validade</th>
+                            <th>Status</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="equip : ${equipamentos}" th:classappend="${equip.temAlerta ? 'row-warning' : ''}">
+                            <td><span class="badge-tatico badge-tipo" th:text="${equip.tipo.descricao}"></span></td>
+                            <td class="text-bold" th:text="${equip.descricao}"></td>
+                            <td class="data-mono" th:text="${equip.patrimonio ?: '-'}"></td>
+                            <td class="data-mono" th:text="${equip.numeroSerie ?: '-'}"></td>
+                            <td class="data-mono" th:text="${equip.dataInstalacao != null ? #temporals.format(equip.dataInstalacao, 'dd/MM/yyyy') : '-'}"></td>
+                            <td class="data-mono">
+                                <span th:if="${equip.dataValidade != null}" th:text="${#temporals.format(equip.dataValidade, 'dd/MM/yyyy')}" 
+                                      th:classappend="${equip.vencido ? 'text-danger' : (equip.proximoVencer ? 'text-warning' : '')}"></span>
+                                <span th:unless="${equip.dataValidade != null}">-</span>
                             </td>
                             <td>
-                                <span th:if="${equip.operacional}" class="badge badge-ativo">Operacional</span>
-                                <span th:unless="${equip.operacional}" class="badge badge-danger">Inoperante</span>
+                                <span class="badge-tatico" th:classappend="${equip.operacional ? 'badge-operacional' : 'badge-inoperante'}">
+                                    <span class="badge-dot"></span>
+                                    <span th:text="${equip.operacional ? 'OPERACIONAL' : 'FALHA'}"></span>
+                                </span>
                             </td>
-                            <td class="actions">
-                                <a th:href="@{/equipamentos/operacional/{id}(id=${equip.id}, viaturaId=${viatura.id})}" class="btn btn-sm" th:classappend="${equip.operacional ? 'btn-danger' : 'btn-success'}" th:text="${equip.operacional ? 'Inoperante' : 'Operacional'}"></a>
-                                <a th:href="@{/equipamentos/editar/{id}(id=${equip.id})}" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i></a>
-                                <form th:action="@{/equipamentos/excluir/{id}(id=${equip.id})}" method="post" style="display:inline;" onsubmit="return confirm('Excluir este equipamento?')">
-                                    <input type="hidden" name="viaturaId" th:value="${viatura.id}"/>
-                                    <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
-                                </form>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end align-items-center">
+                                    <a th:href="@{/equipamentos/operacional/{id}(id=${equip.id}, viaturaId=${viatura.id})}" 
+                                       class="btn btn-icon" th:classappend="${equip.operacional ? 'text-danger' : 'text-success'}"
+                                       th:title="${equip.operacional ? 'Marcar Inoperante' : 'Marcar Operacional'}">
+                                        <i class="fas fa-power-off"></i>
+                                    </a>
+                                    <a th:href="@{/equipamentos/editar/{id}(id=${equip.id})}" class="btn-icon" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form th:action="@{/equipamentos/excluir/{id}(id=${equip.id})}" method="post" class="d-inline" onsubmit="return confirm('Excluir este equipamento definitivamente?')">
+                                        <input type="hidden" name="viaturaId" th:value="${viatura.id}"/>
+                                        <button type="submit" class="btn-icon text-danger" title="Excluir">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
-                    </th:block>
-                    <tr th:if="${equipamentos == null or equipamentos.isEmpty()}">
-                        <td colspan="8" style="text-align: center; color: #666; padding: 2rem;">Nenhum equipamento cadastrado nesta viatura</td>
-                    </tr>
-                </tbody>
-            </table>
+                        <tr th:if="${#lists.isEmpty(equipamentos)}">
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fas fa-toolbox fa-3x mb-3 opacity-20"></i>
+                                <p>Nenhum equipamento vinculado a esta viatura.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 </body>

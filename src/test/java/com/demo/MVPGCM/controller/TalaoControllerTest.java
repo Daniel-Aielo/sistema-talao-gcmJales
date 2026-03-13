@@ -1,4 +1,18 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.talao.service.TalaoTemplateService;
+import com.demo.MVPGCM.modules.talao.service.TalaoEnvolvidoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoGuarnicaoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoVinculoService;
+import com.demo.MVPGCM.modules.talao.controller.TalaoController;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.talao.service.TalaoService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaService;
+import com.demo.MVPGCM.modules.talao.service.TalaoAnexoService;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.efetivo.service.TurnoGcmService;
+import com.demo.MVPGCM.modules.talao.model.StatusTalao;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.*;
@@ -68,6 +82,9 @@ class TalaoControllerTest {
     @MockBean
     private LoginRateLimitingService loginRateLimitingService;
 
+    @MockBean
+    private TurnoGcmService turnoGcmService;
+
     private Talao talao;
     private Natureza natureza;
     private Viatura viatura;
@@ -134,7 +151,7 @@ class TalaoControllerTest {
 
         when(usuarioService.buscarPorLogin("admin")).thenReturn(Optional.of(operador));
         when(talaoService.listarAbertos()).thenReturn(abertos);
-        when(talaoService.buscarComFiltrosPaginado(any(), any(), any(), any(), any(), any(Pageable.class)))
+        when(talaoService.buscarComFiltrosPaginado(any(), any(), any(), any(), any(), any(), any(Pageable.class)))
             .thenReturn(pagina);
         when(talaoService.calcularKPIs()).thenReturn(kpis);
         when(naturezaService.listarAtivas()).thenReturn(Arrays.asList(natureza));
@@ -146,7 +163,8 @@ class TalaoControllerTest {
         verify(talaoService, never()).listarAbertos(); // antes da chamada
         mockMvc.perform(get("/talao"))
             .andExpect(status().isOk());
-        verify(usuarioService, times(1)).buscarPorLogin("admin");
+        // GlobalModelAttributes tambem chama buscarPorLogin, entao pode ser chamado mais de uma vez
+        verify(usuarioService, atLeast(1)).buscarPorLogin("admin");
         verify(talaoService, times(1)).listarAbertos();
         verify(talaoService, times(1)).calcularKPIs();
     }
@@ -180,7 +198,7 @@ class TalaoControllerTest {
         when(naturezaService.buscarPorId(1L)).thenReturn(Optional.of(natureza));
         when(viaturaService.buscarPorId(1L)).thenReturn(Optional.of(viatura));
         when(gcmService.buscarPorId(1L)).thenReturn(Optional.of(gcm));
-        when(talaoService.abrir(any(Talao.class))).thenReturn(talao);
+        when(talaoService.abrir(any(Talao.class), any())).thenReturn(talao);
 
         // Act & Assert
         mockMvc.perform(post("/talao/salvar")
@@ -194,7 +212,7 @@ class TalaoControllerTest {
             .andExpect(redirectedUrl("/talao"))
             .andExpect(flash().attributeExists("mensagem"));
 
-        verify(talaoService, times(1)).abrir(any(Talao.class));
+        verify(talaoService, times(1)).abrir(any(Talao.class), any());
     }
 
     @Test
@@ -240,13 +258,12 @@ class TalaoControllerTest {
         // Arrange
         when(talaoService.buscarPorId(1L)).thenReturn(Optional.of(talao));
         talao.setStatus(StatusTalao.FECHADO);
-        when(talaoService.fecharComValidacao(eq(1L), eq(10050), any(ClassificacaoTalao.class), any(), anyString())).thenReturn(talao);
+        when(talaoService.fecharComValidacao(eq(1L), eq(10050), anyString(), any(), any())).thenReturn(talao);
 
         // Act & Assert
         mockMvc.perform(post("/talao/fechar/1")
                 .with(csrf())
                 .param("kmFinal", "10050")
-                .param("classificacao", "RESOLVIDO")
                 .param("observacoes", "Sem ocorrencias"))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/talao"))
@@ -259,14 +276,13 @@ class TalaoControllerTest {
     void deveRedirecionarQuandoKmInvalido() throws Exception {
         // Arrange
         when(talaoService.buscarPorId(1L)).thenReturn(Optional.of(talao));
-        when(talaoService.fecharComValidacao(eq(1L), eq(9000), any(ClassificacaoTalao.class), any(), anyString()))
-            .thenThrow(new RuntimeException("KM Final não pode ser menor que KM Inicial"));
+        when(talaoService.fecharComValidacao(eq(1L), eq(9000), anyString(), any(), any()))
+            .thenThrow(new RuntimeException("KM Final nao pode ser menor que KM Inicial"));
 
         // Act & Assert
         mockMvc.perform(post("/talao/fechar/1")
                 .with(csrf())
                 .param("kmFinal", "9000")
-                .param("classificacao", "RESOLVIDO")
                 .param("observacoes", "Obs"))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/talao/fechar/1"))
@@ -391,8 +407,8 @@ class TalaoControllerTest {
 
     @Test
     @WithMockUser(username = "operador", roles = {"USER"})
-    @DisplayName("Operador deve filtrar por seu ID ao buscar taloes")
-    void operadorDeveVerApenasSeusTaloes() throws Exception {
+    @DisplayName("Operador sem turno deve filtrar por seu ID ao buscar taloes")
+    void operadorSemTurnoDeveVerApenasSeusTaloes() throws Exception {
         // Arrange
         Usuario operadorUser = new Usuario();
         operadorUser.setId(2L);
@@ -411,8 +427,10 @@ class TalaoControllerTest {
         kpis.put("totalKmRodados", 150L);
 
         when(usuarioService.buscarPorLogin("operador")).thenReturn(Optional.of(operadorUser));
+        // Sem GCM vinculado - fallback para proprio ID
+        when(gcmService.buscarPorUsuarioId(2L)).thenReturn(Optional.empty());
         when(talaoService.listarAbertos()).thenReturn(abertos);
-        when(talaoService.buscarComFiltrosPaginado(eq(2L), any(), any(), any(), any(), any(Pageable.class)))
+        when(talaoService.buscarComFiltrosPaginado(eq(2L), any(), any(), any(), any(), any(), any(Pageable.class)))
             .thenReturn(pagina);
         when(talaoService.calcularKPIs()).thenReturn(kpis);
         when(naturezaService.listarAtivas()).thenReturn(Arrays.asList(natureza));
@@ -422,6 +440,132 @@ class TalaoControllerTest {
         // Act & Assert - verifica que operador filtra por seu ID
         mockMvc.perform(get("/talao"))
             .andExpect(status().isOk());
-        verify(talaoService, times(1)).buscarComFiltrosPaginado(eq(2L), any(), any(), any(), any(), any(Pageable.class));
+        verify(talaoService, times(1)).buscarComFiltrosPaginado(eq(2L), any(), any(), any(), any(), any(), any(Pageable.class));
+    }
+
+    @Test
+    @WithMockUser(username = "agente", roles = {"USER"})
+    @DisplayName("Agente com turno deve ver taloes do turno")
+    void agenteComTurnoDeveVerTaloesDoTurno() throws Exception {
+        // Arrange
+        Usuario agenteUser = new Usuario();
+        agenteUser.setId(3L);
+        agenteUser.setNome("Agente Silva");
+        agenteUser.setLogin("agente");
+        agenteUser.setPerfil(Perfil.AGENTE);
+
+        Gcm gcmAgente = new Gcm();
+        gcmAgente.setId(10L);
+        gcmAgente.setNome("Silva");
+        gcmAgente.setMatricula("010");
+        gcmAgente.setUsuario(agenteUser);
+
+        talao.setOperador(agenteUser);
+        List<Talao> abertos = Arrays.asList(talao);
+        Page<Talao> pagina = new PageImpl<>(Arrays.asList(talao));
+        Map<String, Object> kpis = new HashMap<>();
+        kpis.put("totalMes", 5L);
+        kpis.put("totalAbertos", 1L);
+        kpis.put("mediaTempoAtendimento", "30min");
+        kpis.put("naturezaMaisFrequente", "Patrulhamento");
+        kpis.put("totalKmRodados", 150L);
+
+        when(usuarioService.buscarPorLogin("agente")).thenReturn(Optional.of(agenteUser));
+        // GCM vinculado ao usuario
+        when(gcmService.buscarPorUsuarioId(3L)).thenReturn(Optional.of(gcmAgente));
+        // Turno visivel
+        when(turnoGcmService.getTurnosVisiveis(eq(10L), any())).thenReturn(new java.util.HashSet<>(Arrays.asList(1L)));
+        // Usuarios do turno
+        when(turnoGcmService.getUsuariosDoTurno(1L)).thenReturn(Arrays.asList(3L, 4L, 5L));
+        // Buscar por usuarios
+        when(talaoService.buscarPorUsuariosPaginado(any(), any(), any(), any(), any(), any(), any()))
+            .thenReturn(pagina);
+        when(talaoService.listarAbertosPorUsuarios(any())).thenReturn(abertos);
+        when(talaoService.calcularKPIs()).thenReturn(kpis);
+        when(naturezaService.listarAtivas()).thenReturn(Arrays.asList(natureza));
+        when(viaturaService.listarAtivas()).thenReturn(Arrays.asList(viatura));
+        when(gcmService.listarAtivos()).thenReturn(Arrays.asList(gcm));
+
+        // Act & Assert - verifica que agente busca por usuarios do turno
+        mockMvc.perform(get("/talao"))
+            .andExpect(status().isOk());
+        verify(talaoService, times(1)).buscarPorUsuariosPaginado(any(), any(), any(), any(), any(), any(), any());
+        verify(talaoService, times(1)).listarAbertosPorUsuarios(any());
+    }
+
+    @Test
+    @WithMockUser(username = "comandante", roles = {"COMANDANTE"})
+    @DisplayName("Comandante deve ver todos os taloes")
+    void comandanteDeveVerTodosTaloes() throws Exception {
+        // Arrange
+        Usuario comandanteUser = new Usuario();
+        comandanteUser.setId(5L);
+        comandanteUser.setNome("Comandante");
+        comandanteUser.setLogin("comandante");
+        comandanteUser.setPerfil(Perfil.COMANDANTE);
+
+        List<Talao> abertos = Arrays.asList(talao);
+        Page<Talao> pagina = new PageImpl<>(Arrays.asList(talao));
+        Map<String, Object> kpis = new HashMap<>();
+        kpis.put("totalMes", 10L);
+        kpis.put("totalAbertos", 1L);
+        kpis.put("mediaTempoAtendimento", "30min");
+        kpis.put("naturezaMaisFrequente", "Patrulhamento");
+        kpis.put("totalKmRodados", 150L);
+
+        when(usuarioService.buscarPorLogin("comandante")).thenReturn(Optional.of(comandanteUser));
+        when(talaoService.listarAbertos()).thenReturn(abertos);
+        when(talaoService.buscarComFiltrosPaginado(any(), any(), any(), any(), any(), any(), any(Pageable.class)))
+            .thenReturn(pagina);
+        when(talaoService.calcularKPIs()).thenReturn(kpis);
+        when(naturezaService.listarAtivas()).thenReturn(Arrays.asList(natureza));
+        when(viaturaService.listarAtivas()).thenReturn(Arrays.asList(viatura));
+        when(usuarioService.listarAtivos()).thenReturn(Arrays.asList(comandanteUser));
+        when(gcmService.listarAtivos()).thenReturn(Arrays.asList(gcm));
+
+        // Act & Assert - comandante vee todos (usa listarAbertos sem filtro)
+        mockMvc.perform(get("/talao"))
+            .andExpect(status().isOk());
+        verify(talaoService, times(1)).listarAbertos();
+        // Nao deve chamar buscarPorUsuariosPaginado
+        verify(talaoService, never()).buscarPorUsuariosPaginado(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @WithMockUser(username = "subcomandante", roles = {"SUBCOMANDANTE"})
+    @DisplayName("Subcomandante deve ver todos os taloes")
+    void subcomandanteDeveVerTodosTaloes() throws Exception {
+        // Arrange
+        Usuario subcomandanteUser = new Usuario();
+        subcomandanteUser.setId(6L);
+        subcomandanteUser.setNome("Subcomandante");
+        subcomandanteUser.setLogin("subcomandante");
+        subcomandanteUser.setPerfil(Perfil.SUBCOMANDANTE);
+
+        List<Talao> abertos = Arrays.asList(talao);
+        Page<Talao> pagina = new PageImpl<>(Arrays.asList(talao));
+        Map<String, Object> kpis = new HashMap<>();
+        kpis.put("totalMes", 10L);
+        kpis.put("totalAbertos", 1L);
+        kpis.put("mediaTempoAtendimento", "30min");
+        kpis.put("naturezaMaisFrequente", "Patrulhamento");
+        kpis.put("totalKmRodados", 150L);
+
+        when(usuarioService.buscarPorLogin("subcomandante")).thenReturn(Optional.of(subcomandanteUser));
+        when(talaoService.listarAbertos()).thenReturn(abertos);
+        when(talaoService.buscarComFiltrosPaginado(any(), any(), any(), any(), any(), any(), any(Pageable.class)))
+            .thenReturn(pagina);
+        when(talaoService.calcularKPIs()).thenReturn(kpis);
+        when(naturezaService.listarAtivas()).thenReturn(Arrays.asList(natureza));
+        when(viaturaService.listarAtivas()).thenReturn(Arrays.asList(viatura));
+        when(usuarioService.listarAtivos()).thenReturn(Arrays.asList(subcomandanteUser));
+        when(gcmService.listarAtivos()).thenReturn(Arrays.asList(gcm));
+
+        // Act & Assert - subcomandante vee todos
+        mockMvc.perform(get("/talao"))
+            .andExpect(status().isOk());
+        verify(talaoService, times(1)).listarAbertos();
+        // Nao deve chamar buscarPorUsuariosPaginado
+        verify(talaoService, never()).buscarPorUsuariosPaginado(any(), any(), any(), any(), any(), any(), any());
     }
 }

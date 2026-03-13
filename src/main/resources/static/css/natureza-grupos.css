@@ -1,0 +1,558 @@
+/**
+ * Natureza Grupos CSS - Control GCM
+ * Lista de grupos de natureza de ocorrência
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Navy #1e293b como cor primária
+ * - border-radius max 8px
+ * - Cards institucionais
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Light (Design System)
+   ========================================================================== */
+
+.natureza-grupos .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--gray-200);
+    flex-wrap: wrap;
+}
+
+.natureza-grupos .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.natureza-grupos .page-header-content h1 i,
+.natureza-grupos .page-header-content h1 svg {
+    color: var(--primary);
+}
+
+.natureza-grupos .page-header-content .subtitle {
+    color: var(--gray-500);
+    font-size: 0.875rem;
+    margin: 0.25rem 0 0 0;
+}
+
+.natureza-grupos .page-header-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.natureza-grupos .btn-header-primary {
+    background: #fff;
+    color: #1e293b;
+    border-color: #fff;
+}
+
+.natureza-grupos .btn-header-primary:hover {
+    background: #f1f5f9;
+    border-color: #f1f5f9;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+
+/* ==========================================================================
+   3. ALERTAS
+   ========================================================================== */
+
+.natureza-grupos .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.natureza-grupos .alert i {
+    font-size: 1rem;
+}
+
+.natureza-grupos .alert-success {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #166534;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+}
+
+.natureza-grupos .alert-error {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+
+/* ==========================================================================
+   4. KPIs - Cards com border-left semântico
+   ========================================================================== */
+
+.natureza-grupos .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.natureza-grupos .kpi-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.natureza-grupos .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.1);
+}
+
+/* Border-left semântico */
+.natureza-grupos .kpi-card.kpi-total {
+    border-left: 4px solid #3b82f6;
+}
+
+.natureza-grupos .kpi-card.kpi-ativos {
+    border-left: 4px solid #16a34a;
+}
+
+.natureza-grupos .kpi-card.kpi-inativos {
+    border-left: 4px solid #dc2626;
+}
+
+.natureza-grupos .kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.natureza-grupos .kpi-icon i {
+    font-size: 1.25rem;
+}
+
+.natureza-grupos .kpi-icon.icon-blue {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1d4ed8;
+}
+
+.natureza-grupos .kpi-icon.icon-green {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #16a34a;
+}
+
+.natureza-grupos .kpi-icon.icon-red {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #dc2626;
+}
+
+.natureza-grupos .kpi-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.natureza-grupos .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.natureza-grupos .kpi-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+
+/* ==========================================================================
+   5. CARD CONTAINER
+   ========================================================================== */
+
+.natureza-grupos .card {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.natureza-grupos .card-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.natureza-grupos .card-header h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.natureza-grupos .card-header h2 i {
+    color: var(--gray-500);
+}
+
+
+/* ==========================================================================
+   6. TABELA - Header navy institucional
+   ========================================================================== */
+
+.natureza-grupos .table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.natureza-grupos .table thead {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.natureza-grupos .table thead th {
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.875rem 1rem;
+    text-align: left;
+    border: none;
+}
+
+.natureza-grupos .table thead th:first-child {
+    padding-left: 1.25rem;
+}
+
+.natureza-grupos .table thead th:last-child {
+    padding-right: 1.25rem;
+}
+
+.natureza-grupos .table tbody tr {
+    border-bottom: 1px solid var(--gray-100);
+    transition: background 0.15s ease;
+}
+
+.natureza-grupos .table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.natureza-grupos .table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.natureza-grupos .table tbody td {
+    padding: 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    vertical-align: middle;
+}
+
+.natureza-grupos .table tbody td:first-child {
+    padding-left: 1.25rem;
+}
+
+.natureza-grupos .table tbody td:last-child {
+    padding-right: 1.25rem;
+}
+
+
+/* ==========================================================================
+   7. BADGE DE CÓDIGO DO GRUPO
+   ========================================================================== */
+
+.natureza-grupos .grupo-codigo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+
+/* ==========================================================================
+   8. AMOSTRA DE COR
+   ========================================================================== */
+
+.natureza-grupos .color-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.natureza-grupos .color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.natureza-grupos .color-code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    background: var(--gray-100);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+
+/* ==========================================================================
+   9. BADGE DE STATUS - Com dot indicador
+   ========================================================================== */
+
+.natureza-grupos .badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.natureza-grupos .badge-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.natureza-grupos .badge-status.status-ativo {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #166534;
+}
+
+.natureza-grupos .badge-status.status-ativo::before {
+    background: #16a34a;
+    box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3);
+}
+
+.natureza-grupos .badge-status.status-inativo {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+}
+
+.natureza-grupos .badge-status.status-inativo::before {
+    background: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.3);
+}
+
+
+/* ==========================================================================
+   10. AÇÕES DA TABELA
+   ========================================================================== */
+
+.natureza-grupos .actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.natureza-grupos .btn-action {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 0.875rem;
+}
+
+.natureza-grupos .btn-action.btn-edit {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #7dd3fc;
+}
+
+.natureza-grupos .btn-action.btn-edit:hover {
+    background: #0ea5e9;
+    color: #fff;
+    border-color: #0ea5e9;
+    transform: translateY(-1px);
+}
+
+.natureza-grupos .btn-action.btn-disable {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
+}
+
+.natureza-grupos .btn-action.btn-disable:hover {
+    background: #f59e0b;
+    color: #fff;
+    border-color: #f59e0b;
+    transform: translateY(-1px);
+}
+
+.natureza-grupos .btn-action.btn-enable {
+    background: #dcfce7;
+    color: #16a34a;
+    border-color: #86efac;
+}
+
+.natureza-grupos .btn-action.btn-enable:hover {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+    transform: translateY(-1px);
+}
+
+
+/* ==========================================================================
+   11. EMPTY STATE
+   ========================================================================== */
+
+.natureza-grupos .empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.natureza-grupos .empty-state-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.natureza-grupos .empty-state-icon i {
+    font-size: 2rem;
+    color: var(--gray-400);
+}
+
+.natureza-grupos .empty-state h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--gray-700);
+}
+
+.natureza-grupos .empty-state p {
+    margin: 0 0 1.5rem 0;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+
+/* ==========================================================================
+   12. CONTADOR DE NATUREZAS
+   ========================================================================== */
+
+.natureza-grupos .naturezas-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    background: var(--gray-100);
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+}
+
+.natureza-grupos .naturezas-count i {
+    font-size: 0.625rem;
+}
+
+
+/* ==========================================================================
+   13. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .natureza-grupos .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .natureza-grupos .page-header-actions {
+        flex-direction: column;
+    }
+
+    .natureza-grupos .page-header-actions .btn-header {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .natureza-grupos .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .natureza-grupos .table thead {
+        display: none;
+    }
+
+    .natureza-grupos .table tbody tr {
+        display: block;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: #fff;
+        border: 1px solid var(--gray-200);
+        border-radius: 8px;
+    }
+
+    .natureza-grupos .table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .natureza-grupos .table tbody td::before {
+        content: attr(data-label);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--gray-500);
+        letter-spacing: 0.05em;
+    }
+
+    .natureza-grupos .table tbody td:last-child {
+        border-bottom: none;
+        padding-top: 1rem;
+        justify-content: flex-end;
+    }
+
+    .natureza-grupos .table tbody td:last-child::before {
+        display: none;
+    }
+}

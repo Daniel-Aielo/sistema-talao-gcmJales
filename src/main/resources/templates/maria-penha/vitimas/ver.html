@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('V&#237;tima - Maria da Penha')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main" id="main-content">
+        <!-- Cabe&#231;alho -->
+        <div class="mp-header">
+            <div class="mp-header-info">
+                <div class="mp-breadcrumb">
+                    <a th:href="@{/maria-penha}">Maria da Penha</a>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <a th:href="@{/maria-penha/vitimas}">V&#237;timas</a>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span th:text="${vitima.nome}">V&#237;tima</span>
+                </div>
+                <h1>
+                    <span th:text="${vitima.nome}">Nome da V&#237;tima</span>
+                    <span th:if="${vitima.requerVisitaUrgente}" class="mp-tag-urgent">URGENTE</span>
+                    <span th:unless="${vitima.ativa}" class="mp-tag-inactive">INATIVA</span>
+                </h1>
+            </div>
+            <div class="mp-header-actions">
+                <a th:href="@{/maria-penha/vitimas/{id}/editar(id=${vitima.id})}" class="btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    Editar
+                </a>
+                <a th:href="@{/maria-penha/vitimas}" class="btn-ghost">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- Mensagem -->
+        <div th:if="${mensagem}" class="mp-alert-success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span th:text="${mensagem}"></span>
+        </div>
+
+        <!-- Layout Principal -->
+        <div class="mp-detail-layout">
+            <!-- Coluna Esquerda: Perfil -->
+            <div class="mp-profile-col">
+                <div class="mp-profile-card">
+                    <div class="mp-profile-photo">
+                        <img th:if="${vitima.temFoto()}"
+                             th:src="@{/maria-penha/vitimas/{id}/foto(id=${vitima.id})}" alt="Foto">
+                        <svg th:unless="${vitima.temFoto()}" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <div class="mp-profile-info">
+                        <h2 th:text="${vitima.nome}">Nome</h2>
+                        <p th:if="${vitima.idade != null}" class="mp-age">
+                            <span th:text="${vitima.idade}">0</span> anos
+                        </p>
+                        <!-- Badge EM DIA como dot+texto -->
+                        <div class="mp-status-badge">
+                            <span class="mp-status-dot"
+                                  th:classappend="${vitima.statusVisita == 'URGENTE' ? 'critico' :
+                                                   (vitima.statusVisita == 'ATRASADA' ? 'alerta' :
+                                                   (vitima.statusVisita == 'PROXIMA' ? 'atencao' : 'ok'))}">
+                                <span class="dot"></span>
+                                <span th:text="${vitima.statusVisitaDescricao}">Status</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mp-profile-contacts">
+                        <div class="mp-contact-item" th:if="${vitima.telefone}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <span th:text="${vitima.telefone}">Telefone</span>
+                        </div>
+                        <div class="mp-contact-item sos" th:if="${vitima.telefoneSos}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <span th:text="${vitima.telefoneSos}">SOS</span>
+                        </div>
+                        <div class="mp-contact-item" th:if="${vitima.email}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                            <span th:text="${vitima.email}">Email</span>
+                        </div>
+                    </div>
+                    <div class="mp-profile-actions">
+                        <a th:href="@{/maria-penha/vitimas/{id}/visitas/nova(id=${vitima.id})}" class="btn-action-navy">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                            Registrar Visita
+                        </a>
+                        <a th:href="@{/maria-penha/vitimas/{id}/ocorrencias/nova(id=${vitima.id})}" class="btn-action-danger">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Nova Ocorr&#234;ncia
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Info Rapida -->
+                <div class="mp-quick-info">
+                    <div class="mp-info-row">
+                        <span class="mp-info-label">Prioridade</span>
+                        <span class="mp-info-value" th:text="${vitima.prioridadeVisita}">3</span>
+                    </div>
+                    <div class="mp-info-row">
+                        <span class="mp-info-label">Intervalo Visitas</span>
+                        <span class="mp-info-value"><span th:text="${vitima.diasEntreVisitas}">7</span> dias</span>
+                    </div>
+                    <div class="mp-info-row">
+                        <span class="mp-info-label">&#218;ltima Visita</span>
+                        <span class="mp-info-value">
+                            <span th:if="${vitima.dataUltimaVisita != null}"
+                                  th:text="${#temporals.format(vitima.dataUltimaVisita, 'dd/MM/yyyy')}">-</span>
+                            <span th:unless="${vitima.dataUltimaVisita != null}" class="mp-muted">Pendente</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Detalhes -->
+            <div class="mp-detail-col">
+                <!-- Endere&#231;o -->
+                <div class="mp-panel">
+                    <div class="mp-panel-header">
+                        <h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            Endere&#231;o
+                        </h3>
+                    </div>
+                    <div class="mp-panel-body">
+                        <p class="mp-address" th:text="${vitima.enderecoCompleto ?: 'N&#227;o informado'}">Endere&#231;o</p>
+                        <p th:if="${vitima.pontoReferencia}" class="mp-reference">
+                            <strong>Refer&#234;ncia:</strong> <span th:text="${vitima.pontoReferencia}">Ref</span>
+                        </p>
+                        <div th:if="${vitima.temCoordenadas()}" id="mapa" class="mp-map"></div>
+                    </div>
+                </div>
+
+                <!-- Agressores -->
+                <div class="mp-panel">
+                    <div class="mp-panel-header">
+                        <h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            Agressores
+                        </h3>
+                        <a th:href="@{/maria-penha/vitimas/{id}/agressores/novo(id=${vitima.id})}" class="mp-btn-add">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Adicionar
+                        </a>
+                    </div>
+                    <div class="mp-panel-body mp-panel-table">
+                        <table class="mp-table" th:if="${agressores != null and !agressores.isEmpty()}">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>V&#237;nculo</th>
+                                    <th>Risco</th>
+                                    <th>Situa&#231;&#227;o</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="agressor : ${agressores}"
+                                    th:classappend="${agressor.perigoso and !agressor.preso ? 'row-perigo' : ''}">
+                                    <td th:text="${agressor.nome}">Nome</td>
+                                    <td th:text="${agressor.vinculo.descricao}">V&#237;nculo</td>
+                                    <td>
+                                        <!-- RISCO: dot + texto sem&#226;ntico -->
+                                        <span th:if="${agressor.perigoso}" class="mp-dot-badge critico">
+                                            <span class="dot"></span>
+                                            Alto risco
+                                        </span>
+                                        <span th:unless="${agressor.perigoso}" class="mp-dot-badge ok">
+                                            <span class="dot"></span>
+                                            Normal
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <!-- SITUA&#199;&#195;O: dot + texto sem&#226;ntico -->
+                                        <span th:if="${agressor.preso}" class="mp-dot-badge ok">
+                                            <span class="dot"></span>
+                                            Preso
+                                        </span>
+                                        <span th:unless="${agressor.preso}" class="mp-dot-badge critico bold">
+                                            <span class="dot"></span>
+                                            Em liberdade
+                                        </span>
+                                    </td>
+                                    <td class="mp-actions">
+                                        <a th:href="@{/maria-penha/agressores/{id}/editar(id=${agressor.id})}" class="mp-btn-action">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div th:if="${agressores == null or agressores.isEmpty()}" class="mp-empty-small">
+                            Nenhum agressor cadastrado
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medidas Protetivas -->
+                <div class="mp-panel">
+                    <div class="mp-panel-header">
+                        <h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            Medidas Protetivas
+                        </h3>
+                        <a th:href="@{/maria-penha/vitimas/{id}/medidas/nova(id=${vitima.id})}" class="mp-btn-add">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Adicionar
+                        </a>
+                    </div>
+                    <div class="mp-panel-body mp-panel-table">
+                        <table class="mp-table" th:if="${medidas != null and !medidas.isEmpty()}">
+                            <thead>
+                                <tr>
+                                    <th>Processo</th>
+                                    <th>Tipo</th>
+                                    <th>Validade</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="medida : ${medidas}">
+                                    <td class="mp-mono" th:text="${medida.numeroProcesso}">Numero</td>
+                                    <td th:text="${medida.tipo.descricao}">Tipo</td>
+                                    <td th:text="${medida.dataValidadeFormatada}">Validade</td>
+                                    <td>
+                                        <!-- Badge medida: dot + texto -->
+                                        <span class="mp-dot-badge"
+                                              th:classappend="${medida.statusCalculado == 'VIGENTE' ? 'ok' :
+                                                               (medida.statusCalculado == 'PROXIMA_VENCER' ? 'alerta' : 'critico')}">
+                                            <span class="dot"></span>
+                                            <span th:text="${medida.statusCalculado == 'VIGENTE' ? 'Vigente' :
+                                                           (medida.statusCalculado == 'PROXIMA_VENCER' ? 'Pr&#243;xima a vencer' : 'Vencida')}">Status</span>
+                                        </span>
+                                    </td>
+                                    <td class="mp-actions">
+                                        <a th:href="@{/maria-penha/medidas/{id}(id=${medida.id})}" class="mp-btn-action">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div th:if="${medidas == null or medidas.isEmpty()}" class="mp-empty-small">
+                            Nenhuma medida protetiva
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ultimas Visitas -->
+                <div class="mp-panel">
+                    <div class="mp-panel-header">
+                        <h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+                            &#218;ltimas Visitas
+                        </h3>
+                        <a th:href="@{/maria-penha/vitimas/{id}/visitas(id=${vitima.id})}" class="mp-panel-link">
+                            Ver todas
+                        </a>
+                    </div>
+                    <div class="mp-panel-body mp-panel-table">
+                        <table class="mp-table" th:if="${visitas != null and !visitas.isEmpty()}">
+                            <thead>
+                                <tr>
+                                    <th>Data/Hora</th>
+                                    <th>GCM</th>
+                                    <th>Situa&#231;&#227;o</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="visita, stat : ${visitas}" th:if="${stat.index < 5}">
+                                    <td th:text="${visita.dataHoraFormatada}">Data</td>
+                                    <td th:text="${visita.gcm.nome}">GCM</td>
+                                    <td>
+                                        <!-- Badge visita: dot + texto com cor sem&#226;ntica por gravidade -->
+                                        <span class="mp-dot-badge"
+                                              th:classappend="${visita.situacao.gravidade}">
+                                            <span class="dot"></span>
+                                            <span th:text="${visita.situacao.descricao}">Situa&#231;&#227;o</span>
+                                        </span>
+                                    </td>
+                                    <td class="mp-actions">
+                                        <a th:href="@{/maria-penha/visitas/{id}(id=${visita.id})}" class="mp-btn-action">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div th:if="${visitas == null or visitas.isEmpty()}" class="mp-empty-small">
+                            Nenhuma visita registrada
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ocorr&#234;ncias -->
+                <div class="mp-panel">
+                    <div class="mp-panel-header">
+                        <h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Ocorr&#234;ncias
+                        </h3>
+                        <a th:href="@{/maria-penha/vitimas/{id}/ocorrencias(id=${vitima.id})}" class="mp-panel-link">
+                            Ver todas
+                        </a>
+                    </div>
+                    <div class="mp-panel-body mp-panel-table">
+                        <table class="mp-table" th:if="${ocorrencias != null and !ocorrencias.isEmpty()}">
+                            <thead>
+                                <tr>
+                                    <th>Data/Hora</th>
+                                    <th>Tipo</th>
+                                    <th>GCM</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="oc, stat : ${ocorrencias}" th:if="${stat.index < 5}">
+                                    <td th:text="${oc.dataHoraFormatada}">Data</td>
+                                    <td>
+                                        <!-- Badge ocorr&#234;ncia: dot + texto -->
+                                        <span class="mp-dot-badge"
+                                              th:classappend="${oc.grave ? 'critico' : 'alerta'}">
+                                            <span class="dot"></span>
+                                            <span th:text="${oc.tipo.descricao}">Tipo</span>
+                                        </span>
+                                    </td>
+                                    <td th:text="${oc.gcm.nome}">GCM</td>
+                                    <td class="mp-actions">
+                                        <a th:href="@{/maria-penha/ocorrencias/{id}(id=${oc.id})}" class="mp-btn-action">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div th:if="${ocorrencias == null or ocorrencias.isEmpty()}" class="mp-empty-small">
+                            Nenhuma ocorr&#234;ncia
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A&#231;&#245;es Administrativas -->
+                <div class="mp-admin-actions">
+                    <form th:if="${vitima.ativa and !vitima.requerVisitaUrgente}"
+                          th:action="@{/maria-penha/vitimas/{id}/marcar-urgente(id=${vitima.id})}" method="post">
+                        <button type="submit" class="btn-admin danger">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Marcar Urgente
+                        </button>
+                    </form>
+                    <form th:if="${vitima.ativa}"
+                          th:action="@{/maria-penha/vitimas/{id}/desativar(id=${vitima.id})}" method="post">
+                        <button type="submit" class="btn-admin secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                            Desativar
+                        </button>
+                    </form>
+                    <form th:unless="${vitima.ativa}"
+                          th:action="@{/maria-penha/vitimas/{id}/ativar(id=${vitima.id})}" method="post">
+                        <button type="submit" class="btn-admin success">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            Reativar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+    <!-- Mapa Script -->
+    <th:block th:if="${vitima.temCoordenadas()}">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var lat = [[${vitima.latitude}]];
+                var lng = [[${vitima.longitude}]];
+                var map = L.map('mapa').setView([lat, lng], 16);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: 'OpenStreetMap'
+                }).addTo(map);
+                L.marker([lat, lng]).addTo(map).bindPopup([[${vitima.nome}]]);
+            });
+        </script>
+    </th:block>
+</body>
+</html>

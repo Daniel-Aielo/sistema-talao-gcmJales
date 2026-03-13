@@ -1,0 +1,1808 @@
+/**
+ * Escala Consolidada CSS - Control GCM
+ * Visao mensal com todos os turnos em cards expandidos
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Tons de navy e cinza-aco
+ * - Border-radius max 8px
+ * - Cards maiores (~200px) para comportar 2 horarios
+ */
+
+/* ==========================================================================
+   VARIAVEIS
+   ========================================================================== */
+
+.escala-consolidada {
+    --card-min-height: 220px;
+    --header-bg: #1e293b;
+    --par-1-color: #16a34a;
+    --par-2-color: #0891b2;
+    --diurno-bg: #fefce8;
+    --diurno-border: #facc15;
+    --noturno-bg: #eff6ff;
+    --noturno-border: #3b82f6;
+    --deficit-bg: #fef2f2;
+    --deficit-border: #f87171;
+}
+
+
+/* ==========================================================================
+   ALERTAS
+   ========================================================================== */
+
+.escala-consolidada .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.escala-consolidada .alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.escala-consolidada .alert-danger {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.escala-consolidada .alert-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+.escala-consolidada .alert-close:hover {
+    opacity: 1;
+}
+
+
+/* ==========================================================================
+   AVISO DE CONFIGURACAO
+   ========================================================================== */
+
+.config-warning {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.config-warning .warning-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.config-warning svg {
+    color: #d97706;
+    flex-shrink: 0;
+}
+
+.config-warning h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #92400e;
+}
+
+.config-warning p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #a16207;
+}
+
+
+/* ==========================================================================
+   HEADER DA PAGINA - Estilo Navy com Letras Brancas
+   ========================================================================== */
+
+.escala-consolidada .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border: none;
+    border-radius: 8px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+.escala-consolidada .header-left {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.escala-consolidada .nav-mes {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.escala-consolidada .btn-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.escala-consolidada .btn-nav:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+}
+
+.escala-consolidada .btn-nav svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+.escala-consolidada .titulo-mes {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #ffffff !important;
+    margin: 0;
+    min-width: 260px;
+    text-align: center;
+    text-transform: capitalize;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* H1 dentro do header */
+.escala-consolidada .page-header h1,
+.escala-consolidada .page-header h1.titulo-mes {
+    color: #ffffff !important;
+    font-weight: 700;
+    margin: 0;
+}
+
+.escala-consolidada .legenda-turnos {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.escala-consolidada .legenda-turno {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff !important;
+}
+
+.escala-consolidada .legenda-turno span {
+    color: #ffffff !important;
+}
+
+.escala-consolidada .turno-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.escala-consolidada .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Separador visual no header */
+.escala-consolidada .header-separator {
+    width: 1px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+
+/* ==========================================================================
+   BOTOES
+   ========================================================================== */
+
+.escala-consolidada .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+/* Botao primario no header (fundo navy) = branco */
+.escala-consolidada .page-header .btn-primary {
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.escala-consolidada .page-header .btn-primary:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+.escala-consolidada .page-header .btn-primary svg {
+    color: #1e293b !important;
+    stroke: #1e293b !important;
+}
+
+/* Botao primario fora do header */
+.escala-consolidada .btn-primary {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.escala-consolidada .btn-primary:hover {
+    background: #334155;
+}
+
+.escala-consolidada .btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.escala-consolidada .btn-secondary:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.escala-consolidada .btn-ghost {
+    background: transparent;
+    color: #64748b;
+    padding: 0.5rem;
+}
+
+.escala-consolidada .btn-ghost:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+
+/* ==========================================================================
+   TIMELINE DE MESES (Navegacao por consolidadas)
+   ========================================================================== */
+
+.meses-timeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.mes-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.625rem 1rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    min-width: 70px;
+}
+
+.mes-card:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    text-decoration: none;
+}
+
+.mes-card.mes-atual {
+    background: #1e293b;
+    border-color: #1e293b;
+}
+
+.mes-card .mes-nome {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #1e293b;
+    text-transform: capitalize;
+}
+
+.mes-card.mes-atual .mes-nome {
+    color: #ffffff;
+}
+
+.mes-card .mes-ano {
+    font-size: 0.6875rem;
+    color: #64748b;
+}
+
+.mes-card.mes-atual .mes-ano {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+
+/* ==========================================================================
+   KPIs
+   ========================================================================== */
+
+.escala-consolidada .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.escala-consolidada .kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-left: 3px solid #94a3b8;
+}
+
+.escala-consolidada .kpi-card.kpi-ok {
+    border-left-color: #16a34a;
+}
+
+.escala-consolidada .kpi-card.kpi-alerta {
+    border-left-color: #dc2626;
+    background: #fef2f2;
+}
+
+.escala-consolidada .kpi-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.escala-consolidada .kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.escala-consolidada .kpi-alerta .kpi-value {
+    color: #dc2626;
+}
+
+
+/* ==========================================================================
+   LISTA DE ESCALAS DO MES
+   ========================================================================== */
+
+.escalas-lista-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.escalas-lista-section .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escalas-lista-section .section-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+}
+
+.escalas-lista-section .section-header h2 svg {
+    color: #64748b;
+}
+
+.escalas-lista-section .section-header .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 4px;
+}
+
+.escalas-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.escala-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.15s ease;
+}
+
+.escala-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.escala-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    border-left: 4px solid #64748b;
+}
+
+.escala-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.escala-turno {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.escala-horario {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.escala-status {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escala-status.status-rascunho {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.escala-status.status-publicada {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.escala-card-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escala-card-stats .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.escala-card-stats .stat-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.escala-card-stats .stat-label {
+    font-size: 0.6875rem;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.escala-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.btn-card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    flex: 1;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.btn-card.btn-ver {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.btn-card.btn-ver:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.btn-card.btn-editar {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.btn-card.btn-editar:hover {
+    background: #334155;
+}
+
+.btn-card.btn-historico {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.btn-card.btn-historico:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+
+/* ==========================================================================
+   CALENDARIO CONTAINER
+   ========================================================================== */
+
+.calendario-container {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.calendario-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--header-bg);
+}
+
+.calendario-header span {
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.calendario-header span:first-child,
+.calendario-header span:last-child {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+
+/* ==========================================================================
+   CARDS DOS DIAS - Layout Expandido
+   ========================================================================== */
+
+.dia-card {
+    min-height: var(--card-min-height);
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.15s ease;
+}
+
+.dia-card:nth-child(7n) {
+    border-right: none;
+}
+
+.dia-card:hover:not(.dia-vazio) {
+    background: #fafafa;
+}
+
+.dia-card.dia-vazio {
+    background: #f8fafc;
+    min-height: 60px;
+}
+
+.dia-card.dia-fds {
+    background: #fafafa;
+}
+
+.dia-card.dia-deficit {
+    background: var(--deficit-bg);
+}
+
+/* Header do dia */
+.dia-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dia-numero {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    min-width: 24px;
+}
+
+.dia-fds .dia-numero {
+    color: #64748b;
+}
+
+.dia-semana {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+
+.par-badge {
+    margin-left: auto;
+    font-size: 0.625rem;
+    font-weight: 700;
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+}
+
+.par-badge.par-1 {
+    background: #dcfce7;
+    color: var(--par-1-color);
+}
+
+.par-badge.par-2 {
+    background: #cffafe;
+    color: var(--par-2-color);
+}
+
+
+/* ==========================================================================
+   SECOES DE HORARIO (Diurno/Noturno)
+   ========================================================================== */
+
+.horario-secao {
+    flex: 1;
+    padding: 0.5rem 0.625rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.horario-diurno {
+    background: var(--diurno-bg);
+    border-bottom: 2px solid var(--diurno-border);
+}
+
+.horario-noturno {
+    background: var(--noturno-bg);
+}
+
+.horario-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.horario-label {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.turno-nome {
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.horario-cobertura {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.horario-cobertura.cobertura-ok {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.horario-cobertura.cobertura-alerta {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.horario-cobertura.cobertura-deficit {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.horario-cobertura .alert-icon {
+    color: currentColor;
+}
+
+
+/* ==========================================================================
+   LISTA DE GCMs
+   ========================================================================== */
+
+.gcm-lista-compacta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.gcm-lista-compacta.vazia {
+    min-height: 20px;
+}
+
+.gcm-tag {
+    font-size: 0.625rem;
+    font-weight: 500;
+    padding: 0.125rem 0.375rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 3px;
+    color: #475569;
+    white-space: nowrap;
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gcm-mais {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: #64748b;
+    padding: 0.125rem 0.25rem;
+}
+
+.sem-escala {
+    font-size: 0.625rem;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+
+/* ==========================================================================
+   ACOES DO DIA
+   ========================================================================== */
+
+.dia-acoes {
+    padding: 0.375rem 0.5rem;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: center;
+}
+
+.btn-dia-detalhe {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #64748b;
+    background: transparent;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-dia-detalhe:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #cbd5e1;
+}
+
+
+/* ==========================================================================
+   RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .escala-consolidada .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .calendario-container {
+        overflow-x: auto;
+    }
+
+    .calendario-header,
+    .calendario-grid {
+        min-width: 900px;
+    }
+
+    .dia-card {
+        min-height: 200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .escala-consolidada .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+    }
+
+    .escala-consolidada .header-left {
+        width: 100%;
+        gap: 1rem;
+    }
+
+    .escala-consolidada .header-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .escala-consolidada .titulo-mes {
+        font-size: 1.375rem;
+        min-width: auto;
+        color: #ffffff !important;
+    }
+
+    .escala-consolidada .legenda-turnos {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .escala-consolidada .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .escala-consolidada .kpi-card {
+        padding: 0.75rem 1rem;
+    }
+
+    .escala-consolidada .kpi-value {
+        font-size: 1.25rem;
+    }
+
+    .config-warning {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .escala-consolidada .nav-mes {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .escala-consolidada .titulo-mes {
+        font-size: 1.25rem;
+        min-width: 0;
+        flex: 1;
+        color: #ffffff !important;
+    }
+
+    .escala-consolidada .btn-nav {
+        width: 40px;
+        height: 40px;
+    }
+
+    .escala-consolidada .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .escala-consolidada .kpi-card {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .escala-consolidada .legenda-turnos {
+        padding: 0.5rem 0.75rem;
+        gap: 0.75rem;
+    }
+
+    .escala-consolidada .legenda-turno {
+        font-size: 0.8125rem;
+        color: #ffffff !important;
+    }
+}
+
+
+/* ==========================================================================
+   EMPTY STATE
+   ========================================================================== */
+
+.escala-consolidada .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.escala-consolidada .empty-state svg {
+    color: #94a3b8;
+    margin-bottom: 1rem;
+}
+
+.escala-consolidada .empty-state h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 0.5rem 0;
+}
+
+.escala-consolidada .empty-state p {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin: 0 0 1.5rem 0;
+}
+
+
+/* ==========================================================================
+   LISTA DE CONSOLIDADAS - Grid
+   ========================================================================== */
+
+.consolidadas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.consolidada-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.consolidada-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.consolidada-card.RASCUNHO {
+    border-left: 4px solid #f59e0b;
+}
+
+.consolidada-card.PUBLICADA {
+    border-left: 4px solid #22c55e;
+}
+
+.consolidada-card .card-header {
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.consolidada-card .card-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.consolidada-card .card-mes {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    text-transform: capitalize;
+}
+
+.consolidada-card .card-status {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.consolidada-card .card-status.status-rascunho {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.consolidada-card .card-status.status-publicada {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.consolidada-card .card-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.consolidada-card .card-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.consolidada-card .info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.75rem 0.5rem;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.consolidada-card .info-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.consolidada-card .info-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.consolidada-card .turnos-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.consolidada-card .turno-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.375rem 0.75rem;
+    border-radius: 4px;
+}
+
+.consolidada-card .card-meta {
+    font-size: 0.75rem;
+    color: #64748b;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.consolidada-card .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.875rem 1.25rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.btn-card.btn-publicar {
+    background: #22c55e;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-card.btn-publicar:hover {
+    background: #16a34a;
+}
+
+.btn-card.btn-excluir {
+    background: #fef2f2;
+    color: #dc2626;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-card.btn-excluir:hover {
+    background: #fee2e2;
+}
+
+
+/* ==========================================================================
+   FILTROS BAR
+   ========================================================================== */
+
+.filtros-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filtros-form {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filtro-grupo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filtro-grupo label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.filtro-grupo select {
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1e293b;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 14px;
+}
+
+.filtro-grupo select:hover {
+    border-color: #cbd5e1;
+}
+
+.filtro-grupo select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.filtros-stats {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+}
+
+.stat-item .stat-label {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.stat-item .stat-value {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.stat-item.rascunho .stat-value {
+    color: #d97706;
+}
+
+.stat-item.publicada .stat-value {
+    color: #16a34a;
+}
+
+
+/* ==========================================================================
+   INFO TURNOS SECTION
+   ========================================================================== */
+
+.info-turnos {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.info-turnos h4 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.turnos-info-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.turno-info-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.turno-info-card .turno-cor {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.turno-info-card .turno-nome {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.875rem;
+}
+
+.turno-info-card .turno-horario {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+
+/* ==========================================================================
+   PAGE TITLE COM ICONE
+   ========================================================================== */
+
+.escala-consolidada .page-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff !important;
+    margin: 0;
+}
+
+.escala-consolidada .page-title svg {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+
+/* ==========================================================================
+   BTN VOLTAR - Header Navy
+   ========================================================================== */
+
+.escala-consolidada .btn-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.escala-consolidada .btn-voltar:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+.escala-consolidada .btn-voltar svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   BTN NOVA ESCALA - Icone centralizado
+   ========================================================================== */
+
+.btn-nova-escala {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+}
+
+.btn-nova-escala svg {
+    flex-shrink: 0;
+    display: block;
+}
+
+.btn-nova-escala span {
+    line-height: 1;
+}
+
+
+/* ==========================================================================
+   BTN SUCCESS
+   ========================================================================== */
+
+.escala-consolidada .btn-success {
+    background: #22c55e;
+    color: #ffffff;
+}
+
+.escala-consolidada .btn-success:hover {
+    background: #16a34a;
+}
+
+.escala-consolidada .page-header .btn-success {
+    background: #22c55e !important;
+    color: #ffffff !important;
+}
+
+.escala-consolidada .page-header .btn-success:hover {
+    background: #16a34a !important;
+}
+
+.escala-consolidada .page-header .btn-success svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+
+/* ==========================================================================
+   SCROLLBAR
+   ========================================================================== */
+
+.calendario-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.calendario-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.calendario-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.calendario-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+
+/* ==========================================================================
+   DRAWER DE DETALHES DO DIA
+   ========================================================================== */
+
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.drawer-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.drawer-detalhes {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 400px;
+    max-width: 100vw;
+    height: 100vh;
+    background: #ffffff;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.3s ease;
+}
+
+.drawer-detalhes.active {
+    right: 0;
+}
+
+/* Header do Drawer */
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+}
+
+.drawer-titulo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.drawer-dia-semana {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.drawer-data {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.drawer-fechar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.drawer-fechar:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Body do Drawer */
+.drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Secoes (Diurno/Noturno) */
+.drawer-secao {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.secao-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.secao-header.secao-diurno {
+    background: linear-gradient(90deg, #fefce8 0%, #fef9c3 100%);
+    border-bottom-color: #facc15;
+}
+
+.secao-header.secao-noturno {
+    background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+    border-bottom-color: #3b82f6;
+}
+
+.secao-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.secao-horario {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.secao-horario svg {
+    color: #94a3b8;
+}
+
+.secao-turno {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.secao-cobertura {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.secao-cobertura.cobertura-ok {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.secao-cobertura.cobertura-alerta {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.secao-cobertura.cobertura-deficit {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+/* Lista de GCMs */
+.secao-gcms {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.gcm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.625rem 0.75rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.gcm-nome {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.gcm-posto {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.sem-gcm {
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+/* Acoes do Drawer */
+.drawer-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #e2e8f0;
+    margin-top: auto;
+}
+
+.btn-drawer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.btn-drawer:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+.sem-escalas {
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #94a3b8;
+}
+
+/* Responsivo Drawer */
+@media (max-width: 480px) {
+    .drawer-detalhes {
+        width: 100vw;
+        right: -100vw;
+    }
+
+    .drawer-header {
+        padding: 1rem;
+    }
+
+    .drawer-body {
+        padding: 1rem;
+    }
+}
+
+
+/* ==========================================================================
+   ALERT WARNING
+   ========================================================================== */
+
+.escala-consolidada .alert-warning,
+.alert-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    color: #92400e;
+}
+
+.escala-consolidada .alert-warning svg,
+.alert-warning svg {
+    color: #d97706;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.escala-consolidada .alert-warning a,
+.alert-warning a {
+    color: #92400e;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.escala-consolidada .alert-warning a:hover,
+.alert-warning a:hover {
+    color: #78350f;
+}
+
+
+/* ==========================================================================
+   RESPONSIVO - LISTA DE CONSOLIDADAS
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .consolidadas-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filtros-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .filtros-form {
+        flex-wrap: wrap;
+    }
+
+    .filtros-stats {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .consolidada-card .card-info {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .consolidada-card .card-actions {
+        flex-wrap: wrap;
+    }
+
+    .consolidada-card .btn-card {
+        flex: 1 1 auto;
+        min-width: calc(50% - 0.25rem);
+    }
+}
+
+@media (max-width: 480px) {
+    .consolidada-card .card-info {
+        grid-template-columns: 1fr;
+    }
+
+    .consolidada-card .info-item {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .consolidada-card .btn-card {
+        min-width: 100%;
+    }
+
+    .turnos-info-grid {
+        flex-direction: column;
+    }
+
+    .turno-info-card {
+        width: 100%;
+    }
+}

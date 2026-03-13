@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Minha Escala - Central do Agente')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- Titulo -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1><i class="fas fa-calendar-alt"></i> Minha Escala</h1>
+                <p class="page-subtitle" th:if="${gcm != null}" th:text="${gcm.nome}">Nome do GCM</p>
+            </div>
+        </div>
+
+        <!-- Erro -->
+        <div th:if="${erro}" class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card mb-4" th:if="${gcm != null}">
+            <div class="card-body">
+                <form method="get" class="filter-form">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="mes">Mes</label>
+                            <select name="mes" id="mes" class="form-control">
+                                <option th:each="m : ${meses}"
+                                        th:value="${m.key}"
+                                        th:text="${m.value}"
+                                        th:selected="${m.key == mesSelecionado}">Mes</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="ano">Ano</label>
+                            <select name="ano" id="ano" class="form-control">
+                                <option th:each="a : ${anos}"
+                                        th:value="${a}"
+                                        th:text="${a}"
+                                        th:selected="${a == anoSelecionado}">Ano</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Estatisticas -->
+        <div class="stats-grid" th:if="${stats != null}">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${stats.totalDias ?: 0}">0</div>
+                <div class="stat-label">Dias Escalado</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-number" th:text="${stats.diasTrabalhados ?: 0}">0</div>
+                <div class="stat-label">Dias Trabalhados</div>
+            </div>
+            <div class="stat-card stat-warning">
+                <div class="stat-number" th:text="${stats.diasRestantes ?: 0}">0</div>
+                <div class="stat-label">Dias Restantes</div>
+            </div>
+        </div>
+
+        <!-- Lista de Dias -->
+        <div class="card" th:if="${gcm != null}">
+            <div class="card-header">
+                <h2><i class="fas fa-list"></i> Dias Escalados</h2>
+            </div>
+            <div class="card-body">
+                <div th:if="${meusItens != null and !meusItens.isEmpty()}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Dia</th>
+                                <th>Turno</th>
+                                <th>Horario</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${meusItens}">
+                                <td th:text="${#temporals.format(item.data, 'dd/MM/yyyy')}">01/01/2026</td>
+                                <td th:text="${item.diaSemana}">Seg</td>
+                                <td th:text="${item.escala?.turno?.nome ?: '-'}">Turno</td>
+                                <td>
+                                    <span th:if="${item.escala?.turno != null}"
+                                          th:text="${item.escala.turno.horarioFormatado}">
+                                        08:00 - 18:00
+                                    </span>
+                                    <span th:unless="${item.escala?.turno != null}">-</span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${item.tipo?.name() == 'SERVICO' ? 'badge-primary' : (item.tipo?.name() == 'FOLGA' ? 'badge-secondary' : 'badge-warning')}"
+                                          th:text="${item.tipo?.name() ?: '-'}">
+                                        Tipo
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${item.data.isBefore(T(java.time.LocalDate).now()) ? 'badge-success' : 'badge-info'}"
+                                          th:text="${item.data.isBefore(T(java.time.LocalDate).now()) ? 'Cumprido' : 'Agendado'}">
+                                        Status
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${meusItens == null or meusItens.isEmpty()}" class="empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <p>Nenhuma escala encontrada para o periodo selecionado.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .filter-form .filter-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .filter-group label {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-primary {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .badge-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge-info {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .mb-4 {
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</body>
+</html>

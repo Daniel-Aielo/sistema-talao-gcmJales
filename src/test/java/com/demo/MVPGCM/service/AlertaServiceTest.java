@@ -1,4 +1,19 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaOcorrenciaRepository;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.efetivo.model.TipoEscalaItem;
+import com.demo.MVPGCM.modules.armamento.model.Arma;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaChecklistRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaEquipamentoRepository;
+import com.demo.MVPGCM.modules.efetivo.model.EscalaItem;
+import com.demo.MVPGCM.modules.efetivo.model.EscalaOcorrencia;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaRepository;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
+import com.demo.MVPGCM.modules.efetivo.model.StatusEscala;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.TipoOcorrencia;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.repository.*;

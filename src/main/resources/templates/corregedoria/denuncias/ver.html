@@ -4,220 +4,327 @@
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main-content" id="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-envelope-open-text"></i> Denuncia <span th:text="${denuncia.protocolo}">DEN-001</span></h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria}">Corregedoria</a></li>
-                        <li class="breadcrumb-item"><a th:href="@{/corregedoria/denuncias}">Denuncias</a></li>
-                        <li class="breadcrumb-item active" th:text="${denuncia.protocolo}">DEN-001</li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="btn-group">
-                <a th:if="${denuncia.permiteEdicao()}" th:href="@{/corregedoria/denuncias/{id}/editar(id=${denuncia.id})}" class="btn btn-secondary">
-                    <i class="fas fa-edit"></i> Editar
-                </a>
-                <a th:if="${denuncia.status.name() == 'RECEBIDA'}" th:href="@{/corregedoria/denuncias/{id}/iniciar-analise(id=${denuncia.id})}"
-                   class="btn btn-primary" onclick="return confirm('Iniciar analise desta denuncia?')">
-                    <i class="fas fa-search"></i> Iniciar Analise
-                </a>
-                <a th:if="${denuncia.status.name() == 'EM_ANALISE'}" th:href="@{/corregedoria/denuncias/{id}/parecer(id=${denuncia.id})}" class="btn btn-warning">
-                    <i class="fas fa-gavel"></i> Emitir Parecer
-                </a>
-            </div>
-        </div>
-
-        <!-- Alertas -->
-        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show">
+    <main class="main corregedoria-page" id="main-content">
+        <!-- ================================================================
+             FEEDBACK MESSAGES
+             ================================================================ -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2" aria-hidden="true"></i>
             <span th:text="${mensagem}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
-        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
             <span th:text="${erro}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
 
-        <div class="grid-2">
-            <!-- Dados da Denuncia -->
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-file-alt"></i> Dados da Denuncia</h5>
-                    <span class="badge" th:classappend="'bg-' + ${denuncia.status.cor}" th:text="${denuncia.status.descricao}">Status</span>
+        <!-- ================================================================
+             PAGE HEADER
+             ================================================================ -->
+        <header class="gov-page-header">
+            <div class="gov-page-title">
+                <div class="gov-page-icon" aria-hidden="true">
+                    <i class="fas fa-envelope-open-text"></i>
                 </div>
-                <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Protocolo</dt>
-                        <dd class="col-sm-8" th:text="${denuncia.protocolo}">DEN-001</dd>
+                <div>
+                    <h1>Denuncia <span th:text="${denuncia.protocolo}">DEN-001</span></h1>
+                    <nav class="gov-breadcrumb" aria-label="Breadcrumb">
+                        <a th:href="@{/corregedoria}">Corregedoria</a>
+                        <span class="separator">/</span>
+                        <a th:href="@{/corregedoria/denuncias}">Denuncias</a>
+                        <span class="separator">/</span>
+                        <span class="current" th:text="${denuncia.protocolo}">DEN-001</span>
+                    </nav>
+                </div>
+            </div>
+        </header>
 
-                        <dt class="col-sm-4">Tipo</dt>
-                        <dd class="col-sm-8">
-                            <span class="badge" th:classappend="${denuncia.tipo.name() == 'ANONIMA' ? 'bg-secondary' : 'bg-info'}"
-                                  th:text="${denuncia.tipo.descricao}">Tipo</span>
-                        </dd>
+        <!-- ================================================================
+             TOOLBAR
+             ================================================================ -->
+        <nav class="gov-toolbar" aria-label="Acoes rapidas">
+            <span class="gov-toolbar-label">Acoes:</span>
 
-                        <dt class="col-sm-4">Data Recebimento</dt>
-                        <dd class="col-sm-8" th:text="${#temporals.format(denuncia.dataRecebimento, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</dd>
+            <a th:href="@{/corregedoria/denuncias}" class="gov-toolbar-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Voltar</span>
+            </a>
 
-                        <dt class="col-sm-4">Data dos Fatos</dt>
-                        <dd class="col-sm-8" th:text="${denuncia.dataFatos != null ? #temporals.format(denuncia.dataFatos, 'dd/MM/yyyy') : '-'}">01/01/2024</dd>
+            <span class="gov-toolbar-divider"></span>
 
-                        <dt class="col-sm-4">Local dos Fatos</dt>
-                        <dd class="col-sm-8" th:text="${denuncia.localFatos ?: '-'}">Local</dd>
+            <a th:if="${denuncia.permiteEdicao()}"
+               th:href="@{/corregedoria/denuncias/{id}/editar(id=${denuncia.id})}"
+               class="gov-toolbar-btn">
+                <i class="fas fa-edit"></i>
+                <span>Editar</span>
+            </a>
+
+            <a th:if="${denuncia.status.name() == 'RECEBIDA'}"
+               th:href="@{/corregedoria/denuncias/{id}/iniciar-analise(id=${denuncia.id})}"
+               class="gov-toolbar-btn btn-primary"
+               onclick="return confirm('Iniciar analise desta denuncia?')">
+                <i class="fas fa-search"></i>
+                <span>Iniciar Analise</span>
+            </a>
+
+            <a th:if="${denuncia.status.name() == 'EM_ANALISE'}"
+               th:href="@{/corregedoria/denuncias/{id}/parecer(id=${denuncia.id})}"
+               class="gov-toolbar-btn" style="background: var(--gov-warning); color: white; border-color: var(--gov-warning);">
+                <i class="fas fa-gavel"></i>
+                <span>Emitir Parecer</span>
+            </a>
+
+            <span th:if="${denuncia.podeInstaurarSindicancia()}" class="gov-toolbar-divider"></span>
+
+            <a th:if="${denuncia.podeInstaurarSindicancia()}"
+               th:href="@{/corregedoria/sindicancias/nova(denunciaId=${denuncia.id})}"
+               class="gov-toolbar-btn" style="background: var(--gov-warning); color: white; border-color: var(--gov-warning);">
+                <i class="fas fa-search"></i>
+                <span>Instaurar Sindicancia</span>
+            </a>
+        </nav>
+
+        <!-- ================================================================
+             CONTENT GRID
+             ================================================================ -->
+        <div class="gov-detail-grid">
+            <!-- Dados da Denuncia -->
+            <section class="gov-card">
+                <header class="gov-card-header">
+                    <h2 class="gov-card-title">
+                        <i class="fas fa-file-alt" aria-hidden="true"></i>
+                        Dados da Denuncia
+                    </h2>
+                    <span class="gov-badge"
+                          th:classappend="${denuncia.status.name() == 'RECEBIDA' ? 'badge-warning' : (denuncia.status.name() == 'EM_ANALISE' ? 'badge-info' : (denuncia.status.name() == 'PROCEDENTE' ? 'badge-success' : 'badge-secondary'))}"
+                          th:text="${denuncia.status.descricao}">Status</span>
+                </header>
+                <div class="gov-card-body">
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Protocolo</dt>
+                            <dd class="gov-dd" th:text="${denuncia.protocolo}">DEN-001</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Tipo</dt>
+                            <dd class="gov-dd">
+                                <span class="gov-badge"
+                                      th:classappend="${denuncia.tipo.name() == 'ANONIMA' ? 'badge-secondary' : 'badge-info'}"
+                                      th:text="${denuncia.tipo.descricao}">Tipo</span>
+                            </dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Recebimento</dt>
+                            <dd class="gov-dd" th:text="${#temporals.format(denuncia.dataRecebimento, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Data dos Fatos</dt>
+                            <dd class="gov-dd" th:text="${denuncia.dataFatos != null ? #temporals.format(denuncia.dataFatos, 'dd/MM/yyyy') : '-'}">01/01/2024</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Local dos Fatos</dt>
+                            <dd class="gov-dd" th:text="${denuncia.localFatos ?: '-'}">Local</dd>
+                        </div>
                     </dl>
                 </div>
-            </div>
+            </section>
 
             <!-- GCM Denunciado -->
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-user-shield"></i> GCM Denunciado</h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Matricula</dt>
-                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.matricula}">001</dd>
-
-                        <dt class="col-sm-4">Nome</dt>
-                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.nome}">Nome do GCM</dd>
-
-                        <dt class="col-sm-4">Posto</dt>
-                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.posto?.descricao ?: '-'}">GCM</dd>
-
-                        <dt class="col-sm-4">Situacao</dt>
-                        <dd class="col-sm-8" th:text="${denuncia.gcmDenunciado.situacao?.descricao ?: '-'}">Ativo</dd>
-                    </dl>
-                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${denuncia.gcmDenunciado.id})}" class="btn btn-sm btn-outline-primary">
-                        <i class="fas fa-history"></i> Ver Historico Disciplinar
+            <section class="gov-card">
+                <header class="gov-card-header">
+                    <h2 class="gov-card-title">
+                        <i class="fas fa-user-shield" aria-hidden="true"></i>
+                        GCM Denunciado
+                    </h2>
+                    <a th:href="@{/corregedoria/gcm/{id}/historico(id=${denuncia.gcmDenunciado.id})}"
+                       class="gov-card-action">
+                        Ver Historico <i class="fas fa-arrow-right"></i>
                     </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Descricao dos Fatos -->
-        <div class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-align-left"></i> Descricao dos Fatos</h5>
-            </div>
-            <div class="card-body">
-                <p th:text="${denuncia.descricao}" style="white-space: pre-wrap;">Descricao...</p>
-            </div>
-        </div>
-
-        <!-- Denunciante (se nao anonima) -->
-        <div th:if="${!denuncia.isAnonima() and denuncia.denuncianteNome != null}" class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-user"></i> Dados do Denunciante</h5>
-            </div>
-            <div class="card-body">
-                <dl class="row">
-                    <dt class="col-sm-3">Nome</dt>
-                    <dd class="col-sm-9" th:text="${denuncia.denuncianteNome ?: '-'}">Nome</dd>
-
-                    <dt class="col-sm-3">CPF</dt>
-                    <dd class="col-sm-9" th:text="${denuncia.denuncianteCpf ?: '-'}">CPF</dd>
-
-                    <dt class="col-sm-3">Telefone</dt>
-                    <dd class="col-sm-9" th:text="${denuncia.denuncianteTelefone ?: '-'}">Telefone</dd>
-
-                    <dt class="col-sm-3">Email</dt>
-                    <dd class="col-sm-9" th:text="${denuncia.denuncianteEmail ?: '-'}">Email</dd>
-                </dl>
-            </div>
-        </div>
-
-        <!-- Parecer -->
-        <div th:if="${denuncia.parecerAdmissibilidade != null}" class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-gavel"></i> Parecer</h5>
-            </div>
-            <div class="card-body">
-                <dl class="row">
-                    <dt class="col-sm-3">Data</dt>
-                    <dd class="col-sm-9" th:text="${denuncia.dataParecer != null ? #temporals.format(denuncia.dataParecer, 'dd/MM/yyyy HH:mm') : '-'}">Data</dd>
-
-                    <dt class="col-sm-3">Responsavel</dt>
-                    <dd class="col-sm-9" th:text="${denuncia.usuarioParecer?.nome ?: '-'}">Usuario</dd>
-                </dl>
-                <hr>
-                <p th:text="${denuncia.parecerAdmissibilidade}" style="white-space: pre-wrap;">Parecer...</p>
-            </div>
-        </div>
-
-        <!-- Processos Vinculados -->
-        <div th:if="${denuncia.temSindicancia() or denuncia.temPAD()}" class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-link"></i> Processos Vinculados</h5>
-            </div>
-            <div class="card-body">
-                <div th:if="${denuncia.temSindicancia()}" class="mb-2">
-                    <strong><i class="fas fa-search"></i> Sindicancia:</strong>
-                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${denuncia.sindicancia.id})}" th:text="${denuncia.sindicancia.numero}">SIN-001</a>
-                    <span class="badge" th:classappend="'bg-' + ${denuncia.sindicancia.status.cor}" th:text="${denuncia.sindicancia.status.descricao}">Status</span>
-                </div>
-                <div th:if="${denuncia.temPAD()}">
-                    <strong><i class="fas fa-gavel"></i> PAD:</strong>
-                    <a th:href="@{/corregedoria/pads/{id}(id=${denuncia.pad.id})}" th:text="${denuncia.pad.numero}">PAD-001</a>
-                    <span class="badge" th:classappend="'bg-' + ${denuncia.pad.status.cor}" th:text="${denuncia.pad.status.descricao}">Status</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Anexos -->
-        <div class="card mt-3">
-            <div class="card-header">
-                <h5><i class="fas fa-paperclip"></i> Anexos</h5>
-            </div>
-            <div class="card-body">
-                <div th:if="${#lists.isEmpty(anexos)}" class="text-center text-muted py-3">
-                    <i class="fas fa-folder-open fa-2x mb-2"></i>
-                    <p>Nenhum anexo</p>
-                </div>
-                <ul th:if="${not #lists.isEmpty(anexos)}" class="list-group">
-                    <li th:each="anexo : ${anexos}" class="list-group-item d-flex justify-content-between align-items-center">
-                        <div>
-                            <i th:classappend="${anexo.isImagem() ? 'fas fa-image' : (anexo.isPdf() ? 'fas fa-file-pdf' : 'fas fa-file')}"></i>
-                            <span th:text="${anexo.nomeArquivo}">arquivo.pdf</span>
-                            <small class="text-muted" th:text="${anexo.tamanhoFormatado}">(100 KB)</small>
+                </header>
+                <div class="gov-card-body">
+                    <dl class="gov-dl">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Matricula</dt>
+                            <dd class="gov-dd" th:text="${denuncia.gcmDenunciado.matricula}">001</dd>
                         </div>
-                        <a th:href="@{/corregedoria/denuncias/anexo/{id}(id=${anexo.id})}" class="btn btn-sm btn-outline-primary" target="_blank">
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Nome</dt>
+                            <dd class="gov-dd" th:text="${denuncia.gcmDenunciado.nome}">Nome do GCM</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Posto</dt>
+                            <dd class="gov-dd" th:text="${denuncia.gcmDenunciado.posto?.descricao ?: '-'}">GCM</dd>
+                        </div>
+                        <div class="gov-dl-row">
+                            <dt class="gov-dt">Situacao</dt>
+                            <dd class="gov-dd" th:text="${denuncia.gcmDenunciado.situacao?.descricao ?: '-'}">Ativo</dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================================================================
+             DESCRICAO DOS FATOS
+             ================================================================ -->
+        <section class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <i class="fas fa-align-left" aria-hidden="true"></i>
+                    Descricao dos Fatos
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <p class="gov-prose" th:text="${denuncia.descricao}">Descricao...</p>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             DADOS DO DENUNCIANTE (se nao anonima)
+             ================================================================ -->
+        <section th:if="${!denuncia.isAnonima() and denuncia.denuncianteNome != null}" class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <i class="fas fa-user" aria-hidden="true"></i>
+                    Dados do Denunciante
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <dl class="gov-dl">
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">Nome</dt>
+                        <dd class="gov-dd" th:text="${denuncia.denuncianteNome ?: '-'}">Nome</dd>
+                    </div>
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">CPF</dt>
+                        <dd class="gov-dd" th:text="${denuncia.denuncianteCpf ?: '-'}">CPF</dd>
+                    </div>
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">Telefone</dt>
+                        <dd class="gov-dd" th:text="${denuncia.denuncianteTelefone ?: '-'}">Telefone</dd>
+                    </div>
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">Email</dt>
+                        <dd class="gov-dd" th:text="${denuncia.denuncianteEmail ?: '-'}">Email</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PARECER
+             ================================================================ -->
+        <section th:if="${denuncia.parecerAdmissibilidade != null}" class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <i class="fas fa-gavel" aria-hidden="true"></i>
+                    Parecer
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <dl class="gov-dl">
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">Data</dt>
+                        <dd class="gov-dd" th:text="${denuncia.dataParecer != null ? #temporals.format(denuncia.dataParecer, 'dd/MM/yyyy HH:mm') : '-'}">Data</dd>
+                    </div>
+                    <div class="gov-dl-row">
+                        <dt class="gov-dt">Responsavel</dt>
+                        <dd class="gov-dd" th:text="${denuncia.usuarioParecer?.nome ?: '-'}">Usuario</dd>
+                    </div>
+                </dl>
+                <hr style="border-color: var(--gov-slate-200); margin: 1rem 0;">
+                <p class="gov-prose" th:text="${denuncia.parecerAdmissibilidade}">Parecer...</p>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PROCESSOS VINCULADOS
+             ================================================================ -->
+        <section th:if="${denuncia.temSindicancia() or denuncia.temPAD()}" class="gov-card mb-6">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <i class="fas fa-link" aria-hidden="true"></i>
+                    Processos Vinculados
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <div th:if="${denuncia.temSindicancia()}" class="gov-linked-process">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <strong>Sindicancia:</strong>
+                    <a th:href="@{/corregedoria/sindicancias/{id}(id=${denuncia.sindicancia.id})}"
+                       th:text="${denuncia.sindicancia.numero}"
+                       class="gov-link">SIN-001</a>
+                    <span class="gov-badge"
+                          th:classappend="'badge-' + ${denuncia.sindicancia.status.cor}"
+                          th:text="${denuncia.sindicancia.status.descricao}">Status</span>
+                </div>
+                <div th:if="${denuncia.temPAD()}" class="gov-linked-process">
+                    <i class="fas fa-gavel" aria-hidden="true"></i>
+                    <strong>PAD:</strong>
+                    <a th:href="@{/corregedoria/pads/{id}(id=${denuncia.pad.id})}"
+                       th:text="${denuncia.pad.numero}"
+                       class="gov-link">PAD-001</a>
+                    <span class="gov-badge"
+                          th:classappend="'badge-' + ${denuncia.pad.status.cor}"
+                          th:text="${denuncia.pad.status.descricao}">Status</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             ANEXOS
+             ================================================================ -->
+        <section class="gov-card">
+            <header class="gov-card-header">
+                <h2 class="gov-card-title">
+                    <i class="fas fa-paperclip" aria-hidden="true"></i>
+                    Anexos
+                </h2>
+            </header>
+            <div class="gov-card-body">
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(anexos)}" class="gov-empty-state">
+                    <svg class="gov-empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <h4 class="gov-empty-title">Nenhum anexo</h4>
+                    <p class="gov-empty-text">Esta denuncia ainda nao possui arquivos anexados.</p>
+                </div>
+
+                <!-- Attachment List -->
+                <div th:unless="${#lists.isEmpty(anexos)}" class="gov-attachment-list">
+                    <div th:each="anexo : ${anexos}" class="gov-attachment-item">
+                        <div class="gov-attachment-info">
+                            <i class="gov-attachment-icon"
+                               th:classappend="${anexo.isImagem() ? 'fas fa-image' : (anexo.isPdf() ? 'fas fa-file-pdf' : 'fas fa-file')}"
+                               aria-hidden="true"></i>
+                            <span class="gov-attachment-name" th:text="${anexo.nomeArquivo}">arquivo.pdf</span>
+                            <span class="gov-attachment-size" th:text="${anexo.tamanhoFormatado}">(100 KB)</span>
+                        </div>
+                        <a th:href="@{/corregedoria/denuncias/anexo/{id}(id=${anexo.id})}"
+                           class="gov-action-btn btn-view"
+                           target="_blank"
+                           title="Baixar arquivo">
                             <i class="fas fa-download"></i>
                         </a>
-                    </li>
-                </ul>
-
-                <!-- Form para adicionar anexo -->
-                <form th:if="${denuncia.permiteEdicao()}" th:action="@{/corregedoria/denuncias/{id}/anexo(id=${denuncia.id})}" method="post" enctype="multipart/form-data" class="mt-3">
-                    <div class="row g-2">
-                        <div class="col-md-6">
-                            <input type="file" name="arquivo" class="form-control" required />
-                        </div>
-                        <div class="col-md-4">
-                            <input type="text" name="descricao" class="form-control" placeholder="Descricao (opcional)" />
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-upload"></i> Enviar
-                            </button>
-                        </div>
                     </div>
+                </div>
+
+                <!-- Upload Form -->
+                <form th:if="${denuncia.permiteEdicao()}"
+                      th:action="@{/corregedoria/denuncias/{id}/anexo(id=${denuncia.id})}"
+                      method="post" enctype="multipart/form-data"
+                      class="gov-upload-form">
+                    <input type="file" name="arquivo" class="gov-input" required />
+                    <input type="text" name="descricao" class="gov-input" placeholder="Descricao (opcional)" />
+                    <button type="submit" class="gov-btn gov-btn-primary">
+                        <i class="fas fa-upload" aria-hidden="true"></i>
+                        Enviar
+                    </button>
                 </form>
             </div>
-        </div>
-
-        <!-- Acoes -->
-        <div class="form-actions mt-3">
-            <a th:href="@{/corregedoria/denuncias}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i> Voltar
-            </a>
-            <div th:if="${denuncia.podeInstaurarSindicancia()}" class="btn-group">
-                <a th:href="@{/corregedoria/sindicancias/nova(denunciaId=${denuncia.id})}" class="btn btn-warning">
-                    <i class="fas fa-search"></i> Instaurar Sindicancia
-                </a>
-            </div>
-        </div>
+        </section>
     </main>
 
     <div th:replace="~{fragments/layout :: footer}"></div>

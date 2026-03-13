@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Municao - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <style>
+        /* ================================================================
+           PREMIUM VISUAL - Estoque de Municao
+           Palantir/Bloomberg Terminal Aesthetic
+           ================================================================ */
+
+        /* Page Header - Dark Premium */
+        .page-header-dark {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .page-header-dark h1 {
+            color: #fff;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header-dark h1 i {
+            color: #10b981;
+        }
+
+        .page-header-dark .subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-header-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-header-primary:hover {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+        }
+
+        .btn-header-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-header-outline:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .btn-header-info {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-header-info:hover {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+        }
+
+        /* KPI Section */
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card-premium {
+            background: #fff;
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            border-left: 4px solid #64748b;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+        }
+
+        .kpi-card-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .kpi-card-premium.success { border-left-color: #10b981; }
+        .kpi-card-premium.info { border-left-color: #3b82f6; }
+        .kpi-card-premium.warning { border-left-color: #f59e0b; }
+        .kpi-card-premium.danger { border-left-color: #ef4444; }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-card-premium.success .kpi-value { color: #059669; }
+        .kpi-card-premium.info .kpi-value { color: #2563eb; }
+        .kpi-card-premium.warning .kpi-value { color: #d97706; }
+        .kpi-card-premium.danger .kpi-value { color: #dc2626; }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .kpi-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #3b82f6;
+            text-decoration: none;
+            margin-top: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .kpi-link:hover {
+            color: #1d4ed8;
+        }
+
+        /* Attention Panel */
+        .atencao-panel {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid #f59e0b;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .atencao-panel.danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-color: #ef4444;
+        }
+
+        .atencao-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .atencao-header i {
+            font-size: 1.25rem;
+            color: #d97706;
+        }
+
+        .atencao-panel.danger .atencao-header i {
+            color: #dc2626;
+        }
+
+        .atencao-header h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #92400e;
+            margin: 0;
+        }
+
+        .atencao-panel.danger .atencao-header h3 {
+            color: #991b1b;
+        }
+
+        .atencao-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .atencao-item-clickable {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.8);
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .atencao-item-clickable:hover {
+            background: #fff;
+            border-color: #f59e0b;
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .atencao-panel.danger .atencao-item-clickable:hover {
+            border-color: #ef4444;
+        }
+
+        .atencao-item-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .atencao-item-icon {
+            width: 32px;
+            height: 32px;
+            background: #fef3c7;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d97706;
+        }
+
+        .atencao-panel.danger .atencao-item-icon {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .atencao-item-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .atencao-item-arrow {
+            color: #94a3b8;
+            transition: transform 0.2s;
+        }
+
+        .atencao-item-clickable:hover .atencao-item-arrow {
+            transform: translateX(4px);
+            color: #f59e0b;
+        }
+
+        /* Content Card */
+        .content-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .content-card-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .content-card-title i {
+            color: #10b981;
+        }
+
+        .content-card-body {
+            padding: 1.5rem;
+        }
+
+        /* Calibre Grid */
+        .calibre-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .calibre-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .calibre-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+        }
+
+        .calibre-card.critical {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .calibre-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .calibre-card.critical .calibre-value {
+            color: #dc2626;
+        }
+
+        .calibre-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .calibre-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #fee2e2;
+            color: #991b1b;
+            margin-top: 0.75rem;
+        }
+
+        .calibre-link {
+            display: block;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .calibre-link a {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #0ea5e9;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .calibre-link a:hover {
+            color: #0284c7;
+        }
+
+        /* Empty State */
+        .empty-state-premium {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        .empty-icon i {
+            font-size: 2rem;
+            color: #94a3b8;
+        }
+
+        .empty-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-text {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #10b981;
+            color: #fff;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .empty-action:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header-dark {
+                padding: 1.5rem;
+            }
+
+            .page-header-dark h1 {
+                font-size: 1.25rem;
+            }
+
+            .header-actions {
+                flex-direction: column;
+            }
+
+            .kpi-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .calibre-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+
+    <main class="main" id="main-content">
+        <!-- Feedback Messages -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Page Header -->
+        <header class="page-header-dark">
+            <h1><i class="fas fa-box"></i> Estoque de Municao</h1>
+            <p class="subtitle">Controle de saldo, lotes e movimentacoes de municoes</p>
+            <div class="header-actions">
+                <a th:href="@{/armamento}" class="btn-header btn-header-outline">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+                <a th:href="@{/armamento/municoes/lotes}" class="btn-header btn-header-info">
+                    <i class="fas fa-cubes"></i> Gerenciar Lotes
+                </a>
+                <a th:href="@{/armamento/municoes/movimentacao}" class="btn-header btn-header-outline">
+                    <i class="fas fa-exchange-alt"></i> Movimentacoes
+                </a>
+                <a th:href="@{/armamento/municoes/lotes/novo}" class="btn-header btn-header-primary">
+                    <i class="fas fa-plus"></i> Novo Lote
+                </a>
+            </div>
+        </header>
+
+        <!-- KPI Section -->
+        <section class="kpi-section">
+            <div class="kpi-card-premium success">
+                <div class="kpi-value" th:text="${estatisticas.saldoTotal}">0</div>
+                <div class="kpi-label">Saldo Total (un)</div>
+            </div>
+            <a th:href="@{/armamento/municoes/lotes}" class="kpi-card-premium info" style="text-decoration: none; cursor: pointer;">
+                <div class="kpi-value" th:text="${estatisticas.totalLotes}">0</div>
+                <div class="kpi-label">Lotes Ativos</div>
+                <span class="kpi-link">Ver lotes <i class="fas fa-arrow-right"></i></span>
+            </a>
+            <div class="kpi-card-premium">
+                <div class="kpi-value" th:text="${estatisticas.entradasMes}">0</div>
+                <div class="kpi-label">Entradas (Mes)</div>
+            </div>
+            <div class="kpi-card-premium warning">
+                <div class="kpi-value" th:text="${estatisticas.saidasMes}">0</div>
+                <div class="kpi-label">Saidas (Mes)</div>
+            </div>
+        </section>
+
+        <!-- Alert Panel -->
+        <div th:if="${alertas.total > 0}" class="atencao-panel" th:classappend="${alertas.lotesVencidos > 0 ? 'danger' : ''}">
+            <div class="atencao-header">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Pendencias de Estoque Detectadas</h3>
+            </div>
+            <div class="atencao-list">
+                <a th:if="${alertas.estoqueBaixo > 0}" th:href="@{/armamento/municoes/alertas}" class="atencao-item-clickable">
+                    <div class="atencao-item-content">
+                        <div class="atencao-item-icon">
+                            <i class="fas fa-battery-quarter"></i>
+                        </div>
+                        <span class="atencao-item-text" th:text="${alertas.estoqueBaixo + ' calibre(s) com estoque abaixo do minimo'}">Estoque baixo</span>
+                    </div>
+                    <i class="fas fa-chevron-right atencao-item-arrow"></i>
+                </a>
+                <a th:if="${alertas.lotesVencidos > 0}" th:href="@{/armamento/municoes/alertas}" class="atencao-item-clickable">
+                    <div class="atencao-item-content">
+                        <div class="atencao-item-icon">
+                            <i class="fas fa-calendar-times"></i>
+                        </div>
+                        <span class="atencao-item-text" th:text="${alertas.lotesVencidos + ' lote(s) vencido(s)'}">Lotes vencidos</span>
+                    </div>
+                    <i class="fas fa-chevron-right atencao-item-arrow"></i>
+                </a>
+                <a th:if="${alertas.lotesVencendo > 0}" th:href="@{/armamento/municoes/alertas}" class="atencao-item-clickable">
+                    <div class="atencao-item-content">
+                        <div class="atencao-item-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <span class="atencao-item-text" th:text="${alertas.lotesVencendo + ' lote(s) vencendo nos proximos 90 dias'}">Lotes vencendo</span>
+                    </div>
+                    <i class="fas fa-chevron-right atencao-item-arrow"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Calibre Grid Section -->
+        <section class="content-card">
+            <header class="content-card-header">
+                <h2 class="content-card-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Saldo por Calibre Nominal
+                </h2>
+            </header>
+
+            <div class="content-card-body">
+                <!-- Empty State -->
+                <div th:if="${saldoPorCalibre == null or saldoPorCalibre.isEmpty()}" class="empty-state-premium">
+                    <div class="empty-icon">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h3 class="empty-title">Nenhuma municao em estoque</h3>
+                    <p class="empty-text">Comece cadastrando um lote de municao para iniciar o controle.</p>
+                    <a th:href="@{/armamento/municoes/lotes/novo}" class="empty-action">
+                        <i class="fas fa-plus"></i> Cadastrar Primeiro Lote
+                    </a>
+                </div>
+
+                <!-- Calibre Grid -->
+                <div th:unless="${saldoPorCalibre == null or saldoPorCalibre.isEmpty()}" class="calibre-grid">
+                    <article th:each="entry : ${saldoPorCalibre}"
+                             class="calibre-card"
+                             th:classappend="${entry.value < 100 ? 'critical' : ''}">
+                        <div class="calibre-value" th:text="${entry.value}">0</div>
+                        <div class="calibre-label" th:text="${entry.key.descricao}">Calibre</div>
+                        <div th:if="${entry.value < 100}" class="calibre-badge">
+                            <i class="fas fa-exclamation-triangle"></i> Estoque Critico
+                        </div>
+                        <div class="calibre-link">
+                            <a th:href="@{/armamento/municoes/lotes?calibreId={id}(id=${entry.key})}">
+                                Ver Lotes <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

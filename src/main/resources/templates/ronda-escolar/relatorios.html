@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Relatórios - Ronda Escolar')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main">
+        <!-- CABEÇALHO E BREADCRUMB -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/ronda-escolar}">Ronda Escolar</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Relatórios Operacionais</li>
+            </ol>
+        </nav>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">Relatórios e Estatísticas</h2>
+                    <span class="text-muted text-sm">Análise de produtividade e cobertura escolar</span>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/ronda-escolar}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTRO DE PERÍODO -->
+        <div class="card mb-4">
+            <div class="card-body py-3">
+                <form th:action="@{/ronda-escolar/relatorios}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label text-xs font-weight-bold uppercase">Início do Período</label>
+                        <input type="date" name="dataInicio" class="form-control form-control-sm" th:value="${dataInicio}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-xs font-weight-bold uppercase">Fim do Período</label>
+                        <input type="date" name="dataFim" class="form-control form-control-sm" th:value="${dataFim}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100 font-weight-bold">
+                            <i class="fas fa-sync-alt mr-1"></i> Filtrar
+                        </button>
+                    </div>
+                    <div class="col-md-2" th:if="${dataInicio != null or dataFim != null}">
+                        <a th:href="@{/ronda-escolar/relatorios}" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="fas fa-times mr-1"></i> Limpar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- KPI GRID - PADRÃO OPERACIONAL (SEM ÍCONES) -->
+        <div class="kpi-grid mb-4">
+            <div class="kpi-card kpi-primary">
+                <span class="kpi-value" th:text="${kpis.totalEscolas}">0</span>
+                <span class="kpi-label">ESCOLAS CADASTRADAS</span>
+            </div>
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${kpis.rondasMes}">0</span>
+                <span class="kpi-label">RONDAS REALIZADAS</span>
+            </div>
+            <div class="kpi-card kpi-info">
+                <span class="kpi-value" th:text="${kpis.escolasVisitadasMes}">0</span>
+                <span class="kpi-label">UNIDADES ATENDIDAS</span>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <span class="kpi-value" th:text="${kpis.ocorrenciasMes}">0</span>
+                <span class="kpi-label">OCORRÊNCIAS</span>
+            </div>
+            <div class="kpi-card kpi-neutral">
+                <span class="kpi-value" th:text="${kpis.mediaDuracaoRonda ?: '-'}">-</span>
+                <span class="kpi-label">DURAÇÃO MÉDIA</span>
+            </div>
+        </div>
+
+        <!-- DASHBOARD DE DADOS -->
+        <div class="row g-4 mb-4">
+            <!-- Escolas por Tipo -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-light py-2 border-bottom-0">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase text-muted"><i class="fas fa-chart-pie mr-2"></i> Unidades por Tipo</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="pl-3">TIPO DE UNIDADE</th>
+                                        <th class="text-right pr-3">QTD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="entry : ${escolasPorTipo}">
+                                        <td class="pl-3 py-2 text-sm" th:text="${entry.key.descricao}">Tipo</td>
+                                        <td class="text-right pr-3 font-mono font-weight-bold" th:text="${entry.value}">0</td>
+                                    </tr>
+                                    <tr th:if="${escolasPorTipo == null or escolasPorTipo.isEmpty()}">
+                                        <td colspan="2" class="text-center py-4 text-muted text-xs">Sem dados disponíveis</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ocorrências por Tipo -->
+            <div class="col-md-6">
+                <div class="card h-100 border-warning">
+                    <div class="card-header bg-warning-light py-2 border-bottom-0">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase text-warning-dark"><i class="fas fa-exclamation-circle mr-2"></i> Incidência por Tipo</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="pl-3">TIPO DE OCORRÊNCIA</th>
+                                        <th class="text-right pr-3">QTD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="entry : ${ocorrenciasPorTipo}">
+                                        <td class="pl-3 py-2 text-sm" th:text="${entry.key.descricao}">Tipo</td>
+                                        <td class="text-right pr-3 font-mono font-weight-bold" th:text="${entry.value}">0</td>
+                                    </tr>
+                                    <tr th:if="${ocorrenciasPorTipo == null or ocorrenciasPorTipo.isEmpty()}">
+                                        <td colspan="2" class="text-center py-4 text-muted text-xs">Nenhuma ocorrência registrada no período</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Escolas por Bairro -->
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-light py-2 border-bottom-0">
+                        <h3 class="mb-0 text-xs font-weight-bold uppercase text-muted"><i class="fas fa-map-marked mr-2"></i> Cobertura por Bairro</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="pl-3">BAIRRO / REGIÃO</th>
+                                        <th class="text-center">UNIDADES</th>
+                                        <th class="text-center">RONDAS NO PERÍODO</th>
+                                        <th class="text-right pr-3">EFETIVIDADE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="entry : ${escolasPorBairro}">
+                                        <td class="pl-3 py-2 text-sm font-weight-600" th:text="${entry.key}">Bairro</td>
+                                        <td class="text-center font-mono" th:text="${entry.value}">0</td>
+                                        <td class="text-center font-mono">-</td>
+                                        <td class="text-right pr-3">
+                                            <span class="status-dot bg-success"></span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${escolasPorBairro == null or escolasPorBairro.isEmpty()}">
+                                        <td colspan="4" class="text-center py-4 text-muted text-xs">Sem dados geográficos disponíveis</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <link rel="stylesheet" th:href="@{/css/gestao-ronda-escolar.css}">
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,8 +1,8 @@
 package com.demo.MVPGCM.dto;
 
-import com.demo.MVPGCM.model.Gcm;
-import com.demo.MVPGCM.model.PostoGcm;
-import com.demo.MVPGCM.model.SituacaoGcm;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.PostoGcm;
+import com.demo.MVPGCM.modules.efetivo.model.SituacaoGcm;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -1,0 +1,1547 @@
+﻿/**
+ * Escalas Extras Lista CSS - Control GCM
+ * Visual tatico/policial profissional
+ * Seguindo padrao de escala-lista.css
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Navy (Design System)
+   ========================================================================== */
+
+.escalas-extras-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+}
+
+.escalas-extras-page .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.escalas-extras-page .page-header-content p {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.escalas-extras-page .page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.escalas-extras-page .btn-header-action {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+}
+
+.escalas-extras-page .btn-header-action:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    color: #fff;
+}
+
+.escalas-extras-page .btn-header-action.btn-header-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+
+/* ==========================================================================
+   2. ALERTAS SISTEMA
+   ========================================================================== */
+
+.escalas-extras-page .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border-left: 4px solid;
+}
+
+.escalas-extras-page .alert-success {
+    background: #f0fdf4;
+    color: #166534;
+    border-left-color: #22c55e;
+}
+
+.escalas-extras-page .alert-danger {
+    background: #fef2f2;
+    color: #991b1b;
+    border-left-color: #ef4444;
+}
+
+.escalas-extras-page .alert-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    opacity: 0.6;
+    color: inherit;
+}
+
+.escalas-extras-page .alert-close:hover {
+    opacity: 1;
+}
+
+
+/* ==========================================================================
+   3. KPIs - Cards compactos com border-left semantico
+   ========================================================================== */
+
+.escalas-extras-page .ee-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.escalas-extras-page .ee-kpi-card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #94a3b8;
+    transition: all 0.2s ease;
+}
+
+.escalas-extras-page .ee-kpi-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+/* Cores semanticas por data-type */
+.escalas-extras-page .ee-kpi-card[data-type="planejada"] {
+    border-left-color: #f59e0b;
+}
+
+.escalas-extras-page .ee-kpi-card[data-type="publicada"] {
+    border-left-color: #3b82f6;
+}
+
+.escalas-extras-page .ee-kpi-card[data-type="andamento"] {
+    border-left-color: var(--primary);
+}
+
+.escalas-extras-page .ee-kpi-card[data-type="concluida"] {
+    border-left-color: #10b981;
+}
+
+.escalas-extras-page .ee-kpi-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.escalas-extras-page .ee-kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1;
+}
+
+
+/* ==========================================================================
+   4. CARD PRINCIPAL COM FILTROS
+   ========================================================================== */
+
+.escalas-extras-page .ee-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.escalas-extras-page .ee-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-card-header h3 {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escalas-extras-page .ee-card-body {
+    padding: 1.25rem;
+}
+
+
+/* ==========================================================================
+   5. FILTROS
+   ========================================================================== */
+
+.escalas-extras-page .ee-filters-wrapper {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-filters-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.25rem;
+    background: #f8fafc;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    transition: all 0.2s;
+}
+
+.escalas-extras-page .ee-filters-toggle:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.escalas-extras-page .ee-filters-toggle .chevron {
+    margin-left: auto;
+    transition: transform 0.2s;
+}
+
+.escalas-extras-page .ee-filters-toggle[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+.escalas-extras-page .ee-filtros-section {
+    display: none;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-filtros-section.show {
+    display: block;
+}
+
+.escalas-extras-page .ee-filtros-section form {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.escalas-extras-page .ee-filtros-section .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.escalas-extras-page .ee-filtros-section .form-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escalas-extras-page .ee-filtros-section .form-control,
+.escalas-extras-page .ee-filtros-section .form-select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background: #ffffff;
+    min-width: 140px;
+    transition: all 0.15s;
+}
+
+.escalas-extras-page .ee-filtros-section .form-control:focus,
+.escalas-extras-page .ee-filtros-section .form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.escalas-extras-page .ee-filtros-section .btn {
+    padding: 0.5rem 1rem;
+}
+
+
+/* ==========================================================================
+   6. GRID DE CARDS DE escala extra
+   ========================================================================== */
+
+.escalas-extras-page .ee-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+}
+
+.escalas-extras-page .ee-item-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.escalas-extras-page .ee-item-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+/* Header do card */
+.escalas-extras-page .ee-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #0f172a 100%);
+    gap: 0.75rem;
+}
+
+.escalas-extras-page .ee-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.escalas-extras-page .ee-item-nome {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.escalas-extras-page .ee-item-tipo {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.6);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* Status badge */
+.escalas-extras-page .ee-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+}
+
+.escalas-extras-page .ee-status-planejada {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+}
+
+.escalas-extras-page .ee-status-publicada {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+}
+
+.escalas-extras-page .ee-status-em_andamento {
+    background: rgba(139, 92, 246, 0.2);
+    color: #a78bfa;
+}
+
+.escalas-extras-page .ee-status-concluida {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.escalas-extras-page .ee-status-cancelada {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+.escalas-extras-page .ee-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.escalas-extras-page .ee-status-em_andamento .ee-status-dot {
+    animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Body do card - Informacoes */
+.escalas-extras-page .ee-item-body {
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.escalas-extras-page .ee-item-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+.escalas-extras-page .ee-item-detail i {
+    color: #94a3b8;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.escalas-extras-page .ee-item-detail strong {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+/* Stats do card */
+.escalas-extras-page .ee-item-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-item-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.875rem;
+    border-right: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-item-stat:last-child {
+    border-right: none;
+}
+
+.escalas-extras-page .ee-item-stat-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.escalas-extras-page .ee-item-stat-value.text-success { color: #10b981; }
+.escalas-extras-page .ee-item-stat-value.text-warning { color: #f59e0b; }
+.escalas-extras-page .ee-item-stat-value.text-danger { color: #ef4444; }
+
+.escalas-extras-page .ee-item-stat-label {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 0.25rem;
+}
+
+/* Acoes do card */
+.escalas-extras-page .ee-item-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+}
+
+.escalas-extras-page .ee-item-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.625rem 1rem;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    border: none;
+    flex: 1;
+}
+
+.escalas-extras-page .ee-item-actions .btn-sm {
+    padding: 0.5rem 0.75rem;
+}
+
+.escalas-extras-page .ee-item-actions .btn-secondary {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #d1d5db;
+}
+
+.escalas-extras-page .ee-item-actions .btn-secondary:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.escalas-extras-page .ee-item-actions .btn-primary {
+    background: var(--primary-dark);
+    color: #ffffff;
+}
+
+.escalas-extras-page .ee-item-actions .btn-primary:hover {
+    background: #334155;
+}
+
+
+/* ==========================================================================
+   7. EMPTY STATE
+   ========================================================================== */
+
+.escalas-extras-page .ee-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+}
+
+.escalas-extras-page .ee-empty-state > i {
+    font-size: 3.5rem;
+    color: #cbd5e1;
+    margin-bottom: 1.5rem;
+}
+
+.escalas-extras-page .ee-empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.5rem 0;
+}
+
+.escalas-extras-page .ee-empty-state p {
+    font-size: 0.9375rem;
+    color: #64748b;
+    margin: 0 0 1.5rem 0;
+    max-width: 400px;
+    line-height: 1.5;
+}
+
+.escalas-extras-page .ee-empty-state .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.25);
+}
+
+.escalas-extras-page .ee-empty-state .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+}
+
+
+/* ==========================================================================
+   8. PAGINACAO
+   ========================================================================== */
+
+.escalas-extras-page .ee-paginacao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .paginacao-info {
+    font-size: 0.8125rem;
+    color: #64748b;
+}
+
+.escalas-extras-page .paginacao-nav {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.escalas-extras-page .paginacao-nav .btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+}
+
+
+/* ==========================================================================
+   9. FAB MOBILE
+   ========================================================================== */
+
+.escalas-extras-page .ee-fab {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+    text-decoration: none;
+    z-index: 100;
+    transition: all 0.2s ease;
+}
+
+.escalas-extras-page .ee-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.45);
+}
+
+
+/* ==========================================================================
+   10. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .escalas-extras-page .ee-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .escalas-extras-page .ee-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .escalas-extras-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.25rem 1.5rem;
+        margin: -1rem -1rem 1rem -1rem;
+    }
+
+    .escalas-extras-page .page-header-actions {
+        justify-content: flex-start;
+    }
+
+    .escalas-extras-page .ee-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+
+    .escalas-extras-page .ee-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .escalas-extras-page .ee-fab {
+        display: flex;
+    }
+
+    .escalas-extras-page .page-header-actions .btn-header-action {
+        display: none;
+    }
+
+    .escalas-extras-page .ee-filtros-section form {
+        flex-direction: column;
+    }
+
+    .escalas-extras-page .ee-filtros-section .form-control,
+    .escalas-extras-page .ee-filtros-section .form-select {
+        width: 100%;
+    }
+
+    .escalas-extras-page .ee-item-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .escalas-extras-page .ee-item-stat {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+    }
+
+    .escalas-extras-page .ee-item-stat:last-child {
+        border-bottom: none;
+    }
+
+    .escalas-extras-page .ee-item-stat-label {
+        order: -1;
+        margin-top: 0;
+    }
+
+    .escalas-extras-page .ee-paginacao {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .escalas-extras-page .ee-kpi-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .escalas-extras-page .ee-kpi-card {
+        padding: 1rem;
+    }
+
+    .escalas-extras-page .ee-kpi-value {
+        font-size: 1.5rem;
+    }
+
+    .escalas-extras-page .ee-empty-state {
+        padding: 2.5rem 1.5rem;
+    }
+}
+
+
+/* ==========================================================================
+   11. UTILITARIOS
+   ========================================================================== */
+
+.escalas-extras-page .d-flex { display: flex; }
+.escalas-extras-page .gap-3 { gap: 0.75rem; }
+.escalas-extras-page .text-muted { color: #64748b; }
+.escalas-extras-page .d-none { display: none !important; }
+
+
+/* ==========================================================================
+   12. FORMULARIO
+   ========================================================================== */
+
+.escalas-extras-page .ee-form {
+    max-width: 800px;
+}
+
+.escalas-extras-page .ee-form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-form-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.escalas-extras-page .ee-form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 1.25rem 0;
+}
+
+.escalas-extras-page .ee-form-section-title i {
+    color: var(--primary);
+}
+
+.escalas-extras-page .ee-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.escalas-extras-page .ee-form-row-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.escalas-extras-page .ee-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.escalas-extras-page .ee-form-group-lg {
+    grid-column: span 1;
+}
+
+.escalas-extras-page .ee-form-row:not(.ee-form-row-3) .ee-form-group-lg {
+    grid-column: span 1;
+}
+
+.escalas-extras-page .ee-form-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.escalas-extras-page .ee-form-label .required {
+    color: #ef4444;
+}
+
+.escalas-extras-page .ee-form-control {
+    padding: 0.625rem 0.875rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9375rem;
+    color: #1e293b;
+    background: #ffffff;
+    transition: all 0.15s ease;
+}
+
+.escalas-extras-page .ee-form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.escalas-extras-page .ee-form-control::placeholder {
+    color: #94a3b8;
+}
+
+.escalas-extras-page textarea.ee-form-control {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.escalas-extras-page select.ee-form-control {
+    cursor: pointer;
+}
+
+.escalas-extras-page .ee-form-hint {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.escalas-extras-page .ee-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 1.5rem;
+}
+
+.escalas-extras-page .ee-form-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: none;
+}
+
+.escalas-extras-page .ee-form-actions .btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #d1d5db;
+}
+
+.escalas-extras-page .ee-form-actions .btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+.escalas-extras-page .ee-form-actions .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(30, 41, 59, 0.2);
+}
+
+.escalas-extras-page .ee-form-actions .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.3);
+}
+
+@media (max-width: 768px) {
+    .escalas-extras-page .ee-form-row,
+    .escalas-extras-page .ee-form-row-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .escalas-extras-page .ee-form-group-lg {
+        grid-column: span 1;
+    }
+
+    .escalas-extras-page .ee-form-actions {
+        flex-direction: column;
+    }
+
+    .escalas-extras-page .ee-form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+
+/* ==========================================================================
+   13. VER CONVOCAÃ‡ÃƒO - InformaÃ§Ãµes
+   ========================================================================== */
+
+.escalas-extras-page .ee-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.escalas-extras-page .ee-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.escalas-extras-page .ee-info-item label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.escalas-extras-page .ee-info-item span {
+    font-size: 0.9375rem;
+    color: #1e293b;
+}
+
+.escalas-extras-page .ee-info-item strong {
+    font-weight: 700;
+}
+
+.escalas-extras-page .ee-descricao {
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.escalas-extras-page .ee-descricao label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.escalas-extras-page .ee-descricao p {
+    font-size: 0.9375rem;
+    color: #475569;
+    margin: 0;
+    line-height: 1.6;
+}
+
+
+/* ==========================================================================
+   14. VER CONVOCAÃ‡ÃƒO - AÃ§Ãµes de Status
+   ========================================================================== */
+
+.escalas-extras-page .ee-acoes {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-acoes .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: none;
+}
+
+.escalas-extras-page .ee-acoes .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #ffffff;
+}
+
+.escalas-extras-page .ee-acoes .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.3);
+}
+
+.escalas-extras-page .ee-acoes .btn-success {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.escalas-extras-page .ee-acoes .btn-success:hover {
+    background: #059669;
+}
+
+.escalas-extras-page .ee-acoes .btn-danger {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.escalas-extras-page .ee-acoes .btn-danger:hover {
+    background: #dc2626;
+}
+
+
+/* ==========================================================================
+   15. VER CONVOCAÃ‡ÃƒO - Badge e Adicionar GCM
+   ========================================================================== */
+
+.escalas-extras-page .ee-badge {
+    background: var(--primary);
+    color: #ffffff;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.escalas-extras-page .ee-add-gcm {
+    background: #f8fafc;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.escalas-extras-page .ee-add-gcm form {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.escalas-extras-page .ee-add-gcm .ee-form-group {
+    flex: 1;
+}
+
+.escalas-extras-page .ee-add-gcm label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: block;
+    margin-bottom: 0.375rem;
+}
+
+
+/* ==========================================================================
+   16. VER CONVOCAÃ‡ÃƒO - Tabela de GCMs
+   ========================================================================== */
+
+.escalas-extras-page .table-container {
+    overflow-x: auto;
+}
+
+.escalas-extras-page .ee-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.escalas-extras-page .ee-table thead {
+    background: #f8fafc;
+}
+
+.escalas-extras-page .ee-table th {
+    padding: 0.875rem 1rem;
+    text-align: left;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.escalas-extras-page .ee-table td {
+    padding: 0.875rem 1rem;
+    font-size: 0.9375rem;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+
+.escalas-extras-page .ee-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.escalas-extras-page .ee-table .gcm-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.escalas-extras-page .ee-table .gcm-cell strong {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.escalas-extras-page .ee-table .gcm-cell small {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.escalas-extras-page .ee-table .btn-group {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.escalas-extras-page .ee-table .btn-sm {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.escalas-extras-page .ee-table .d-inline {
+    display: inline;
+}
+
+/* Badges gerais */
+.escalas-extras-page .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.escalas-extras-page .badge-success,
+.escalas-extras-page .badge-confirmado,
+.escalas-extras-page .badge-presente {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.escalas-extras-page .badge-warning,
+.escalas-extras-page .badge-pendente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.escalas-extras-page .badge-danger,
+.escalas-extras-page .badge-recusado,
+.escalas-extras-page .badge-ausente {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.escalas-extras-page .badge-info,
+.escalas-extras-page .badge-publicada {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.escalas-extras-page .badge-secondary,
+.escalas-extras-page .badge-planejada {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.escalas-extras-page .badge-primary {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+
+/* ==========================================================================
+   17. VER CONVOCAÃ‡ÃƒO - Timeline HistÃ³rico
+   ========================================================================== */
+
+.escalas-extras-page .ee-timeline {
+    position: relative;
+    padding-left: 1.5rem;
+}
+
+.escalas-extras-page .ee-timeline::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e2e8f0;
+}
+
+.escalas-extras-page .ee-timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.escalas-extras-page .ee-timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.escalas-extras-page .ee-timeline-marker {
+    position: absolute;
+    left: -1.5rem;
+    top: 0.25rem;
+    width: 12px;
+    height: 12px;
+    background: var(--primary);
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px #e2e8f0;
+}
+
+.escalas-extras-page .ee-timeline-content {
+    padding-left: 0.5rem;
+}
+
+.escalas-extras-page .ee-timeline-content strong {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #1e293b;
+    display: block;
+}
+
+.escalas-extras-page .ee-timeline-content p {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin: 0.25rem 0;
+}
+
+.escalas-extras-page .ee-timeline-content small {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+
+/* ==========================================================================
+   18. MODAL - Recusa de ConvocaÃ§Ã£o
+   ========================================================================== */
+
+.escalas-extras-page .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.escalas-extras-page .modal-content {
+    background: #ffffff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: modalSlideIn 0.2s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.escalas-extras-page .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+
+.escalas-extras-page .modal-header h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.escalas-extras-page .modal-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: #ffffff;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.escalas-extras-page .modal-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.escalas-extras-page .modal-body {
+    padding: 1.5rem;
+}
+
+.escalas-extras-page .modal-body .form-group {
+    margin-bottom: 0;
+}
+
+.escalas-extras-page .modal-body .form-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.escalas-extras-page .modal-body .form-label .required {
+    color: #ef4444;
+}
+
+.escalas-extras-page .modal-body .form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9375rem;
+    color: #1e293b;
+    resize: vertical;
+    transition: all 0.15s ease;
+}
+
+.escalas-extras-page .modal-body .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.escalas-extras-page .modal-body .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.escalas-extras-page .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.escalas-extras-page .modal-footer .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: none;
+}
+
+.escalas-extras-page .modal-footer .btn-secondary {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #d1d5db;
+}
+
+.escalas-extras-page .modal-footer .btn-secondary:hover {
+    background: #f1f5f9;
+}
+
+.escalas-extras-page .modal-footer .btn-danger {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.escalas-extras-page .modal-footer .btn-danger:hover {
+    background: #dc2626;
+}
+
+
+/* ==========================================================================
+   19. UTILITÃRIOS EXTRAS
+   ========================================================================== */
+
+.escalas-extras-page .text-danger {
+    color: #ef4444 !important;
+}
+
+.escalas-extras-page .text-success {
+    color: #10b981 !important;
+}
+
+.escalas-extras-page .text-warning {
+    color: #f59e0b !important;
+}
+
+.escalas-extras-page .d-inline {
+    display: inline !important;
+}
+
+
+/* ==========================================================================
+   20. RESPONSIVO - VER CONVOCAÃ‡ÃƒO
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .escalas-extras-page .ee-info-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .escalas-extras-page .ee-add-gcm form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .escalas-extras-page .ee-add-gcm .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .escalas-extras-page .ee-table thead {
+        display: none;
+    }
+
+    .escalas-extras-page .ee-table tbody tr {
+        display: block;
+        padding: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        background: #ffffff;
+    }
+
+    .escalas-extras-page .ee-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .escalas-extras-page .ee-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: none;
+    }
+
+    .escalas-extras-page .ee-table td::before {
+        content: attr(data-label);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .escalas-extras-page .ee-table td[data-label="AÃ§Ãµes"] {
+        justify-content: flex-end;
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .escalas-extras-page .ee-table td[data-label="AÃ§Ãµes"]::before {
+        display: none;
+    }
+
+    .escalas-extras-page .ee-acoes {
+        flex-direction: column;
+    }
+
+    .escalas-extras-page .ee-acoes .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .escalas-extras-page .modal-content {
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+    }
+}
+
+@media (max-width: 480px) {
+    .escalas-extras-page .ee-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

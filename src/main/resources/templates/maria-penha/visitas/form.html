@@ -1,0 +1,522 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Registrar Visita - Maria da Penha')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main" id="main-content">
+        <!-- Cabe&#231;alho -->
+        <div class="mp-header">
+            <div class="mp-header-info">
+                <div class="mp-breadcrumb">
+                    <a th:href="@{/maria-penha}">Maria da Penha</a>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <a th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}" th:text="${vitima.nome}">V&#237;tima</a>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span th:text="${visita.id == null ? 'Nova Visita' : 'Editar Visita'}">Visita</span>
+                </div>
+                <h1 th:text="${visita.id == null ? 'Registrar Visita' : 'Editar Visita'}">Registrar Visita</h1>
+            </div>
+            <div class="mp-header-actions">
+                <!-- Se editando, volta para detalhes da visita; Se criando, volta para perfil da v&#237;tima -->
+                <a th:if="${visita.id != null}" th:href="@{/maria-penha/visitas/{id}(id=${visita.id})}" class="btn-ghost">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    Voltar
+                </a>
+                <a th:if="${visita.id == null}" th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}" class="btn-ghost">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    Voltar
+                </a>
+            </div>
+        </div>
+
+        <!-- Erro -->
+        <div th:if="${erro}" class="mp-alert-error">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span th:text="${erro}"></span>
+        </div>
+
+        <!-- Info V&#237;tima -->
+        <div class="mp-info-box">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <div class="mp-info-content">
+                <span class="mp-info-label">V&#237;tima</span>
+                <span class="mp-info-value" th:text="${vitima.nome}">Nome</span>
+                <span class="mp-info-detail" th:text="${vitima.enderecoCompleto ?: 'Endere&#231;o n&#227;o informado'}">Endere&#231;o</span>
+            </div>
+        </div>
+
+        <!-- Formul&#225;rio -->
+        <form th:action="@{/maria-penha/visitas/salvar}" method="post" th:object="${visita}"
+              enctype="multipart/form-data" id="formVisita" class="mp-form">
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" name="vitimaId" th:value="${vitima.id}">
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+            <input type="hidden" name="precisao" id="precisao">
+
+            <div class="mp-form-grid">
+                <!-- Coluna Principal -->
+                <div class="mp-form-main">
+                    <!-- SE&#199;&#195;O: DADOS DA VISITA -->
+                    <div class="mp-form-section">
+                        <div class="mp-section-header">
+                            <h2>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                                Dados da Visita
+                            </h2>
+                        </div>
+                        <div class="mp-section-body">
+                            <div class="mp-form-row">
+                                <div class="mp-form-group mp-col-4">
+                                    <label for="dataHora">Data/Hora <span class="required">*</span></label>
+                                    <input type="datetime-local" id="dataHora" th:field="*{dataHora}" required>
+                                    <span class="mp-field-error" id="dataHora-error"></span>
+                                </div>
+                                <div class="mp-form-group mp-col-4">
+                                    <label for="situacao">Situa&#231;&#227;o <span class="required">*</span></label>
+                                    <select id="situacao" th:field="*{situacao}" required>
+                                        <option value="">Selecione</option>
+                                        <option th:each="s : ${situacoesList}" th:value="${s}" th:text="${s.descricao}">Situa&#231;&#227;o</option>
+                                    </select>
+                                    <span class="mp-field-error" id="situacao-error"></span>
+                                </div>
+                                <div class="mp-form-group mp-col-4">
+                                    <label for="tipoContato">Tipo de Contato</label>
+                                    <select id="tipoContato" name="tipoContato" onchange="toggleOrigemGps()">
+                                        <option value="LOCAL">Visita no Local</option>
+                                        <option value="TELEFONE">Contato Telefonico</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mp-form-row">
+                                <div class="mp-form-group mp-col-6">
+                                    <label for="gcmId">GCM Respons&#225;vel <span class="required">*</span></label>
+                                    <select id="gcmId" name="gcmId" required>
+                                        <option value="">Selecione</option>
+                                        <option th:each="g : ${gcms}" th:value="${g.id}" th:text="${g.nome}"
+                                                th:selected="${visita.gcm != null and visita.gcm.id == g.id}">GCM</option>
+                                    </select>
+                                    <span class="mp-field-error" id="gcmId-error"></span>
+                                </div>
+                                <div class="mp-form-group mp-col-6">
+                                    <label for="viaturaId">Viatura</label>
+                                    <select id="viaturaId" name="viaturaId">
+                                        <option value="">Nenhuma (opcional)</option>
+                                        <option th:each="v : ${viaturas}" th:value="${v.id}" th:text="${v.prefixo}"
+                                                th:selected="${visita.viatura != null and visita.viatura.id == v.id}">Viatura</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mp-form-row">
+                                <div class="mp-form-group mp-col-6">
+                                    <label for="vitimaPresente">V&#237;tima Presente?</label>
+                                    <select id="vitimaPresente" th:field="*{vitimaPresente}">
+                                        <option value="true">Sim</option>
+                                        <option value="false">N&#227;o</option>
+                                    </select>
+                                </div>
+                                <div class="mp-form-group mp-col-6">
+                                    <label for="localEncontro">Local do Encontro</label>
+                                    <input type="text" id="localEncontro" th:field="*{localEncontro}"
+                                           placeholder="Ex: Resid&#234;ncia, trabalho...">
+                                </div>
+                            </div>
+                            <div class="mp-form-row">
+                                <div class="mp-form-group mp-col-12">
+                                    <label for="observacoes">Observa&#231;&#245;es</label>
+                                    <textarea id="observacoes" th:field="*{observacoes}" rows="3"
+                                              placeholder="Descreva a situa&#231;&#227;o encontrada durante a visita"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SE&#199;&#195;O: ALERTA (vermelho) -->
+                    <div class="mp-form-section mp-section-alert">
+                        <div class="mp-section-header">
+                            <h2>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                Situa&#231;&#227;o de Alerta
+                            </h2>
+                        </div>
+                        <div class="mp-section-body">
+                            <div class="mp-form-row">
+                                <div class="mp-form-group mp-col-6">
+                                    <label for="agressorVisto">Agressor foi Visto?</label>
+                                    <select id="agressorVisto" th:field="*{agressorVisto}" onchange="toggleAlerta()">
+                                        <option value="false">N&#227;o</option>
+                                        <option value="true">Sim - GERAR ALERTA</option>
+                                    </select>
+                                </div>
+                                <div class="mp-form-group mp-col-6">
+                                    <label for="situacaoAlerta">Marcar como Alerta?</label>
+                                    <select id="situacaoAlerta" name="situacaoAlerta">
+                                        <option value="false">N&#227;o</option>
+                                        <option value="true">Sim - Situa&#231;&#227;o Preocupante</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mp-form-row" id="infoAgressorRow" class="d-none">
+                                <div class="mp-form-group mp-col-12">
+                                    <label for="informacoesAgressor">Informa&#231;&#245;es sobre o Agressor</label>
+                                    <textarea id="informacoesAgressor" th:field="*{informacoesAgressor}" rows="2"
+                                              placeholder="Descri&#231;&#227;o, ve&#237;culo, comportamento..."></textarea>
+                                </div>
+                            </div>
+                            <div class="mp-form-row">
+                                <div class="mp-form-group mp-col-6">
+                                    <div class="mp-checkbox">
+                                        <input type="checkbox" id="providenciaTomada" th:field="*{providenciaTomada}">
+                                        <label for="providenciaTomada">Provid&#234;ncia foi tomada</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mp-form-row" id="providenciaRow">
+                                <div class="mp-form-group mp-col-12">
+                                    <label for="descricaoProvidencia">Descri&#231;&#227;o da Provid&#234;ncia</label>
+                                    <textarea id="descricaoProvidencia" th:field="*{descricaoProvidencia}" rows="2"
+                                              placeholder="Descreva a provid&#234;ncia tomada"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Lateral -->
+                <div class="mp-form-sidebar">
+                    <!-- SECAO: GEOLOCALIZACAO -->
+                    <div class="mp-form-section" id="secaoGps">
+                        <div class="mp-section-header">
+                            <h2>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                Localizacao
+                            </h2>
+                        </div>
+                        <div class="mp-section-body">
+                            <!-- Seletor de Origem do GPS -->
+                            <div class="mp-form-group" style="margin-bottom: 1rem;">
+                                <label for="origemGps">Origem das Coordenadas</label>
+                                <select id="origemGps" onchange="mudarOrigemGps()">
+                                    <option value="VITIMA" th:if="${vitima.latitude != null and vitima.longitude != null}">Endereco da Vitima (Central)</option>
+                                    <option value="GPS">Meu GPS Atual (Campo)</option>
+                                    <option value="NENHUM">Sem localizacao</option>
+                                </select>
+                                <span class="mp-hint" id="hintOrigem">Selecione conforme sua situacao</span>
+                            </div>
+
+                            <div id="statusGps" class="mp-gps-status mp-gps-success d-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Usando endereco da vitima</span>
+                            </div>
+
+                            <div id="mapaContainer" class="mp-mapa-container">
+                                <div id="mapa"></div>
+                            </div>
+
+                            <div class="mp-gps-info" id="gpsInfo" class="d-none">
+                                <div class="mp-gps-coord">
+                                    <span class="mp-gps-label">Lat</span>
+                                    <span class="mp-gps-value" id="latDisplay">-</span>
+                                </div>
+                                <div class="mp-gps-coord">
+                                    <span class="mp-gps-label">Lng</span>
+                                    <span class="mp-gps-value" id="lngDisplay">-</span>
+                                </div>
+                                <div class="mp-gps-coord">
+                                    <span class="mp-gps-label">Origem</span>
+                                    <span class="mp-gps-value" id="origemDisplay">Vitima</span>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn-secondary btn-block" id="btnAtualizarGps" onclick="obterLocalizacao()" class="d-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg>
+                                Atualizar GPS
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SE&#199;&#195;O: FOTO -->
+                    <div class="mp-form-section">
+                        <div class="mp-section-header">
+                            <h2>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                Foto
+                            </h2>
+                        </div>
+                        <div class="mp-section-body">
+                            <div class="mp-foto-upload" id="fotoDropArea">
+                                <div class="mp-foto-upload-content">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                    <span class="mp-foto-label">Clique ou arraste uma foto</span>
+                                    <span class="mp-foto-hint">Foto como comprovante da visita</span>
+                                </div>
+                                <input type="file" id="fotoFile" name="fotoFile" accept="image/*" capture="environment">
+                            </div>
+                            <div id="fotoPreview" class="mp-foto-preview d-none">
+                                <img id="fotoPreviewImg" src="" alt="Preview">
+                                <button type="button" class="mp-foto-remove" onclick="removerFoto()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- A&#199;&#213;ES (sticky footer) -->
+            <div class="mp-form-actions">
+                <button type="submit" class="btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    Salvar Visita
+                </button>
+                <a th:if="${visita.id != null}" th:href="@{/maria-penha/visitas/{id}(id=${visita.id})}" class="btn-ghost">Cancelar</a>
+                <a th:if="${visita.id == null}" th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}" class="btn-ghost">Cancelar</a>
+            </div>
+        </form>
+    </main>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+
+    <script th:inline="javascript">
+        var mapa = null;
+        var marker = null;
+        var vitimaLat = /*[[${vitima.latitude}]]*/ null;
+        var vitimaLng = /*[[${vitima.longitude}]]*/ null;
+        var vitimaEndereco = /*[[${vitima.enderecoCompleto}]]*/ 'Endereco nao informado';
+
+        function inicializarMapa(lat, lng, label) {
+            if (!mapa) {
+                mapa = L.map('mapa').setView([lat || -20.269, lng || -50.546], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: 'OSM'
+                }).addTo(mapa);
+            }
+
+            if (lat && lng) {
+                if (marker) {
+                    marker.setLatLng([lat, lng]);
+                    marker.setPopupContent(label || 'Local');
+                } else {
+                    marker = L.marker([lat, lng]).addTo(mapa).bindPopup(label || 'Local');
+                }
+                mapa.setView([lat, lng], 16);
+            }
+        }
+
+        function mudarOrigemGps() {
+            var origem = document.getElementById('origemGps').value;
+            var statusDiv = document.getElementById('statusGps');
+            var gpsInfo = document.getElementById('gpsInfo');
+            var btnAtualizar = document.getElementById('btnAtualizarGps');
+            var mapaContainer = document.getElementById('mapaContainer');
+            var hintOrigem = document.getElementById('hintOrigem');
+
+            if (origem === 'VITIMA') {
+                // Usar coordenadas da vitima
+                if (vitimaLat && vitimaLng) {
+                    document.getElementById('latitude').value = vitimaLat;
+                    document.getElementById('longitude').value = vitimaLng;
+                    document.getElementById('precisao').value = '';
+
+                    document.getElementById('latDisplay').textContent = vitimaLat.toFixed(6);
+                    document.getElementById('lngDisplay').textContent = vitimaLng.toFixed(6);
+                    document.getElementById('origemDisplay').textContent = 'Vitima';
+
+                    statusDiv.className = 'mp-gps-status mp-gps-success';
+                    statusDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Usando endereco da vitima</span>';
+                    statusDiv.style.display = 'flex';
+                    gpsInfo.style.display = 'grid';
+                    mapaContainer.style.display = 'block';
+                    btnAtualizar.style.display = 'none';
+                    hintOrigem.textContent = 'Ideal para registro na Central';
+
+                    inicializarMapa(vitimaLat, vitimaLng, 'Residencia: ' + vitimaEndereco);
+                } else {
+                    statusDiv.className = 'mp-gps-status mp-gps-error';
+                    statusDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Vitima sem coordenadas cadastradas</span>';
+                    statusDiv.style.display = 'flex';
+                }
+            } else if (origem === 'GPS') {
+                // Usar GPS do dispositivo
+                statusDiv.style.display = 'flex';
+                gpsInfo.style.display = 'none';
+                mapaContainer.style.display = 'block';
+                btnAtualizar.style.display = 'flex';
+                hintOrigem.textContent = 'Para GCM em campo';
+                obterLocalizacao();
+            } else {
+                // Sem localizacao
+                document.getElementById('latitude').value = '';
+                document.getElementById('longitude').value = '';
+                document.getElementById('precisao').value = '';
+
+                statusDiv.className = 'mp-gps-status';
+                statusDiv.style.background = '#f1f5f9';
+                statusDiv.style.color = '#64748b';
+                statusDiv.style.border = '1px solid #e2e8f0';
+                statusDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg><span>Localizacao nao sera registrada</span>';
+                statusDiv.style.display = 'flex';
+                gpsInfo.style.display = 'none';
+                mapaContainer.style.display = 'none';
+                btnAtualizar.style.display = 'none';
+                hintOrigem.textContent = 'Para contato telefonico';
+            }
+        }
+
+        function toggleOrigemGps() {
+            var tipoContato = document.getElementById('tipoContato').value;
+            var origemSelect = document.getElementById('origemGps');
+
+            if (tipoContato === 'TELEFONE') {
+                origemSelect.value = 'NENHUM';
+                mudarOrigemGps();
+            }
+        }
+
+        function obterLocalizacao() {
+            var statusDiv = document.getElementById('statusGps');
+            var gpsInfo = document.getElementById('gpsInfo');
+
+            if (navigator.geolocation) {
+                statusDiv.className = 'mp-gps-status mp-gps-loading';
+                statusDiv.innerHTML = '<svg class="spin" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg><span>Obtendo localizacao...</span>';
+                statusDiv.style.display = 'flex';
+
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        var lat = position.coords.latitude;
+                        var lng = position.coords.longitude;
+                        var prec = position.coords.accuracy;
+
+                        document.getElementById('latitude').value = lat;
+                        document.getElementById('longitude').value = lng;
+                        document.getElementById('precisao').value = prec;
+
+                        document.getElementById('latDisplay').textContent = lat.toFixed(6);
+                        document.getElementById('lngDisplay').textContent = lng.toFixed(6);
+                        document.getElementById('origemDisplay').textContent = 'GPS (' + Math.round(prec) + 'm)';
+
+                        statusDiv.className = 'mp-gps-status mp-gps-success';
+                        statusDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>GPS obtido - Precisao: ' + Math.round(prec) + 'm</span>';
+                        gpsInfo.style.display = 'grid';
+
+                        inicializarMapa(lat, lng, 'Sua localizacao atual');
+                    },
+                    function(error) {
+                        statusDiv.className = 'mp-gps-status mp-gps-error';
+                        statusDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Erro GPS: ' + error.message + '</span>';
+
+                        // Fallback para coordenadas da vitima
+                        if (vitimaLat && vitimaLng) {
+                            inicializarMapa(vitimaLat, vitimaLng, 'Residencia da vitima');
+                        }
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            } else {
+                statusDiv.className = 'mp-gps-status mp-gps-error';
+                statusDiv.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>GPS nao suportado neste navegador</span>';
+            }
+        }
+
+        function toggleAlerta() {
+            var agressorVisto = document.getElementById('agressorVisto').value === 'true';
+            var infoRow = document.getElementById('infoAgressorRow');
+            infoRow.style.display = agressorVisto ? 'flex' : 'none';
+            if (agressorVisto) {
+                document.getElementById('situacaoAlerta').value = 'true';
+            }
+        }
+
+        function removerFoto() {
+            document.getElementById('fotoFile').value = '';
+            document.getElementById('fotoPreview').style.display = 'none';
+            document.getElementById('fotoPreviewImg').src = '';
+        }
+
+        // Preview foto
+        document.getElementById('fotoFile').addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('fotoPreviewImg').src = e.target.result;
+                    document.getElementById('fotoPreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Drag and drop
+        var dropArea = document.getElementById('fotoDropArea');
+
+        ['dragenter', 'dragover'].forEach(function(eventName) {
+            dropArea.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                dropArea.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(function(eventName) {
+            dropArea.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                dropArea.classList.remove('drag-over');
+            });
+        });
+
+        // Validação
+        document.getElementById('formVisita').addEventListener('submit', function(e) {
+            var isValid = true;
+
+            var campos = [
+                { id: 'dataHora', msg: 'Data/Hora é obrigatória' },
+                { id: 'situacao', msg: 'Situação é obrigatória' },
+                { id: 'gcmId', msg: 'GCM é obrigatório' }
+            ];
+
+            campos.forEach(function(campo) {
+                var el = document.getElementById(campo.id);
+                var group = el.closest('.mp-form-group');
+                var error = document.getElementById(campo.id + '-error');
+
+                if (!el.value) {
+                    group.classList.add('has-error');
+                    error.textContent = campo.msg;
+                    error.style.display = 'block';
+                    isValid = false;
+                } else {
+                    group.classList.remove('has-error');
+                    error.style.display = 'none';
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                document.querySelector('.has-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        // Limpar erro ao digitar
+        document.querySelectorAll('.mp-form-group input, .mp-form-group select').forEach(function(el) {
+            el.addEventListener('input', function() {
+                var group = this.closest('.mp-form-group');
+                group.classList.remove('has-error');
+                var errorEl = group.querySelector('.mp-field-error');
+                if (errorEl) errorEl.style.display = 'none';
+            });
+        });
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializa com coordenadas da vitima por padrao (uso na Central)
+            mudarOrigemGps();
+            toggleAlerta();
+        });
+    </script>
+</body>
+</html>

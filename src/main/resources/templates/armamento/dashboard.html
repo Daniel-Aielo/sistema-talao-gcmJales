@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Armamento - Control GCM')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <style>
+        /* Premium Dashboard Styles */
+        .page-header-dark {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .page-header-dark h1 {
+            color: #fff;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .page-header-dark h1 i { color: #f59e0b; }
+        .page-header-dark .subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-header-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+        }
+        .btn-header-primary:hover { transform: translateY(-1px); }
+        .btn-header-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .btn-header-outline:hover { background: rgba(255,255,255,0.1); }
+
+        /* Alert Banner */
+        .alert-banner {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 1px solid #ef4444;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        .alert-banner-icon {
+            width: 40px;
+            height: 40px;
+            background: #dc2626;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .alert-banner-content { flex: 1; }
+        .alert-banner-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #991b1b;
+            margin: 0 0 0.5rem 0;
+        }
+        .alert-banner-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .alert-banner-list li {
+            font-size: 0.85rem;
+            color: #7f1d1d;
+            margin-bottom: 0.25rem;
+        }
+        .alert-banner-list li a {
+            color: #7f1d1d;
+            text-decoration: underline;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .kpi-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.25rem;
+            border-left: 4px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .kpi-card.success { border-left-color: #10b981; }
+        .kpi-card.info { border-left-color: #3b82f6; }
+        .kpi-card.warning { border-left-color: #f59e0b; }
+        .kpi-card.danger { border-left-color: #ef4444; }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+        .kpi-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+        .kpi-link {
+            font-size: 0.75rem;
+            color: #3b82f6;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .kpi-link:hover { text-decoration: underline; }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Card */
+        .dash-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .dash-card-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dash-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+        .dash-card-title i { color: #3b82f6; }
+        .dash-card-title i.green { color: #10b981; }
+        .dash-card-title i.amber { color: #f59e0b; }
+        .dash-card-action {
+            font-size: 0.8rem;
+            color: #3b82f6;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .dash-card-body { padding: 1.5rem; }
+        .dash-card-body.p-0 { padding: 0; }
+
+        /* Table */
+        .table-premium {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-premium th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .table-premium td {
+            padding: 0.875rem 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .table-premium tr:hover { background: #f8fafc; }
+        .cell-main { font-weight: 600; color: #0f172a; }
+        .cell-sub { font-size: 0.75rem; color: #64748b; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-pulse { animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        /* Action Buttons */
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-action:hover { border-color: #3b82f6; color: #3b82f6; background: #eff6ff; }
+
+        /* Stock List */
+        .stock-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .stock-item { }
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.375rem;
+        }
+        .stock-label { font-size: 0.875rem; font-weight: 600; color: #0f172a; }
+        .stock-value { font-size: 0.875rem; font-weight: 700; color: #0f172a; }
+        .stock-value.danger { color: #dc2626; }
+        .stock-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .stock-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .stock-fill.fill-success { background: linear-gradient(90deg, #10b981, #34d399); }
+        .stock-fill.fill-warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .stock-fill.fill-danger { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        /* Calibre Grid */
+        .calibre-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+        .calibre-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+        .calibre-card:hover { background: #f1f5f9; }
+        .calibre-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+        .calibre-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: #d1fae5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+        }
+        .empty-icon i { font-size: 2rem; color: #10b981; }
+        .empty-title { font-size: 1.125rem; font-weight: 700; color: #0f172a; margin-bottom: 0.375rem; }
+        .empty-text { font-size: 0.875rem; color: #64748b; margin-bottom: 1.25rem; }
+        .empty-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            background: #3b82f6;
+            color: #fff;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        .empty-action:hover { background: #2563eb; }
+
+        @media (max-width: 992px) {
+            .content-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .page-header-dark { padding: 1.5rem; }
+            .page-header-dark h1 { font-size: 1.25rem; }
+            .header-actions { flex-direction: column; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+
+    <main class="main" id="main-content">
+        <!-- Alerts -->
+        <div th:if="${mensagem}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${mensagem}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${erro}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Page Header -->
+        <header class="page-header-dark">
+            <h1><i class="fas fa-crosshairs"></i> Gestao de Armamento</h1>
+            <p class="subtitle">Controle de armas, municoes e cautelas da corporacao</p>
+            <div class="header-actions">
+                <a th:href="@{/armamento/armas}" class="btn-header btn-header-outline">
+                    <i class="fas fa-gun"></i> Armas
+                </a>
+                <a th:href="@{/armamento/cautelas/ativas}" class="btn-header btn-header-outline">
+                    <i class="fas fa-clipboard-list"></i> Cautelas
+                </a>
+                <a th:href="@{/armamento/municoes}" class="btn-header btn-header-outline">
+                    <i class="fas fa-box"></i> Municao
+                </a>
+                <a th:href="@{/armamento/manutencoes}" class="btn-header btn-header-outline">
+                    <i class="fas fa-wrench"></i> Manutencao
+                </a>
+                <a th:href="@{/armamento/cautelas/nova}" class="btn-header btn-header-primary">
+                    <i class="fas fa-plus"></i> Nova Cautela
+                </a>
+            </div>
+        </header>
+
+        <!-- Alert Banner -->
+        <div th:if="${(alertasArmas != null and alertasArmas['total'] > 0) or (alertasMunicao != null and alertasMunicao['total'] > 0) or (cautelasAtrasadas != null and cautelasAtrasadas.size() > 0)}"
+             class="alert-banner">
+            <div class="alert-banner-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="alert-banner-content">
+                <h3 class="alert-banner-title">Pendencias Detectadas</h3>
+                <ul class="alert-banner-list">
+                    <li th:if="${alertasArmas != null and alertasArmas['total'] > 0}">
+                        <a th:href="@{/armamento/alertas}">
+                            <i class="fas fa-id-card"></i>
+                            <span th:text="${alertasArmas['total'] + ' arma(s) com registro vencendo/vencido'}"></span>
+                        </a>
+                    </li>
+                    <li th:if="${alertasMunicao != null and alertasMunicao['estoqueBaixo'] != null and alertasMunicao['estoqueBaixo'] > 0}">
+                        <a th:href="@{/armamento/municoes/alertas}">
+                            <i class="fas fa-box-open"></i>
+                            <span th:text="${alertasMunicao['estoqueBaixo'] + ' calibre(s) com estoque baixo'}"></span>
+                        </a>
+                    </li>
+                    <li th:if="${alertasMunicao != null and alertasMunicao['lotesVencidos'] != null and alertasMunicao['lotesVencidos'] > 0}">
+                        <a th:href="@{/armamento/municoes/alertas}">
+                            <i class="fas fa-calendar-times"></i>
+                            <span th:text="${alertasMunicao['lotesVencidos'] + ' lote(s) vencido(s)'}"></span>
+                        </a>
+                    </li>
+                    <li th:if="${cautelasAtrasadas != null and cautelasAtrasadas.size() > 0}">
+                        <a th:href="@{/armamento/cautelas/ativas}">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${cautelasAtrasadas.size() + ' cautela(s) com devolucao atrasada'}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <section class="kpi-grid">
+            <article class="kpi-card success">
+                <div class="kpi-value" th:text="${stats != null ? (stats['operacionais'] ?: 0) : 0}">0</div>
+                <div class="kpi-label">Armas Operacionais</div>
+                <a th:href="@{/armamento/armas?status=OPERACIONAL}" class="kpi-link">
+                    Ver detalhes <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+            <article class="kpi-card info">
+                <div class="kpi-value" th:text="${stats != null ? (stats['cautelasAtivas'] ?: 0) : 0}">0</div>
+                <div class="kpi-label">Cautelas Ativas</div>
+                <a th:href="@{/armamento/cautelas/ativas}" class="kpi-link">
+                    Ver todas <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+            <article class="kpi-card warning">
+                <div class="kpi-value" th:text="${stats != null ? (stats['manutencoesPendentes'] ?: 0) : 0}">0</div>
+                <div class="kpi-label">Em Manutencao</div>
+                <a th:href="@{/armamento/manutencoes?status=EM_ANDAMENTO}" class="kpi-link">
+                    Ver lista <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-value" th:text="${stats != null ? (stats['totalArmas'] ?: 0) : 0}">0</div>
+                <div class="kpi-label">Total de Armas</div>
+                <a th:href="@{/armamento/armas}" class="kpi-link">
+                    Ver acervo <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-value" th:text="${estatisticasMunicao != null ? (estatisticasMunicao['saldoTotal'] ?: 0) : 0}">0</div>
+                <div class="kpi-label">Municoes em Estoque</div>
+                <a th:href="@{/armamento/municoes}" class="kpi-link">
+                    Ver estoque <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+            <article th:if="${stats != null and stats['cautelasAtrasadas'] != null and stats['cautelasAtrasadas'] > 0}" class="kpi-card danger">
+                <div class="kpi-value" th:text="${stats['cautelasAtrasadas']}">0</div>
+                <div class="kpi-label">Cautelas Atrasadas</div>
+                <a th:href="@{/armamento/cautelas/ativas}" class="kpi-link">
+                    Verificar <i class="fas fa-arrow-right"></i>
+                </a>
+            </article>
+        </section>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Cautelas Ativas -->
+            <section class="dash-card">
+                <header class="dash-card-header">
+                    <h2 class="dash-card-title"><i class="fas fa-file-signature"></i> Cautelas Ativas</h2>
+                    <a th:href="@{/armamento/cautelas/ativas}" class="dash-card-action">
+                        Ver todas <i class="fas fa-arrow-right"></i>
+                    </a>
+                </header>
+                <div class="dash-card-body p-0">
+                    <!-- Empty State -->
+                    <div th:if="${cautelasAtivas == null or cautelasAtivas.isEmpty()}" class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-check-double"></i>
+                        </div>
+                        <h3 class="empty-title">Nenhuma Cautela Ativa</h3>
+                        <p class="empty-text">Todas as armas estao no acervo.</p>
+                        <a th:href="@{/armamento/cautelas/nova}" class="empty-action">
+                            <i class="fas fa-plus"></i> Registrar Cautela
+                        </a>
+                    </div>
+
+                    <!-- Table -->
+                    <div th:unless="${cautelasAtivas == null or cautelasAtivas.isEmpty()}" style="overflow-x: auto;">
+                        <table class="table-premium">
+                            <thead>
+                                <tr>
+                                    <th>Arma</th>
+                                    <th>GCM</th>
+                                    <th>Saida</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cautela, i : ${cautelasAtivas}" th:if="${i.index < 5}">
+                                    <td>
+                                        <div class="cell-main" th:text="${cautela.arma.identificacao}">Arma</div>
+                                    </td>
+                                    <td th:text="${cautela.gcm.nomeCompleto}">GCM</td>
+                                    <td th:text="${#temporals.format(cautela.dataSaida, 'dd/MM HH:mm')}">Data</td>
+                                    <td>
+                                        <span th:if="${cautela.atrasada}" class="badge badge-danger badge-pulse">Atrasada</span>
+                                        <span th:unless="${cautela.atrasada}" class="badge badge-info">Ativa</span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a th:href="@{/armamento/cautelas/{id}(id=${cautela.id})}" class="btn-action" title="Ver">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Estoque de Municao -->
+            <section class="dash-card">
+                <header class="dash-card-header">
+                    <h2 class="dash-card-title"><i class="fas fa-box green"></i> Estoque de Municao</h2>
+                    <a th:href="@{/armamento/municoes}" class="dash-card-action">
+                        Ver detalhes <i class="fas fa-arrow-right"></i>
+                    </a>
+                </header>
+                <div class="dash-card-body">
+                    <!-- Empty State -->
+                    <div th:if="${estatisticasMunicao == null or estatisticasMunicao.saldoPorCalibre == null or estatisticasMunicao.saldoPorCalibre.isEmpty()}"
+                         class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <h3 class="empty-title">Nenhuma Municao</h3>
+                        <p class="empty-text">Cadastre os lotes de municao para controle.</p>
+                        <a th:href="@{/armamento/municoes/lotes/novo}" class="empty-action">
+                            <i class="fas fa-plus"></i> Cadastrar Lote
+                        </a>
+                    </div>
+
+                    <!-- Stock List -->
+                    <div th:unless="${estatisticasMunicao == null or estatisticasMunicao.saldoPorCalibre == null or estatisticasMunicao.saldoPorCalibre.isEmpty()}"
+                         class="stock-list">
+                        <div th:each="entry : ${estatisticasMunicao.saldoPorCalibre}" class="stock-item">
+                            <div class="stock-header">
+                                <span class="stock-label" th:text="${entry.key.descricao}">Calibre</span>
+                                <span class="stock-value" th:classappend="${entry.value < 100 ? 'danger' : ''}" th:text="${entry.value + ' un.'}">0</span>
+                            </div>
+                            <div class="stock-bar">
+                                <div class="stock-fill"
+                                     th:classappend="${entry.value < 100 ? 'fill-danger' : (entry.value < 300 ? 'fill-warning' : 'fill-success')}"
+                                     th:style="'width:' + ${T(java.lang.Math).min(entry.value / 10, 100)} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Armas por Calibre -->
+        <section class="dash-card" style="margin-bottom: 1.5rem;">
+            <header class="dash-card-header">
+                <h2 class="dash-card-title"><i class="fas fa-chart-pie amber"></i> Armas por Calibre</h2>
+            </header>
+            <div class="dash-card-body">
+                <!-- Empty State -->
+                <div th:if="${stats == null or stats['porCalibre'] == null or stats['porCalibre'].isEmpty()}" class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-crosshairs"></i>
+                    </div>
+                    <h3 class="empty-title">Nenhuma Arma Cadastrada</h3>
+                    <p class="empty-text">Cadastre as armas do acervo para visualizar estatisticas.</p>
+                    <a th:href="@{/armamento/armas/novo}" class="empty-action">
+                        <i class="fas fa-plus"></i> Cadastrar Arma
+                    </a>
+                </div>
+
+                <!-- Calibre Grid -->
+                <div th:unless="${stats == null or stats['porCalibre'] == null or stats['porCalibre'].isEmpty()}" class="calibre-grid">
+                    <article th:each="entry : ${stats['porCalibre']}" class="calibre-card">
+                        <div class="calibre-value" th:text="${entry.value}">0</div>
+                        <div class="calibre-label" th:text="${entry.key}">Calibre</div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Manutencoes Pendentes -->
+        <section th:if="${manutencoesPendentes != null and !manutencoesPendentes.isEmpty()}" class="dash-card">
+            <header class="dash-card-header">
+                <h2 class="dash-card-title"><i class="fas fa-wrench amber"></i> Manutencoes Pendentes</h2>
+                <a th:href="@{/armamento/manutencoes}" class="dash-card-action">
+                    Ver todas <i class="fas fa-arrow-right"></i>
+                </a>
+            </header>
+            <div class="dash-card-body p-0">
+                <div style="overflow-x: auto;">
+                    <table class="table-premium">
+                        <thead>
+                            <tr>
+                                <th>Arma</th>
+                                <th>Tipo</th>
+                                <th>Entrada</th>
+                                <th>Previsao</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m, i : ${manutencoesPendentes}" th:if="${i.index < 5}">
+                                <td>
+                                    <div class="cell-main" th:text="${m.arma.identificacao}">Arma</div>
+                                </td>
+                                <td th:text="${m.tipo}">Tipo</td>
+                                <td th:text="${#temporals.format(m.dataEntrada, 'dd/MM/yyyy')}">Data</td>
+                                <td th:text="${m.dataPrevisao != null ? #temporals.format(m.dataPrevisao, 'dd/MM/yyyy') : '-'}">Previsao</td>
+                                <td>
+                                    <span th:if="${m.atrasada}" class="badge badge-danger">Atrasada</span>
+                                    <span th:unless="${m.atrasada}" class="badge badge-warning">Em andamento</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

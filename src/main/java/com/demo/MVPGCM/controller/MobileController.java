@@ -1,6 +1,33 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.talao.service.TalaoAnexoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoEnvolvidoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoGuarnicaoService;
+import com.demo.MVPGCM.modules.efetivo.repository.EscalaRepository;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.efetivo.model.TrocaPlantao;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.efetivo.service.EscalaService;
+import com.demo.MVPGCM.modules.efetivo.model.Escala;
+import com.demo.MVPGCM.modules.efetivo.model.EscalaItem;
+import com.demo.MVPGCM.modules.efetivo.service.GcmService;
+import com.demo.MVPGCM.modules.frota.model.Abastecimento;
+import com.demo.MVPGCM.modules.talao.service.TalaoService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaChecklistService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaService;
+import com.demo.MVPGCM.modules.efetivo.service.TrocaPlantaoService;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
+import com.demo.MVPGCM.modules.efetivo.service.TurnoService;
+import com.demo.MVPGCM.modules.frota.model.ViaturaChecklist;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
 
-import com.demo.MVPGCM.model.*;
+import com.demo.MVPGCM.model.Usuario;
+import com.demo.MVPGCM.model.StatusItem;
+import com.demo.MVPGCM.model.Perfil;
+import com.demo.MVPGCM.modules.talao.model.TipoEnvolvido;
+import com.demo.MVPGCM.modules.frota.model.TipoChecklist;
+import com.demo.MVPGCM.modules.frota.model.TipoCombustivel;
+import com.demo.MVPGCM.modules.efetivo.model.TipoEscalaItem;
 import com.demo.MVPGCM.service.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,10 +113,10 @@ public class MobileController {
     private TrocaPlantaoService trocaPlantaoService;
 
     @Autowired
-    private com.demo.MVPGCM.repository.EscalaItemRepository escalaItemRepository;
+    private com.demo.MVPGCM.modules.efetivo.repository.EscalaItemRepository escalaItemRepository;
 
     @Autowired
-    private com.demo.MVPGCM.repository.EscalaRepository escalaRepository;
+    private com.demo.MVPGCM.modules.efetivo.repository.EscalaRepository escalaRepository;
 
     private static final int MAX_IMAGE_WIDTH = 800;
     private static final float COMPRESSION_QUALITY = 0.65f;
@@ -251,6 +278,30 @@ public class MobileController {
         model.addAttribute("tiposEnvolvido", TipoEnvolvido.values());
 
         return "mobile/talao/atendimento";
+    }
+
+    @GetMapping("/talao/{id}/fechar")
+    public String formFecharTalao(@PathVariable Long id,
+                                   @AuthenticationPrincipal UserDetails userDetails,
+                                   Model model, RedirectAttributes attr) {
+        Usuario usuario = getUsuarioLogado(userDetails);
+        Optional<Talao> talaoOpt = talaoService.buscarPorId(id);
+
+        if (talaoOpt.isEmpty() || !podeAcessar(talaoOpt.get(), usuario)) {
+            attr.addFlashAttribute("erro", "Talao nao encontrado ou acesso negado");
+            return "redirect:/mobile/talao";
+        }
+
+        Talao talao = talaoOpt.get();
+        if (talao.getStatus() != com.demo.MVPGCM.modules.talao.model.StatusTalao.ABERTO) {
+            attr.addFlashAttribute("erro", "Este talao ja esta fechado");
+            return "redirect:/mobile/talao";
+        }
+
+        model.addAttribute("currentPage", "talao");
+        model.addAttribute("talao", talao);
+
+        return "mobile/talao/fechar";
     }
 
     @PostMapping("/talao/{id}/fechar")

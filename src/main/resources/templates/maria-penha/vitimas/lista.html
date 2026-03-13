@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Vitimas - Maria da Penha')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main" id="main-content">
+        <!-- Mensagens -->
+        <div th:if="${mensagem}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensagem}"></span>
+        </div>
+
+        <!-- Cabecalho -->
+        <div class="mp-page-header">
+            <div class="mp-page-header-info">
+                <div class="mp-breadcrumb">
+                    <a th:href="@{/maria-penha}">Maria da Penha</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Vitimas</span>
+                </div>
+                <h1>Vitimas em Acompanhamento</h1>
+            </div>
+            <div class="mp-page-header-actions">
+                <a th:href="@{/maria-penha/vitimas/nova}" class="btn-primary-inst">
+                    <i class="fas fa-plus"></i> Cadastrar Vitima
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs de Situacao -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-danger" th:classappend="${urgentes > 0 ? 'has-items' : ''}">
+                <span class="kpi-value" th:text="${urgentes}">0</span>
+                <span class="kpi-label">Urgentes</span>
+            </div>
+            <div class="kpi-card kpi-warning" th:classappend="${atrasadas > 0 ? 'has-items' : ''}">
+                <span class="kpi-value" th:text="${atrasadas}">0</span>
+                <span class="kpi-label">Atrasadas</span>
+            </div>
+            <div class="kpi-card kpi-success">
+                <span class="kpi-value" th:text="${emDia}">0</span>
+                <span class="kpi-label">Em dia</span>
+            </div>
+            <div class="kpi-card kpi-neutral">
+                <span class="kpi-value" th:text="${total}">0</span>
+                <span class="kpi-label">Total</span>
+            </div>
+        </div>
+
+        <!-- Filtros: Tabs + Busca -->
+        <div class="filter-bar">
+            <div class="filter-tabs">
+                <a th:href="@{/maria-penha/vitimas(situacao='URGENTE')}"
+                   class="filter-tab"
+                   th:classappend="${situacaoFiltro == 'URGENTE' ? 'active' : ''}">
+                    <span class="status-dot danger"></span>
+                    Urgentes
+                    <span class="filter-count" th:text="${urgentes}">0</span>
+                </a>
+                <a th:href="@{/maria-penha/vitimas(situacao='ATRASADA')}"
+                   class="filter-tab"
+                   th:classappend="${situacaoFiltro == 'ATRASADA' ? 'active' : ''}">
+                    <span class="status-dot warning"></span>
+                    Atrasadas
+                    <span class="filter-count" th:text="${atrasadas}">0</span>
+                </a>
+                <a th:href="@{/maria-penha/vitimas(situacao='EM_DIA')}"
+                   class="filter-tab"
+                   th:classappend="${situacaoFiltro == 'EM_DIA' ? 'active' : ''}">
+                    <span class="status-dot success"></span>
+                    Em dia
+                    <span class="filter-count" th:text="${emDia}">0</span>
+                </a>
+                <a th:href="@{/maria-penha/vitimas}"
+                   class="filter-tab"
+                   th:classappend="${situacaoFiltro == null ? 'active' : ''}">
+                    Todas
+                    <span class="filter-count" th:text="${total}">0</span>
+                </a>
+            </div>
+            <div class="filter-search">
+                <form th:action="@{/maria-penha/vitimas}" method="get">
+                    <input type="hidden" name="situacao" th:value="${situacaoFiltro}">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="busca" th:value="${busca}"
+                           placeholder="Buscar por nome ou bairro...">
+                </form>
+            </div>
+        </div>
+
+        <!-- Barra de Resultados -->
+        <div class="results-bar" th:if="${vitimas != null and vitimas.totalElements > 0}">
+            <span>
+                Mostrando
+                <strong th:text="${vitimas.number * vitimas.size + 1}">1</strong> a
+                <strong th:text="${vitimas.number * vitimas.size + vitimas.numberOfElements}">30</strong>
+                de <strong th:text="${vitimas.totalElements}">100</strong> vitimas
+            </span>
+        </div>
+
+        <!-- Lista de Cards -->
+        <div class="card-list">
+            <div th:each="vitima : ${vitimas.content}"
+                 class="data-card"
+                 th:classappend="${vitima.urgente ? 'priority-high' : ''} + ' ' + ${vitima.atrasada ? 'priority-medium' : ''}">
+
+                <!-- Header: nome + status -->
+                <div class="data-card-header">
+                    <div class="card-identity">
+                        <a th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}" class="card-title" th:text="${vitima.nome}">Nome da Vitima</a>
+                        <span class="card-subtitle" th:text="${vitima.bairro ?: 'Bairro nao informado'}">Bairro</span>
+                    </div>
+                    <div class="card-status-group">
+                        <span class="status-badge"
+                              th:classappend="${vitima.statusVisita}">
+                            <span class="status-dot"
+                                  th:classappend="${vitima.statusVisita == 'URGENTE' ? 'danger' : ''} + ${vitima.statusVisita == 'ATRASADA' ? 'warning' : ''} + ${vitima.statusVisita == 'EM_DIA' or vitima.statusVisita == 'PROXIMA' ? 'success' : ''} + ${vitima.statusVisita == 'PENDENTE' ? 'neutral' : ''}"></span>
+                            <span th:text="${vitima.statusVisitaDescricao}">Status</span>
+                        </span>
+                        <span class="status-badge success" th:if="${vitima.temMedidaVigente()}">
+                            <span class="status-dot success"></span>
+                            Medida vigente
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Body: dados operacionais -->
+                <div class="data-card-body">
+                    <div class="card-meta">
+                        <span class="meta-item" th:if="${vitima.bairro}">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span th:text="${vitima.bairro}">Bairro</span>
+                        </span>
+                        <span class="meta-item" th:if="${vitima.telefone}">
+                            <i class="fas fa-phone"></i>
+                            <a th:href="'tel:+55' + ${vitima.telefoneNumerico}"
+                               class="meta-link"
+                               th:text="${vitima.telefone}">Telefone</a>
+                        </span>
+                    </div>
+                    <div class="card-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Ultima visita: </span>
+                            <strong th:text="${vitima.ultimaVisitaFormatada}">dd/mm/yy</strong>
+                            <span class="meta-highlight"
+                                  th:if="${vitima.diasDesdeUltimaVisita >= 0}"
+                                  th:classappend="${vitima.diasDesdeUltimaVisita > 15 ? 'danger' : ''} + ' ' + ${vitima.diasDesdeUltimaVisita > 7 and vitima.diasDesdeUltimaVisita <= 15 ? 'warning' : ''}"
+                                  th:text="'(' + ${vitima.diasDesdeUltimaVisita} + ' dias)'"></span>
+                        </span>
+                    </div>
+                    <div class="card-alert" th:if="${vitima.requerVisitaUrgente != null and vitima.requerVisitaUrgente and vitima.motivoUrgencia != null and !vitima.motivoUrgencia.isEmpty()}">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span th:text="${vitima.motivoUrgencia}">Motivo urgencia</span>
+                    </div>
+                </div>
+
+                <!-- Acoes -->
+                <div class="data-card-actions">
+                    <a th:if="${vitima.telefone}" th:href="'tel:+55' + ${vitima.telefoneNumerico}" class="btn-secondary-inst btn-sm">
+                        <i class="fas fa-phone"></i> Ligar
+                    </a>
+                    <a th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}" class="btn-ghost btn-sm">
+                        <i class="fas fa-eye"></i> Ver perfil
+                    </a>
+                    <a th:href="@{/maria-penha/vitimas/{id}/visitas/nova(id=${vitima.id})}" class="btn-primary-inst btn-sm btn-action-main">
+                        <i class="fas fa-clipboard-check"></i> Registrar visita
+                    </a>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${vitimas.content.isEmpty()}" class="empty-state">
+                <i class="fas fa-users"></i>
+                <p th:if="${situacaoFiltro != null}">Nenhuma vitima com este status</p>
+                <p th:unless="${situacaoFiltro != null}">Nenhuma vitima cadastrada</p>
+                <a th:href="@{/maria-penha/vitimas/nova}" class="btn-primary-inst btn-sm">Cadastrar Vitima</a>
+            </div>
+        </div>
+
+        <!-- Paginacao -->
+        <div th:if="${vitimas != null and vitimas.totalPages > 1}" class="pagination-bar">
+            <div class="pagination-nav">
+                <a th:unless="${vitimas.first}"
+                   th:href="@{/maria-penha/vitimas(page=0, situacao=${situacaoFiltro}, busca=${busca})}"
+                   class="pagination-link" title="Primeira">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+                <a th:unless="${vitimas.first}"
+                   th:href="@{/maria-penha/vitimas(page=${vitimas.number - 1}, situacao=${situacaoFiltro}, busca=${busca})}"
+                   class="pagination-link" title="Anterior">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+                <th:block th:with="startPage=${vitimas.number > 2 ? vitimas.number - 2 : 0},
+                                   endPage=${(startPage + 4) < vitimas.totalPages ? (startPage + 4) : vitimas.totalPages - 1}">
+                    <span th:each="i : ${#numbers.sequence(startPage, endPage)}">
+                        <a th:if="${i == vitimas.number}" class="pagination-link active" th:text="${i + 1}">1</a>
+                        <a th:unless="${i == vitimas.number}"
+                           th:href="@{/maria-penha/vitimas(page=${i}, situacao=${situacaoFiltro}, busca=${busca})}"
+                           class="pagination-link" th:text="${i + 1}">1</a>
+                    </span>
+                </th:block>
+                <a th:unless="${vitimas.last}"
+                   th:href="@{/maria-penha/vitimas(page=${vitimas.number + 1}, situacao=${situacaoFiltro}, busca=${busca})}"
+                   class="pagination-link" title="Proxima">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+                <a th:unless="${vitimas.last}"
+                   th:href="@{/maria-penha/vitimas(page=${vitimas.totalPages - 1}, situacao=${situacaoFiltro}, busca=${busca})}"
+                   class="pagination-link" title="Ultima">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- FAB Mobile -->
+        <a th:href="@{/maria-penha/vitimas/nova}" class="fab-mobile" title="Cadastrar Vitima">
+            <i class="fas fa-plus"></i>
+        </a>
+    </main>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var searchInput = document.querySelector('.filter-search input[name="busca"]');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        this.form.submit();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

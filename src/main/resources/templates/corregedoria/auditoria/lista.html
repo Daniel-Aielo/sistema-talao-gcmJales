@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head th:replace="~{fragments/layout :: head('Auditoria - Corregedoria')}"></head>
 <body>
@@ -140,7 +140,7 @@
                             <tr th:each="aud : ${auditorias}"
                                 th:classappend="${aud.tipoAcao.critica ? 'table-warning' : ''}">
                                 <td>
-                                    <div style="white-space: nowrap;">
+                                    <div class="whitespace-nowrap">
                                         <span th:text="${#temporals.format(aud.dataHora, 'dd/MM/yyyy')}">01/01/2024</span>
                                         <br>
                                         <small class="text-muted" th:text="${#temporals.format(aud.dataHora, 'HH:mm:ss')}">10:00:00</small>

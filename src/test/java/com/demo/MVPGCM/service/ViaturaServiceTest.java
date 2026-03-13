@@ -1,12 +1,16 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Abastecimento;
+import com.demo.MVPGCM.modules.frota.service.ViaturaService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
-import com.demo.MVPGCM.model.Manutencao;
-import com.demo.MVPGCM.model.StatusViatura;
-import com.demo.MVPGCM.model.Viatura;
-import com.demo.MVPGCM.repository.AbastecimentoRepository;
-import com.demo.MVPGCM.repository.ManutencaoRepository;
-import com.demo.MVPGCM.repository.TalaoRepository;
-import com.demo.MVPGCM.repository.ViaturaRepository;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.frota.model.StatusViatura;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.frota.repository.AbastecimentoRepository;
+import com.demo.MVPGCM.modules.frota.repository.ManutencaoRepository;
+import com.demo.MVPGCM.modules.talao.repository.TalaoRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -178,7 +182,7 @@ class ViaturaServiceTest {
         @DisplayName("Deve listar com filtros")
         void deveListarComFiltros() {
             List<Viatura> filtradas = Arrays.asList(viatura);
-            when(viaturaRepository.findComFiltros(StatusViatura.OPERACIONAL, true, "GCM"))
+            when(viaturaRepository.findComFiltros(StatusViatura.OPERACIONAL.name(), true, "GCM"))
                 .thenReturn(filtradas);
 
             List<Viatura> resultado = viaturaService.listarComFiltros(

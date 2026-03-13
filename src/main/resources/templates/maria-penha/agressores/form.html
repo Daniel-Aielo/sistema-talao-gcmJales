@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head('Maria da Penha - Agressor')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content" id="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-user-slash text-danger"></i> Cadastro de Agressor</h1>
+                <p class="text-muted">Cadastro de agressor - Maria da Penha</p>
+            </div>
+            <a th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Voltar</a>
+        </div>
+
+        <div class="alert alert-info"><strong>Vitima:</strong> <span th:text="${vitima.nome}">Nome</span></div>
+
+        <form th:action="@{/maria-penha/agressores/salvar}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:field="*{agressor.id}">
+            <input type="hidden" name="vitimaId" th:value="${vitima.id}">
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">Dados do Agressor</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label">Nome Completo *</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.nome}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Vinculo com a Vitima *</label>
+                                    <select class="form-select" th:field="*{agressor.vinculo}" required>
+                                        <option value="">Selecione</option>
+                                        <option th:each="v : ${vinculos}" th:value="${v}" th:text="${v.descricao}">Vinculo</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">CPF</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.cpf}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RG</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.rg}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Data de Nascimento</label>
+                                    <input type="date" class="form-control" th:field="*{agressor.dataNascimento}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Telefone</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.telefone}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Profissao</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.profissao}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Local de Trabalho</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.localTrabalho}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Endereco</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.endereco}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Bairro</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.bairro}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Cidade</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.cidade}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">UF</label>
+                                    <input type="text" class="form-control" th:field="*{agressor.uf}" maxlength="2">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Caracteristicas Fisicas</label>
+                                    <textarea class="form-control" th:field="*{agressor.caracteristicas}" rows="2"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Observacoes</label>
+                                    <textarea class="form-control" th:field="*{agressor.observacoes}" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-danger text-white">Periculosidade</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" th:field="*{agressor.portaArma}" id="portaArma">
+                                        <label class="form-check-label" for="portaArma">Porta Arma</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" th:field="*{agressor.historicoDrogas}" id="historicoDrogas">
+                                        <label class="form-check-label" for="historicoDrogas">Uso de Drogas</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" th:field="*{agressor.historicoAlcool}" id="historicoAlcool">
+                                        <label class="form-check-label" for="historicoAlcool">Uso de Alcool</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" th:field="*{agressor.historicoViolencia}" id="historicoViolencia">
+                                        <label class="form-check-label" for="historicoViolencia">Hist. Violencia</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" th:field="*{agressor.preso}" id="preso">
+                                        <label class="form-check-label" for="preso">Atualmente Preso</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card mb-4">
+                        <div class="card-header">Foto</div>
+                        <div class="card-body text-center">
+                            <img th:if="${agressor.id != null and agressor.temFoto()}" th:src="@{/maria-penha/agressores/{id}/foto(id=${agressor.id})}" class="img-thumbnail mb-3" style="max-width: 200px;">
+                            <input type="file" class="form-control" name="fotoFile" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-save me-1"></i> Salvar</button>
+                <a th:href="@{/maria-penha/vitimas/{id}(id=${vitima.id})}" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

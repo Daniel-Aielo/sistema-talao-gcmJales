@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head th:replace="~{fragments/layout :: head('Historico Disciplinar - Corregedoria')}"></head>
 <body>
@@ -136,7 +136,7 @@
                     </div>
                     <i class="fas fa-chevron-down accordion-icon"></i>
                 </button>
-                <div class="accordion-body" style="display: none;">
+                <div class="accordion-body d-none">
                     <div th:if="${#lists.isEmpty(sindicancias)}" class="empty-state-mini">
                         <i class="fas fa-check-circle text-success"></i>
                         <span>Nenhuma sindicancia registrada</span>
@@ -145,7 +145,7 @@
                     <div th:if="${not #lists.isEmpty(sindicancias)}" class="timeline">
                         <div th:each="sin : ${sindicancias}" class="timeline-item"
                              th:classappend="${sin.pad != null ? 'danger' : (sin.isEmAndamento() ? 'warning' : '')}">
-                            <span class="timeline-date" th:text="${#temporals.format(sin.dataInstauracao, 'dd/MM/yyyy')}">01/01/2024</span>
+                            <span class="timeline-date" th:text="${#temporals.format(sin.dataAbertura, 'dd/MM/yyyy')}">01/01/2024</span>
                             <span class="timeline-icon">
                                 <i class="fas fa-search"></i>
                             </span>
@@ -184,7 +184,7 @@
                     </div>
                     <i class="fas fa-chevron-down accordion-icon"></i>
                 </button>
-                <div class="accordion-body" style="display: none;">
+                <div class="accordion-body d-none">
                     <div th:if="${#lists.isEmpty(pads)}" class="empty-state-mini">
                         <i class="fas fa-check-circle text-success"></i>
                         <span>Nenhum PAD registrado</span>
@@ -235,7 +235,7 @@
                     </div>
                     <i class="fas fa-chevron-down accordion-icon"></i>
                 </button>
-                <div class="accordion-body" style="display: none;">
+                <div class="accordion-body d-none">
                     <div th:if="${#lists.isEmpty(penalidades)}" class="empty-state-mini">
                         <i class="fas fa-check-circle text-success"></i>
                         <span>Nenhuma penalidade registrada</span>

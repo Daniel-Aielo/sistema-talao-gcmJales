@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Monitoramento Meteorologico - Control GCM')}"></head>
@@ -53,7 +53,7 @@
             </div>
 
             <!-- Alerta se houver -->
-            <div id="clima-alerta" class="clima-alerta" style="display: none;">
+            <div id="clima-alerta" class="clima-alerta d-none">
                 <i class="fas fa-exclamation-triangle"></i>
                 <span id="alerta-texto"></span>
             </div>

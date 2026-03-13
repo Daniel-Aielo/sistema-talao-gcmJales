@@ -39,3 +39,24 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Logs e arquivos temporarios ###
+*.log
+*.tmp
+*.temp
+
+### Arquivos de teste/debug ###
+*_test.html
+*_output.html
+temp_*.json
+
+### Uploads de usuarios ###
+uploads/
+
+### Maven local ###
+.m2/
+
+### Arquivos de sessao ###
+cookies.txt
+csrf.txt
+*cookies.txt

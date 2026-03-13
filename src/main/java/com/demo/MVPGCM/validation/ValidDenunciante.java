@@ -1,4 +1,5 @@
 package com.demo.MVPGCM.validation;
+import com.demo.MVPGCM.modules.corregedoria.model.Denuncia;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;

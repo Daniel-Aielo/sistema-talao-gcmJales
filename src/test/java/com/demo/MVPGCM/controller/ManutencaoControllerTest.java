@@ -1,10 +1,12 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.frota.controller.ManutencaoController;
 
-import com.demo.MVPGCM.model.Manutencao;
-import com.demo.MVPGCM.model.Viatura;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
 import com.demo.MVPGCM.service.LoginRateLimitingService;
-import com.demo.MVPGCM.service.ManutencaoService;
-import com.demo.MVPGCM.service.ViaturaService;
+import com.demo.MVPGCM.modules.frota.service.ManutencaoService;
+import com.demo.MVPGCM.modules.frota.service.ViaturaService;
+import com.demo.MVPGCM.service.UsuarioService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +41,9 @@ class ManutencaoControllerTest {
 
     @MockBean
     private LoginRateLimitingService loginRateLimitingService;
+
+    @MockBean
+    private UsuarioService usuarioService;
 
     private Viatura viatura;
     private Manutencao manutencao;

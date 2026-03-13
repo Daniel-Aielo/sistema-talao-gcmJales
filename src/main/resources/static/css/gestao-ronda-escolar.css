@@ -1,0 +1,224 @@
+/**
+ * Gestao Ronda Escolar CSS - Control GCM
+ * Estilos EXCLUSIVOS da tela gestao/ronda-escolar/index.html
+ *
+ * Dashboard de gestao de rondas escolares
+ */
+
+/* ==========================================================================
+   1. KPI ESCOLA (Cor verde escolar)
+   ========================================================================== */
+
+.kpi-school {
+  border-left-color: #059669;
+  border-color: #059669;
+  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-school .kpi-value {
+  color: #047857;
+}
+
+
+/* ==========================================================================
+   2. PAINEIS LADO A LADO
+   ========================================================================== */
+
+.panels-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .panels-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   3. STATS LIST (Escolas por Tipo, Ocorrencias por Tipo)
+   ========================================================================== */
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stats-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--info);
+}
+
+.stats-item-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.stats-item-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: #fff;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gray-200);
+}
+
+
+/* ==========================================================================
+   4. GRAVIDADE BADGES
+   ========================================================================== */
+
+.gravidade-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.gravidade-leve {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+.gravidade-media {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.gravidade-alta {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.gravidade-critica {
+  background-color: #7f1d1d;
+  color: #fff;
+  border: 1px solid #991b1b;
+}
+
+
+/* ==========================================================================
+   5. COLUNAS DE TABELA ESPECIFICAS
+   ========================================================================== */
+
+.col-hora {
+  width: 70px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.col-data {
+  width: 90px;
+}
+
+.col-gravidade {
+  width: 100px;
+}
+
+.col-status-ronda {
+  width: 110px;
+}
+
+
+/* ==========================================================================
+   6. STATUS RONDA
+   ========================================================================== */
+
+.status-ronda {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+}
+
+.status-realizada {
+  background-color: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+
+.status-pendente {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.status-cancelada {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+
+/* ==========================================================================
+   7. QUICK LINKS (Acesso rapido)
+   ========================================================================== */
+
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .quick-links {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--gray-700);
+  transition: all 0.15s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-link:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-link i {
+  font-size: 1.5rem;
+  color: var(--primary);
+}
+
+.quick-link span {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+

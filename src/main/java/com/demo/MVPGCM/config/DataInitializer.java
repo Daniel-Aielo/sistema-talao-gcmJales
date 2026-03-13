@@ -1,11 +1,34 @@
 package com.demo.MVPGCM.config;
+import com.demo.MVPGCM.modules.frota.repository.AbastecimentoRepository;
+import com.demo.MVPGCM.modules.frota.repository.ManutencaoRepository;
+import com.demo.MVPGCM.modules.talao.repository.TalaoRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaRepository;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.talao.model.StatusTalao;
+import com.demo.MVPGCM.modules.frota.model.Abastecimento;
+import com.demo.MVPGCM.modules.frota.model.StatusViatura;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.armamento.model.Arma;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.efetivo.model.Turno;
 
-import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.*;
+import com.demo.MVPGCM.model.Usuario;
+import com.demo.MVPGCM.model.Natureza;
+import com.demo.MVPGCM.repository.UsuarioRepository;
+import com.demo.MVPGCM.repository.NaturezaRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.TurnoRepository;
+import com.demo.MVPGCM.modules.efetivo.model.SituacaoGcm;
+import com.demo.MVPGCM.modules.efetivo.model.RegimeTurno;
+import com.demo.MVPGCM.modules.efetivo.model.PostoGcm;
+import com.demo.MVPGCM.modules.frota.model.TipoCombustivel;
+import com.demo.MVPGCM.model.Perfil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -18,6 +41,7 @@ import java.util.*;
 @Slf4j
 @Component
 @Order(2) // Executa apos NaturezaDataInitializer
+@Profile("dev") // SEGURANCA: Apenas em ambiente de desenvolvimento
 public class DataInitializer implements CommandLineRunner {
 
     @Autowired
@@ -101,7 +125,7 @@ public class DataInitializer implements CommandLineRunner {
             admin.setPerfil(Perfil.ADMIN);
             admin.setAtivo(true);
             usuarioRepository.save(admin);
-            log.info("    > Usuario ADMIN criado: admin / admin123");
+            log.info("    > Usuario ADMIN criado (troque a senha no primeiro acesso)");
         }
 
         // Comandante
@@ -113,7 +137,7 @@ public class DataInitializer implements CommandLineRunner {
             cmd.setPerfil(Perfil.COMANDANTE);
             cmd.setAtivo(true);
             usuarioRepository.save(cmd);
-            log.info("    > Usuario COMANDANTE criado: comandante / cmd123");
+            log.info("    > Usuario COMANDANTE criado");
         }
 
         // Subcomandante
@@ -125,7 +149,7 @@ public class DataInitializer implements CommandLineRunner {
             subcmd.setPerfil(Perfil.SUBCOMANDANTE);
             subcmd.setAtivo(true);
             usuarioRepository.save(subcmd);
-            log.info("    > Usuario SUBCOMANDANTE criado: subcomandante / sub123");
+            log.info("    > Usuario SUBCOMANDANTE criado");
         }
 
         // Corregedor
@@ -137,7 +161,7 @@ public class DataInitializer implements CommandLineRunner {
             corr.setPerfil(Perfil.CORREGEDOR);
             corr.setAtivo(true);
             usuarioRepository.save(corr);
-            log.info("    > Usuario CORREGEDOR criado: corregedor / corr123");
+            log.info("    > Usuario CORREGEDOR criado");
         }
 
         // Inspetor
@@ -149,7 +173,7 @@ public class DataInitializer implements CommandLineRunner {
             insp.setPerfil(Perfil.INSPETOR);
             insp.setAtivo(true);
             usuarioRepository.save(insp);
-            log.info("    > Usuario INSPETOR criado: inspetor / insp123");
+            log.info("    > Usuario INSPETOR criado");
         }
 
         // Operador/Agente padrao
@@ -161,7 +185,7 @@ public class DataInitializer implements CommandLineRunner {
             operador.setPerfil(Perfil.AGENTE);
             operador.setAtivo(true);
             usuarioRepository.save(operador);
-            log.info("    > Usuario OPERADOR criado: operador / operador123");
+            log.info("    > Usuario OPERADOR criado");
         }
 
         operadorPadrao = usuarioRepository.findByLogin("operador").orElse(null);
@@ -177,16 +201,16 @@ public class DataInitializer implements CommandLineRunner {
 
         Object[][] viaturas = {
             // Prefixo, Placa, Modelo, Marca, Cor, AnoFab, AnoMod, KmAtual, Status
-            {"GCM-01", "FRX-5A23", "Spin LT 1.8", "Chevrolet", "Branco", 2022, 2023, 45230, StatusViatura.OPERACIONAL},
-            {"GCM-02", "GBH-8B45", "Spin LT 1.8", "Chevrolet", "Branco", 2022, 2023, 38450, StatusViatura.OPERACIONAL},
-            {"GCM-03", "FVT-3C67", "Strada Freedom 1.3", "Fiat", "Branco", 2021, 2022, 62100, StatusViatura.OPERACIONAL},
-            {"GCM-04", "GKL-2D89", "Duster 1.6", "Renault", "Prata", 2021, 2021, 55800, StatusViatura.OPERACIONAL},
-            {"GCM-05", "FSS-9E12", "Ranger XLS 2.2", "Ford", "Branco", 2020, 2021, 78900, StatusViatura.EM_MANUTENCAO},
-            {"GCM-06", "FXP-4F34", "S10 LT 2.8", "Chevrolet", "Prata", 2019, 2020, 95200, StatusViatura.OPERACIONAL},
-            {"MOTO-01", "GHJ-1G56", "CG 160 Start", "Honda", "Branco", 2023, 2024, 12500, StatusViatura.OPERACIONAL},
-            {"MOTO-02", "FTR-7H78", "XRE 190", "Honda", "Vermelho", 2022, 2023, 28300, StatusViatura.OPERACIONAL},
-            {"ROMU-01", "GLP-6J90", "Hilux SRV 2.7", "Toyota", "Preto", 2021, 2022, 67400, StatusViatura.OPERACIONAL},
-            {"ADM-01", "FWQ-0K12", "Onix Plus LTZ", "Chevrolet", "Prata", 2023, 2024, 15600, StatusViatura.RESERVA}
+            {"GCM-01", "FRX5A23", "Spin LT 1.8", "Chevrolet", "Branco", 2022, 2023, 45230, StatusViatura.OPERACIONAL},
+            {"GCM-02", "GBH8B45", "Spin LT 1.8", "Chevrolet", "Branco", 2022, 2023, 38450, StatusViatura.OPERACIONAL},
+            {"GCM-03", "FVT3C67", "Strada Freedom 1.3", "Fiat", "Branco", 2021, 2022, 62100, StatusViatura.OPERACIONAL},
+            {"GCM-04", "GKL2D89", "Duster 1.6", "Renault", "Prata", 2021, 2021, 55800, StatusViatura.OPERACIONAL},
+            {"GCM-05", "FSS9E12", "Ranger XLS 2.2", "Ford", "Branco", 2020, 2021, 78900, StatusViatura.EM_MANUTENCAO},
+            {"GCM-06", "FXP4F34", "S10 LT 2.8", "Chevrolet", "Prata", 2019, 2020, 95200, StatusViatura.OPERACIONAL},
+            {"MOTO-01", "GHJ1G56", "CG 160 Start", "Honda", "Branco", 2023, 2024, 12500, StatusViatura.OPERACIONAL},
+            {"MOTO-02", "FTR7H78", "XRE 190", "Honda", "Vermelho", 2022, 2023, 28300, StatusViatura.OPERACIONAL},
+            {"ROMU-01", "GLP6J90", "Hilux SRV 2.7", "Toyota", "Preto", 2021, 2022, 67400, StatusViatura.OPERACIONAL},
+            {"ADM-01", "FWQ0K12", "Onix Plus LTZ", "Chevrolet", "Prata", 2023, 2024, 15600, StatusViatura.RESERVA}
         };
 
         for (Object[] v : viaturas) {

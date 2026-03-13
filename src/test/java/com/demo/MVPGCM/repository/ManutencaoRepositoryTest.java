@@ -1,8 +1,9 @@
 package com.demo.MVPGCM.repository;
+import com.demo.MVPGCM.modules.frota.repository.ManutencaoRepository;
 
-import com.demo.MVPGCM.model.Manutencao;
-import com.demo.MVPGCM.model.Viatura;
-import com.demo.MVPGCM.model.StatusViatura;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.frota.model.StatusViatura;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

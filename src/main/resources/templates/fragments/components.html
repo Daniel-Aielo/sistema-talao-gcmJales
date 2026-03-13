@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!--
+    Componentes UI Reutilizaveis - Control GCM
+
+    USO:
+    <div th:replace="~{fragments/components :: kpiCard(42, 'TOTAL', 'blue')}"></div>
+    <span th:replace="~{fragments/components :: badge('Ativo', 'success')}"></span>
+-->
+
+<!-- ==========================================================================
+   KPI CARDS
+   ========================================================================== -->
+
+<!-- KPI Card com icone -->
+<div th:fragment="kpiCard(valor, label, cor)"
+     class="kpi-card">
+    <div class="kpi-icon" th:classappend="'icon-' + (${cor} ?: 'blue')">
+        <i class="fas fa-chart-line"></i>
+    </div>
+    <div class="kpi-content">
+        <div class="kpi-value" th:text="${valor} ?: '0'">0</div>
+        <div class="kpi-label" th:text="${label} ?: 'TOTAL'">TOTAL</div>
+    </div>
+</div>
+
+<!-- KPI Card com icone customizado -->
+<div th:fragment="kpiCardIcon(valor, label, cor, icone)"
+     class="kpi-card">
+    <div class="kpi-icon" th:classappend="'icon-' + (${cor} ?: 'blue')">
+        <i th:class="'fas fa-' + (${icone} ?: 'chart-line')"></i>
+    </div>
+    <div class="kpi-content">
+        <div class="kpi-value" th:text="${valor} ?: '0'">0</div>
+        <div class="kpi-label" th:text="${label} ?: 'TOTAL'">TOTAL</div>
+    </div>
+</div>
+
+<!-- KPI Card com alerta (borda vermelha) -->
+<div th:fragment="kpiCardAlert(valor, label, icone)"
+     class="kpi-card kpi-alert">
+    <div class="kpi-icon icon-red">
+        <i th:class="'fas fa-' + (${icone} ?: 'exclamation-triangle')"></i>
+    </div>
+    <div class="kpi-content">
+        <div class="kpi-value" th:text="${valor} ?: '0'">0</div>
+        <div class="kpi-label" th:text="${label} ?: 'ALERTA'">ALERTA</div>
+    </div>
+</div>
+
+<!-- Stat Card simples -->
+<div th:fragment="statCard(valor, label, variante)"
+     class="stat-card" th:classappend="'stat-' + (${variante} ?: '')">
+    <div class="stat-number" th:text="${valor} ?: '0'">0</div>
+    <div class="stat-label" th:text="${label} ?: 'TOTAL'">TOTAL</div>
+</div>
+
+<!-- ==========================================================================
+   BADGES
+   ========================================================================== -->
+
+<!-- Badge de status -->
+<span th:fragment="badge(texto, variante)"
+      class="badge" th:classappend="'badge-' + (${variante} ?: 'secondary')"
+      th:text="${texto}">Status</span>
+
+<!-- Badge com icone -->
+<span th:fragment="badgeIcon(texto, variante, icone)"
+      class="badge" th:classappend="'badge-' + (${variante} ?: 'secondary')">
+    <i th:class="'fas fa-' + ${icone} + ' me-1'"></i>
+    <span th:text="${texto}">Status</span>
+</span>
+
+<!-- Badge pequeno (contador) -->
+<span th:fragment="badgeCount(valor)"
+      class="badge badge-primary badge-sm"
+      th:text="${valor}">0</span>
+
+<!-- ==========================================================================
+   CARDS
+   ========================================================================== -->
+
+<!-- Card Header padrao -->
+<div th:fragment="cardHeader(titulo, icone)"
+     class="card-header">
+    <h2>
+        <i th:if="${icone}" th:class="'fas fa-' + ${icone} + ' me-2'"></i>
+        <span th:text="${titulo}">Titulo</span>
+    </h2>
+</div>
+
+<!-- Card Header com acoes -->
+<div th:fragment="cardHeaderActions(titulo, icone)"
+     class="card-header">
+    <h2>
+        <i th:if="${icone}" th:class="'fas fa-' + ${icone} + ' me-2'"></i>
+        <span th:text="${titulo}">Titulo</span>
+    </h2>
+    <div class="quick-actions" th:remove="tag">
+        <!-- Slot para botoes de acao -->
+        <th:block th:replace="${~{::actions}}" />
+    </div>
+</div>
+
+<!-- Period Card (para dashboards) -->
+<div th:fragment="periodCard(valor, label, fechados, icone)"
+     class="card period-card">
+    <div class="period-card__label">
+        <i th:class="'fas fa-' + (${icone} ?: 'calendar')"></i>
+        <span th:text="${label}">Periodo</span>
+    </div>
+    <div class="period-card__value" th:text="${valor} ?: '0'">0</div>
+    <div class="period-card__meta" th:if="${fechados != null}">
+        <i class="fas fa-check"></i>
+        <span th:text="${fechados}">0</span> fechados
+    </div>
+</div>
+
+<!-- ==========================================================================
+   SECTION HEADERS
+   ========================================================================== -->
+
+<!-- Section Header padrao -->
+<div th:fragment="sectionHeader(titulo, subtitulo, icone)"
+     class="section-header mb-4">
+    <h2 class="section-title">
+        <i th:if="${icone}" th:class="'fas fa-' + ${icone} + ' me-2'"></i>
+        <span th:text="${titulo}">Titulo</span>
+    </h2>
+    <p th:if="${subtitulo}" class="section-subtitle" th:text="${subtitulo}"></p>
+</div>
+
+<!-- Page Header simples -->
+<div th:fragment="pageHeader(titulo, subtitulo, icone)"
+     class="page-header">
+    <div class="header-info">
+        <h1>
+            <i th:if="${icone}" th:class="'fas fa-' + ${icone}"></i>
+            <span th:text="${titulo}">Titulo</span>
+        </h1>
+        <p th:if="${subtitulo}" class="text-muted mb-0" th:text="${subtitulo}"></p>
+    </div>
+</div>
+
+<!-- Page Header com botao voltar (USAR ESTE EM FORMULARIOS) -->
+<div th:fragment="pageHeaderBack(titulo, subtitulo, icone, voltarUrl)"
+     class="page-header">
+    <div class="header-info">
+        <h1>
+            <i th:if="${icone}" th:class="'fas fa-' + ${icone}"></i>
+            <span th:text="${titulo}">Titulo</span>
+        </h1>
+        <p th:if="${subtitulo}" class="text-muted mb-0" th:text="${subtitulo}"></p>
+    </div>
+    <div class="header-actions">
+        <a th:href="${voltarUrl}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Card Header com botao voltar -->
+<div th:fragment="cardHeaderBack(titulo, icone, voltarUrl)"
+     class="card-header">
+    <div class="header-title">
+        <h2>
+            <i th:if="${icone}" th:class="'fas fa-' + ${icone}"></i>
+            <span th:text="${titulo}">Titulo</span>
+        </h2>
+    </div>
+    <div class="header-actions">
+        <a th:href="${voltarUrl}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<!-- ==========================================================================
+   BUTTONS
+   ========================================================================== -->
+
+<!-- Botao de acao primaria -->
+<a th:fragment="btnPrimary(texto, url, icone)"
+   th:href="${url}"
+   class="btn btn-primary">
+    <i th:if="${icone}" th:class="'fas fa-' + ${icone} + ' me-1'"></i>
+    <span th:text="${texto}">Acao</span>
+</a>
+
+<!-- Botao de voltar -->
+<a th:fragment="btnBack(url)"
+   th:href="${url} ?: 'javascript:history.back()'"
+   class="btn btn-outline">
+    <i class="fas fa-arrow-left me-1"></i> Voltar
+</a>
+
+<!-- ==========================================================================
+   FORM ACTIONS (usar no final de formularios)
+   ========================================================================== -->
+
+<!-- Form Actions padrao: Cancelar + Salvar -->
+<div th:fragment="formActions(cancelarUrl, salvarTexto)"
+     class="form-actions">
+    <a th:href="${cancelarUrl}" class="btn btn-outline">Cancelar</a>
+    <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save me-1"></i>
+        <span th:text="${salvarTexto} ?: 'Salvar'">Salvar</span>
+    </button>
+</div>
+
+<!-- Form Actions com icone customizado no botao salvar -->
+<div th:fragment="formActionsCustom(cancelarUrl, salvarTexto, salvarIcone)"
+     class="form-actions">
+    <a th:href="${cancelarUrl}" class="btn btn-outline">Cancelar</a>
+    <button type="submit" class="btn btn-primary">
+        <i th:class="'fas fa-' + (${salvarIcone} ?: 'save') + ' me-1'"></i>
+        <span th:text="${salvarTexto} ?: 'Salvar'">Salvar</span>
+    </button>
+</div>
+
+<!-- Form Actions com 3 botoes: Acao Extra + Cancelar + Salvar -->
+<div th:fragment="formActionsExtra(extraUrl, extraTexto, extraIcone, cancelarUrl, salvarTexto)"
+     class="form-actions" style="justify-content: space-between;">
+    <a th:href="${extraUrl}" class="btn btn-success">
+        <i th:class="'fas fa-' + (${extraIcone} ?: 'check') + ' me-1'"></i>
+        <span th:text="${extraTexto}">Acao</span>
+    </a>
+    <div class="d-flex gap-2">
+        <a th:href="${cancelarUrl}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save me-1"></i>
+            <span th:text="${salvarTexto} ?: 'Salvar'">Salvar</span>
+        </button>
+    </div>
+</div>
+
+<!-- Botao de exportar -->
+<div th:fragment="btnExport(excelUrl, pdfUrl)"
+     class="btn-group">
+    <a th:if="${excelUrl}" th:href="${excelUrl}" class="btn btn-success btn-sm">
+        <i class="fas fa-file-excel me-1"></i> Excel
+    </a>
+    <a th:if="${pdfUrl}" th:href="${pdfUrl}" class="btn btn-danger btn-sm">
+        <i class="fas fa-file-pdf me-1"></i> PDF
+    </a>
+</div>
+
+<!-- ==========================================================================
+   RANKING LIST
+   ========================================================================== -->
+
+<!-- Ranking Item -->
+<div th:fragment="rankingItem(posicao, nome, valor, variante)"
+     class="ranking-item">
+    <div class="ranking-position" th:text="${posicao}">1</div>
+    <div class="ranking-info">
+        <div class="ranking-name" th:text="${nome}">Nome</div>
+        <div class="ranking-bar">
+            <div class="ranking-bar-fill"
+                 th:classappend="${variante}"
+                 th:style="'width:' + (${valor} * 10) + '%'"></div>
+        </div>
+    </div>
+    <div class="ranking-value" th:text="${valor}">0</div>
+</div>
+
+<!-- ==========================================================================
+   ALERTS/INFO BOXES
+   ========================================================================== -->
+
+<!-- Info Box -->
+<div th:fragment="infoBox(texto, icone)"
+     class="filtro-info">
+    <i th:class="'fas fa-' + (${icone} ?: 'info-circle')"></i>
+    <span th:utext="${texto}">Informacao</span>
+</div>
+
+<!-- Alert Box -->
+<div th:fragment="alertBox(texto, variante, icone)"
+     class="alert" th:classappend="'alert-' + (${variante} ?: 'info')">
+    <i th:class="'fas fa-' + (${icone} ?: 'info-circle')"></i>
+    <span th:text="${texto}">Mensagem</span>
+</div>
+
+<!-- ==========================================================================
+   LOADING/SKELETON
+   ========================================================================== -->
+
+<!-- Loading Spinner -->
+<div th:fragment="spinner(texto)"
+     class="d-flex align-items-center justify-content-center gap-2 py-4">
+    <div class="spinner-border spinner-border-sm text-primary"></div>
+    <span class="text-muted" th:text="${texto} ?: 'Carregando...'">Carregando...</span>
+</div>
+
+<!-- ==========================================================================
+   GRIDS
+   ========================================================================== -->
+
+<!-- KPI Grid (wrapper) -->
+<div th:fragment="kpiGrid" class="kpi-grid">
+    <th:block th:replace="${~{::content}}" />
+</div>
+
+<!-- Stats Grid (wrapper) -->
+<div th:fragment="statsGrid" class="stats-grid">
+    <th:block th:replace="${~{::content}}" />
+</div>
+
+</html>

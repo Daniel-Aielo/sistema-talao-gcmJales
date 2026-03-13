@@ -1,7 +1,18 @@
 package com.demo.MVPGCM.service;
-
-import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.*;
+import com.demo.MVPGCM.modules.talao.repository.TalaoHistoricoRepository;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.talao.service.TalaoService;
+import com.demo.MVPGCM.modules.talao.repository.TalaoRepository;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaRepository;
+import com.demo.MVPGCM.modules.efetivo.repository.GcmRepository;
+import com.demo.MVPGCM.modules.talao.model.StatusTalao;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.talao.model.TalaoHistorico;
+import com.demo.MVPGCM.model.Natureza;
+import com.demo.MVPGCM.model.Perfil;
+import com.demo.MVPGCM.model.Usuario;
+import com.demo.MVPGCM.repository.NaturezaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -544,8 +555,6 @@ class TalaoServiceTest {
 
         when(talaoRepository.findById(1L)).thenReturn(Optional.of(talao));
         when(talaoRepository.save(any(Talao.class))).thenReturn(talao);
-        when(viaturaRepository.save(any(Viatura.class))).thenReturn(viatura);
-
         // Act
         Talao resultado = talaoService.fechar(1L, 10050, "Atendimento concluido");
 
@@ -553,9 +562,8 @@ class TalaoServiceTest {
         assertEquals(StatusTalao.FECHADO, resultado.getStatus());
         assertEquals(10050, resultado.getKmFinal());
 
-        // Verifica que o KM da viatura foi atualizado
-        verify(viaturaRepository, times(1)).save(viatura);
-        assertEquals(10050, viatura.getKmAtual());
+        // Verifica que o KM da viatura foi atualizado no banco
+        verify(viaturaRepository, times(1)).atualizarKm(viatura.getId(), 10050);
     }
 
     @Test
@@ -567,8 +575,6 @@ class TalaoServiceTest {
 
         when(talaoRepository.findById(1L)).thenReturn(Optional.of(talao));
         when(talaoRepository.save(any(Talao.class))).thenReturn(talao);
-        when(viaturaRepository.save(any(Viatura.class))).thenReturn(viatura);
-
         // Act
         Talao resultado = talaoService.fecharComValidacao(1L, 10080, "Patrulhamento completo");
 
@@ -576,9 +582,8 @@ class TalaoServiceTest {
         assertEquals(StatusTalao.FECHADO, resultado.getStatus());
         assertEquals(10080, resultado.getKmFinal());
 
-        // Verifica que o KM da viatura foi atualizado
-        verify(viaturaRepository, times(1)).save(viatura);
-        assertEquals(10080, viatura.getKmAtual());
+        // Verifica que o KM da viatura foi atualizado no banco
+        verify(viaturaRepository, times(1)).atualizarKm(viatura.getId(), 10080);
     }
 
     @Test
@@ -600,7 +605,7 @@ class TalaoServiceTest {
         Talao resultado = talaoService.fechar(1L, 10050, null);
 
         // Assert
-        verify(viaturaRepository, times(1)).save(any(Viatura.class));
+        verify(viaturaRepository, times(1)).atualizarKm(viatura.getId(), 10050);
     }
 
     @Test
@@ -612,16 +617,11 @@ class TalaoServiceTest {
 
         when(talaoRepository.findById(1L)).thenReturn(Optional.of(talao));
         when(talaoRepository.save(any(Talao.class))).thenReturn(talao);
-        when(viaturaRepository.save(any(Viatura.class))).thenAnswer(inv -> {
-            Viatura v = inv.getArgument(0);
-            return v;
-        });
-
         // Act - Fecha primeiro talao com KM 10100
         talaoService.fechar(1L, 10100, "Primeiro atendimento");
 
-        // Assert - Viatura deve estar com KM 10100
-        assertEquals(10100, viatura.getKmAtual());
+        // Assert - Atualizacao do KM deve ser persistida diretamente
+        verify(viaturaRepository, times(1)).atualizarKm(viatura.getId(), 10100);
 
         // Agora, um segundo talao usando a mesma viatura deveria ter kmInicial >= 10100
         // Este teste verifica a consistencia
@@ -652,8 +652,6 @@ class TalaoServiceTest {
 
         when(talaoRepository.findById(1L)).thenReturn(Optional.of(talao));
         when(talaoRepository.save(any(Talao.class))).thenReturn(talao);
-        when(viaturaRepository.save(any(Viatura.class))).thenReturn(viatura);
-
         // Act
         Talao resultado = talaoService.fecharComValidacao(1L, 20075, "Ronda completada");
 
@@ -661,7 +659,146 @@ class TalaoServiceTest {
         int kmRodados = resultado.getKmFinal() - resultado.getKmInicial();
         assertEquals(75, kmRodados);
 
-        // Viatura atualizada
-        assertEquals(20075, viatura.getKmAtual());
+        // Viatura atualizada no banco
+        verify(viaturaRepository, times(1)).atualizarKm(viatura.getId(), 20075);
+    }
+
+    // ================== TESTES PARA HORARIOS CUSTOMIZADOS ==================
+
+    @Test
+    @DisplayName("Deve abrir talao com data/hora customizada")
+    void deveAbrirTalaoComDataHoraCustomizada() {
+        // Arrange
+        LocalDateTime dataCustomizada = LocalDateTime.of(2026, 3, 10, 14, 30, 0);
+        LocalDate hoje = LocalDate.now();
+        LocalDateTime inicioDia = hoje.atStartOfDay();
+        LocalDateTime fimDia = hoje.atTime(LocalTime.MAX);
+
+        when(talaoRepository.countByDataHoraAberturaBetweenComLock(inicioDia, fimDia)).thenReturn(0L);
+        when(talaoRepository.save(any(Talao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Talao resultado = talaoService.abrir(talao, dataCustomizada);
+
+        // Assert
+        assertEquals(dataCustomizada, resultado.getDataHoraAbertura());
+        assertEquals(StatusTalao.ABERTO, resultado.getStatus());
+        verify(talaoRepository, times(1)).save(talao);
+        verify(historicoRepository, times(1)).save(any(TalaoHistorico.class));
+    }
+
+    @Test
+    @DisplayName("Deve abrir talao com hora atual quando data customizada for null")
+    void deveAbrirTalaoComHoraAtualQuandoDataCustomizadaForNull() {
+        // Arrange
+        LocalDateTime antesDaExecucao = LocalDateTime.now().minusSeconds(1);
+        LocalDate hoje = LocalDate.now();
+        LocalDateTime inicioDia = hoje.atStartOfDay();
+        LocalDateTime fimDia = hoje.atTime(LocalTime.MAX);
+
+        when(talaoRepository.countByDataHoraAberturaBetweenComLock(inicioDia, fimDia)).thenReturn(0L);
+        when(talaoRepository.save(any(Talao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Talao resultado = talaoService.abrir(talao, null);
+
+        // Assert
+        assertNotNull(resultado.getDataHoraAbertura());
+        assertTrue(resultado.getDataHoraAbertura().isAfter(antesDaExecucao));
+        assertEquals(StatusTalao.ABERTO, resultado.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve fechar talao com data/hora customizada")
+    void deveFecharTalaoComDataHoraCustomizada() {
+        // Arrange
+        LocalDateTime dataFechamentoCustomizada = LocalDateTime.of(2026, 3, 10, 18, 45, 0);
+
+        when(talaoRepository.findById(1L)).thenReturn(Optional.of(talao));
+        when(talaoRepository.save(any(Talao.class))).thenAnswer(invocation -> {
+            Talao t = invocation.getArgument(0);
+            assertEquals(dataFechamentoCustomizada, t.getDataHoraFechamento());
+            return t;
+        });
+        when(historicoRepository.save(any(TalaoHistorico.class))).thenAnswer(invocation -> {
+            TalaoHistorico h = invocation.getArgument(0);
+            assertTrue(h.getAlteracoes().contains("informado manualmente"));
+            return h;
+        });
+
+        // Act
+        Talao resultado = talaoService.fecharComValidacao(1L, 10050, "Obs", operador, dataFechamentoCustomizada);
+
+        // Assert
+        assertEquals(StatusTalao.FECHADO, resultado.getStatus());
+        assertEquals(dataFechamentoCustomizada, resultado.getDataHoraFechamento());
+        assertEquals(10050, resultado.getKmFinal());
+        verify(historicoRepository, times(1)).save(any(TalaoHistorico.class));
+    }
+
+    @Test
+    @DisplayName("Deve fechar talao com hora atual quando data customizada for null")
+    void deveFecharTalaoComHoraAtualQuandoDataCustomizadaForNull() {
+        // Arrange
+        LocalDateTime antesDaExecucao = LocalDateTime.now().minusSeconds(1);
+
+        when(talaoRepository.findById(1L)).thenReturn(Optional.of(talao));
+        when(talaoRepository.save(any(Talao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(historicoRepository.save(any(TalaoHistorico.class))).thenAnswer(invocation -> {
+            TalaoHistorico h = invocation.getArgument(0);
+            assertFalse(h.getAlteracoes().contains("informado manualmente"));
+            return h;
+        });
+
+        // Act
+        Talao resultado = talaoService.fecharComValidacao(1L, 10050, "Obs", operador, null);
+
+        // Assert
+        assertEquals(StatusTalao.FECHADO, resultado.getStatus());
+        assertNotNull(resultado.getDataHoraFechamento());
+        assertTrue(resultado.getDataHoraFechamento().isAfter(antesDaExecucao));
+    }
+
+    @Test
+    @DisplayName("Deve registrar auditoria quando horario de abertura for customizado")
+    void deveRegistrarAuditoriaParaAberturaCustomizada() {
+        // Arrange
+        LocalDateTime dataCustomizada = LocalDateTime.of(2026, 3, 9, 8, 0, 0);
+        LocalDate hoje = LocalDate.now();
+        LocalDateTime inicioDia = hoje.atStartOfDay();
+        LocalDateTime fimDia = hoje.atTime(LocalTime.MAX);
+
+        when(talaoRepository.countByDataHoraAberturaBetweenComLock(inicioDia, fimDia)).thenReturn(0L);
+        when(talaoRepository.save(any(Talao.class))).thenReturn(talao);
+
+        // Act
+        Talao resultado = talaoService.abrir(talao, dataCustomizada);
+
+        // Assert
+        verify(historicoRepository, times(1)).save(any(TalaoHistorico.class));
+        assertEquals(dataCustomizada, resultado.getDataHoraAbertura());
+    }
+
+    @Test
+    @DisplayName("Deve registrar auditoria quando horario de fechamento for customizado")
+    void deveRegistrarAuditoriaParaFechamentoCustomizado() {
+        // Arrange
+        LocalDateTime dataFechamento = LocalDateTime.of(2026, 3, 10, 22, 30, 0);
+
+        when(talaoRepository.findById(1L)).thenReturn(Optional.of(talao));
+        when(talaoRepository.save(any(Talao.class))).thenReturn(talao);
+
+        // Capturar o historico salvo
+        when(historicoRepository.save(any(TalaoHistorico.class))).thenAnswer(invocation -> {
+            TalaoHistorico h = invocation.getArgument(0);
+            assertTrue(h.getAlteracoes().contains("10/03/2026 22:30"));
+            return h;
+        });
+
+        // Act
+        talaoService.fecharComValidacao(1L, 10050, "Obs", operador, dataFechamento);
+
+        // Assert
+        verify(historicoRepository, times(1)).save(any(TalaoHistorico.class));
     }
 }

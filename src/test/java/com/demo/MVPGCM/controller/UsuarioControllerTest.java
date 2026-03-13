@@ -1,4 +1,5 @@
 package com.demo.MVPGCM.controller;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
 
 import com.demo.MVPGCM.model.*;
 import com.demo.MVPGCM.service.LoginRateLimitingService;

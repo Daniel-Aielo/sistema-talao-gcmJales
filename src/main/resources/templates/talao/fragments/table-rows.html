@@ -2,207 +2,230 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<!--
-    Fragment para HTMX Live Search e Filtros Dinâmicos
-    Usado por: TalaoController.listar() quando HX-Request header presente
--->
-
-<!-- Fragment completo com tabela e paginação -->
+<!-- Fragment completo com tabela e paginacao -->
 <div th:fragment="table-content" id="talao-table-container">
 
-    <!-- Tabela com aria-label para acessibilidade -->
-    <div th:if="${!historico.isEmpty()}" class="table-responsive" role="region" aria-label="Histórico de talões">
-        <table class="table table-striped responsive-table" aria-label="Lista de talões de atendimento">
-            <caption class="sr-only">Lista de talões com número, status, data, natureza, local, viatura e ações</caption>
+    <!-- Tabela Premium Interativa -->
+    <div th:if="${!historico.isEmpty()}" class="table-wrapper">
+        <table class="table-interactive">
             <thead>
                 <tr>
-                    <th>Número</th>
-                    <th>Status</th>
-                    <th>Abertura</th>
-                    <th>Fechamento</th>
-                    <th>Natureza</th>
-                    <th>Local</th>
-                    <th>Viatura</th>
-                    <th>KM</th>
-                    <th sec:authorize="hasRole('ADMIN')">Operador</th>
-                    <th>Ações</th>
+                    <th>NÚMERO</th>
+                    <th>STATUS</th>
+                    <th>ABERTURA</th>
+                    <th>FECHAMENTO</th>
+                    <th>NATUREZA</th>
+                    <th>LOCAL</th>
+                    <th>VIATURA</th>
+                    <th>KM RODADOS</th>
+                    <th sec:authorize="hasRole('ADMIN')">OPERADOR</th>
+                    <th>AÇÕES</th>
                 </tr>
             </thead>
-            <tbody id="talao-table-body">
-                <tr th:each="talao : ${historico}"
+            <tbody>
+                <tr th:each="talao, iterStat : ${historico}"
                     th:id="'row-' + ${talao.id}"
-                    class="row-clickable"
-                    th:onclick="'window.location.href=\'/talao/' + ${talao.id} + '\''">
-                    <td data-label="Número"><strong th:text="${talao.numero}"></strong></td>
-                    <td data-label="Status">
-                        <span th:if="${talao.status.name() == 'ABERTO'}" class="status-badge status-aberto">
-                            <i class="fas fa-clock"></i> Aberto
+                    th:class="'table-row ' + (${iterStat.odd} ? 'row-odd' : 'row-even')"
+                    th:data-id="${talao.id}"
+                    th:data-href="@{/talao/{id}(id=${talao.id})}"
+                    tabindex="0"
+                    role="button">
+
+                    <td class="cell-numero" data-label="Número">
+                        <span class="numero-tag" th:text="${talao.numero}"></span>
+                    </td>
+
+                    <td class="cell-status" data-label="Status">
+                        <span th:if="${talao.status.name() == 'ABERTO'}" class="status-dot status-aberto">
+                            <span class="dot"></span> Aberto
                         </span>
-                        <span th:if="${talao.status.name() == 'FECHADO'}" class="status-badge status-fechado">
-                            <i class="fas fa-check"></i> Fechado
+                        <span th:if="${talao.status.name() == 'FECHADO'}" class="status-dot status-fechado">
+                            <span class="dot"></span> Fechado
                         </span>
                     </td>
-                    <td data-label="Abertura" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
-                    <td data-label="Fechamento" th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
-                    <td data-label="Natureza">
-                        <span class="natureza-badge" th:data-natureza="${talao.natureza.descricao}"
-                              th:text="${talao.natureza.descricao}"></span>
+
+                    <td class="cell-data" data-label="Abertura" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
+
+                    <td class="cell-data" data-label="Fechamento" th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
+
+                    <td class="cell-natureza" data-label="Natureza">
+                        <span class="natureza-tag"
+                              th:style="'background-color:' + ${talao.natureza.corFundo} + '; color:' + ${talao.natureza.corTexto} + '; border-color:' + ${talao.natureza.corTexto} + '30'"
+                              th:text="${talao.natureza.codigo + ' - ' + #strings.abbreviate(talao.natureza.nome, 25)}"></span>
                     </td>
-                    <td data-label="Local" th:text="${#strings.abbreviate(talao.local, 25)}"></td>
-                    <td data-label="Viatura"><span class="tag" th:text="${talao.viatura.prefixo}"></span></td>
-                    <td data-label="KM">
-                        <span th:if="${talao.kmFinal != null && talao.kmInicial != null}"
-                              class="km-info" th:text="${talao.kmFinal - talao.kmInicial} + ' km'"></span>
-                        <span th:if="${talao.kmFinal == null}">-</span>
+
+                    <td class="cell-local" data-label="Local" th:text="${#strings.abbreviate(talao.local, 30)}"></td>
+
+                    <td class="cell-viatura" data-label="Viatura">
+                        <span class="viatura-tag" th:text="${talao.viatura.prefixo}"></span>
                     </td>
-                    <td data-label="Operador" sec:authorize="hasRole('ADMIN')" th:text="${talao.operador.nome}"></td>
-                    <td data-label="Ações" class="actions" onclick="event.stopPropagation();">
-                        <a th:href="@{/talao/{id}(id=${talao.id})}"
-                           class="btn-action"
-                           title="Ver detalhes"
-                           th:aria-label="'Ver detalhes do talão ' + ${talao.numero}">
-                            <i class="fas fa-eye" aria-hidden="true"></i>
-                        </a>
-                        <a th:href="@{/talao/imprimir/{id}(id=${talao.id})}"
-                           class="btn-action btn-imprimir"
-                           title="Imprimir PDF"
-                           target="_blank"
-                           th:aria-label="'Imprimir talão ' + ${talao.numero}">
-                            <i class="fas fa-print" aria-hidden="true"></i>
-                        </a>
-                        <a th:href="@{/talao/duplicar/{id}(id=${talao.id})}"
-                           class="btn-action btn-duplicar"
-                           title="Duplicar talão"
-                           th:aria-label="'Duplicar talão ' + ${talao.numero}">
-                            <i class="fas fa-copy" aria-hidden="true"></i>
-                        </a>
-                        <button type="button"
-                                class="btn-action btn-delete"
-                                title="Excluir talão"
-                                th:aria-label="'Excluir talão ' + ${talao.numero}"
-                                th:hx-delete="@{/talao/{id}(id=${talao.id})}"
-                                hx-confirm="Tem certeza que deseja excluir este talão?"
-                                th:hx-target="'#row-' + ${talao.id}"
-                                hx-swap="outerHTML swap:0.3s"
-                                sec:authorize="hasRole('ADMIN')">
-                            <i class="fas fa-trash" aria-hidden="true"></i>
-                        </button>
+
+                    <td class="cell-km" data-label="KM Rodados">
+                        <span th:if="${talao.kmFinal != null && talao.kmInicial != null}" class="km-display">
+                            <span th:text="${talao.kmFinal - talao.kmInicial}"></span><small>km</small>
+                        </span>
+                        <span th:if="${talao.kmFinal == null}" class="km-empty">-</span>
+                    </td>
+
+                    <td sec:authorize="hasRole('ADMIN')" class="cell-operador" data-label="Operador" th:text="${talao.operador.nome}"></td>
+
+                    <td class="cell-actions" data-label="Ações">
+                        <div class="actions-group">
+                            <a th:href="@{/talao/{id}(id=${talao.id})}"
+                               class="action-btn action-view"
+                               title="Ver detalhes">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a th:href="@{/talao/imprimir/{id}(id=${talao.id})}"
+                               class="action-btn action-print"
+                               title="Imprimir PDF"
+                               target="_blank">
+                                <i class="fas fa-print"></i>
+                            </a>
+                            <a th:href="@{/talao/duplicar/{id}(id=${talao.id})}"
+                               class="action-btn action-copy"
+                               title="Duplicar talão">
+                                <i class="fas fa-copy"></i>
+                            </a>
+                            <button type="button"
+                                    class="action-btn action-delete"
+                                    title="Excluir talão"
+                                    th:hx-delete="@{/talao/{id}(id=${talao.id})}"
+                                    hx-confirm="Tem certeza que deseja excluir este talão?"
+                                    th:hx-target="'#row-' + ${talao.id}"
+                                    hx-swap="outerHTML swap:0.3s"
+                                    sec:authorize="hasRole('ADMIN')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
 
-    <!-- Paginação HTMX com acessibilidade -->
-    <nav th:if="${totalPaginas > 1}" class="pagination-container" aria-label="Navegação de páginas">
-        <div class="pagination-info" role="status" aria-live="polite">
-            Mostrando <span th:text="${paginaAtual * tamanhoPagina + 1}"></span> -
-            <span th:text="${((paginaAtual + 1) * tamanhoPagina) < totalItens ? ((paginaAtual + 1) * tamanhoPagina) : totalItens}"></span>
-            de <span th:text="${totalItens}"></span> registros
+    <!-- Paginação -->
+    <nav th:if="${totalPaginas > 1}" class="pagination-bar">
+        <div class="pagination-info">
+            Mostrando <strong th:text="${paginaAtual * tamanhoPagina + 1}"></strong> -
+            <strong th:text="${((paginaAtual + 1) * tamanhoPagina) < totalItens ? ((paginaAtual + 1) * tamanhoPagina) : totalItens}"></strong>
+            de <strong th:text="${totalItens}"></strong> registros
         </div>
-        <div class="pagination">
+        <div class="pagination-nav">
             <a th:if="${paginaAtual > 0}"
-               th:href="@{/talao(page=${paginaAtual - 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
-               class="page-link"
-               th:hx-get="@{/talao(page=${paginaAtual - 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
+               th:href="@{/talao(page=${paginaAtual - 1},size=${tamanhoPagina},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
+               class="page-btn"
+               th:hx-get="@{/talao(page=${paginaAtual - 1},size=${tamanhoPagina},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
                hx-target="#talao-table-container"
                hx-swap="outerHTML"
-               hx-push-url="true"
-               aria-label="Página anterior">&laquo; Anterior</a>
+               hx-push-url="true">
+                <i class="fas fa-chevron-left"></i> Anterior
+            </a>
 
-            <span th:each="i : ${#numbers.sequence(0, totalPaginas - 1)}"
-                  th:if="${i >= paginaAtual - 2 && i <= paginaAtual + 2}">
-                <a th:href="@{/talao(page=${i},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
-                   th:text="${i + 1}"
-                   th:classappend="${i == paginaAtual} ? 'active' : ''"
-                   th:aria-current="${i == paginaAtual} ? 'page' : null"
-                   th:aria-label="'Página ' + ${i + 1}"
-                   class="page-link"
-                   th:hx-get="@{/talao(page=${i},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
-                   hx-target="#talao-table-container"
-                   hx-swap="outerHTML"
-                   hx-push-url="true"></a>
-            </span>
+            <div class="page-numbers">
+                <span th:each="i : ${#numbers.sequence(0, totalPaginas - 1)}"
+                      th:if="${i >= paginaAtual - 2 && i <= paginaAtual + 2}">
+                    <a th:href="@{/talao(page=${i},size=${tamanhoPagina},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
+                       th:text="${i + 1}"
+                       th:classappend="${i == paginaAtual} ? 'active' : ''"
+                       class="page-num"
+                       th:hx-get="@{/talao(page=${i},size=${tamanhoPagina},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
+                       hx-target="#talao-table-container"
+                       hx-swap="outerHTML"
+                       hx-push-url="true"></a>
+                </span>
+            </div>
 
             <a th:if="${paginaAtual < totalPaginas - 1}"
-               th:href="@{/talao(page=${paginaAtual + 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
-               class="page-link"
-               th:hx-get="@{/talao(page=${paginaAtual + 1},size=${tamanhoPagina},operadorId=${operadorId},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
+               th:href="@{/talao(page=${paginaAtual + 1},size=${tamanhoPagina},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
+               class="page-btn"
+               th:hx-get="@{/talao(page=${paginaAtual + 1},size=${tamanhoPagina},naturezaId=${naturezaId},viaturaId=${viaturaId},dataInicio=${dataInicio},dataFim=${dataFim},busca=${busca})}"
                hx-target="#talao-table-container"
                hx-swap="outerHTML"
-               hx-push-url="true"
-               aria-label="Próxima página">Próximo &raquo;</a>
+               hx-push-url="true">
+                Próximo <i class="fas fa-chevron-right"></i>
+            </a>
         </div>
     </nav>
 
     <!-- Estado vazio -->
-    <div th:if="${historico.isEmpty()}" class="empty-state-container">
-        <div class="empty-state">
-            <i class="fas fa-search fa-3x text-muted mb-3"></i>
-            <p th:if="${buscaAtiva}" class="text-muted">
-                Nenhum talão encontrado para "<strong th:text="${busca}"></strong>"
-            </p>
-            <p th:unless="${buscaAtiva}" class="text-muted">
-                Nenhum talão no histórico.
-            </p>
+    <div th:if="${historico.isEmpty()}" class="empty-state-box">
+        <div class="empty-icon">
+            <i class="fas fa-search"></i>
         </div>
+        <p th:if="${buscaAtiva}">
+            Nenhum talão encontrado para "<strong th:text="${busca}"></strong>"
+        </p>
+        <p th:unless="${buscaAtiva}">
+            Nenhum talão no histórico.
+        </p>
     </div>
 </div>
 
 <!-- Fragment apenas do tbody (para updates parciais) -->
 <tbody th:fragment="rows" id="talao-rows-fragment">
-    <tr th:each="talao : ${historico}"
+    <tr th:each="talao, iterStat : ${historico}"
         th:id="'row-' + ${talao.id}"
-        class="row-clickable"
-        th:onclick="'window.location.href=\'/talao/' + ${talao.id} + '\''">
-        <td data-label="Número"><strong th:text="${talao.numero}"></strong></td>
-        <td data-label="Status">
-            <span th:if="${talao.status.name() == 'ABERTO'}" class="status-badge status-aberto">
-                <i class="fas fa-clock"></i> Aberto
+        th:class="'table-row ' + (${iterStat.odd} ? 'row-odd' : 'row-even')"
+        th:data-id="${talao.id}"
+        th:data-href="@{/talao/{id}(id=${talao.id})}"
+        tabindex="0"
+        role="button">
+
+        <td class="cell-numero" data-label="Número">
+            <span class="numero-tag" th:text="${talao.numero}"></span>
+        </td>
+
+        <td class="cell-status" data-label="Status">
+            <span th:if="${talao.status.name() == 'ABERTO'}" class="status-dot status-aberto">
+                <span class="dot"></span> Aberto
             </span>
-            <span th:if="${talao.status.name() == 'FECHADO'}" class="status-badge status-fechado">
-                <i class="fas fa-check"></i> Fechado
+            <span th:if="${talao.status.name() == 'FECHADO'}" class="status-dot status-fechado">
+                <span class="dot"></span> Fechado
             </span>
         </td>
-        <td data-label="Abertura" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
-        <td data-label="Fechamento" th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
-        <td data-label="Natureza">
-            <span class="natureza-badge" th:data-natureza="${talao.natureza.descricao}"
-                  th:text="${talao.natureza.descricao}"></span>
+
+        <td class="cell-data" data-label="Abertura" th:text="${#temporals.format(talao.dataHoraAbertura, 'dd/MM HH:mm')}"></td>
+
+        <td class="cell-data" data-label="Fechamento" th:text="${talao.dataHoraFechamento != null ? #temporals.format(talao.dataHoraFechamento, 'dd/MM HH:mm') : '-'}"></td>
+
+        <td class="cell-natureza" data-label="Natureza">
+            <span class="natureza-tag"
+                  th:style="'background-color:' + ${talao.natureza.corFundo} + '; color:' + ${talao.natureza.corTexto} + '; border-color:' + ${talao.natureza.corTexto} + '30'"
+                  th:text="${talao.natureza.codigo + ' - ' + #strings.abbreviate(talao.natureza.nome, 25)}"></span>
         </td>
-        <td data-label="Local" th:text="${#strings.abbreviate(talao.local, 25)}"></td>
-        <td data-label="Viatura"><span class="tag" th:text="${talao.viatura.prefixo}"></span></td>
-        <td data-label="KM">
-            <span th:if="${talao.kmFinal != null && talao.kmInicial != null}"
-                  class="km-info" th:text="${talao.kmFinal - talao.kmInicial} + ' km'"></span>
-            <span th:if="${talao.kmFinal == null}">-</span>
+
+        <td class="cell-local" data-label="Local" th:text="${#strings.abbreviate(talao.local, 30)}"></td>
+
+        <td class="cell-viatura" data-label="Viatura">
+            <span class="viatura-tag" th:text="${talao.viatura.prefixo}"></span>
         </td>
-        <td data-label="Operador" sec:authorize="hasRole('ADMIN')" th:text="${talao.operador.nome}"></td>
-        <td data-label="Ações" class="actions" onclick="event.stopPropagation();">
-            <a th:href="@{/talao/{id}(id=${talao.id})}" class="btn-action" title="Ver detalhes">
-                <i class="fas fa-eye"></i>
-            </a>
-            <a th:href="@{/talao/imprimir/{id}(id=${talao.id})}" class="btn-action btn-imprimir" title="Imprimir PDF" target="_blank">
-                <i class="fas fa-print"></i>
-            </a>
-            <a th:href="@{/talao/duplicar/{id}(id=${talao.id})}" class="btn-action btn-duplicar" title="Duplicar talão">
-                <i class="fas fa-copy"></i>
-            </a>
+
+        <td class="cell-km" data-label="KM Rodados">
+            <span th:if="${talao.kmFinal != null && talao.kmInicial != null}" class="km-display">
+                <span th:text="${talao.kmFinal - talao.kmInicial}"></span><small>km</small>
+            </span>
+            <span th:if="${talao.kmFinal == null}" class="km-empty">-</span>
         </td>
-    </tr>
-    <tr th:if="${historico.isEmpty()}">
-        <td colspan="10" class="text-center py-4">
-            <div class="empty-state">
-                <i class="fas fa-search fa-2x text-muted mb-2"></i>
-                <p th:if="${buscaAtiva}" class="text-muted mb-0">
-                    Nenhum talão encontrado para "<span th:text="${busca}"></span>"
-                </p>
-                <p th:unless="${buscaAtiva}" class="text-muted mb-0">
-                    Nenhum talão no histórico.
-                </p>
+
+        <td sec:authorize="hasRole('ADMIN')" class="cell-operador" data-label="Operador" th:text="${talao.operador.nome}"></td>
+
+        <td class="cell-actions" data-label="Ações">
+            <div class="actions-group">
+                <a th:href="@{/talao/{id}(id=${talao.id})}" class="action-btn action-view" title="Ver detalhes">
+                    <i class="fas fa-eye"></i>
+                </a>
+                <a th:href="@{/talao/imprimir/{id}(id=${talao.id})}" class="action-btn action-print" title="Imprimir PDF" target="_blank">
+                    <i class="fas fa-print"></i>
+                </a>
+                <a th:href="@{/talao/duplicar/{id}(id=${talao.id})}" class="action-btn action-copy" title="Duplicar talão">
+                    <i class="fas fa-copy"></i>
+                </a>
             </div>
         </td>
     </tr>
 </tbody>
+
+</html>
 
 </html>

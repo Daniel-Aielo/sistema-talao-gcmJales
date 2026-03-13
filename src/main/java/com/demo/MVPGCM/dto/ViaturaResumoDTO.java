@@ -1,7 +1,7 @@
 package com.demo.MVPGCM.dto;
 
-import com.demo.MVPGCM.model.StatusViatura;
-import com.demo.MVPGCM.model.Viatura;
+import com.demo.MVPGCM.modules.frota.model.StatusViatura;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

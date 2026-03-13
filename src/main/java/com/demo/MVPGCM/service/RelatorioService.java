@@ -1,10 +1,17 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.frota.service.ManutencaoService;
+import com.demo.MVPGCM.modules.talao.service.TalaoService;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
+import com.demo.MVPGCM.modules.armamento.model.Arma;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
 
-import com.demo.MVPGCM.model.Talao;
-import com.demo.MVPGCM.model.Manutencao;
-import com.demo.MVPGCM.model.Abastecimento;
-import com.demo.MVPGCM.model.Gcm;
-import com.demo.MVPGCM.model.ViaturaChecklist;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Manutencao;
+import com.demo.MVPGCM.modules.frota.model.Abastecimento;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.frota.model.ViaturaChecklist;
+import com.demo.MVPGCM.modules.mariapenha.model.*;
+import com.demo.MVPGCM.modules.rondaescolar.model.*;
 import com.demo.MVPGCM.model.StatusItem;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfPCell;
@@ -2672,5 +2679,1035 @@ public class RelatorioService {
         statusCell.setBackgroundColor(COR_CINZA_CLARO);
         statusCell.setHorizontalAlignment(Element.ALIGN_CENTER);
         table.addCell(statusCell);
+    }
+
+    // ========== RELATÓRIOS MARIA DA PENHA ==========
+
+    public byte[] gerarExcelVitimasMariaPenha(List<VitimaMariaPenha> vitimas) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Vitimas Maria da Penha");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleBlue(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+
+            // Titulo
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RELATÓRIO DE VÍTIMAS - LEI MARIA DA PENHA");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 9));
+
+            // Data
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + vitimas.size());
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 9));
+
+            // Cabecalho
+            Row headerRow = sheet.createRow(3);
+            String[] colunas = {"Nome", "CPF", "Telefone", "Bairro", "Endereco", "Status Visita", "Ultima Visita", "Medidas Vigentes", "Total Visitas", "Ativa"};
+
+            for (int i = 0; i < colunas.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(colunas[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            // Dados
+            int rowNum = 4;
+            for (VitimaMariaPenha v : vitimas) {
+                Row row = sheet.createRow(rowNum++);
+
+                createCell(row, 0, v.getNome(), dataStyle);
+                createCell(row, 1, v.getCpf() != null ? v.getCpf() : "-", dataStyle);
+                createCell(row, 2, v.getTelefone() != null ? v.getTelefone() : "-", dataStyle);
+                createCell(row, 3, v.getBairro() != null ? v.getBairro() : "-", dataStyle);
+                createCell(row, 4, v.getEnderecoCompleto() != null ? v.getEnderecoCompleto() : "-", dataStyle);
+                createCell(row, 5, v.getStatusVisitaDescricao() != null ? v.getStatusVisitaDescricao() : "-", dataStyle);
+                createCell(row, 6, v.getDataUltimaVisita() != null ? v.getDataUltimaVisita().format(FORMATTER) : "Nunca", dataStyle);
+                createCell(row, 7, String.valueOf(v.countMedidasVigentes()), dataStyle);
+                createCell(row, 8, String.valueOf(v.getVisitas() != null ? v.getVisitas().size() : 0), dataStyle);
+                createCell(row, 9, v.getAtiva() ? "Sim" : "Nao", dataStyle);
+            }
+
+            for (int i = 0; i < colunas.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfVitimasMariaPenha(List<VitimaMariaPenha> vitimas) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        // Titulo
+        Paragraph titulo = new Paragraph("RELATÓRIO DE VÍTIMAS - LEI MARIA DA PENHA",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, java.awt.Color.DARK_GRAY));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph subtitulo = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + vitimas.size(),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        subtitulo.setAlignment(Element.ALIGN_CENTER);
+        subtitulo.setSpacingAfter(15);
+        document.add(subtitulo);
+
+        // Tabela
+        PdfPTable table = new PdfPTable(7);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{2.5f, 1.5f, 1.5f, 1.5f, 1.2f, 1.2f, 0.8f});
+
+        // Cabecalho
+        String[] headers = {"Nome", "CPF", "Telefone", "Bairro", "Status", "Ultima Visita", "Ativa"};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, java.awt.Color.WHITE)));
+            cell.setBackgroundColor(COR_PRIMARIA);
+            cell.setPadding(6);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        // Dados
+        for (VitimaMariaPenha v : vitimas) {
+            addPdfCell(table, v.getNome(), 9);
+            addPdfCell(table, v.getCpf() != null ? v.getCpf() : "-", 9);
+            addPdfCell(table, v.getTelefone() != null ? v.getTelefone() : "-", 9);
+            addPdfCell(table, v.getBairro() != null ? v.getBairro() : "-", 9);
+            addPdfCell(table, v.getStatusVisitaDescricao() != null ? v.getStatusVisitaDescricao() : "-", 9);
+            addPdfCell(table, v.getDataUltimaVisita() != null ? v.getDataUltimaVisita().format(DATE_FORMATTER) : "Nunca", 9);
+            addPdfCell(table, v.getAtiva() ? "Sim" : "Nao", 9);
+        }
+
+        document.add(table);
+        document.close();
+        return out.toByteArray();
+    }
+
+    public byte[] gerarExcelVisitasMariaPenha(List<VisitaMariaPenha> visitas) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Visitas Maria da Penha");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleBlue(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RELATÓRIO DE VISITAS - LEI MARIA DA PENHA");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 8));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + visitas.size());
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 8));
+
+            Row headerRow = sheet.createRow(3);
+            String[] colunas = {"Data/Hora", "Vitima", "GCM", "Viatura", "Situacao", "Vitima Presente", "Agressor Visto", "Local", "Observacoes"};
+
+            for (int i = 0; i < colunas.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(colunas[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowNum = 4;
+            for (VisitaMariaPenha v : visitas) {
+                Row row = sheet.createRow(rowNum++);
+
+                createCell(row, 0, v.getDataHoraFormatada(), dataStyle);
+                createCell(row, 1, v.getVitima().getNome(), dataStyle);
+                createCell(row, 2, v.getGcm().getNome(), dataStyle);
+                createCell(row, 3, v.getViatura() != null ? v.getViatura().getPrefixo() : "-", dataStyle);
+                createCell(row, 4, v.getSituacao().getDescricao(), dataStyle);
+                createCell(row, 5, v.getVitimaPresente() ? "Sim" : "Nao", dataStyle);
+                createCell(row, 6, v.getAgressorVisto() ? "Sim" : "Nao", dataStyle);
+                createCell(row, 7, v.getLocalEncontro() != null ? v.getLocalEncontro() : "-", dataStyle);
+                createCell(row, 8, v.getObservacoes() != null ? v.getObservacoes() : "-", dataStyle);
+            }
+
+            for (int i = 0; i < colunas.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfVisitasMariaPenha(List<VisitaMariaPenha> visitas) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        Paragraph titulo = new Paragraph("RELATÓRIO DE VISITAS - LEI MARIA DA PENHA",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, java.awt.Color.DARK_GRAY));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph subtitulo = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + visitas.size(),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        subtitulo.setAlignment(Element.ALIGN_CENTER);
+        subtitulo.setSpacingAfter(15);
+        document.add(subtitulo);
+
+        PdfPTable table = new PdfPTable(7);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{1.5f, 2f, 1.5f, 1f, 1.5f, 1f, 1f});
+
+        String[] headers = {"Data/Hora", "Vitima", "GCM", "Viatura", "Situacao", "Presente", "Agressor"};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, java.awt.Color.WHITE)));
+            cell.setBackgroundColor(COR_PRIMARIA);
+            cell.setPadding(6);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        for (VisitaMariaPenha v : visitas) {
+            addPdfCell(table, v.getDataHoraFormatada(), 8);
+            addPdfCell(table, v.getVitima().getNome(), 8);
+            addPdfCell(table, v.getGcm().getNome(), 8);
+            addPdfCell(table, v.getViatura() != null ? v.getViatura().getPrefixo() : "-", 8);
+            addPdfCell(table, v.getSituacao().getDescricao(), 8);
+            addPdfCell(table, v.getVitimaPresente() ? "Sim" : "Nao", 8);
+            addPdfCell(table, v.getAgressorVisto() ? "Sim" : "Nao", 8);
+        }
+
+        document.add(table);
+        document.close();
+        return out.toByteArray();
+    }
+
+    public byte[] gerarExcelMedidasProtetivas(List<MedidaProtetiva> medidas) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Medidas Protetivas");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleBlue(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RELATÓRIO DE MEDIDAS PROTETIVAS - LEI MARIA DA PENHA");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 8));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + medidas.size());
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 8));
+
+            Row headerRow = sheet.createRow(3);
+            String[] colunas = {"Numero Processo", "Vitima", "Tipo", "Data Expedicao", "Data Validade", "Status", "Juizo", "Vara", "Distancia Minima"};
+
+            for (int i = 0; i < colunas.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(colunas[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowNum = 4;
+            for (MedidaProtetiva m : medidas) {
+                Row row = sheet.createRow(rowNum++);
+
+                createCell(row, 0, m.getNumeroProcesso(), dataStyle);
+                createCell(row, 1, m.getVitima().getNome(), dataStyle);
+                createCell(row, 2, m.getTipo().getDescricao(), dataStyle);
+                createCell(row, 3, m.getDataExpedicaoFormatada(), dataStyle);
+                createCell(row, 4, m.getDataValidadeFormatada(), dataStyle);
+                createCell(row, 5, m.getStatus().getDescricao(), dataStyle);
+                createCell(row, 6, m.getJuizo() != null ? m.getJuizo() : "-", dataStyle);
+                createCell(row, 7, m.getVara() != null ? m.getVara() : "-", dataStyle);
+                createCell(row, 8, m.getDistanciaMinima() != null ? m.getDistanciaMinima() + "m" : "-", dataStyle);
+            }
+
+            for (int i = 0; i < colunas.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfMedidasProtetivas(List<MedidaProtetiva> medidas) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        Paragraph titulo = new Paragraph("RELATÓRIO DE MEDIDAS PROTETIVAS - LEI MARIA DA PENHA",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, java.awt.Color.DARK_GRAY));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph subtitulo = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + medidas.size(),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        subtitulo.setAlignment(Element.ALIGN_CENTER);
+        subtitulo.setSpacingAfter(15);
+        document.add(subtitulo);
+
+        PdfPTable table = new PdfPTable(7);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{1.5f, 2f, 1.5f, 1.2f, 1.2f, 1.2f, 1f});
+
+        String[] headers = {"Processo", "Vitima", "Tipo", "Expedicao", "Validade", "Status", "Dist."};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, java.awt.Color.WHITE)));
+            cell.setBackgroundColor(COR_PRIMARIA);
+            cell.setPadding(6);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        for (MedidaProtetiva m : medidas) {
+            addPdfCell(table, m.getNumeroProcesso(), 8);
+            addPdfCell(table, m.getVitima().getNome(), 8);
+            addPdfCell(table, m.getTipo().getDescricao(), 8);
+            addPdfCell(table, m.getDataExpedicaoFormatada(), 8);
+            addPdfCell(table, m.getDataValidadeFormatada(), 8);
+            addPdfCell(table, m.getStatus().getDescricao(), 8);
+            addPdfCell(table, m.getDistanciaMinima() != null ? m.getDistanciaMinima() + "m" : "-", 8);
+        }
+
+        document.add(table);
+        document.close();
+        return out.toByteArray();
+    }
+
+    public byte[] gerarExcelOcorrenciasMariaPenha(List<OcorrenciaMariaPenha> ocorrencias) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Ocorrencias Maria da Penha");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleBlue(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RELATÓRIO DE OCORRÊNCIAS - LEI MARIA DA PENHA");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 9));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + ocorrencias.size());
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 9));
+
+            Row headerRow = sheet.createRow(3);
+            String[] colunas = {"Data/Hora", "Vitima", "Tipo", "GCM", "Local", "Agressor Preso", "BO", "Delegacia", "Hospital", "Descricao"};
+
+            for (int i = 0; i < colunas.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(colunas[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowNum = 4;
+            for (OcorrenciaMariaPenha o : ocorrencias) {
+                Row row = sheet.createRow(rowNum++);
+
+                createCell(row, 0, o.getDataHoraFormatada(), dataStyle);
+                createCell(row, 1, o.getVitima().getNome(), dataStyle);
+                createCell(row, 2, o.getTipo().getDescricao(), dataStyle);
+                createCell(row, 3, o.getGcm().getNome(), dataStyle);
+                createCell(row, 4, o.getLocalOcorrencia() != null ? o.getLocalOcorrencia() : "-", dataStyle);
+                createCell(row, 5, o.getAgressorPreso() ? "Sim" : "Nao", dataStyle);
+                createCell(row, 6, o.getBoletimOcorrencia() != null ? o.getBoletimOcorrencia() : "-", dataStyle);
+                createCell(row, 7, o.getDelegacia() != null ? o.getDelegacia() : "-", dataStyle);
+                createCell(row, 8, o.getHospital() != null ? o.getHospital() : "-", dataStyle);
+                createCell(row, 9, o.getDescricao() != null ? o.getDescricao() : "-", dataStyle);
+            }
+
+            for (int i = 0; i < colunas.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfOcorrenciasMariaPenha(List<OcorrenciaMariaPenha> ocorrencias) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        Paragraph titulo = new Paragraph("RELATÓRIO DE OCORRÊNCIAS - LEI MARIA DA PENHA",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, java.awt.Color.DARK_GRAY));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph subtitulo = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + ocorrencias.size(),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        subtitulo.setAlignment(Element.ALIGN_CENTER);
+        subtitulo.setSpacingAfter(15);
+        document.add(subtitulo);
+
+        PdfPTable table = new PdfPTable(7);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{1.3f, 1.8f, 1.5f, 1.5f, 1.8f, 0.8f, 1f});
+
+        String[] headers = {"Data/Hora", "Vitima", "Tipo", "GCM", "Local", "Preso", "BO"};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, java.awt.Color.WHITE)));
+            cell.setBackgroundColor(COR_PRIMARIA);
+            cell.setPadding(6);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        for (OcorrenciaMariaPenha o : ocorrencias) {
+            addPdfCell(table, o.getDataHoraFormatada(), 8);
+            addPdfCell(table, o.getVitima().getNome(), 8);
+            addPdfCell(table, o.getTipo().getDescricao(), 8);
+            addPdfCell(table, o.getGcm().getNome(), 8);
+            addPdfCell(table, o.getLocalOcorrencia() != null ? o.getLocalOcorrencia() : "-", 8);
+            addPdfCell(table, o.getAgressorPreso() ? "Sim" : "Nao", 8);
+            addPdfCell(table, o.getBoletimOcorrencia() != null ? o.getBoletimOcorrencia() : "-", 8);
+        }
+
+        document.add(table);
+        document.close();
+        return out.toByteArray();
+    }
+
+    public byte[] gerarExcelResumoMariaPenha(Map<String, Object> relatorio, int mes, int ano) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Resumo Maria da Penha");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleBlue(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+            CellStyle labelStyle = workbook.createCellStyle();
+            Font labelFont = workbook.createFont();
+            labelFont.setBold(true);
+            labelStyle.setFont(labelFont);
+
+            String[] meses = {"", "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho",
+                    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"};
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RESUMO MENSAL - LEI MARIA DA PENHA - " + meses[mes] + "/" + ano);
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 3));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER));
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 3));
+
+            // KPIs
+            int rowNum = 3;
+            addKpiRow(sheet, rowNum++, "Total de Visitas", relatorio.get("totalVisitas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Vitimas Visitadas", relatorio.get("vitimasVisitadas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Total de Ocorrencias", relatorio.get("totalOcorrencias"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Alertas Registrados", relatorio.get("alertas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Medidas Expedidas", relatorio.get("medidasExpedidas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Vitimas Cadastradas", relatorio.get("vitimasCadastradas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Encaminhados a Delegacia", relatorio.get("encaminhadosDelegacia"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Encaminhados ao Hospital", relatorio.get("encaminhadosHospital"), labelStyle, dataStyle);
+
+            sheet.autoSizeColumn(0);
+            sheet.autoSizeColumn(1);
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    private void addKpiRow(Sheet sheet, int rowNum, String label, Object value, CellStyle labelStyle, CellStyle dataStyle) {
+        Row row = sheet.createRow(rowNum);
+        Cell labelCell = row.createCell(0);
+        labelCell.setCellValue(label);
+        labelCell.setCellStyle(labelStyle);
+
+        Cell valueCell = row.createCell(1);
+        valueCell.setCellValue(value != null ? value.toString() : "0");
+        valueCell.setCellStyle(dataStyle);
+    }
+
+    public byte[] gerarPdfResumoMariaPenha(Map<String, Object> relatorio, int mes, int ano) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4, 40, 40, 40, 40);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        String[] meses = {"", "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho",
+                "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"};
+
+        Paragraph titulo = new Paragraph("RESUMO MENSAL - LEI MARIA DA PENHA",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, java.awt.Color.DARK_GRAY));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph periodo = new Paragraph(meses[mes] + " / " + ano,
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, COR_PRIMARIA));
+        periodo.setAlignment(Element.ALIGN_CENTER);
+        periodo.setSpacingAfter(5);
+        document.add(periodo);
+
+        Paragraph dataGeracao = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        dataGeracao.setAlignment(Element.ALIGN_CENTER);
+        dataGeracao.setSpacingAfter(20);
+        document.add(dataGeracao);
+
+        // Tabela de KPIs
+        PdfPTable table = new PdfPTable(2);
+        table.setWidthPercentage(80);
+        table.setHorizontalAlignment(Element.ALIGN_CENTER);
+        table.setWidths(new float[]{2f, 1f});
+
+        addResumoRow(table, "Total de Visitas Realizadas", relatorio.get("totalVisitas"));
+        addResumoRow(table, "Vitimas Visitadas (distintas)", relatorio.get("vitimasVisitadas"));
+        addResumoRow(table, "Total de Ocorrencias", relatorio.get("totalOcorrencias"));
+        addResumoRow(table, "Alertas Registrados (situacoes criticas)", relatorio.get("alertas"));
+        addResumoRow(table, "Medidas Protetivas Expedidas", relatorio.get("medidasExpedidas"));
+        addResumoRow(table, "Novas Vitimas Cadastradas", relatorio.get("vitimasCadastradas"));
+        addResumoRow(table, "Encaminhamentos a Delegacia", relatorio.get("encaminhadosDelegacia"));
+        addResumoRow(table, "Encaminhamentos ao Hospital", relatorio.get("encaminhadosHospital"));
+
+        document.add(table);
+
+        // Rodape
+        document.add(new Paragraph("\n"));
+        Paragraph rodape = new Paragraph("GUARDA CIVIL MUNICIPAL - JALES/SP",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, java.awt.Color.GRAY));
+        rodape.setAlignment(Element.ALIGN_CENTER);
+        document.add(rodape);
+
+        document.close();
+        return out.toByteArray();
+    }
+
+    private void addResumoRow(PdfPTable table, String label, Object value) {
+        PdfPCell labelCell = new PdfPCell(new Phrase(label,
+                FontFactory.getFont(FontFactory.HELVETICA, 11, java.awt.Color.BLACK)));
+        labelCell.setPadding(10);
+        labelCell.setBackgroundColor(COR_CINZA_CLARO);
+        labelCell.setBorder(Rectangle.BOX);
+        table.addCell(labelCell);
+
+        PdfPCell valueCell = new PdfPCell(new Phrase(value != null ? value.toString() : "0",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, COR_PRIMARIA)));
+        valueCell.setPadding(10);
+        valueCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        valueCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        valueCell.setBorder(Rectangle.BOX);
+        table.addCell(valueCell);
+    }
+
+    // Metodos auxiliares para estilos
+    private CellStyle createTitleStyle(Workbook workbook) {
+        CellStyle style = workbook.createCellStyle();
+        Font font = workbook.createFont();
+        font.setBold(true);
+        font.setFontHeightInPoints((short) 16);
+        font.setColor(IndexedColors.DARK_BLUE.getIndex());
+        style.setFont(font);
+        style.setAlignment(HorizontalAlignment.CENTER);
+        return style;
+    }
+
+    private CellStyle createHeaderStyleBlue(Workbook workbook) {
+        CellStyle style = workbook.createCellStyle();
+        Font font = workbook.createFont();
+        font.setBold(true);
+        font.setFontHeightInPoints((short) 11);
+        font.setColor(IndexedColors.WHITE.getIndex());
+        style.setFont(font);
+        style.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
+        style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        style.setAlignment(HorizontalAlignment.CENTER);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        style.setBorderBottom(BorderStyle.THIN);
+        style.setBorderTop(BorderStyle.THIN);
+        style.setBorderLeft(BorderStyle.THIN);
+        style.setBorderRight(BorderStyle.THIN);
+        return style;
+    }
+
+    private CellStyle createDataStyle(Workbook workbook) {
+        CellStyle style = workbook.createCellStyle();
+        Font font = workbook.createFont();
+        font.setFontHeightInPoints((short) 10);
+        style.setFont(font);
+        style.setBorderBottom(BorderStyle.THIN);
+        style.setBorderTop(BorderStyle.THIN);
+        style.setBorderLeft(BorderStyle.THIN);
+        style.setBorderRight(BorderStyle.THIN);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        return style;
+    }
+
+    private void createCell(Row row, int col, String value, CellStyle style) {
+        Cell cell = row.createCell(col);
+        cell.setCellValue(value);
+        cell.setCellStyle(style);
+    }
+
+    private void addPdfCell(PdfPTable table, String text, int fontSize) {
+        PdfPCell cell = new PdfPCell(new Phrase(text,
+                FontFactory.getFont(FontFactory.HELVETICA, fontSize, java.awt.Color.BLACK)));
+        cell.setPadding(5);
+        cell.setBorder(Rectangle.BOX);
+        table.addCell(cell);
+    }
+
+    // ========== RELATORIOS RONDA ESCOLAR ==========
+
+    private static final java.awt.Color COR_RONDA_ESCOLAR = new java.awt.Color(15, 118, 110); // Teal #0f766e
+
+    public byte[] gerarExcelEscolasRondaEscolar(List<Escola> escolas) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Escolas - Ronda Escolar");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleTeal(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RELATORIO DE ESCOLAS - RONDA ESCOLAR");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 8));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + escolas.size());
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 8));
+
+            Row headerRow = sheet.createRow(3);
+            String[] colunas = {"Nome", "Tipo", "Endereco", "Bairro", "Latitude", "Longitude", "Prioridade", "Ativa", "Ultima Ronda"};
+
+            for (int i = 0; i < colunas.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(colunas[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowNum = 4;
+            for (Escola e : escolas) {
+                Row row = sheet.createRow(rowNum++);
+
+                createCell(row, 0, e.getNome(), dataStyle);
+                createCell(row, 1, e.getTipo() != null ? e.getTipo().getDescricao() : "-", dataStyle);
+                createCell(row, 2, e.getEndereco() != null ? e.getEndereco() : "-", dataStyle);
+                createCell(row, 3, e.getBairro() != null ? e.getBairro() : "-", dataStyle);
+                createCell(row, 4, e.getLatitude() != null ? e.getLatitude().toString() : "-", dataStyle);
+                createCell(row, 5, e.getLongitude() != null ? e.getLongitude().toString() : "-", dataStyle);
+                createCell(row, 6, e.getPrioridadeRonda() != null ? String.valueOf(e.getPrioridadeRonda()) : "-", dataStyle);
+                createCell(row, 7, e.getAtiva() ? "Sim" : "Nao", dataStyle);
+                createCell(row, 8, e.getUltimaRondaFormatada() != null ? e.getUltimaRondaFormatada() : "Nunca", dataStyle);
+            }
+
+            for (int i = 0; i < colunas.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfEscolasRondaEscolar(List<Escola> escolas) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        Paragraph titulo = new Paragraph("RELATORIO DE ESCOLAS - RONDA ESCOLAR",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, COR_RONDA_ESCOLAR));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph subtitulo = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + escolas.size(),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        subtitulo.setAlignment(Element.ALIGN_CENTER);
+        subtitulo.setSpacingAfter(15);
+        document.add(subtitulo);
+
+        PdfPTable table = new PdfPTable(7);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{2.5f, 1.2f, 2f, 1.5f, 0.8f, 0.8f, 1.2f});
+
+        String[] headers = {"Nome", "Tipo", "Endereco", "Bairro", "Prio", "Ativa", "Ultima Ronda"};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, java.awt.Color.WHITE)));
+            cell.setBackgroundColor(COR_RONDA_ESCOLAR);
+            cell.setPadding(6);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        for (Escola e : escolas) {
+            addPdfCell(table, e.getNome(), 8);
+            addPdfCell(table, e.getTipo() != null ? e.getTipo().getDescricao() : "-", 8);
+            addPdfCell(table, e.getEndereco() != null ? abreviar(e.getEndereco(), 25) : "-", 8);
+            addPdfCell(table, e.getBairro() != null ? e.getBairro() : "-", 8);
+            addPdfCell(table, e.getPrioridadeRonda() != null ? String.valueOf(e.getPrioridadeRonda()) : "-", 8);
+            addPdfCell(table, e.getAtiva() ? "Sim" : "Nao", 8);
+            addPdfCell(table, e.getUltimaRondaFormatada() != null ? e.getUltimaRondaFormatada() : "Nunca", 8);
+        }
+
+        document.add(table);
+        document.close();
+        return out.toByteArray();
+    }
+
+    public byte[] gerarExcelRondasEscolar(List<RondaEscolar> rondas) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Rondas Escolares");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleTeal(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RELATORIO DE RONDAS - RONDA ESCOLAR");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 9));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + rondas.size());
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 9));
+
+            Row headerRow = sheet.createRow(3);
+            String[] colunas = {"Data/Hora", "Escola", "GCM", "Viatura", "Status", "Situacao Local", "Latitude", "Longitude", "Duracao", "Observacoes"};
+
+            for (int i = 0; i < colunas.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(colunas[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowNum = 4;
+            for (RondaEscolar r : rondas) {
+                Row row = sheet.createRow(rowNum++);
+
+                createCell(row, 0, r.getDataHora() != null ? r.getDataHora().format(FORMATTER) : "-", dataStyle);
+                createCell(row, 1, r.getEscola() != null ? r.getEscola().getNome() : "-", dataStyle);
+                createCell(row, 2, r.getGcm() != null ? r.getGcm().getNome() : "-", dataStyle);
+                createCell(row, 3, r.getViatura() != null ? r.getViatura().getPrefixo() : "-", dataStyle);
+                createCell(row, 4, r.getStatus() != null ? r.getStatus().getDescricao() : "-", dataStyle);
+                createCell(row, 5, r.getSituacaoLocal() != null ? r.getSituacaoLocal().getDescricao() : "-", dataStyle);
+                createCell(row, 6, r.getLatitudeCheckin() != null ? r.getLatitudeCheckin().toString() : "-", dataStyle);
+                createCell(row, 7, r.getLongitudeCheckin() != null ? r.getLongitudeCheckin().toString() : "-", dataStyle);
+                createCell(row, 8, r.getDuracaoMinutos() != null ? r.getDuracaoMinutos() + " min" : "-", dataStyle);
+                createCell(row, 9, r.getObservacoes() != null ? r.getObservacoes() : "-", dataStyle);
+            }
+
+            for (int i = 0; i < colunas.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfRondasEscolar(List<RondaEscolar> rondas) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        Paragraph titulo = new Paragraph("RELATORIO DE RONDAS - RONDA ESCOLAR",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, COR_RONDA_ESCOLAR));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph subtitulo = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + rondas.size(),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        subtitulo.setAlignment(Element.ALIGN_CENTER);
+        subtitulo.setSpacingAfter(15);
+        document.add(subtitulo);
+
+        PdfPTable table = new PdfPTable(7);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{1.5f, 2f, 1.8f, 1f, 1.2f, 1.2f, 1f});
+
+        String[] headers = {"Data/Hora", "Escola", "GCM", "Viatura", "Status", "Situacao", "Duracao"};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, java.awt.Color.WHITE)));
+            cell.setBackgroundColor(COR_RONDA_ESCOLAR);
+            cell.setPadding(6);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        for (RondaEscolar r : rondas) {
+            addPdfCell(table, r.getDataHora() != null ? r.getDataHora().format(FORMATTER) : "-", 8);
+            addPdfCell(table, r.getEscola() != null ? abreviar(r.getEscola().getNome(), 25) : "-", 8);
+            addPdfCell(table, r.getGcm() != null ? r.getGcm().getNome() : "-", 8);
+            addPdfCell(table, r.getViatura() != null ? r.getViatura().getPrefixo() : "-", 8);
+            addPdfCell(table, r.getStatus() != null ? r.getStatus().getDescricao() : "-", 8);
+            addPdfCell(table, r.getSituacaoLocal() != null ? r.getSituacaoLocal().getDescricao() : "-", 8);
+            addPdfCell(table, r.getDuracaoMinutos() != null ? r.getDuracaoMinutos() + " min" : "-", 8);
+        }
+
+        document.add(table);
+        document.close();
+        return out.toByteArray();
+    }
+
+    public byte[] gerarExcelOcorrenciasEscolar(List<OcorrenciaEscolar> ocorrencias) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Ocorrencias - Ronda Escolar");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle headerStyle = createHeaderStyleTeal(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RELATORIO DE OCORRENCIAS - RONDA ESCOLAR");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 9));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + ocorrencias.size());
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 9));
+
+            Row headerRow = sheet.createRow(3);
+            String[] colunas = {"Data/Hora", "Escola", "Tipo", "Gravidade", "Envolvidos", "Descricao", "Providencias", "Acomp. Concluido", "GCM", "Viatura"};
+
+            for (int i = 0; i < colunas.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(colunas[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowNum = 4;
+            for (OcorrenciaEscolar o : ocorrencias) {
+                Row row = sheet.createRow(rowNum++);
+
+                createCell(row, 0, o.getDataHora() != null ? o.getDataHora().format(FORMATTER) : "-", dataStyle);
+                createCell(row, 1, o.getRonda() != null && o.getRonda().getEscola() != null ? o.getRonda().getEscola().getNome() : "-", dataStyle);
+                createCell(row, 2, o.getTipo() != null ? o.getTipo().getDescricao() : "-", dataStyle);
+                createCell(row, 3, o.getGravidade() != null ? o.getGravidade().getDescricao() : "-", dataStyle);
+                createCell(row, 4, o.getEnvolvidos() != null ? o.getEnvolvidos() : "-", dataStyle);
+                createCell(row, 5, o.getDescricao() != null ? o.getDescricao() : "-", dataStyle);
+                createCell(row, 6, o.getProvidencias() != null ? o.getProvidencias() : "-", dataStyle);
+                createCell(row, 7, o.getAcompanhamentoConcluido() != null && o.getAcompanhamentoConcluido() ? "Sim" : "Nao", dataStyle);
+                createCell(row, 8, o.getRonda() != null && o.getRonda().getGcm() != null ? o.getRonda().getGcm().getNome() : "-", dataStyle);
+                createCell(row, 9, o.getRonda() != null && o.getRonda().getViatura() != null ? o.getRonda().getViatura().getPrefixo() : "-", dataStyle);
+            }
+
+            for (int i = 0; i < colunas.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfOcorrenciasEscolar(List<OcorrenciaEscolar> ocorrencias) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        Paragraph titulo = new Paragraph("RELATORIO DE OCORRENCIAS - RONDA ESCOLAR",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, COR_RONDA_ESCOLAR));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph subtitulo = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER) + " | Total: " + ocorrencias.size(),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        subtitulo.setAlignment(Element.ALIGN_CENTER);
+        subtitulo.setSpacingAfter(15);
+        document.add(subtitulo);
+
+        PdfPTable table = new PdfPTable(7);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{1.3f, 2f, 1.5f, 1f, 2f, 1.5f, 1f});
+
+        String[] headers = {"Data/Hora", "Escola", "Tipo", "Gravidade", "Descricao", "GCM", "Acomp."};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, java.awt.Color.WHITE)));
+            cell.setBackgroundColor(COR_RONDA_ESCOLAR);
+            cell.setPadding(6);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        for (OcorrenciaEscolar o : ocorrencias) {
+            addPdfCell(table, o.getDataHora() != null ? o.getDataHora().format(FORMATTER) : "-", 8);
+            addPdfCell(table, o.getRonda() != null && o.getRonda().getEscola() != null ? abreviar(o.getRonda().getEscola().getNome(), 25) : "-", 8);
+            addPdfCell(table, o.getTipo() != null ? o.getTipo().getDescricao() : "-", 8);
+            addPdfCell(table, o.getGravidade() != null ? o.getGravidade().getDescricao() : "-", 8);
+            addPdfCell(table, o.getDescricao() != null ? abreviar(o.getDescricao(), 30) : "-", 8);
+            addPdfCell(table, o.getRonda() != null && o.getRonda().getGcm() != null ? o.getRonda().getGcm().getNome() : "-", 8);
+            addPdfCell(table, o.getAcompanhamentoConcluido() != null && o.getAcompanhamentoConcluido() ? "Sim" : "Nao", 8);
+        }
+
+        document.add(table);
+        document.close();
+        return out.toByteArray();
+    }
+
+    public byte[] gerarExcelResumoRondaEscolar(Map<String, Object> relatorio, int mes, int ano) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Resumo Ronda Escolar");
+
+            CellStyle titleStyle = createTitleStyle(workbook);
+            CellStyle dataStyle = createDataStyle(workbook);
+            CellStyle labelStyle = workbook.createCellStyle();
+            Font labelFont = workbook.createFont();
+            labelFont.setBold(true);
+            labelStyle.setFont(labelFont);
+
+            String[] meses = {"", "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho",
+                    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"};
+
+            Row titleRow = sheet.createRow(0);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("RESUMO MENSAL - RONDA ESCOLAR - " + meses[mes] + "/" + ano);
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 3));
+
+            Row dateRow = sheet.createRow(1);
+            dateRow.createCell(0).setCellValue("Gerado em: " + LocalDate.now().format(DATE_FORMATTER));
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 3));
+
+            // KPIs
+            int rowNum = 3;
+            addKpiRow(sheet, rowNum++, "Total de Rondas", relatorio.get("totalRondas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Escolas Visitadas", relatorio.get("escolasVisitadas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Total de Escolas Ativas", relatorio.get("totalEscolas"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Percentual de Cobertura", relatorio.get("percentualCobertura"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Media de Rondas/Dia", relatorio.get("mediaRondasPorDia"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Total de Ocorrencias", relatorio.get("totalOcorrencias"), labelStyle, dataStyle);
+            addKpiRow(sheet, rowNum++, "Escolas sem Ronda no Mes", relatorio.get("escolasSemRonda"), labelStyle, dataStyle);
+
+            sheet.autoSizeColumn(0);
+            sheet.autoSizeColumn(1);
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    public byte[] gerarPdfResumoRondaEscolar(Map<String, Object> relatorio, int mes, int ano) throws DocumentException, IOException {
+        Document document = new Document(PageSize.A4, 40, 40, 40, 40);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        String[] meses = {"", "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho",
+                "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"};
+
+        Paragraph titulo = new Paragraph("RESUMO MENSAL - RONDA ESCOLAR",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, COR_RONDA_ESCOLAR));
+        titulo.setAlignment(Element.ALIGN_CENTER);
+        titulo.setSpacingAfter(5);
+        document.add(titulo);
+
+        Paragraph periodo = new Paragraph(meses[mes] + " / " + ano,
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, COR_RONDA_ESCOLAR));
+        periodo.setAlignment(Element.ALIGN_CENTER);
+        periodo.setSpacingAfter(5);
+        document.add(periodo);
+
+        Paragraph dataGeracao = new Paragraph("Gerado em: " + LocalDate.now().format(DATE_FORMATTER),
+                FontFactory.getFont(FontFactory.HELVETICA, 10, java.awt.Color.GRAY));
+        dataGeracao.setAlignment(Element.ALIGN_CENTER);
+        dataGeracao.setSpacingAfter(20);
+        document.add(dataGeracao);
+
+        // Tabela de KPIs
+        PdfPTable table = new PdfPTable(2);
+        table.setWidthPercentage(80);
+        table.setHorizontalAlignment(Element.ALIGN_CENTER);
+        table.setWidths(new float[]{2f, 1f});
+
+        addResumoRowTeal(table, "Total de Rondas Realizadas", relatorio.get("totalRondas"));
+        addResumoRowTeal(table, "Escolas Visitadas (distintas)", relatorio.get("escolasVisitadas"));
+        addResumoRowTeal(table, "Total de Escolas Ativas", relatorio.get("totalEscolas"));
+        addResumoRowTeal(table, "Percentual de Cobertura", relatorio.get("percentualCobertura"));
+        addResumoRowTeal(table, "Media de Rondas por Dia", relatorio.get("mediaRondasPorDia"));
+        addResumoRowTeal(table, "Total de Ocorrencias", relatorio.get("totalOcorrencias"));
+        addResumoRowTeal(table, "Escolas sem Ronda no Mes", relatorio.get("escolasSemRonda"));
+
+        document.add(table);
+
+        // Rodape
+        document.add(new Paragraph("\n"));
+        Paragraph rodape = new Paragraph("GUARDA CIVIL MUNICIPAL - JALES/SP",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, java.awt.Color.GRAY));
+        rodape.setAlignment(Element.ALIGN_CENTER);
+        document.add(rodape);
+
+        document.close();
+        return out.toByteArray();
+    }
+
+    private void addResumoRowTeal(PdfPTable table, String label, Object value) {
+        PdfPCell labelCell = new PdfPCell(new Phrase(label,
+                FontFactory.getFont(FontFactory.HELVETICA, 11, java.awt.Color.BLACK)));
+        labelCell.setPadding(10);
+        labelCell.setBackgroundColor(COR_CINZA_CLARO);
+        labelCell.setBorder(Rectangle.BOX);
+        table.addCell(labelCell);
+
+        PdfPCell valueCell = new PdfPCell(new Phrase(value != null ? value.toString() : "0",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, COR_RONDA_ESCOLAR)));
+        valueCell.setPadding(10);
+        valueCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        valueCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        valueCell.setBorder(Rectangle.BOX);
+        table.addCell(valueCell);
+    }
+
+    private CellStyle createHeaderStyleTeal(Workbook workbook) {
+        CellStyle style = workbook.createCellStyle();
+        Font font = workbook.createFont();
+        font.setBold(true);
+        font.setFontHeightInPoints((short) 11);
+        font.setColor(IndexedColors.WHITE.getIndex());
+        style.setFont(font);
+        style.setFillForegroundColor(IndexedColors.TEAL.getIndex());
+        style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        style.setAlignment(HorizontalAlignment.CENTER);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        style.setBorderBottom(BorderStyle.THIN);
+        style.setBorderTop(BorderStyle.THIN);
+        style.setBorderLeft(BorderStyle.THIN);
+        style.setBorderRight(BorderStyle.THIN);
+        return style;
     }
 }

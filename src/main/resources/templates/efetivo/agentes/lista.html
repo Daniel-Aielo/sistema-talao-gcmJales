@@ -1,12 +1,31 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Agentes - Control GCM')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Agentes - Control GCM')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/agentes-lista.css}">
+</head>
 <body>
     <div th:replace="~{fragments/layout :: header}"></div>
 
-    <main class="main">
-        <!-- MENSAGENS -->
+    <main class="main agentes-lista">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <h1>Agentes</h1>
+                <p>Gerenciamento do efetivo da Guarda Civil Municipal</p>
+            </div>
+            <div class="page-header-actions">
+                <a th:href="@{/alertas(categoria=GCM)}" class="btn-header-action btn-header-secondary">
+                    <i class="fas fa-bell"></i> Alertas
+                </a>
+                <a th:href="@{/efetivo/agentes/novo}" class="btn-header-action">
+                    <i class="fas fa-plus"></i> Novo Agente
+                </a>
+            </div>
+        </div>
+
+        <!-- ========== ALERTAS ========== -->
         <div th:if="${mensagem}" class="alert alert-success">
             <i class="fas fa-check-circle"></i>
             <span th:text="${mensagem}"></span>
@@ -16,65 +35,61 @@
             <span th:text="${erro}"></span>
         </div>
 
-        <!-- KPIs -->
+        <!-- ========== KPIs ========== -->
         <div class="kpi-grid" th:if="${estatisticas != null}">
             <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--primary);">
+                <div class="kpi-icon">
                     <i class="fas fa-users"></i>
                 </div>
-                <div class="kpi-info">
+                <div class="kpi-content">
                     <span class="kpi-value" th:text="${estatisticas.totalAtivos}">0</span>
                     <span class="kpi-label">Total Ativos</span>
                 </div>
             </div>
-
             <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-green);">
+                <div class="kpi-icon">
                     <i class="fas fa-user-check"></i>
                 </div>
-                <div class="kpi-info">
+                <div class="kpi-content">
                     <span class="kpi-value" th:text="${estatisticas.disponiveis}">0</span>
                     <span class="kpi-label">Disponíveis</span>
                 </div>
             </div>
-
             <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-blue);">
+                <div class="kpi-icon">
                     <i class="fas fa-shield-alt"></i>
                 </div>
-                <div class="kpi-info">
+                <div class="kpi-content">
                     <span class="kpi-value" th:text="${estatisticas.armados}">0</span>
                     <span class="kpi-label">Com Porte</span>
                 </div>
             </div>
-
             <div class="kpi-card" th:classappend="${estatisticas.comAlertas > 0 ? 'kpi-warning' : ''}">
-                <div class="kpi-icon" th:style="${estatisticas.comAlertas > 0 ? 'background: var(--status-orange);' : 'background: #ccc;'}">
+                <div class="kpi-icon">
                     <i class="fas fa-exclamation-triangle"></i>
                 </div>
-                <div class="kpi-info">
+                <div class="kpi-content">
                     <span class="kpi-value" th:text="${estatisticas.comAlertas}">0</span>
                     <span class="kpi-label">Com Alertas</span>
                 </div>
             </div>
-
             <div class="kpi-card">
-                <div class="kpi-icon" style="background: var(--status-yellow);">
+                <div class="kpi-icon">
                     <i class="fas fa-user-clock"></i>
                 </div>
-                <div class="kpi-info">
+                <div class="kpi-content">
                     <span class="kpi-value" th:text="${estatisticas.afastados}">0</span>
                     <span class="kpi-label">Afastados</span>
                 </div>
             </div>
         </div>
 
-        <!-- ALERTAS RÁPIDOS -->
+        <!-- ========== ALERTAS RÁPIDOS ========== -->
         <div th:if="${gcmsComAlertas != null && !gcmsComAlertas.isEmpty()}" class="alertas-rapidos">
             <div class="alertas-header">
                 <i class="fas fa-bell"></i>
                 <span>Agentes com pendências</span>
-                <a th:href="@{/efetivo/agentes/alertas}" class="btn btn-sm btn-outline">Ver todos</a>
+                <a th:href="@{/alertas(categoria=GCM)}" class="btn btn-sm btn-outline">Ver todos</a>
             </div>
             <div class="alertas-lista">
                 <div th:each="gcm, iterStat : ${gcmsComAlertas}" th:if="${iterStat.index < 5}" class="alerta-item">
@@ -94,10 +109,10 @@
             </div>
         </div>
 
-        <!-- CARD PRINCIPAL -->
-        <div class="card">
+        <!-- ========== CARD PRINCIPAL ========== -->
+        <div class="card-table">
             <div class="card-header">
-                <h2><i class="fas fa-users"></i> Agentes</h2>
+                <h2><i class="fas fa-users"></i> Lista de Agentes</h2>
                 <a th:href="@{/efetivo/agentes/novo}" class="btn btn-primary">
                     <i class="fas fa-plus"></i> Novo Agente
                 </a>
@@ -105,13 +120,13 @@
 
             <!-- FILTROS -->
             <div class="filters-wrapper">
-                <button type="button" class="filters-toggle" aria-expanded="false">
+                <button type="button" class="filters-toggle" aria-expanded="false" onclick="toggleFilters(this)">
                     <i class="fas fa-filter"></i>
                     <span>Filtros</span>
-                    <span class="filters-count" style="display: none;">0</span>
+                    <span class="filters-count d-none" id="filtersCount">0</span>
                     <i class="fas fa-chevron-down chevron"></i>
                 </button>
-                <div class="filters-content filtros-section">
+                <div class="filters-content" id="filtersContent">
                     <form th:action="@{/efetivo/agentes}" method="get" class="filtros-form">
                         <div class="form-row">
                             <div class="form-group">
@@ -119,7 +134,6 @@
                                 <input type="text" name="busca" class="form-control"
                                        th:value="${buscaAtual}" placeholder="Nome ou matrícula">
                             </div>
-
                             <div class="form-group">
                                 <label>Situação</label>
                                 <select name="situacao" class="form-control">
@@ -130,7 +144,6 @@
                                             th:selected="${situacaoSelecionada == s}"></option>
                                 </select>
                             </div>
-
                             <div class="form-group">
                                 <label>Posto</label>
                                 <select name="posto" class="form-control">
@@ -141,7 +154,6 @@
                                             th:selected="${postoSelecionado == p}"></option>
                                 </select>
                             </div>
-
                             <div class="form-group">
                                 <label>Lotação</label>
                                 <select name="lotacao" class="form-control">
@@ -152,7 +164,6 @@
                                             th:selected="${lotacaoSelecionada == l}"></option>
                                 </select>
                             </div>
-
                             <div class="form-group">
                                 <label>Status</label>
                                 <select name="ativo" class="form-control">
@@ -161,7 +172,6 @@
                                     <option value="false" th:selected="${ativoSelecionado == false}">Inativos</option>
                                 </select>
                             </div>
-
                             <div class="form-group form-group-btns">
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-search"></i> Filtrar
@@ -175,10 +185,10 @@
 
             <!-- TABELA -->
             <div class="table-container">
-                <table class="table responsive-table">
+                <table class="table" th:if="${gcms != null && !gcms.isEmpty()}">
                     <thead>
                         <tr>
-                            <th style="width: 60px;">Foto</th>
+                            <th>Foto</th>
                             <th>Matrícula</th>
                             <th>Nome</th>
                             <th>Posto</th>
@@ -186,7 +196,7 @@
                             <th>Situação</th>
                             <th>Porte</th>
                             <th>Alertas</th>
-                            <th style="width: 150px;">Ações</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -235,33 +245,45 @@
                             <td data-label="Ações">
                                 <div class="btn-group">
                                     <a th:href="@{/efetivo/agentes/ver/{id}(id=${gcm.id})}"
-                                       class="btn btn-sm btn-outline" title="Ver detalhes">
+                                       class="btn-action btn-view" title="Ver detalhes">
                                         <i class="fas fa-eye"></i>
                                     </a>
                                     <a th:href="@{/efetivo/agentes/editar/{id}(id=${gcm.id})}"
-                                       class="btn btn-sm btn-outline" title="Editar">
+                                       class="btn-action btn-edit" title="Editar">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <form th:if="${gcm.ativo}" th:action="@{/efetivo/agentes/desativar/{id}(id=${gcm.id})}" method="post" style="display:inline;" onsubmit="return confirm('Desativar este agente?')">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Desativar">
+                                    <form th:if="${gcm.ativo}"
+                                          th:action="@{/efetivo/agentes/desativar/{id}(id=${gcm.id})}"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Desativar este agente?')">
+                                        <button type="submit" class="btn-action btn-disable" title="Desativar">
                                             <i class="fas fa-user-slash"></i>
                                         </button>
                                     </form>
-                                    <form th:unless="${gcm.ativo}" th:action="@{/efetivo/agentes/ativar/{id}(id=${gcm.id})}" method="post" style="display:inline;">
-                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Ativar">
+                                    <form th:unless="${gcm.ativo}"
+                                          th:action="@{/efetivo/agentes/ativar/{id}(id=${gcm.id})}"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn-action btn-enable" title="Ativar">
                                             <i class="fas fa-user-check"></i>
                                         </button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
-                        <tr th:if="${gcms == null || gcms.isEmpty()}">
-                            <td colspan="9" class="text-center text-muted">
-                                Nenhum agente encontrado
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
+
+                <!-- Empty State -->
+                <div th:if="${gcms == null || gcms.isEmpty()}" class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Nenhum agente encontrado</h3>
+                    <p>Não há agentes cadastrados com os filtros selecionados.</p>
+                    <a th:href="@{/efetivo/agentes/novo}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Cadastrar Agente
+                    </a>
+                </div>
             </div>
 
             <!-- PAGINAÇÃO -->
@@ -280,7 +302,6 @@
                         <i class="fas fa-chevron-left"></i> Anterior
                     </span>
 
-                    <!-- Números das páginas -->
                     <th:block th:with="inicio=${paginaAtual > 2 ? paginaAtual - 2 : 0}, fim=${paginaAtual + 2 < totalPaginas ? paginaAtual + 2 : totalPaginas - 1}">
                         <span th:if="${inicio > 0}" class="paginacao-ellipsis">...</span>
                         <th:block th:each="i : ${#numbers.sequence(inicio, fim)}">
@@ -307,7 +328,7 @@
             </div>
 
             <!-- INFO SEM PAGINAÇÃO -->
-            <div class="paginacao-container" th:if="${totalPaginas <= 1 && totalItens > 0}">
+            <div class="paginacao-container" th:if="${totalPaginas != null && totalPaginas <= 1 && totalItens != null && totalItens > 0}">
                 <div class="paginacao-info">
                     <span th:text="${totalItens}"></span> registro(s) encontrado(s)
                 </div>
@@ -315,227 +336,36 @@
         </div>
 
         <!-- FAB Mobile -->
-        <a th:href="@{/efetivo/agentes/novo}" class="fab" title="Novo Agente" aria-label="Cadastrar novo agente">
+        <a th:href="@{/efetivo/agentes/novo}" class="fab" title="Novo Agente">
             <i class="fas fa-plus"></i>
         </a>
     </main>
 
-    <style>
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+    <script>
+        function toggleFilters(btn) {
+            const content = document.getElementById('filtersContent');
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', !expanded);
+            content.classList.toggle('show');
         }
 
-        .kpi-card {
-            background: white;
-            border-radius: 8px;
-            padding: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .kpi-card.kpi-warning {
-            border-left: 4px solid var(--status-orange);
-        }
-
-        .kpi-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.3rem;
-        }
-
-        .kpi-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .kpi-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .kpi-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .alertas-rapidos {
-            background: #fff3cd;
-            border: 1px solid #ffc107;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .alertas-header {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 600;
-            margin-bottom: 0.75rem;
-            color: #856404;
-        }
-
-        .alertas-lista {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .alerta-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            background: white;
-            padding: 0.5rem 0.75rem;
-            border-radius: 6px;
-        }
-
-        .alerta-nome {
-            font-weight: 500;
-            min-width: 200px;
-        }
-
-        .alerta-badges {
-            flex: 1;
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .filtros-section {
-            background: var(--bg-secondary);
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .filtros-form .form-row {
-            flex-wrap: wrap;
-        }
-
-        .form-group-btns {
-            display: flex;
-            gap: 0.5rem;
-            align-items: flex-end;
-        }
-
-        .avatar-cell {
-            width: 40px;
-            height: 40px;
-        }
-
-        .avatar-img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .avatar-placeholder {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--bg-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-        }
-
-        .matricula-badge {
-            font-family: monospace;
-            font-weight: 600;
-            background: var(--bg-secondary);
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-        }
-
-        .link-nome {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .link-nome:hover {
-            text-decoration: underline;
-        }
-
-        .row-inativo {
-            opacity: 0.6;
-            background: #f8f9fa;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 0.25rem;
-        }
-
-        .btn-outline-danger {
-            color: var(--status-red);
-            border-color: var(--status-red);
-        }
-
-        .btn-outline-danger:hover {
-            background: var(--status-red);
-            color: white;
-        }
-
-        .btn-outline-success {
-            color: var(--status-green);
-            border-color: var(--status-green);
-        }
-
-        .btn-outline-success:hover {
-            background: var(--status-green);
-            color: white;
-        }
-
-        /* Paginacao */
-        .paginacao-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            border-top: 1px solid var(--border-color);
-            background: var(--bg-secondary);
-        }
-
-        .paginacao-info {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .paginacao-controles {
-            display: flex;
-            gap: 0.25rem;
-            align-items: center;
-        }
-
-        .paginacao-controles .btn-sm {
-            min-width: 36px;
-            padding: 0.35rem 0.6rem;
-        }
-
-        .paginacao-controles .disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .paginacao-ellipsis {
-            padding: 0 0.5rem;
-            color: var(--text-muted);
-        }
-    </style>
+        // Contar filtros ativos
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('.filtros-form');
+            if (form) {
+                let count = 0;
+                form.querySelectorAll('input, select').forEach(el => {
+                    if (el.value && el.name !== 'page') count++;
+                });
+                const badge = document.getElementById('filtersCount');
+                if (count > 0 && badge) {
+                    badge.textContent = count;
+                    badge.classList.remove('d-none');
+                    // Abrir filtros automaticamente se houver filtros ativos
+                    document.querySelector('.filters-toggle').click();
+                }
+            }
+        });
+    </script>
 </body>
 </html>

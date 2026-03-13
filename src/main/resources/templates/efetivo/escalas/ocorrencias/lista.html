@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Ocorrências - Control GCM')}"></head>
@@ -8,36 +8,42 @@
     <main class="main">
         <!-- Alertas -->
         <div th:if="${mensagem}" class="alert alert-success alert-dismissible">
-            <i class="fas fa-check-circle"></i>
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
             <span th:text="${mensagem}"></span>
             <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
         </div>
         <div th:if="${erro}" class="alert alert-danger alert-dismissible">
-            <i class="fas fa-exclamation-circle"></i>
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>
+            </svg>
             <span th:text="${erro}"></span>
             <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
         </div>
 
         <!-- Cabecalho -->
         <div class="page-header">
-            <div class="header-info">
-                <h1>
-                    <i class="fas fa-clipboard-list"></i>
-                    Ocorrências
-                </h1>
-                <div class="header-badges">
-                    <span class="turno-cor" th:style="'background:' + ${escala.turno.cor}"></span>
+            <div class="page-header-content">
+                <h1>Ocorrencias</h1>
+                <p>
                     <span th:text="${escala.turno.nome}">Alfa</span>
-                    <span class="header-separator">-</span>
+                    <span> - </span>
                     <span th:text="${escala.mesAnoFormatado}">Fevereiro/2024</span>
-                </div>
+                </p>
             </div>
-            <div class="header-actions">
-                <a th:href="@{/efetivo/escalas/{id}(id=${escala.id})}" class="btn btn-outline">
-                    <i class="fas fa-arrow-left"></i> Voltar
+            <div class="page-header-actions">
+                <a th:href="@{/efetivo/escalas/{id}(id=${escala.id})}" class="btn btn-secondary">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    Voltar
                 </a>
                 <a th:href="@{/efetivo/escalas/{id}/ocorrencias/nova(id=${escala.id})}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Nova Ocorrência
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Nova Ocorrencia
                 </a>
             </div>
         </div>
@@ -145,7 +151,7 @@
                                                 <i class="fas fa-user-plus" aria-hidden="true"></i>
                                             </button>
                                             <form th:action="@{/efetivo/escalas/{escalaId}/ocorrencias/{id}/excluir(escalaId=${escala.id}, id=${oc.id})}"
-                                                  method="post" style="display: inline;"
+                                                  method="post" class="d-inline"
                                                   onsubmit="return confirm('Excluir esta ocorrência?')">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
                                                         title="Excluir"
@@ -233,7 +239,7 @@
                 <div class="card card-filters">
                     <div class="card-header">
                         <h3><i class="fas fa-filter"></i> Filtrar por tipo</h3>
-                        <button type="button" class="btn-clear-filter" id="btnClearFilter" style="display: none;">
+                        <button type="button" class="btn-clear-filter" id="btnClearFilter" class="d-none">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -290,401 +296,7 @@
         </div>
     </main>
 
-    <style>
-        /* === HEADER === */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        .header-info h1 {
-            font-size: 1.5rem;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .header-badges {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-            color: var(--gray-600);
-        }
-        .turno-cor {
-            width: 14px;
-            height: 14px;
-            border-radius: 3px;
-        }
-        .header-separator {
-            color: var(--gray-400);
-        }
-
-        /* === KPI CARDS V2 === */
-        .kpi-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        @media (max-width: 992px) {
-            .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 576px) {
-            .kpi-grid-4 { grid-template-columns: 1fr; }
-        }
-        .kpi-card-v2 {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 1.25rem;
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: 10px;
-            transition: all 0.15s ease;
-        }
-        .kpi-card-v2:hover {
-            border-color: var(--gray-300);
-        }
-        .kpi-muted {
-            opacity: 0.6;
-        }
-        .kpi-muted .kpi-value {
-            color: var(--gray-400);
-        }
-        .kpi-critical {
-            background: rgba(239, 68, 68, 0.05);
-            border-left: 3px solid #ef4444;
-            border-color: #fecaca;
-        }
-        .kpi-critical .kpi-value {
-            color: #ef4444;
-            font-weight: 800;
-        }
-        .kpi-icon-v2 {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.125rem;
-        }
-        .kpi-icon-warning { background: #fef3c7; color: #d97706; }
-        .kpi-icon-danger { background: #fee2e2; color: #dc2626; }
-        .kpi-icon-info { background: #dbeafe; color: #2563eb; }
-        .kpi-icon-success { background: #dcfce7; color: #16a34a; }
-        .kpi-icon-critical { background: #fee2e2; color: #dc2626; }
-        .kpi-info {
-            display: flex;
-            flex-direction: column;
-        }
-        .kpi-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            line-height: 1;
-            color: var(--gray-900);
-        }
-        .kpi-label {
-            font-size: 0.75rem;
-            font-weight: 500;
-            color: var(--gray-500);
-            margin-top: 4px;
-            text-transform: none;
-        }
-
-        /* === LAYOUT === */
-        .ocorrencias-layout {
-            display: grid;
-            grid-template-columns: 1fr 280px;
-            gap: 1.5rem;
-        }
-        @media (max-width: 1024px) {
-            .ocorrencias-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-        .sidebar-ocorrencias {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        /* === EMPTY STATE V2 === */
-        .empty-state-v2 {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 3rem 2rem;
-            text-align: center;
-        }
-        .empty-icon {
-            margin-bottom: 1.5rem;
-        }
-        .empty-state-v2 h3 {
-            font-size: 1.125rem;
-            font-weight: 600;
-            color: var(--gray-800);
-            margin: 0 0 0.5rem 0;
-        }
-        .empty-state-v2 p {
-            font-size: 0.9375rem;
-            color: var(--gray-500);
-            margin: 0 0 1.5rem 0;
-            line-height: 1.5;
-        }
-        .btn-primary-cta {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.5rem;
-            background: #3b82f6;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 0.9375rem;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
-        }
-        .btn-primary-cta:hover {
-            background: #2563eb;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-            transform: translateY(-1px);
-        }
-
-        /* === FILTROS POR TIPO === */
-        .card-filters .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .btn-clear-filter {
-            background: none;
-            border: none;
-            color: var(--gray-400);
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-        }
-        .btn-clear-filter:hover {
-            background: var(--gray-100);
-            color: var(--gray-600);
-        }
-        .p-0 { padding: 0 !important; }
-        .filter-list {
-            display: flex;
-            flex-direction: column;
-        }
-        .filter-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            width: 100%;
-            padding: 0.75rem 1rem;
-            background: transparent;
-            border: none;
-            border-bottom: 1px solid var(--gray-100);
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.15s ease;
-        }
-        .filter-item:last-child {
-            border-bottom: none;
-        }
-        .filter-item:hover {
-            background: #f8fafc;
-        }
-        .filter-item.active {
-            background: rgba(59, 130, 246, 0.05);
-            border-left: 2px solid #3b82f6;
-        }
-        .filter-item.active .filter-label {
-            font-weight: 600;
-            color: #1e40af;
-        }
-        .filter-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            background: var(--gray-100);
-            color: var(--gray-500);
-        }
-        .filter-icon-warning { background: #fef3c7; color: #d97706; }
-        .filter-icon-danger { background: #fee2e2; color: #dc2626; }
-        .filter-icon-info { background: #dbeafe; color: #2563eb; }
-        .filter-icon-success { background: #dcfce7; color: #16a34a; }
-        .filter-icon-primary { background: #e0e7ff; color: #4f46e5; }
-        .filter-icon-secondary { background: var(--gray-100); color: var(--gray-600); }
-        .filter-label {
-            flex: 1;
-            font-size: 0.8125rem;
-            color: var(--gray-700);
-        }
-        .filter-count {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--gray-400);
-            background: var(--gray-100);
-            padding: 2px 8px;
-            border-radius: 10px;
-            min-width: 24px;
-            text-align: center;
-        }
-        .filter-item.active .filter-count {
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-        }
-
-        /* === PENDENTES E SALDOS === */
-        .pendente-lista {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .pendente-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.5rem;
-            background: var(--status-yellow-bg);
-            border-radius: 4px;
-        }
-        .pendente-info {
-            display: flex;
-            flex-direction: column;
-            gap: 0.125rem;
-        }
-        .pendente-info strong {
-            font-size: 0.875rem;
-        }
-        .pendente-info span {
-            font-size: 0.8125rem;
-        }
-        .pendente-info small {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-        }
-        .saldo-lista {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .saldo-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.375rem 0;
-            border-bottom: 1px solid var(--gray-100);
-            font-size: 0.8125rem;
-        }
-        .saldo-item:last-child {
-            border-bottom: none;
-        }
-        .saldo-valor {
-            font-weight: 600;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .saldo-positivo {
-            color: var(--status-green);
-        }
-        .saldo-negativo {
-            color: var(--status-red);
-        }
-        .saldo-legenda {
-            display: block;
-            margin-top: 0.75rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--gray-200);
-            font-size: 0.75rem;
-            color: var(--gray-500);
-        }
-
-        /* === UTILITARIOS === */
-        .text-danger { color: var(--status-red); }
-        .text-warning { color: var(--status-yellow); }
-        .text-muted { color: var(--gray-400); }
-
-        /* === MODAL === */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal.active {
-            display: flex;
-        }
-        .modal-content {
-            background: white;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 400px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            border-bottom: 1px solid var(--gray-200);
-        }
-        .modal-header h3 {
-            margin: 0;
-            font-size: 1rem;
-        }
-        .modal-close {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--gray-500);
-        }
-        .modal-body {
-            padding: 1.5rem;
-        }
-        .modal-footer {
-            padding: 1rem 1.5rem;
-            border-top: 1px solid var(--gray-200);
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.5rem;
-        }
-
-        /* === ACESSIBILIDADE === */
-        .btn:focus, .btn:focus-visible,
-        .btn-primary-cta:focus,
-        .filter-item:focus {
-            outline: 2px solid #3b82f6;
-            outline-offset: 2px;
-        }
-        .form-control:focus {
-            outline: 2px solid var(--primary-600);
-            outline-offset: 0;
-            border-color: var(--primary-600);
-        }
-        .modal-close:focus {
-            outline: 2px solid var(--primary-600);
-            outline-offset: 2px;
-        }
-    </style>
+    
 
     <script th:inline="javascript">
         const escalaId = /*[[${escala.id}]]*/ 0;
@@ -766,3 +378,4 @@
     </script>
 </body>
 </html>
+

@@ -1,0 +1,384 @@
+/**
+ * Viatura Lista CSS — Control GCM
+ * Estilos EXCLUSIVOS da tela cadastros/viaturas/lista.html
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER TÁTICO (Navy)
+   ========================================================================== */
+
+.page-header-tatico {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+  padding: 1.5rem 2rem;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-bottom: 3px solid #0d1421;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  flex-wrap: wrap;
+}
+
+.page-header-tatico h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.page-header-tatico h1 i {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.page-header-tatico p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8125rem;
+  margin: 0.25rem 0 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.page-header-tatico .quick-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.page-header-tatico .btn-primary,
+.page-header-tatico .btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.page-header-tatico .btn-primary:hover,
+.page-header-tatico .btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+
+/* ==========================================================================
+   2. KPI CARDS (TÁTICO)
+   ========================================================================== */
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-left: 4px solid var(--gray-400);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-navy { border-left-color: var(--primary); }
+.kpi-success { border-left-color: var(--success); }
+.kpi-warning { border-left-color: var(--warning); }
+.kpi-danger { border-left-color: var(--danger); }
+.kpi-info { border-left-color: var(--info); }
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--primary);
+  line-height: 1;
+}
+
+.kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--gray-500);
+  margin-top: 0.5rem;
+}
+
+
+/* ==========================================================================
+   3. PAINEL DE ALERTAS
+   ========================================================================== */
+
+.warning-box {
+  background: #fef2f2;
+  border: 1px solid #fed7aa;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.warning-box-title {
+  font-weight: 700;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+}
+
+.warning-box ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style-type: none;
+}
+
+.warning-box li {
+  margin-bottom: 0.25rem;
+}
+
+.warning-box li a {
+  color: var(--gray-700);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.warning-box li a:hover {
+  color: var(--danger);
+  text-decoration: none;
+}
+
+.warning-box li a::before {
+  content: "→";
+  color: var(--danger);
+  font-weight: bold;
+}
+
+
+/* ==========================================================================
+   4. FILTROS TÁTICOS
+   ========================================================================== */
+
+.filters-wrapper {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.filters-toggle {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  background: var(--gray-50);
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--gray-700);
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.filters-content {
+  padding: 1.25rem;
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  align-items: flex-end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.filter-group label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--gray-500);
+  text-transform: uppercase;
+}
+
+
+/* ==========================================================================
+   5. TABELA TÁTICA
+   ========================================================================== */
+
+.table-tatica {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.table-tatica thead {
+  background: var(--primary);
+}
+
+.table-tatica th {
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1rem 1.25rem;
+  text-align: left;
+  border: none;
+}
+
+.table-tatica td {
+  padding: 1rem 1.25rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-700);
+}
+
+.table-tatica tr:last-child td {
+  border-bottom: none;
+}
+
+.table-tatica tr:hover td {
+  background: rgba(30, 41, 59, 0.02);
+}
+
+.table-tatica .text-bold {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.table-tatica .data-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   6. STATUS E BADGES
+   ========================================================================== */
+
+.badge-tatico {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  min-height: 36px;
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.badge-operacional { background: #dcfce7; color: #15803d; }
+.badge-manutencao { background: #fef3c7; color: #92400e; }
+.badge-aguardando { background: #fee2e2; color: #991b1b; }
+.badge-reserva { background: #dbeafe; color: #1e40af; }
+.badge-inativo { background: #f1f5f9; color: #475569; }
+
+
+/* ==========================================================================
+   7. AÇÕES NA TABELA
+   ========================================================================== */
+
+.actions-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gray-200);
+  background: #fff;
+  color: var(--gray-600);
+  transition: all 0.15s ease;
+}
+
+.btn-icon:hover {
+  background: var(--gray-50);
+  color: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.btn-icon-primary:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+
+/* ==========================================================================
+   8. FAB (FLOAT ACTION BUTTON)
+   ========================================================================== */
+
+.fab-tatico {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+  z-index: 1000;
+  transition: transform 0.2s ease;
+}
+
+.fab-tatico:hover {
+  transform: scale(1.1) rotate(90deg);
+  color: #fff;
+}

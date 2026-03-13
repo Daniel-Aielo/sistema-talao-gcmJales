@@ -1,7 +1,10 @@
 package com.demo.MVPGCM.service;
-
-import com.demo.MVPGCM.model.*;
-import com.demo.MVPGCM.repository.ViaturaEquipamentoRepository;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.frota.service.ViaturaEquipamentoService;
+import com.demo.MVPGCM.modules.frota.model.ViaturaEquipamento;
+import com.demo.MVPGCM.modules.frota.model.TipoEquipamento;
+import com.demo.MVPGCM.modules.frota.repository.ViaturaEquipamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

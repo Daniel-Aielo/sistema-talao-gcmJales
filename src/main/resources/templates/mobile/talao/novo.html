@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       lang="pt-BR" class="mobile-view">
@@ -36,8 +36,7 @@
                 <option value="">Selecione o grupo primeiro</option>
                 <option th:each="nat : ${naturezas}" th:value="${nat.id}"
                         th:data-grupo="${nat.grupo != null ? nat.grupo.id : ''}"
-                        th:text="${nat.codigo + ' - ' + nat.nome}"
-                        style="display: none;">A100 - Acidente</option>
+                        th:text="${nat.codigo + ' - ' + nat.nome}" class="d-none">A100 - Acidente</option>
             </select>
         </div>
 
@@ -68,7 +67,7 @@
                     VTR-01 - ABC1234
                 </option>
             </select>
-            <div id="viaturaKmInfo" class="km-info" style="display: none;">
+            <div id="viaturaKmInfo" class="km-info d-none">
                 <i class="fas fa-tachometer-alt"></i>
                 <span>KM Atual: <strong id="viaturaKmValor">-</strong></span>
             </div>
@@ -108,7 +107,7 @@
                 <span><i class="fas fa-plus-circle"></i> Campos opcionais</span>
                 <i class="fas fa-chevron-down accordion-icon" id="iconOpcionais"></i>
             </button>
-            <div id="camposOpcionais" class="accordion-content" style="display: none;">
+            <div id="camposOpcionais" class="accordion-content d-none">
                 <div class="mobile-form-group">
                     <label class="mobile-form-label" for="narrativa">Narrativa / Relato</label>
                     <textarea id="narrativa" name="narrativa" class="mobile-form-textarea"

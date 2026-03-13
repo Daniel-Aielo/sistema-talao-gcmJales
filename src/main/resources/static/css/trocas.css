@@ -1,0 +1,1547 @@
+/* ==========================================================================
+   TROCAS DE PLANTAO - CSS
+   Segue o padrao visual das Escalas (Design System)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. PAGE HEADER - Navy (Design System)
+   ========================================================================== */
+
+.trocas-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+}
+
+.trocas-page .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.trocas-page .page-header-content p {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.trocas-page .page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.trocas-page .btn-header-action {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+}
+
+.trocas-page .btn-header-action:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    color: #fff;
+}
+
+.trocas-page .btn-header-action.btn-header-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+
+/* ==========================================================================
+   2. KPIs - Estilo Escalas (Compacto)
+   ========================================================================== */
+
+.trocas-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.trocas-kpi-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.trocas-kpi-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+}
+
+.trocas-kpi-card[data-type="pendente"]::before { background: var(--warning); }
+.trocas-kpi-card[data-type="aguardando"]::before { background: var(--info); }
+.trocas-kpi-card[data-type="aprovada"]::before { background: var(--success); }
+.trocas-kpi-card[data-type="rejeitada"]::before { background: var(--danger); }
+
+.trocas-kpi-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.trocas-kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    line-height: 1;
+}
+
+.trocas-kpi-card[data-type="pendente"] .trocas-kpi-value { color: var(--warning); }
+.trocas-kpi-card[data-type="aguardando"] .trocas-kpi-value { color: var(--info); }
+.trocas-kpi-card[data-type="aprovada"] .trocas-kpi-value { color: var(--success); }
+.trocas-kpi-card[data-type="rejeitada"] .trocas-kpi-value { color: var(--danger); }
+
+
+/* ==========================================================================
+   3. CARD PRINCIPAL
+   ========================================================================== */
+
+.trocas-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+
+/* ==========================================================================
+   4. FILTROS - Estilo Escalas
+   ========================================================================== */
+
+.trocas-filters-wrapper {
+    padding: 1rem 1.5rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.trocas-filters-toggle {
+    display: none;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.trocas-filters-toggle .chevron {
+    transition: transform 0.2s;
+    margin-left: auto;
+}
+
+.trocas-filters-toggle[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+.trocas-filtros-section {
+    display: block;
+}
+
+.filtros-form {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.filtros-form .form-group {
+    margin: 0;
+}
+
+.filtros-form .form-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gray-600);
+    margin-bottom: 0.375rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.filtros-form .form-control,
+.filtros-form .form-select {
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    min-width: 140px;
+}
+
+.filtros-form .form-control:focus,
+.filtros-form .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+    outline: none;
+}
+
+.form-group-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+
+/* ==========================================================================
+   5. TABS DE STATUS
+   ========================================================================== */
+
+.trocas-tabs {
+    display: flex;
+    gap: 0;
+    padding: 0;
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    overflow-x: auto;
+}
+
+.trocas-tab {
+    padding: 1rem 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trocas-tab i {
+    font-size: 0.875rem;
+}
+
+.trocas-tab:hover {
+    color: var(--primary);
+    background: var(--gray-50);
+}
+
+.trocas-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: rgba(30, 41, 59, 0.03);
+}
+
+
+/* ==========================================================================
+   6. CONTEUDO E TABELA
+   ========================================================================== */
+
+.trocas-card-body {
+    padding: 0;
+}
+
+.trocas-results-info {
+    padding: 1rem 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.trocas-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.trocas-table th {
+    background: white;
+    padding: 0.875rem 1rem;
+    text-align: left;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--gray-200);
+    white-space: nowrap;
+}
+
+.trocas-table th.th-acoes {
+    text-align: center;
+    width: 140px;
+}
+
+.trocas-table td {
+    padding: 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    border-bottom: 1px solid var(--gray-100);
+    vertical-align: middle;
+}
+
+.trocas-table td.td-acoes {
+    text-align: center;
+}
+
+.trocas-table tbody tr:hover {
+    background: var(--gray-50);
+}
+
+/* Celulas especiais */
+.troca-data-cell {
+    display: flex;
+    flex-direction: column;
+}
+
+.troca-data-cell strong {
+    font-weight: 700;
+    color: var(--gray-800);
+}
+
+.troca-data-cell small {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.multiplas-datas strong {
+    color: var(--primary);
+}
+
+.gcm-cell {
+    display: flex;
+    flex-direction: column;
+}
+
+.gcm-cell strong {
+    font-weight: 600;
+    color: var(--gray-800);
+}
+
+.gcm-cell small {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    font-family: var(--font-mono, monospace);
+}
+
+.equipe-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   7. STATUS BADGES
+   ========================================================================== */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-warning { background: #fef3c7; color: #92400e; }
+.status-info { background: #dbeafe; color: #1e40af; }
+.status-primary { background: #e0e7ff; color: #3730a3; }
+.status-success { background: #dcfce7; color: #166534; }
+.status-danger { background: #fee2e2; color: #991b1b; }
+
+.prazo-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+.prazo-proximo {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.prazo-expirado {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* ==========================================================================
+   8. ACOES
+   ========================================================================== */
+
+.acoes-cell {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    align-items: center;
+}
+
+.acoes-cell form {
+    margin: 0;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: none;
+}
+
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-200);
+}
+
+.btn-outline {
+    background: white;
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+}
+
+.btn-outline:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+}
+
+.btn-danger-outline {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.btn-danger-outline:hover {
+    background: #fee2e2;
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: #059669;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+
+/* ==========================================================================
+   9. PAGINACAO
+   ========================================================================== */
+
+.trocas-paginacao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    background: var(--gray-50);
+}
+
+.paginacao-info {
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+}
+
+.paginacao-nav {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.paginacao-atual {
+    padding: 0.375rem 0.75rem;
+    background: var(--primary);
+    color: white;
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   10. EMPTY STATE
+   ========================================================================== */
+
+.trocas-empty-state {
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.trocas-empty-state > i {
+    font-size: 3.5rem;
+    color: var(--gray-300);
+    margin-bottom: 1.5rem;
+}
+
+.trocas-empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gray-700);
+    margin: 0 0 0.5rem 0;
+}
+
+.trocas-empty-state p {
+    font-size: 0.9375rem;
+    color: var(--gray-500);
+    margin: 0 0 1.5rem 0;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* ==========================================================================
+   11. INFO CARD - Como Funciona
+   ========================================================================== */
+
+.trocas-info-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin-top: 1.5rem;
+    overflow: hidden;
+}
+
+.trocas-info-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.trocas-info-header i {
+    color: var(--info);
+    font-size: 1.125rem;
+}
+
+.trocas-info-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+}
+
+.trocas-info-body {
+    padding: 1.5rem;
+}
+
+.trocas-info-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.info-step {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--gray-200);
+}
+
+.step-number {
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.step-content strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--gray-800);
+    margin-bottom: 0.25rem;
+}
+
+.step-content p {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    line-height: 1.4;
+}
+
+.trocas-info-alert {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-left: 4px solid #f59e0b;
+    border-radius: var(--radius-md);
+}
+
+.trocas-info-alert > i {
+    color: #f59e0b;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.trocas-info-alert strong {
+    color: #92400e;
+}
+
+.trocas-info-alert div {
+    font-size: 0.875rem;
+    color: #92400e;
+    line-height: 1.5;
+}
+
+
+/* ==========================================================================
+   12. FAB (Floating Action Button)
+   ========================================================================== */
+
+.trocas-fab {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 56px;
+    height: 56px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.3);
+    text-decoration: none;
+    transition: all 0.2s;
+    z-index: 1000;
+}
+
+.trocas-fab:hover {
+    background: var(--primary-dark);
+    transform: scale(1.1);
+    color: white;
+}
+
+
+/* ==========================================================================
+   13. FORMULARIO (form.html)
+   ========================================================================== */
+
+.trocas-page .form-section {
+    margin-bottom: 2rem;
+}
+
+.trocas-page .form-section h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.trocas-page .section-hint {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+    margin-bottom: 1rem;
+}
+
+.trocas-page .form-group {
+    margin-bottom: 1rem;
+}
+
+.trocas-page .form-group label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.375rem;
+}
+
+.trocas-page .form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    transition: all 0.2s;
+}
+
+.trocas-page .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+    outline: none;
+}
+
+.trocas-page .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    margin-top: 2rem;
+}
+
+.trocas-page .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Datas Container */
+.trocas-page .datas-container {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    min-height: 100px;
+}
+
+.trocas-page .empty-datas,
+.trocas-page .loading-datas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    color: var(--gray-500);
+    text-align: center;
+}
+
+.trocas-page .empty-datas i,
+.trocas-page .loading-datas i {
+    font-size: 2rem;
+    color: var(--gray-400);
+    margin-bottom: 0.75rem;
+}
+
+.trocas-page .empty-datas p,
+.trocas-page .loading-datas p {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.trocas-page .datas-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.trocas-page .datas-actions button {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    background: white;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    color: var(--gray-700);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.trocas-page .datas-actions button:hover {
+    background: var(--gray-100);
+}
+
+.trocas-page .datas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 0.5rem;
+}
+
+.trocas-page .data-checkbox {
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trocas-page .data-checkbox:hover {
+    border-color: var(--primary);
+    background: var(--gray-50);
+}
+
+.trocas-page .data-checkbox.selected {
+    background: rgba(30, 41, 59, 0.05);
+    border-color: var(--primary);
+}
+
+.trocas-page .data-checkbox.weekend {
+    background: #fffbeb;
+    border-color: #fcd34d;
+}
+
+.trocas-page .data-checkbox.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.trocas-page .data-checkbox input[type="checkbox"] {
+    display: none;
+}
+
+.trocas-page .data-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.trocas-page .data-dia {
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--gray-800);
+}
+
+.trocas-page .data-semana {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.trocas-page .datas-resumo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--success-light);
+    border: 1px solid var(--success);
+    border-radius: var(--radius-md);
+    color: var(--success);
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.trocas-page .d-none {
+    display: none !important;
+}
+
+/* Info Box (form.html) */
+.trocas-page .info-box {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.trocas-page .info-box h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trocas-page .info-box h4 i {
+    color: var(--info);
+}
+
+.trocas-page .info-box ol {
+    margin: 0 0 1rem 0;
+    padding-left: 1.5rem;
+}
+
+.trocas-page .info-box ol li {
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+.trocas-page .info-box ol li strong {
+    color: var(--primary);
+}
+
+.trocas-page .info-warning {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-left: 4px solid #f59e0b;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    font-size: 0.875rem;
+    color: #92400e;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.trocas-page .info-warning i {
+    color: #f59e0b;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.trocas-page .info-warning strong {
+    color: #92400e;
+}
+
+
+/* ==========================================================================
+   14. PAGINA DE DETALHES (ver.html)
+   ========================================================================== */
+
+.trocas-page .card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.trocas-page .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.trocas-page .card-header .header-title h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trocas-page .card-body {
+    padding: 1.5rem;
+}
+
+.trocas-page .troca-detalhes {
+    padding: 0;
+}
+
+.trocas-page .troca-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1.5rem;
+}
+
+.trocas-page .troca-gcm {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    min-width: 200px;
+}
+
+.trocas-page .gcm-avatar {
+    width: 48px;
+    height: 48px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.trocas-page .troca-gcm .gcm-info {
+    flex: 1;
+}
+
+.trocas-page .gcm-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 0.125rem;
+}
+
+.trocas-page .troca-seta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trocas-page .troca-seta > i {
+    font-size: 1.5rem;
+    color: var(--primary);
+}
+
+.trocas-page .troca-data,
+.trocas-page .troca-datas-multiplas {
+    text-align: center;
+}
+
+.trocas-page .troca-data strong,
+.trocas-page .datas-count {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+}
+
+.trocas-page .troca-data span {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.trocas-page .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.5rem;
+}
+
+.trocas-page .info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.trocas-page .info-item label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+}
+
+.trocas-page .info-item span {
+    font-size: 0.875rem;
+    color: var(--gray-800);
+    font-weight: 500;
+}
+
+/* Timeline */
+.trocas-page .timeline {
+    margin: 2rem 0;
+    padding-left: 1rem;
+}
+
+.trocas-page .timeline-item {
+    position: relative;
+    padding-left: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-left: 2px solid var(--gray-200);
+}
+
+.trocas-page .timeline-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.trocas-page .timeline-item.done {
+    border-left-color: var(--success);
+}
+
+.trocas-page .timeline-item.current {
+    border-left-color: var(--warning);
+}
+
+.trocas-page .timeline-icon {
+    position: absolute;
+    left: -0.8125rem;
+    top: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--gray-200);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.625rem;
+    color: white;
+}
+
+.trocas-page .timeline-item.done .timeline-icon {
+    background: var(--success);
+}
+
+.trocas-page .timeline-item.current .timeline-icon {
+    background: var(--warning);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+}
+
+.trocas-page .timeline-content {
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+}
+
+.trocas-page .timeline-content strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--gray-800);
+    margin-bottom: 0.25rem;
+}
+
+.trocas-page .timeline-content span {
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+}
+
+.trocas-page .timeline-content .aguardando {
+    color: var(--warning);
+    font-style: italic;
+}
+
+.trocas-page .timeline-content .rejeitado {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.trocas-page .timeline-content small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-top: 0.25rem;
+    font-style: italic;
+}
+
+/* Acoes no ver.html */
+.trocas-page .acoes-troca {
+    border-top: 1px solid var(--gray-200);
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.trocas-page .acoes-grupo {
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.trocas-page .acoes-grupo h4 {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trocas-page .acao-form {
+    margin-bottom: 1rem;
+}
+
+.trocas-page .acao-form:last-child {
+    margin-bottom: 0;
+}
+
+.trocas-page .acoes-cancelar {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+/* Banco de horas */
+.trocas-page .banco-horas-info {
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.trocas-page .banco-horas-info h4 {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trocas-page .saldos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.trocas-page .saldo-item {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+}
+
+.trocas-page .saldo-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.trocas-page .saldo-valores {
+    display: flex;
+    gap: 1rem;
+}
+
+.trocas-page .credito {
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.trocas-page .debito {
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.trocas-page .saldo-zero {
+    color: var(--gray-500);
+    font-size: 0.875rem;
+}
+
+.trocas-page .banco-horas-nota {
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+/* Info Reposicao */
+.trocas-page .reposicao-info-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    border-left: 4px solid var(--success);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.5rem;
+    font-size: 0.9375rem;
+    color: #166534;
+}
+
+.trocas-page .reposicao-info-box i {
+    font-size: 1.25rem;
+    color: var(--success);
+    flex-shrink: 0;
+}
+
+.trocas-page .reposicao-info-box strong {
+    color: #15803d;
+}
+
+/* Badge */
+.trocas-page .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.trocas-page .badge-warning { background: #fef3c7; color: #92400e; }
+.trocas-page .badge-info { background: #dbeafe; color: #1e40af; }
+.trocas-page .badge-primary { background: #e0e7ff; color: #3730a3; }
+.trocas-page .badge-success { background: #dcfce7; color: #166534; }
+.trocas-page .badge-danger { background: #fee2e2; color: #991b1b; }
+
+
+/* ==========================================================================
+   15. RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .trocas-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .trocas-info-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .trocas-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem 1.5rem;
+    }
+
+    .trocas-page .page-header-actions {
+        justify-content: stretch;
+    }
+
+    .trocas-page .page-header-actions .btn-header-action {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .trocas-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .trocas-filters-toggle {
+        display: flex;
+    }
+
+    .trocas-filtros-section {
+        display: none;
+        margin-top: 1rem;
+    }
+
+    .trocas-filtros-section.show {
+        display: block;
+    }
+
+    .filtros-form {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .filtros-form .form-control,
+    .filtros-form .form-select {
+        width: 100%;
+    }
+
+    .trocas-tabs {
+        padding: 0 1rem;
+    }
+
+    .trocas-tab {
+        padding: 0.75rem 1rem;
+    }
+
+    .trocas-tab span {
+        display: none;
+    }
+
+    .trocas-info-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .trocas-fab {
+        display: flex;
+    }
+
+    /* Tabela responsiva */
+    .trocas-table thead {
+        display: none;
+    }
+
+    .trocas-table tbody tr {
+        display: block;
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .trocas-table tbody tr:hover {
+        background: white;
+    }
+
+    .trocas-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0.5rem 0;
+        border: none;
+    }
+
+    .trocas-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--gray-500);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+    }
+
+    .trocas-table td.td-acoes {
+        justify-content: flex-end;
+        padding-top: 1rem;
+        border-top: 1px solid var(--gray-100);
+        margin-top: 0.5rem;
+    }
+
+    .trocas-table td.td-acoes::before {
+        display: none;
+    }
+
+    .btn-text {
+        display: none;
+    }
+
+    /* Detalhes responsivo */
+    .trocas-page .troca-visual {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem;
+    }
+
+    .trocas-page .troca-gcm {
+        width: 100%;
+        min-width: auto;
+    }
+
+    .trocas-page .troca-seta {
+        flex-direction: row;
+        padding: 1rem 0;
+    }
+
+    .trocas-page .troca-seta > i {
+        transform: rotate(90deg);
+    }
+
+    .trocas-page .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .trocas-page .saldos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .trocas-paginacao {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .trocas-kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .trocas-kpi-card {
+        padding: 1rem;
+    }
+
+    .trocas-kpi-value {
+        font-size: 1.5rem;
+    }
+}

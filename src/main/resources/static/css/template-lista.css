@@ -1,0 +1,521 @@
+/**
+ * Template Lista CSS - Control GCM
+ * Lista de templates de talao
+ *
+ * Seguindo: .claude/frontend-tatico.md
+ * - Navy #1e293b como cor primaria
+ * - border-radius max 8px
+ * - Cards institucionais
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Light (Design System)
+   ========================================================================== */
+
+.template-lista .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+}
+
+.template-lista .page-header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.template-lista .page-header h1 i,
+.template-lista .page-header h1 svg {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.template-lista .page-header .subtitle {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8125rem;
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* Botao do header */
+.template-lista .page-header .btn-navy,
+.template-lista .page-header .btn {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.template-lista .page-header .btn-navy:hover,
+.template-lista .page-header .btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+
+/* ==========================================================================
+   2. ALERTS
+   ========================================================================== */
+
+.template-lista .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.template-lista .alert-success {
+    background: var(--status-green-bg);
+    color: var(--status-green);
+    border: 1px solid rgba(22, 163, 74, 0.2);
+}
+
+.template-lista .alert-error {
+    background: var(--status-red-bg);
+    color: var(--status-red);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+
+/* ==========================================================================
+   3. TEMPLATES GRID
+   ========================================================================== */
+
+.templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+
+/* ==========================================================================
+   4. EMPTY STATE
+   ========================================================================== */
+
+.templates-vazio {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--gray-50);
+    border: 2px dashed var(--gray-200);
+    border-radius: var(--radius-lg);
+}
+
+.templates-vazio i {
+    font-size: 2.5rem;
+    color: var(--gray-300);
+    margin-bottom: 1rem;
+}
+
+.templates-vazio h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--gray-700);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.templates-vazio p {
+    margin: 0 0 1.5rem 0;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+
+/* ==========================================================================
+   5. TEMPLATE CARD
+   ========================================================================== */
+
+.template-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.template-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.12);
+    transform: translateY(-2px);
+}
+
+.template-card.template-inativo {
+    opacity: 0.65;
+    border-left-color: var(--gray-400);
+    border-style: dashed;
+    border-left-style: solid;
+}
+
+.template-card.template-inativo:hover {
+    opacity: 0.85;
+}
+
+
+/* ==========================================================================
+   6. TEMPLATE HEADER
+   ========================================================================== */
+
+.template-header {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.template-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(30, 41, 59, 0.2);
+}
+
+.template-icon i {
+    color: #fff;
+    font-size: 1.125rem;
+}
+
+.template-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.template-info h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    letter-spacing: -0.01em;
+}
+
+.template-info p {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.badge-inativo {
+    display: inline-block;
+    margin-top: 0.375rem;
+    background: var(--gray-200);
+    color: var(--gray-600);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+
+/* ==========================================================================
+   7. TEMPLATE CAMPOS
+   ========================================================================== */
+
+.template-campos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--gray-200);
+}
+
+.template-campo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.campo-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.campo-valor {
+    font-size: 0.875rem;
+    color: var(--gray-900);
+    text-align: right;
+    font-weight: 600;
+}
+
+.campo-valor.mono {
+    font-family: var(--font-mono);
+}
+
+
+/* ==========================================================================
+   8. TEMPLATE ACTIONS
+   ========================================================================== */
+
+.template-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.template-actions .btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+    text-decoration: none;
+    position: relative;
+}
+
+/* Tooltip para botões com title */
+.template-actions .btn[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gray-900);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    padding: 0.375rem 0.625rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-bottom: 6px;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.template-actions .btn[title]:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--gray-900);
+    margin-bottom: -4px;
+    z-index: 100;
+}
+
+/* Botão USAR - Verde destacado */
+.template-actions .btn-success {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #fff;
+    border-color: #16a34a;
+    box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
+    padding: 0.5rem 1rem;
+}
+
+.template-actions .btn-success:hover {
+    background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+    border-color: #15803d;
+    box-shadow: 0 3px 8px rgba(22, 163, 74, 0.4);
+    transform: translateY(-1px);
+}
+
+/* Botão EDITAR - Azul */
+.template-actions .btn-edit,
+.template-actions .btn:not(.btn-success):not(.btn-danger):not(.btn-pause):not(.btn-play) {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #7dd3fc;
+}
+
+.template-actions .btn-edit:hover,
+.template-actions .btn:not(.btn-success):not(.btn-danger):not(.btn-pause):not(.btn-play):hover {
+    background: #0ea5e9;
+    color: #fff;
+    border-color: #0ea5e9;
+}
+
+/* Botão PAUSAR - Amarelo/Laranja */
+.template-actions .btn-pause {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
+}
+
+.template-actions .btn-pause:hover {
+    background: #f59e0b;
+    color: #fff;
+    border-color: #f59e0b;
+}
+
+/* Botão ATIVAR - Verde claro */
+.template-actions .btn-activate {
+    background: #dcfce7;
+    color: #16a34a;
+    border-color: #86efac;
+}
+
+.template-actions .btn-activate:hover {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+}
+
+/* Botão EXCLUIR - Vermelho */
+.template-actions .btn-danger {
+    background: #fee2e2;
+    color: #dc2626;
+    border-color: #fca5a5;
+}
+
+.template-actions .btn-danger:hover {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+}
+
+
+/* ==========================================================================
+   9. BOTAO NOVO TEMPLATE
+   ========================================================================== */
+
+/* Botão no header navy - branco com borda */
+.template-lista .page-header .btn-navy {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: var(--radius-md);
+    padding: 0.625rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.template-lista .page-header .btn-navy:hover {
+    background: #fff;
+    color: #1e293b;
+    border-color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.template-lista .page-header .btn-navy i {
+    font-size: 0.875rem;
+}
+
+/* Botão navy padrão (usado em outros lugares) */
+.btn-navy {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0.625rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(30, 41, 59, 0.2);
+}
+
+.btn-navy:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(30, 41, 59, 0.25);
+}
+
+.btn-navy i {
+    font-size: 0.875rem;
+}
+
+
+/* ==========================================================================
+   10. UTILITIES
+   ========================================================================== */
+
+.d-inline {
+    display: inline;
+}
+
+.hidden-when-empty {
+    display: none;
+}
+
+
+/* ==========================================================================
+   11. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .template-lista .page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .template-lista .page-header .btn-navy {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .templates-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .template-actions {
+        flex-wrap: wrap;
+    }
+
+    .template-actions .btn-success {
+        flex: 1;
+    }
+}

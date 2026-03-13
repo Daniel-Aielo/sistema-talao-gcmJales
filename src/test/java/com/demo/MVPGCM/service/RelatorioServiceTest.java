@@ -1,4 +1,11 @@
 package com.demo.MVPGCM.service;
+import com.demo.MVPGCM.modules.talao.model.Talao;
+import com.demo.MVPGCM.modules.frota.model.Viatura;
+import com.demo.MVPGCM.modules.talao.service.TalaoService;
+import com.demo.MVPGCM.modules.talao.model.StatusTalao;
+import com.demo.MVPGCM.modules.frota.service.ManutencaoService;
+import com.demo.MVPGCM.modules.efetivo.model.Gcm;
+import com.demo.MVPGCM.modules.frota.service.AbastecimentoService;
 
 import com.demo.MVPGCM.model.*;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,0 +1,1059 @@
+/**
+ * Agentes CSS - Control GCM
+ * SISTEMA TATICO POLICIAL
+ * Paginas de formulario e visualizacao de agentes
+ */
+
+/* ==========================================================================
+   1. PAGE HEADER - Navy (Design System)
+   ========================================================================== */
+
+.agentes-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-bottom: 3px solid #0d1421;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 10;
+}
+
+.agentes-page .page-header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.agentes-page .page-header-content p {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0.25rem 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.agentes-page .agente-matricula-header {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 1rem;
+}
+
+.agentes-page .badge-header {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.agentes-page .badge-header.badge-success {
+    background: rgba(16, 185, 129, 0.3);
+    color: #a7f3d0;
+}
+
+.agentes-page .badge-header.badge-warning {
+    background: rgba(245, 158, 11, 0.3);
+    color: #fde68a;
+}
+
+.agentes-page .badge-header.badge-danger {
+    background: rgba(239, 68, 68, 0.3);
+    color: #fecaca;
+}
+
+.agentes-page .badge-header.badge-secondary {
+    background: rgba(100, 116, 139, 0.3);
+    color: #cbd5e1;
+}
+
+.agentes-page .page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.agentes-page .btn-header-action {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md, 8px);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+    position: relative;
+    z-index: 11;
+}
+
+.agentes-page .btn-header-action:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    color: #fff;
+}
+
+.agentes-page .btn-header-action.btn-header-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+
+/* ==========================================================================
+   2. ALERTAS
+   ========================================================================== */
+
+.agentes-page .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border-left: 4px solid;
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 1;
+    animation: none;
+}
+
+.agentes-page .alert::after {
+    display: none;
+    content: none;
+}
+
+.agentes-page .alert-success {
+    background: #f0fdf4;
+    color: #166534;
+    border-left-color: #22c55e;
+}
+
+.agentes-page .alert-danger {
+    background: #fef2f2;
+    color: #991b1b;
+    border-left-color: #ef4444;
+}
+
+
+/* ==========================================================================
+   3. PERFIL CARD (VER AGENTE)
+   ========================================================================== */
+
+.agentes-page .perfil-card {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.agentes-page .perfil-foto {
+    flex-shrink: 0;
+}
+
+.agentes-page .perfil-foto img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.agentes-page .foto-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 3rem;
+    border: 4px solid #e2e8f0;
+}
+
+.agentes-page .perfil-info {
+    flex: 1;
+}
+
+.agentes-page .perfil-info h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.75rem 0;
+}
+
+.agentes-page .perfil-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.agentes-page .perfil-meta .matricula {
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+.agentes-page .perfil-meta .matricula strong {
+    font-family: var(--font-mono, monospace);
+    color: #1e293b;
+}
+
+.agentes-page .perfil-detalhes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.agentes-page .perfil-detalhes span {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.agentes-page .perfil-detalhes i {
+    color: #94a3b8;
+}
+
+
+/* ==========================================================================
+   4. ALERTAS BOX (PENDENCIAS)
+   ========================================================================== */
+
+.agentes-page .alertas-box {
+    background: linear-gradient(135deg, #fef2f2 0%, #fff5f5 100%);
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.agentes-page .alertas-box-header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+    color: #dc2626;
+}
+
+.agentes-page .alertas-box-header i {
+    font-size: 1.25rem;
+}
+
+.agentes-page .alertas-box-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.agentes-page .alertas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.75rem;
+}
+
+.agentes-page .alerta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    border-radius: 8px;
+    font-size: 0.875rem;
+}
+
+.agentes-page .alerta-item i {
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.agentes-page .alerta-item span {
+    flex: 1;
+}
+
+.agentes-page .alerta-item small {
+    font-size: 0.75rem;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.agentes-page .alerta-critico {
+    border-left: 3px solid #dc2626;
+}
+
+.agentes-page .alerta-critico i {
+    color: #dc2626;
+}
+
+.agentes-page .alerta-atencao {
+    border-left: 3px solid #f59e0b;
+}
+
+.agentes-page .alerta-atencao i {
+    color: #f59e0b;
+}
+
+
+/* ==========================================================================
+   5. INFO GRID E CARDS
+   ========================================================================== */
+
+.agentes-page .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.agentes-page .info-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.agentes-page .info-card-full {
+    grid-column: span 2;
+}
+
+.agentes-page .info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+}
+
+.agentes-page .info-card-header i {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.agentes-page .info-card-header h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.agentes-page .info-content {
+    padding: 1rem 1.25rem;
+}
+
+.agentes-page .info-content-inline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.agentes-page .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.agentes-page .info-row:last-child {
+    border-bottom: none;
+}
+
+.agentes-page .info-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.agentes-page .info-value {
+    font-size: 0.9375rem;
+    color: #1e293b;
+    text-align: right;
+}
+
+.agentes-page .info-hint {
+    font-size: 0.8125rem;
+    color: #94a3b8;
+    margin: 0.5rem 0 0 0;
+    font-style: italic;
+}
+
+.agentes-page .observacoes-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: #475569;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+
+/* ==========================================================================
+   6. BADGES
+   ========================================================================== */
+
+.agentes-page .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.agentes-page .badge-success {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.agentes-page .badge-warning {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.agentes-page .badge-danger {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.agentes-page .badge-info {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.agentes-page .badge-secondary {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.agentes-page .badge-dark {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.agentes-page .text-danger {
+    color: #dc2626 !important;
+    font-weight: 600;
+}
+
+.agentes-page .text-warning {
+    color: #d97706 !important;
+    font-weight: 600;
+}
+
+.agentes-page .text-success {
+    color: #059669 !important;
+}
+
+.agentes-page .text-muted {
+    color: #94a3b8 !important;
+}
+
+
+/* ==========================================================================
+   7. TIMELINE (HISTORICO)
+   ========================================================================== */
+
+.agentes-page .timeline {
+    padding: 1rem 1.25rem;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.agentes-page .timeline-item {
+    display: flex;
+    gap: 1rem;
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.agentes-page .timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.agentes-page .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background: #e2e8f0;
+}
+
+.agentes-page .timeline-item:last-child::before {
+    display: none;
+}
+
+.agentes-page .timeline-marker {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #1e293b;
+    flex-shrink: 0;
+    margin-top: 4px;
+    box-shadow: 0 0 0 4px #f1f5f9;
+}
+
+.agentes-page .timeline-content {
+    flex: 1;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 0.875rem 1rem;
+    border: 1px solid #e2e8f0;
+}
+
+.agentes-page .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.agentes-page .timeline-mudanca {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.9375rem;
+}
+
+.agentes-page .timeline-data {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.agentes-page .timeline-body {
+    font-size: 0.875rem;
+    color: #475569;
+    margin-bottom: 0.375rem;
+}
+
+.agentes-page .timeline-footer {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 0.5rem;
+}
+
+
+/* ==========================================================================
+   8. FORM CARD DE SITUACAO
+   ========================================================================== */
+
+.agentes-page .agentes-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.agentes-page .agentes-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.agentes-page .agentes-card-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.agentes-page .agentes-card-header h3 i {
+    color: #64748b;
+}
+
+.agentes-page .form-situacao {
+    padding: 1.25rem;
+}
+
+.agentes-page .form-situacao .form-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.agentes-page .form-situacao .form-row:last-child {
+    margin-bottom: 0;
+}
+
+.agentes-page .form-situacao .form-group {
+    flex: 1;
+}
+
+.agentes-page .form-situacao .form-group-2 {
+    flex: 2;
+}
+
+.agentes-page .form-situacao .form-group-btn {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-end;
+}
+
+.agentes-page .form-situacao label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.agentes-page .form-situacao .form-control {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9375rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    transition: all 0.15s ease;
+}
+
+.agentes-page .form-situacao .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+
+/* ==========================================================================
+   9. FORMULARIO DE AGENTE (NOVO/EDITAR)
+   ========================================================================== */
+
+.agentes-page .agentes-form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.agentes-page .agentes-form-body {
+    padding: 2rem;
+}
+
+.agentes-page .agentes-form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.agentes-page .agentes-form-section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.agentes-page .agentes-form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 1.25rem 0;
+}
+
+.agentes-page .agentes-form-section-title i {
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+.agentes-page .agentes-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.agentes-page .agentes-form-grid:last-child {
+    margin-bottom: 0;
+}
+
+.agentes-page .agentes-form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.agentes-page .agentes-form-group-2 {
+    grid-column: span 2;
+}
+
+.agentes-page .agentes-form-group-full {
+    grid-column: span 4;
+}
+
+.agentes-page .agentes-form-group label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.agentes-page .agentes-form-group label .required {
+    color: #ef4444;
+}
+
+.agentes-page .agentes-form-group .form-control {
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    transition: all 0.15s ease;
+}
+
+.agentes-page .agentes-form-group .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.agentes-page .agentes-form-group .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.agentes-page .agentes-form-group textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.agentes-page .form-hint {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 0.375rem;
+}
+
+
+/* ==========================================================================
+   10. CHECKBOX TOGGLE
+   ========================================================================== */
+
+.agentes-page .agentes-checkbox-group {
+    display: flex;
+    align-items: center;
+    height: 44px;
+}
+
+.agentes-page .agentes-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.agentes-page .agentes-checkbox input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.agentes-page .agentes-checkbox-slider {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    background: #cbd5e1;
+    border-radius: 26px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.agentes-page .agentes-checkbox-slider::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.agentes-page .agentes-checkbox input:checked + .agentes-checkbox-slider {
+    background: #10b981;
+}
+
+.agentes-page .agentes-checkbox input:checked + .agentes-checkbox-slider::before {
+    transform: translateX(22px);
+}
+
+.agentes-page .agentes-checkbox input:focus + .agentes-checkbox-slider {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.agentes-page .agentes-checkbox-label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+
+/* ==========================================================================
+   11. FOTO PREVIEW
+   ========================================================================== */
+
+.agentes-page .foto-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.agentes-page .foto-preview img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+.agentes-page .foto-preview span {
+    font-size: 0.8125rem;
+    color: #64748b;
+}
+
+
+/* ==========================================================================
+   12. FORM ACTIONS
+   ========================================================================== */
+
+.agentes-page .agentes-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.agentes-page .btn-form-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #64748b;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+.agentes-page .btn-form-cancel:hover {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+.agentes-page .btn-form-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.25);
+}
+
+.agentes-page .btn-form-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
+}
+
+.agentes-page .btn-form-submit i {
+    font-size: 0.875rem;
+}
+
+
+/* ==========================================================================
+   13. RESPONSIVO
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .agentes-page .agentes-form-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .agentes-page .agentes-form-group-2 {
+        grid-column: span 2;
+    }
+
+    .agentes-page .agentes-form-group-full {
+        grid-column: span 3;
+    }
+
+    .agentes-page .info-content-inline {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .agentes-page .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .agentes-page .info-card-full {
+        grid-column: span 1;
+    }
+
+    .agentes-page .agentes-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .agentes-page .agentes-form-group-2 {
+        grid-column: span 2;
+    }
+
+    .agentes-page .agentes-form-group-full {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .agentes-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.25rem 1.5rem;
+        margin: -1rem -1rem 1rem -1rem;
+    }
+
+    .agentes-page .page-header-actions {
+        justify-content: flex-start;
+    }
+
+    .agentes-page .perfil-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem;
+    }
+
+    .agentes-page .perfil-info h2 {
+        font-size: 1.25rem;
+    }
+
+    .agentes-page .perfil-meta,
+    .agentes-page .perfil-detalhes {
+        justify-content: center;
+    }
+
+    .agentes-page .alertas-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .agentes-page .agentes-form-body {
+        padding: 1.5rem;
+    }
+
+    .agentes-page .agentes-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .agentes-page .agentes-form-group-2,
+    .agentes-page .agentes-form-group-full {
+        grid-column: span 1;
+    }
+
+    .agentes-page .agentes-form-actions {
+        flex-direction: column-reverse;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .agentes-page .btn-form-cancel,
+    .agentes-page .btn-form-submit {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .agentes-page .form-situacao .form-row {
+        flex-direction: column;
+    }
+
+    .agentes-page .info-content-inline {
+        grid-template-columns: 1fr;
+    }
+
+    .agentes-page .timeline {
+        max-height: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .agentes-page .agentes-form-body {
+        padding: 1.25rem;
+    }
+
+    .agentes-page .agentes-form-section {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .agentes-page .perfil-foto img,
+    .agentes-page .foto-placeholder {
+        width: 100px;
+        height: 100px;
+    }
+
+    .agentes-page .foto-placeholder {
+        font-size: 2.5rem;
+    }
+}

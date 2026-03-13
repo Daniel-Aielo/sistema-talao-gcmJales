@@ -39,7 +39,8 @@ public class MobileRedirectFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        String uri = request.getRequestURI();
+        // Usar getServletPath() para ignorar o context path
+        String uri = request.getServletPath();
         String userAgent = request.getHeader("User-Agent");
 
         // Ignorar assets estaticos, API, login, e rotas mobile
